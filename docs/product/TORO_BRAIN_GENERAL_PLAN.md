@@ -145,6 +145,27 @@ Referencias subordinadas: [TORO Mail](TORO_MAIL_V1.md), [bindings de comunicaci�
 <!-- END:DREAMCATCHER_WEB_CONTINUOUS_OPTIMIZATION_20261109 -->
 
 <!-- BEGIN:UNIVERSAL_OPTIMIZATION_OPERATING_STANDARD_20261109 -->
+<!-- BEGIN:AUTOMATION_REGISTRY_GOVERNANCE_20261207 -->
+## Gobierno único de automatizaciones — 7 de diciembre de 2026
+
+**Mandato de Mauricio.** Todas las automatizaciones se registran y gobiernan desde este Plan General, mediante los objetos privados existentes de TORO. La programación nativa es un disparador; no concede autoridad, crea una prioridad propia ni sustituye al caso, tarea o recibo canónico. Se conserva la separación de negocios, entidades, datos personales y audiencias.
+
+**CURRENT — registro comprobado, adopción técnica pendiente.** El registro existente `operations.knowledge_items/toro_master_execution_contract_v1 → portfolio_alignment_20261108.automation_routes` incorpora las 42 configuraciones actuales accesibles: 17 locales de Codex (8 activas, 9 pausadas) y 25 visibles de ChatGPT (19 activas, 6 pausadas). Se conservan las rutas anteriores, incluida una no presente en la lista actual. El control `orchestration_linear_registry_20261109.automation_registry_control_20261207` guarda corte, fuentes, revisiones, diferencias, cobertura, reversión y recibo de lectura posterior. Los 58 seguimientos pausados y 7 terminados que el proveedor cuenta incluyen históricos omitidos; esos conteos no equivalen a identificadores inventariados. Airtable conserva su auditoría histórica y los demás ejecutores requieren su censo propio. No se afirma cobertura global completa ni ejecución remota por haber registrado metadatos.
+
+**Contrato de cada entrada.** Mantener identidad compuesta proveedor/cuenta/ID nativo; propósito, ámbito, proyecto/tarea y responsable comprobados; disparador, zona horaria, configuración y revisión observadas; acciones y destinos permitidos; fuente y frescura, cursor, idempotencia, escritor y último recibo; bloqueo, siguiente acción y criterio de retiro. Lo desconocido permanece pendiente, sin inventar un vínculo o asignar datos personales a la entidad hotelera. Las pausas y terminaciones se conservan; ningún cambio de nombre o registro las reactiva.
+
+**Cruces que se deben resolver en los carriles existentes.**
+
+- TORO Mail produce referencias y cobertura; FIONA concilia el caso financiero existente; los reportes consumen sus recibos. Compartir una fuente no demuestra duplicación, y una factura recuperada no acredita pago, asiento o aceptación fiscal.
+- PENDIENTES MAURICIO conserva la única vista privada de decisiones del propietario; General Dreamcatcher consolida operación y enlaza el mismo caso. Deducir novedad por caso, hecho, revisión y plazo evita volver a pedir la misma decisión. Se mantienen el resumen de las 07:00 y el horario vigente hasta verificar el relevo entre productor y consumidor.
+- El escritor vigente de la web conserva código y release. Mercadeo entrega sus propuestas o evidencias cuando afectan al mismo activo; no abre una rama o publicación competidora. BETORO conserva su ámbito privado y lectura, separado del prototipo semanal y de la caja hotelera.
+- Se observaron seis registros antiguos `running` con lease vencido. Conciliar sus efectos y recibos antes de cualquier transición o reintento; no equivalen a seis procesos vivos ni se marcan terminados por antigüedad.
+
+**TARGET y aceptación.** Cada efecto material usa tarea canónica → run → lease/fencing → ejecutor acotado → verificación → receipt; los consumidores comprueban el recibo y su revisión. El Plan fija dirección, prioridades y límites; Supabase conserva el registro y estado privados; cada proveedor mantiene su programación nativa hasta un relevo aceptado. Referencias en prompts y cambios documentales no prueban mutex, entrega, sincronización ni operación con el PC apagado.
+
+**NEXT único.** En la tarea vigente de paridad de runtime, conciliar los seis registros vencidos y comprobar un relevo real de los carriles que se cruzan. Después proponer ajustes exactos de cadencia o retiro con cobertura y reversión. Esta actualización no modifica horarios, reactiva tareas, envía mensajes, habilita permisos ni crea otro scheduler, ingestor, tabla maestra o agente.
+<!-- END:AUTOMATION_REGISTRY_GOVERNANCE_20261207 -->
+
 ## Estándar universal de coordinación y optimización continua
 
 **CURRENT — aclaración de alcance del 9 de noviembre de 2026.** TORO organiza vida, operaciones y finanzas de personas, sociedades, empresas, negocios y proyectos autorizados. El núcleo universal, los paquetes de industria y la configuración del ámbito conservan identidad, entidad, permisos, propósito y audiencias separados; el caso de referencia no limita el producto. Se mantienen los gates de incorporación de nuevos clientes.
