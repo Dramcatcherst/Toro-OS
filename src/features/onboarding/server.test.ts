@@ -145,18 +145,29 @@ describe("resolveCurrentOnboarding", () => {
     ]);
   });
 
-  it.each(["Servicios de prueba", "Tienda de prueba"])("offers a general management welcome when %s has no connected menu", async (businessName) => {
+  it.each([
+    { businessName: "Servicios de prueba", orgId: "org-services" },
+    { businessName: "Tienda de prueba", orgId: "org-retail" },
+  ])("offers a general welcome when $businessName has no connected menu", async ({ businessName, orgId }) => {
     resolveToroContextMock.mockResolvedValue({
-      mode: "organization", orgId: "org-pilot", displayName: "Gerencia",
-      membership: { orgId: "org-pilot", roles: ["GERENCIA"], status: "active" },
-      canUseOrganizationData: true, requiresContextChoice: false,
+      mode: "organization",
+      orgId,
+      displayName: "Gerencia",
+      membership: { orgId, roles: ["GERENCIA"], status: "active" },
+      canUseOrganizationData: true,
+      requiresContextChoice: false,
     });
-    const query = { select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(), limit: vi.fn().mockResolvedValue({ data: [{ name: businessName }] }) };
+    const query = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: [{ name: businessName }] }),
+    };
     createServerSupabaseClientMock.mockResolvedValue({ from: () => query });
     resolveCurrentToroReadOnlyMenuMock.mockResolvedValue(null);
 
     const view = await resolveCurrentOnboarding();
 
+    expect(query.eq).toHaveBeenCalledWith("id", orgId);
     expect(view?.businessName).toBe(businessName);
     expect(view?.journey?.key).toBe("manager_lead");
     expect(view?.journey?.steps[0].choices?.map(({ label }) => label)).toEqual(["Prioridades de hoy", "Equipo", "Pendientes"]);
