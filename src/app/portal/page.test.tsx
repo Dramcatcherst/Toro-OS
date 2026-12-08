@@ -329,3 +329,17 @@ it("keeps finance and operational shortcuts out of the area menu without verifie
   expect(menu).not.toContain("Finanzas");
   expect(menu).not.toContain("Controles del turno");
 });
+
+it("groups the daily guide and plan with management decisions while the private report is unbound", async () => {
+  mocks.menu.mockResolvedValue(view());
+  mocks.operations.mockResolvedValue(emptyHotelOperations("ready", "ready"));
+  const html = renderToStaticMarkup(await PortalPage({}));
+  const panel = html.match(/<section[^>]*aria-labelledby="portal-pending-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
+  expect(panel).toContain("Guía y documentos de Dirección");
+  expect(panel).toContain("TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario");
+  expect(panel).toContain("TORO_BRAIN_GENERAL_PLAN.md");
+  expect(html.match(/Plan General vigente en GitHub/g)).toHaveLength(1);
+  expect(html).not.toContain("Informe de Dirección");
+  mocks.operations.mockResolvedValue(emptyHotelOperations("denied"));
+  expect(renderToStaticMarkup(await PortalPage({}))).not.toContain("TORO_VERSION_FINAL_SUPERPROMPT_V1.md");
+});

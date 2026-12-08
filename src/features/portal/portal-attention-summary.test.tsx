@@ -61,3 +61,11 @@ it("offers only draft choices for the visible cases without submitting a decisio
   expect(html).not.toContain("<form");
   expect(html).not.toContain("/api/approvals");
 });
+
+it("only renders a native private report link when supplied by the guarded server", () => {
+  const synthetic = "https://chatgpt.com/space/page_" + "b".repeat(32);
+  const html = renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={projection} direction={{ reportHref: synthetic }} />);
+  expect(html).toContain('href="' + synthetic + '" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"');
+  expect(html).toContain("Informe de Dirección");
+  expect(renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={projection} />)).not.toContain(synthetic);
+});

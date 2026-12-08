@@ -19,11 +19,10 @@ import { canReadHotelOperations, initialPortalTab } from "@/features/portal/hote
 import { loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
 import { HotelControlCenter } from "@/features/portal/hotel-control-center";
+import { readOwnerReportHref } from "@/features/portal/owner-report-server";
 import { resolveWorkday } from "@/features/portal/portal-workday";
 
 export const dynamic = "force-dynamic";
-
-const generalPlan = "https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md";
 
 async function PortalContent(requestedTab?: string | string[]) {
   if (isPublicDemo()) redirect("/brain");
@@ -69,6 +68,7 @@ async function PortalContent(requestedTab?: string | string[]) {
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
   const availableCount = modules.filter(module => module.href).length;
   const managementScopeVerified = operationsAllowed && (operations?.state === "ready" || operations?.state === "partial") && directory?.state !== "denied";
+  const direction = managementScopeVerified ? { reportHref: await readOwnerReportHref(view.context) } : undefined;
   const projectItem = view.menu?.items.find(item => item.capability === "projects.status");
   let projects;
   if (managementScopeVerified && projectItem) {
@@ -90,18 +90,10 @@ async function PortalContent(requestedTab?: string | string[]) {
           ? <HotelControlCenter operations={operations} projects={projects} /> : null}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} /> : null}
         financeAvailable={attention.state === "ready"}
-        attention={attentionAllowed && operations?.state !== "denied" && directory?.state !== "denied" ? <PortalAttentionSummary {...attention} canReviewDecisions={canReviewDecisions} /> : null} />
+        attention={attentionAllowed && operations?.state !== "denied" && directory?.state !== "denied" ? <PortalAttentionSummary {...attention} canReviewDecisions={canReviewDecisions} direction={direction} /> : null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
         <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
         <p>Mi TORO es tu espacio personal dentro de este mismo Portal. Accesos según tu cuenta.</p>
-        {managementScopeVerified ? <nav className={styles.planLinks} aria-label="Planificación de Dirección">
-          <a className={styles.textLink} href={generalPlan} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-            Plan General vigente en GitHub<ArrowRight size={15} aria-hidden="true" />
-          </a>
-          <a className={styles.textLink} href={`${generalPlan}#cartera-operativa-y-100-mejoras-de-dreamcatcher`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-            Cartera y 100 mejoras del hotel<ArrowRight size={15} aria-hidden="true" />
-          </a>
-        </nav> : null}
       </details>
       <PortalConnectionNote />
     </div></main>
