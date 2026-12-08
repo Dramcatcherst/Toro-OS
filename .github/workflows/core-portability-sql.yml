@@ -8,6 +8,8 @@ on:
       - "supabase/migrations/*_private_kross_recovery.sql"
       - "tests/sql/kross_recovery_*.sql"
       - "scripts/kross-recovery-*.sql"
+      - "scripts/kross_native_file.py"
+      - "tests/test_kross_native_file.py"
       - ".github/workflows/core-portability-sql.yml"
       - "supabase/drafts/20260923_identity_organization_memberships*.sql"
       - "tests/sql/identity_memberships_*.sql"
@@ -59,6 +61,18 @@ jobs:
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "create database toro_kross_recovery_test"
           psql "${DATABASE_URL%/*}/toro_kross_recovery_test" -v ON_ERROR_STOP=1 -f tests/sql/kross_recovery_roundtrip.sql
+
+      - name: Restore reviewed synthetic CSV and XLSX bytes and verify concurrent replay
+        env:
+          PGHOST: 127.0.0.1
+          PGDATABASE: toro_kross_recovery_test
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          KROSS_TEST_DATABASE: disposable
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/kross_recovery_native_file_fixture.sql
+          python -m pip install openpyxl==3.1.5
+          python -m unittest discover -s tests -p 'test_kross_native_file.py' -v
 
       - name: Apply membership schema and backfill
         run: |
