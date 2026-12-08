@@ -54,3 +54,11 @@ class BackupZipTest(unittest.TestCase):
         self.path.write_bytes(original.replace(b"private-text", b"private-fail", 1))
         code, receipt = self.run_check()
         self.assertEqual((code, receipt["reason"]), (1, "unreadable_archive"))
+
+    def test_methods_with_unbounded_internal_buffers_return_private_receipt(self):
+        for method in (zipfile.ZIP_LZMA, zipfile.ZIP_BZIP2):
+            with self.subTest(method=method):
+                with zipfile.ZipFile(self.path, "w", compression=method) as archive:
+                    archive.writestr("private-entry", "private-text")
+                code, receipt = self.run_check("--entries", "1")
+                self.assertEqual((code, receipt["reason"]), (1, "unsupported_compression"))

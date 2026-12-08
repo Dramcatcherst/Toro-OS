@@ -47,6 +47,8 @@ def verify(path, expected_bytes, expected_sha256, dropbox_hash=None, expected_en
             for entry in entries:
                 if entry.flag_bits & 1:
                     raise EvidenceError("encrypted_entry")
+                if entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                    raise EvidenceError("unsupported_compression")
                 # Lee el contenido en memoria para comprobar longitud y CRC. No extrae rutas.
                 with archive.open(entry) as member:
                     count = 0
