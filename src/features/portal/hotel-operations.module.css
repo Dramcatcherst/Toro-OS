@@ -23,6 +23,6 @@
 .coverage ul { padding-left:18px; }
 .coverage li { margin:5px 0; overflow-wrap:anywhere; }
 .manualLink { min-height:44px; display:inline-flex; align-items:center; gap:6px; color:#075d8b; text-decoration:underline; }
-.panel :is(summary,a):focus-visible { outline:3px solid #0969a2; outline-offset:2px; }
+.panel :is(summary,a,button):focus-visible { outline:3px solid #0969a2; outline-offset:2px; }
 @media (max-width:359px) { .sourceGrid { gap:6px; } .source { padding:6px; } }
-@media (forced-colors:active) { .source,.tasks,.priority,.tasks li+li,.coverage { border-color:CanvasText; color:CanvasText; background:Canvas; } .panel :is(summary,a):focus-visible { outline-color:Highlight; } }
+@media (forced-colors:active) { .source,.tasks,.priority,.tasks li+li,.coverage { border-color:CanvasText; color:CanvasText; background:Canvas; } .panel :is(summary,a,button):focus-visible { outline-color:Highlight; } }

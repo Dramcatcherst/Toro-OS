@@ -4,6 +4,7 @@ import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import { canReadHotelOperations, emptyHotelOperations, HOTEL_OPERATIONS_SCOPE as scope, HOTEL_TASK_READ_LIMIT,
   initialPortalTab, projectHotelKrossHealth, projectHotelTasks } from "./hotel-operations";
 import { HotelOperationsPanel } from "./hotel-operations-panel";
+import { businessObjects } from "@/lib/toro-data";
 
 const cut = "2026-11-07T12:00:00.000Z";
 export const taskFixture = (overrides = {}) => ({ id: "11111111-1111-4111-8111-111111111111", org_id: scope.orgId,
@@ -79,4 +80,25 @@ it("does not confuse a successful empty read with proof that there is no pending
   const missing = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />);
   expect(missing).toContain("no significa cero pendientes"); expect(missing).toContain("acceso privado es independiente");
   expect(renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />)).toBe("");
+});
+
+it("links each of the 23 stays to bilingual pages, its own source record and its review", () => {
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("ready")} />);
+  const rows = Array.from(html.matchAll(/<li data-stay-key="([^"]+)">(.+?)<\/li>/g));
+  const units = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+  const rooms = units.map(n => [`DC-ROOM-${n}`, `room-${n}`, "room", String(n)]);
+  const villas = [
+    ["DC-VILLA-DCV", "villa-dcv", "villa", "DC"], ["DC-VILLA-MKZ", "villa-makaiza", "villa", "MK"],
+    ["DC-VILLA-VT", "villa-vt", "villa", "TO"],
+  ];
+  expect(rows).toHaveLength(23);
+  for (const [key, slug, kind, queueKey] of [...rooms, ...villas]) {
+    const row = rows.find(match => match[1] === key)?.[2];
+    for (const lang of ["es", "en"]) expect(row).toContain(`/${lang}/stays/${slug}"`);
+    expect(row).toContain(`/editor/${kind === "room" ? "21525" : "21483"}?schema=core&amp;filter=${kind}_key%3Aeq%3A${key}`);
+    expect(row).toContain(`/editor/22019?schema=core&amp;filter=entity_key%3Aeq%3A${queueKey}`);
+  }
+  for (const lang of ["es", "en"]) expect(html).toContain(`/${lang}/groups-retreats-weddings#group-request?villa=villa-makaiza`);
+  expect(html).not.toContain("reserve?action=stay&amp;unit=DC-VILLA-MKZ");
+  expect(businessObjects.find(item => item.id === "mkz")?.details).toContain("up to 17");
 });
