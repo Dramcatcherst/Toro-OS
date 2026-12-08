@@ -9,6 +9,10 @@ const PROJECTION_KEYS = [
 ];
 const text = (value) => typeof value === 'string' ? value.trim() : typeof value === 'number' && Number.isSafeInteger(value) ? String(value) : '';
 function fail(code) { throw new Error(code); }
+function sourceIdentifier(value) {
+  if (value != null && typeof value !== 'string' && !Number.isSafeInteger(value)) fail('INVALID_SOURCE_ID');
+  return text(value);
+}
 function money(value) {
   if ((typeof value !== 'string' && typeof value !== 'number') || (typeof value === 'number' && !Number.isFinite(value))) fail('INVALID_MONEY');
   // At |value| >= 2^46, adjacent IEEE-754 doubles are at least 1/64
@@ -95,8 +99,9 @@ export function normalizeAlegraInvoiceEvidence(invoice, context) {
   if (!context || !text(context.orgId) || !text(context.sourceAccountKey) || !text(context.expectedCostCenterId)) fail('INVALID_SCOPE');
   if (context.accountBindingVerified !== true) fail('ACCOUNT_BINDING_REQUIRED');
   if (!validObservationTimestamp(context.observedAt)) fail('INVALID_TIMESTAMP');
-  if (!invoice || typeof invoice !== 'object' || !text(invoice.id)) fail('INVALID_SOURCE_ID');
-  const sourceId = text(invoice.id);
+  if (!invoice || typeof invoice !== 'object') fail('INVALID_SOURCE_ID');
+  const sourceId = sourceIdentifier(invoice.id);
+  if (!sourceId) fail('INVALID_SOURCE_ID');
   if (text(invoice.costCenter?.id) !== text(context.expectedCostCenterId)) fail('COST_CENTER_MISMATCH');
   const issueDate = isoDate(invoice.date);
   const subtotal = money(invoice.subtotal), tax = money(invoice.tax), total = money(invoice.total);
@@ -118,19 +123,19 @@ export function normalizeAlegraInvoiceEvidence(invoice, context) {
     source_account_key: text(context.sourceAccountKey),
     resource_type: 'sales_invoice',
     native_id: sourceId,
-    document_number: text(invoice.numberTemplate?.fullNumber) || sourceId,
+    document_number: sourceIdentifier(invoice.numberTemplate?.fullNumber) || sourceId,
     issue_date: issueDate,
     currency,
     subtotal: subtotal.decimal, tax: tax.decimal, total: total.decimal,
     total_paid: paid?.decimal ?? null, balance: balance?.decimal ?? null,
     source_status: text(invoice.status) || null,
     cost_center_id: text(invoice.costCenter.id),
-    client_native_id: text(invoice.client?.id) || null,
+    client_native_id: sourceIdentifier(invoice.client?.id) || null,
     client_is_generic: genericClient,
     electronic_numbering: typeof invoice.numberTemplate?.isElectronic === 'boolean' ? invoice.numberTemplate.isElectronic : null,
     payment_method: text(invoice.paymentMethod) || null,
-    payment_native_ids: [...new Set((Array.isArray(invoice.payments) ? invoice.payments : []).map(p => text(p?.id)).filter(Boolean))].sort(),
-    item_native_ids: [...new Set((Array.isArray(invoice.items) ? invoice.items : []).map(p => text(p?.id)).filter(Boolean))].sort(),
+    payment_native_ids: [...new Set((Array.isArray(invoice.payments) ? invoice.payments : []).map(p => sourceIdentifier(p?.id)).filter(Boolean))].sort(),
+    item_native_ids: [...new Set((Array.isArray(invoice.items) ? invoice.items : []).map(p => sourceIdentifier(p?.id)).filter(Boolean))].sort(),
   };
   const checksum = projectionHash(projection);
   return {
