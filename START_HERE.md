@@ -6,6 +6,8 @@
 **Master product / visible brand:** TORO
 **Legacy technical alias:** TORO OS
 
+Para retomar un turno desde ChatGPT Work, Codex o el Portal, abre la [guía de trabajo del Plan vigente](https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md#cómo-trabajar-con-el-plan-general-vigente) y la [instrucción breve de ejecución](https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario). En un clon local, `npm run plan:verificar` compara el archivo del equipo con GitHub y muestra la revisión comprobada.
+
 ## Read this first
 
 TORO is not a dashboard, chatbot, hotel app, or collection of agents.
