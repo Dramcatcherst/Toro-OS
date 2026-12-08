@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, useReducer } from "react";
+import { useEffect, useId, useReducer, useRef } from "react";
 import { RotateCcw, Search } from "lucide-react";
 import type { ToolCatalogueItem, ToolCatalogueMode } from "./directory";
 import { getToolPresentation, PortalToolLinks } from "./portal-tool-links";
 import portalStyles from "@/features/portal/portal.module.css";
 import styles from "./portal-tool-catalogue.module.css";
 
+export const TOOL_CATALOGUE_INITIAL_SIZE = 12;
 export const TOOL_CATALOGUE_BATCH_SIZE = 48;
 export type ToolCatalogueFilters = { query: string; project: string; category: string; state: string; withDestination: boolean; visibleCount: number };
 export type ToolCatalogueAction =
@@ -16,13 +17,13 @@ export type ToolCatalogueAction =
   | { type: "more" };
 
 export const initialToolCatalogueFilters: ToolCatalogueFilters = {
-  query: "", project: "Todos", category: "Todas", state: "Todos", withDestination: false, visibleCount: TOOL_CATALOGUE_BATCH_SIZE,
+  query: "", project: "Todos", category: "Todas", state: "Todos", withDestination: false, visibleCount: TOOL_CATALOGUE_INITIAL_SIZE,
 };
 
 export function toolCatalogueReducer(state: ToolCatalogueFilters, action: ToolCatalogueAction): ToolCatalogueFilters {
   if (action.type === "reset") return initialToolCatalogueFilters;
   if (action.type === "more") return { ...state, visibleCount: state.visibleCount + TOOL_CATALOGUE_BATCH_SIZE };
-  return { ...state, [action.type]: action.value, visibleCount: TOOL_CATALOGUE_BATCH_SIZE };
+  return { ...state, [action.type]: action.value, visibleCount: TOOL_CATALOGUE_INITIAL_SIZE };
 }
 
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -79,22 +80,33 @@ export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", sectio
   items: ToolCatalogueItem[]; idPrefix: string; mode?: ToolCatalogueMode; section?: string; initialQuery?: string;
 }) {
   const [filters, dispatch] = useReducer(toolCatalogueReducer, { ...initialToolCatalogueFilters, query: initialQuery });
+  const search = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const firstNew = useRef<number | null>(null);
   const instance = useId();
   const catalogueId = idPrefix + "-" + instance;
   const selection = selectToolCatalogue(items, filters);
+  useEffect(() => {
+    if (firstNew.current === null) return;
+    const entries = list.current?.querySelectorAll<HTMLElement>("[data-tool]");
+    entries?.[firstNew.current]?.focus();
+    firstNew.current = null;
+  }, [selection.visibleLinks.length]);
   const advancedCount = [filters.project !== "Todos", filters.category !== "Todas", filters.state !== "Todos", filters.withDestination].filter(Boolean).length;
   const filtered = Boolean(filters.query.trim() || advancedCount);
+  const scope = mode === "complete"
+    ? (section ? "Fichas del directorio visibles para tu rol." : "Catálogo interno completo para tu rol.") : mode === "reviewed"
+    ? "Accesos revisados para tu rol." : "Cobertura parcial de los accesos revisados para tu rol.";
   return <section className={portalStyles.viewPanel + " " + styles.catalogue} aria-label="Catálogo de herramientas">
     <div className={styles.catalogueIntro}>
-      <p>{section ? `Fichas de ${section} visibles para tu rol.` : mode === "complete" ? "Catálogo interno completo para tu rol." : mode === "reviewed"
-        ? "Accesos revisados para tu rol." : "Cobertura parcial: mostramos únicamente los accesos revisados disponibles."}</p>
+      <p>{section ? `Sección ${section} · ${scope}` : scope}</p>
       {!section && mode === "complete" && items.some(item => item.kind === "reviewed") ? <p>{items.filter(item => item.kind === "directory").length} fichas del directorio y {items.filter(item => item.kind === "reviewed").length} accesos manuales revisados.</p> : null}
       <p>Cada servicio comprueba tu sesión al abrirlo.</p>
     </div>
-    <div className={portalStyles.catalogFilters}>
+    <div className={styles.toolbar}>
       <label className={portalStyles.catalogSearch}><Search size={18} aria-hidden="true" />
         <span className={portalStyles.srOnly}>Buscar por nombre, uso, proveedor, proyecto o sección</span>
-        <input type="search" value={filters.query} onChange={event => dispatch({ type: "query", value: event.target.value })} placeholder="Buscar herramienta, tarea o proveedor…" />
+        <input ref={search} type="search" value={filters.query} onChange={event => dispatch({ type: "query", value: event.target.value })} placeholder="Buscar herramienta o tarea…" />
       </label>
       <details className={styles.filters}>
         <summary>Filtros{advancedCount ? ` · ${advancedCount} activos` : ""}</summary>
@@ -114,16 +126,22 @@ export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", sectio
       </details>
     </div>
     <div className={styles.feedbackRow}>
-      <p role="status" aria-live="polite" className={portalStyles.panelNote}>{selection.visibleLinks.length} mostrados · {selection.filteredTotal} coincidencias · {selection.total} en el catálogo</p>
-      {filtered ? <button type="button" className={portalStyles.utilityButton} onClick={() => dispatch({ type: "reset" })}><RotateCcw size={15} aria-hidden="true" />Limpiar filtros</button> : null}
+      <p role="status" aria-live="polite" className={portalStyles.panelNote}>{selection.visibleLinks.length} {selection.visibleLinks.length === 1 ? "visible" : "visibles"}{filtered ? ` · ${selection.filteredTotal} ${selection.filteredTotal === 1 ? "coincidencia" : "coincidencias"}` : ""} · {selection.total} en {section ? "esta sección" : "el catálogo"}</p>
+      {filtered ? <button type="button" className={portalStyles.utilityButton} onClick={() => {
+        dispatch({ type: "reset" });
+        search.current?.focus();
+      }}><RotateCcw size={15} aria-hidden="true" />Limpiar filtros</button> : null}
     </div>
-    {selection.groups.length ? <div className={styles.groups}>{selection.groups.map((group, index) =>
+    {selection.groups.length ? <div className={styles.groups} ref={list}>{selection.groups.map((group, index) =>
       <section key={group.project + "-" + index} className={styles.group} aria-labelledby={catalogueId + "-project-" + index}>
-        <div className={styles.groupHeading}><h3 id={catalogueId + "-project-" + index}>{group.project}</h3><span>{group.links.length} {group.links.length === 1 ? "ficha" : "fichas"} en este lote</span></div>
-        <PortalToolLinks links={group.links} wide idPrefix={catalogueId + "-group-" + index} ariaLabel={"Herramientas · " + group.project} />
+        <div className={styles.groupHeading}><h3 id={catalogueId + "-project-" + index}>{group.project}</h3><span>{group.links.length} {group.links.length === 1 ? "mostrada" : "mostradas"}</span></div>
+        <PortalToolLinks links={group.links} catalogue idPrefix={catalogueId + "-group-" + index} ariaLabel={"Herramientas · " + group.project} />
       </section>)}</div>
       : <p className={portalStyles.emptyNote}>{selection.total ? "Sin coincidencias. Cambia la búsqueda o limpia los filtros." : "No hay destinos disponibles en esta consulta."}</p>}
-    {selection.hasMore ? <div className={styles.moreRow}><button type="button" className={portalStyles.utilityButton} onClick={() => dispatch({ type: "more" })}>
+    {selection.hasMore ? <div className={styles.moreRow}><button type="button" className={portalStyles.utilityButton} onClick={() => {
+      firstNew.current = selection.visibleLinks.length;
+      dispatch({ type: "more" });
+    }}>
       Mostrar {Math.min(TOOL_CATALOGUE_BATCH_SIZE, selection.filteredTotal - selection.visibleLinks.length)} más
     </button></div> : null}
   </section>;

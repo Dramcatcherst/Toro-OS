@@ -55,3 +55,19 @@ Se compiló el Portal en Next.js con las decisiones de acceso de la revisión `4
 | Dirección | Las seis anteriores más Operación, Personas, Mercadeo, Correo y Reportes | 110 transiciones por tamaño. En Operación, el escritorio Recepción permite preparar el relevo de una tarea visible. |
 
 La prueba negativa se ejecutó por separado. La edición anterior ofrecía «Ver tours» y volvía a Mi jornada en silencio si el proveedor denegaba la lectura. En otro ensayo, abrir Dinero por URL y por menú producía títulos de navegador diferentes. La revisión siguiente incluye una salida visible para Tours y la identificación de la sección y la edición en Chrome.
+
+## Inicio, Herramientas y reloj del hotel
+
+En dos compilaciones locales de Next.js se compararon la revisión `e2e40bbd` y la candidata con el mismo conjunto sintético de 250 herramientas, perfil de Dirección y banda de vista previa. La cuenta de ensayo de Recepción conservó su propio ámbito. Abrir Inicio dejó de construir las 48 fichas que quedaban ocultas en el catálogo. El total de elementos del documento pasó de 2.459 a 1.536 a ambos anchos. La medición cuenta elementos y no estima segundos de carga.
+
+| Al abrir Herramientas | Antes | Candidata |
+| --- | ---: | ---: |
+| Controles en todo el panel inicial | 55 | 19 |
+| Fichas completas en la pantalla de 390 × 844 | 0 | 2 |
+| Fichas completas en la pantalla de 1366 × 768 | 2 | 9 |
+| Altura del panel inicial a 390 px | 6.206 px | 1.473 px |
+| Altura del panel inicial a 1366 px | 3.962 px | 773 px |
+
+La búsqueda alcanzó una herramienta fuera de las primeras 12 sin ampliar la lista. El enlace directo entregó esas 12 desde el HTML inicial. Al pulsar «Mostrar más» con el teclado, el foco pasó a la primera ficha nueva. El listado llegó a las 250 en cinco ampliaciones. Al volver a Caja se conservaron ₡60.000 y USD 200 en el ensayo. La cabecera distingue el total del rol, la cantidad del área elegida y las fichas mostradas. En móvil queda por comprobar una disposición que permita ver tres fichas completas con la barra inferior y la banda de vista previa visibles.
+
+En Chromium se abrieron dos pestañas y se cambió realmente entre ellas. Con dos relojes y cinco minutos simulados en segundo plano, las activaciones bajaron de diez a cero y los cambios registrados en el documento bajaron de cinco a cero. Al regresar tras medianoche ambos relojes mostraron 00:03 CR de inmediato y avanzaron a 00:04 CR al empezar el minuto. Se verificaron UX072 y UX074 en la matriz. La prueba de reloj no midió el consumo de batería.

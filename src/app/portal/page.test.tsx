@@ -71,14 +71,17 @@ it.each(["denied", "unavailable"])("does not expose supplied directory rows when
   expect(html).not.toContain('id="portal-favorites-heading"');
   expect(html).not.toContain("Selecciona tus favoritos abajo.");
   expect(html).not.toContain("Personalizar ·");
+  const tools = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "tools" }) }));
+  expect(tools).not.toContain("https://private.example/");
 });
 
 it("keeps the hotel tools out of another authorized organization", async () => {
   const data = view(); data.context.orgId = "another-org"; data.context.membership!.orgId = "another-org";
   mocks.menu.mockResolvedValue(data);
-  const html = renderToStaticMarkup(await PortalPage({}));
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "tools" }) }));
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(mocks.operations).not.toHaveBeenCalled();
+  expect(html).toContain("Los accesos del hotel no corresponden al contexto de esta cuenta.");
   expect(html).not.toContain('aria-label="Herramientas del hotel"');
   expect(html).not.toContain("/my-toro/herramientas#equipo");
   expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
@@ -208,7 +211,7 @@ it("names favorite and catalog references separately", async () => {
   mocks.menu.mockResolvedValue(view());
   const links = [{ id: "LINK-086", label: "Team", url: "https://dream-team-public.vercel.app/dreamteam/ingresar" }];
   mocks.directory.mockResolvedValue(reviewedDirectory(links));
-  const html = renderToStaticMarkup(await PortalPage({}));
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "tools" }) }));
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   expect(new Set(ids).size).toBe(ids.length);
   expect(html).toContain('aria-labelledby="favorite-LINK-086"');
@@ -240,7 +243,7 @@ it("keeps sections with no applicable action out of navigation while preserving 
   expect(html).toContain("MÓDULO 06"); expect(html).toContain("MÓDULO 07");
 });
 
-it("keeps the complete catalogue out of favorites and operational panels", async () => {
+it("defers the catalogue cards on Inicio and serves them in the initial HTML of Herramientas", async () => {
   mocks.menu.mockResolvedValue(view());
   const links = [{ id: "LINK-086", label: "Team", url: "https://dream-team-public.vercel.app/dreamteam/ingresar" }];
   const catalogueItems = projectCompleteCatalogueRows(authorizedContext(), completeCatalogueRows());
@@ -248,10 +251,17 @@ it("keeps the complete catalogue out of favorites and operational panels", async
   mocks.directory.mockResolvedValue({ state: "ready", links, catalogueItems, catalogueMode: "complete" });
   const html = renderToStaticMarkup(await PortalPage({}));
   const favorites = html.match(/<section[^>]*aria-labelledby="portal-favorites-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
-  expect(html).toContain("244 fichas visibles");
-  expect(html.match(/data-tool="LINK-001"/g)).toHaveLength(1);
+  const panelId = html.match(/role="tab"[^>]*aria-controls="([^"]+)"[^>]*aria-label="Herramientas"/)?.[1];
+  expect(panelId).toBeTruthy();
+  expect(html).toContain(`role="tabpanel" id="${panelId}"`);
+  expect(html).not.toContain('aria-labelledby="catalog-');
+  expect(html).not.toContain('data-tool="LINK-001"');
   expect(favorites).toContain('data-tool="LINK-086"');
   expect(favorites).not.toContain("LINK-001");
+  const tools = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "tools" }) }));
+  expect(tools).toMatch(/role="tabpanel"[^>]*data-section="tools" tabIndex="0"/i);
+  expect(tools).toContain("244 en el catálogo de tu rol");
+  expect(tools.match(/data-tool="LINK-001"/g)).toHaveLength(1);
 });
 
 function withProjects(): ToroRealMenuView {

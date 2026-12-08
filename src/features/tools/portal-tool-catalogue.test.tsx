@@ -13,7 +13,7 @@ import {
   initialToolCatalogueFilters,
   PortalToolCatalogue,
   selectToolCatalogue,
-  TOOL_CATALOGUE_BATCH_SIZE,
+  TOOL_CATALOGUE_INITIAL_SIZE,
   toolCatalogueReducer,
   type ToolCatalogueFilters,
 } from "./portal-tool-catalogue";
@@ -139,34 +139,49 @@ describe("tool catalogue selection", () => {
     const items = completeCatalogue();
     const expanded = toolCatalogueReducer(initialToolCatalogueFilters, { type: "more" });
     const withLink = toolCatalogueReducer(expanded, { type: "withDestination", value: true });
-    expect(withLink.visibleCount).toBe(TOOL_CATALOGUE_BATCH_SIZE);
+    expect(withLink.visibleCount).toBe(TOOL_CATALOGUE_INITIAL_SIZE);
     const selection = selectToolCatalogue(items, withLink);
     expect(selection.filteredLinks).toHaveLength(items.filter(item => item.url).length);
     expect(ids(selection.filteredLinks)).not.toContain("LINK-243");
     expect(ids(selectToolCatalogue(items, toolCatalogueReducer(withLink, { type: "reset" })).filteredLinks)).toContain("LINK-243");
   });
 
-  it("returns batches of 48, grows one batch at a time and resets the batch on a filter", () => {
+  it("starts with 12 links, appends up to 48 and returns to 12 after filtering", () => {
     const complete = completeCatalogue();
     const first = selectToolCatalogue(complete, filters());
-    expect(first.visibleLinks).toHaveLength(TOOL_CATALOGUE_BATCH_SIZE);
+    expect(first.visibleLinks).toHaveLength(12);
     expect(first.filteredTotal).toBe(244);
     expect(first.hasMore).toBe(true);
     const more = toolCatalogueReducer(initialToolCatalogueFilters, { type: "more" });
-    expect(selectToolCatalogue(complete, more).visibleLinks).toHaveLength(96);
+    expect(selectToolCatalogue(complete, more).visibleLinks).toHaveLength(60);
     const narrowed = toolCatalogueReducer(more, { type: "project", value: "Dreamcatcher Marketing" });
-    expect(narrowed.visibleCount).toBe(TOOL_CATALOGUE_BATCH_SIZE);
+    expect(narrowed.visibleCount).toBe(TOOL_CATALOGUE_INITIAL_SIZE);
     let nearEnd = initialToolCatalogueFilters;
     for (let batch = 0; batch < 4; batch += 1) nearEnd = toolCatalogueReducer(nearEnd, { type: "more" });
-    const finalFour = selectToolCatalogue(complete, nearEnd);
-    expect(finalFour.visibleLinks).toHaveLength(240);
-    expect(finalFour.filteredTotal - finalFour.visibleLinks.length).toBe(4);
+    const penultimate = selectToolCatalogue(complete, nearEnd);
+    expect(penultimate.visibleLinks).toHaveLength(204);
+    expect(penultimate.filteredTotal - penultimate.visibleLinks.length).toBe(40);
     const completeState = toolCatalogueReducer(nearEnd, { type: "more" });
     expect(selectToolCatalogue(complete, completeState)).toMatchObject({ visibleLinks: expect.any(Array), hasMore: false });
     expect(selectToolCatalogue(complete, completeState).visibleLinks).toHaveLength(244);
     const html = renderToStaticMarkup(<PortalToolCatalogue items={complete} idPrefix="complete" mode="complete" />);
-    expect(html.match(/\sdata-tool=/g)).toHaveLength(TOOL_CATALOGUE_BATCH_SIZE);
+    expect(html.match(/\sdata-tool=/g)).toHaveLength(TOOL_CATALOGUE_INITIAL_SIZE);
     expect(html).toContain("Mostrar 48 más");
+  });
+
+  it("finds and filters a match outside the first screen before loading more", () => {
+    const complete = completeCatalogue();
+    const first = selectToolCatalogue(complete, filters());
+    const later = first.filteredLinks.at(-1)!;
+    expect(ids(first.visibleLinks)).not.toContain(later.id);
+    const items = complete.map(item => item.id === later.id
+      ? { ...item, name: "ZZ última herramienta", category: "Categoría exclusiva" } : item);
+    expect(ids(selectToolCatalogue(items, filters({ query: "ultima herramienta" })).visibleLinks)).toEqual([later.id]);
+    expect(ids(selectToolCatalogue(items, filters({ category: "Categoría exclusiva" })).visibleLinks)).toEqual([later.id]);
+    const html = renderToStaticMarkup(<PortalToolCatalogue items={items} idPrefix="late" mode="complete" initialQuery="ultima herramienta" />);
+    expect(html).toContain(`data-tool="${later.id}"`);
+    expect(html).toContain("1 visible · 1 coincidencia · 244 en el catálogo");
+    expect(html).not.toContain("Mostrar 48 más");
   });
 
   it("recovers the catalogue after an empty result through reset", () => {
@@ -180,6 +195,17 @@ describe("tool catalogue selection", () => {
 });
 
 describe("tool catalogue markup", () => {
+  it("labels the number displayed in each group when the initial batch cuts across projects", () => {
+    const base = completeCatalogue()[0];
+    const items = Array.from({ length: 18 }, (_, index) => ({
+      ...base, id: "visible-" + index, project: index ? "Segundo" : "Primero",
+    }));
+    const html = renderToStaticMarkup(<PortalToolCatalogue items={items} idPrefix="partial-group" mode="complete" />);
+    expect(html).toContain("1 mostrada</span>");
+    expect(html).toContain("11 mostradas</span>");
+    expect(html).toContain("18 en el catálogo");
+  });
+
   it("shows lifecycle so an archived reference cannot look current from its state alone", () => {
     const archived = completeCatalogue().find(item => item.id === "LINK-008");
     expect(archived).toMatchObject({ state: "registrado", lifecycle: "archivo/referencia" });
@@ -224,6 +250,14 @@ describe("tool catalogue markup", () => {
       expect(anchors.every(match => !match[0].includes("target="))).toBe(true);
     }
     expect(html.match(/data-tool="LINK-904"/g)).toHaveLength(2);
+  });
+
+  it("names the section and its partial coverage even when a search is active", () => {
+    const html = renderToStaticMarkup(<PortalToolCatalogue items={reviewed} section="Operación"
+      mode="fallback" idPrefix="section" initialQuery="proveedor" />);
+    expect(html).toContain("Sección Operación · Cobertura parcial");
+    expect(html).toContain("6 en esta sección");
+    expect(html).not.toContain("en el catálogo");
   });
 
   it.each([

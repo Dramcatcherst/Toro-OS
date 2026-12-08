@@ -78,6 +78,10 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     { key: "modules" as Tab, label: "Módulos", short: "Módulos", Icon: LayoutGrid, keywords: "más cerebro mapa 00 11" },
   ];
   const tab = tabs.some(item => item.key === requested) ? requested : "home";
+  // A direct visit renders the catalogue on the server. Keep it mounted after
+  // the first visit so browser history preserves filters and expanded results.
+  const [catalogueVisited, setCatalogueVisited] = useState(tab === "tools");
+  if (tab === "tools" && !catalogueVisited) setCatalogueVisited(true);
   const dockPrimary: Tab[] = ["home", hotelAllowed ? "operations" : hasPeople ? "people" : "plan", "money"];
   const dockTabs = [...dockPrimary, dockPrimary.includes(tab) ? "tools" : tab];
   const current = tabs.find(item => item.key === tab) ?? tabs[0];
@@ -115,10 +119,6 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     focusSection(tab, pending.control);
   }, [tab]);
   function openTab(next: Tab, focusTab = false) {
-    if (next === "tools") {
-      setCatalogueArea(null);
-      setCatalogueQuery("");
-    }
     if (tab !== next) {
       pendingFocus.current = { key: next, control: focusTab };
       if (next === "experiences" || next === "plan" || tab === "experiences") {
@@ -134,11 +134,13 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   }
   function searchCatalogue(query: string) {
     openTab("tools");
+    setCatalogueArea(null);
     setCatalogueQuery(query);
     setCatalogueSearchId(previous => previous + 1);
   }
   function openArea(area: CommercialArea) {
     openTab("tools");
+    setCatalogueQuery("");
     setCatalogueArea(area);
   }
   function navigateTabs(event: KeyboardEvent<HTMLButtonElement>) {
@@ -234,7 +236,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
       {hotelAllowed && <><PortalToolLinks links={toolsFor("Mercadeo")} wide idPrefix="marketing-tools" /><PortalResponseTools prefix="marketing" /></>}
       {moduleLinks(3, 4, 7)}
     </section>) : null}
-    {panel("tools", <section className={styles.panel + " " + styles.viewPanel} aria-labelledby="portal-tools-heading"><div className={styles.sectionHeading}><h2 id="portal-tools-heading">Catálogo de herramientas</h2><span>{catalogueItems.length} fichas visibles</span></div>{accessGuide}{hotelAllowed ? <>
+    {panel("tools", catalogueVisited && <section className={styles.panel + " " + styles.viewPanel} aria-labelledby="portal-tools-heading"><div className={styles.sectionHeading}><h2 id="portal-tools-heading">Catálogo de herramientas</h2><span>{catalogueItems.length} en el catálogo de tu rol</span></div>{accessGuide}{hotelAllowed ? <>
 {commercialAreas.some(area => areas[area].length > 0) ? <nav className={styles.areaNav} aria-label="Secciones del directorio">
         <button type="button" aria-pressed={!currentArea} onClick={() => setCatalogueArea(null)}>Todas las fichas</button>
         {commercialAreas.filter(area => areas[area].length > 0).map(area => <button key={area} type="button"
