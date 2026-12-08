@@ -8,7 +8,7 @@ import guide from "./portal-access-guide.module.css";
 const reasons = {
   start: { label: "Solicitar acceso", text: "Necesito acceso individual a [servicio] para [tarea] en [organización]. El permiso mínimo requerido es [lectura u operación] hasta [fecha o revisión]." },
   change: { label: "Cambiar permisos", text: "Mi función cambió. En [servicio] necesito [permiso] para [tarea]. Revisa el permiso anterior y confirma cuál queda vigente desde [fecha]." },
-  recover: { label: "Recuperar mi cuenta", text: "Necesito recuperar mi cuenta de trabajo de [servicio]. Ya comprobé la organización y el usuario elegidos. Indícame el procedimiento oficial de recuperación por el canal verificado." },
+  recover: { label: "Recuperar mi cuenta", text: "Necesito recuperar mi cuenta de trabajo de [servicio]. Ayúdame a confirmar el usuario y la organización correctos e indícame el procedimiento oficial de recuperación por el canal verificado." },
   leave: { label: "Retirar un acceso", text: "Mi turno temporal o función en [servicio] terminó el [fecha]. Solicito retirar el acceso que correspondía a [tarea] y confirmar la baja en el servicio." },
 } as const;
 type Reason = keyof typeof reasons;
