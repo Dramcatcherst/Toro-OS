@@ -158,21 +158,29 @@ export function normalizeAlegraInvoiceEvidence(invoice, context) {
 export function planEvidenceImport(incoming, existing) {
   if (!Array.isArray(incoming) || !Array.isArray(existing)) fail('INVALID_BATCH');
   const keyOf = r => JSON.stringify([r.org_id,r.source_system,r.source_key]);
-  const hashOf = r => r.metadata?.projection_sha256;
+  const result = {insert:[],unchanged:[],conflicts:[]};
+  if (!incoming.length) return result;
   const groups = new Map();
   for (const row of incoming) {
     validateObservation(row);
-    const key = keyOf(row); groups.set(key, [...(groups.get(key) ?? []),row]);
+    const key = keyOf(row);
+    const group = groups.get(key);
+    if (!group) groups.set(key, { first: row, hasStoredRow: false, conflict: false });
+    else if (row.metadata.projection_sha256 !== group.first.metadata.projection_sha256) group.conflict = true;
   }
-  const result = {insert:[],unchanged:[],conflicts:[]};
-  for (const [key, rows] of groups) {
-    const current = existing.filter(r => keyOf(r) === key);
-    for (const row of current) validateObservation(row);
-    const revisions = new Set([...rows,...current].map(hashOf));
-    if (revisions.size !== 1 || current.length > 1 || revisions.has(undefined)) {
-      result.conflicts.push({key,reason:'SOURCE_REVISION_CONFLICT'});
-    } else if (current.length) result.unchanged.push(structuredClone(rows[0]));
-    else result.insert.push(structuredClone(rows[0]));
+  for (const row of existing) {
+    const group = groups.get(keyOf(row));
+    if (!group) continue;
+    validateObservation(row);
+    if (group.hasStoredRow || row.metadata.projection_sha256 !== group.first.metadata.projection_sha256) {
+      group.conflict = true;
+    }
+    group.hasStoredRow = true;
+  }
+  for (const [key, group] of groups) {
+    if (group.conflict) result.conflicts.push({key,reason:'SOURCE_REVISION_CONFLICT'});
+    else if (group.hasStoredRow) result.unchanged.push(structuredClone(group.first));
+    else result.insert.push(structuredClone(group.first));
   }
   return result;
 }
