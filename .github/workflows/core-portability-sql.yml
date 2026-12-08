@@ -5,6 +5,8 @@ on:
     paths:
       - "supabase/drafts/20260929_toro_core_portability_contracts*.sql"
       - "tests/sql/core_portability_*.sql"
+      - "supabase/migrations/*_private_kross_recovery.sql"
+      - "tests/sql/kross_recovery_assertions.sql"
       - ".github/workflows/core-portability-sql.yml"
       - "supabase/drafts/20260923_identity_organization_memberships*.sql"
       - "tests/sql/identity_memberships_*.sql"
@@ -48,6 +50,9 @@ jobs:
 
       - name: Build Supabase-compatible identity fixture
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/identity_memberships_fixture.sql
+
+      - name: Verify private Kross recovery, roles and replay
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/kross_recovery_assertions.sql
 
       - name: Apply membership schema and backfill
         run: |
