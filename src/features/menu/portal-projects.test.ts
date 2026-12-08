@@ -54,6 +54,8 @@ it("only serializes the evidence fields already approved for the project view", 
   expect(JSON.stringify(result)).not.toContain("scope:qa");
   expect(JSON.stringify(result)).not.toContain("project:qa");
   expect(result.items[0].evidence.reportedSource).toBe("No informada");
+  expect(result.organizationLabel).toBe("Synthetic");
+  expect(result.items[0].progress.blocked).toBe(true);
   expect(result.coverage).toContain("tope 25");
 });
 

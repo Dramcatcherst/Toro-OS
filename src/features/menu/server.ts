@@ -324,7 +324,7 @@ export type ToroCapabilityFocusItem = {
   title: string;
   meta?: string;
   detail?: string;
-  progress?: { percent: number | null; needsRevalidation: boolean | null };
+  progress?: { percent: number | null; needsRevalidation: boolean | null; blocked?: boolean };
   evidence?: { source: string; reportedSource: string; observedAt: string; readAt: string };
 };
 
@@ -332,6 +332,7 @@ export type ToroCapabilityFocus = {
   capability: string;
   label: string;
   items: ToroCapabilityFocusItem[];
+  organizationLabel?: string;
   coverage?: string;
   readAt?: string;
 };
@@ -533,7 +534,11 @@ async function loadCapabilityFocus(
             .filter(Boolean)
             .join(" · "),
           detail: briefDetail(row.next_action),
-          progress: { percent: completion, needsRevalidation: typeof row.needs_revalidation === "boolean" ? row.needs_revalidation : null },
+          progress: {
+            percent: completion,
+            needsRevalidation: typeof row.needs_revalidation === "boolean" ? row.needs_revalidation : null,
+            blocked: status?.toUpperCase() === "BLOCKED",
+          },
           evidence: { source: "operations.projects · Supabase / TORO", reportedSource: cleanText(row.source_system) ?? "No informada",
             observedAt: cleanText(row.updated_at) ?? "", readAt },
         };
@@ -806,7 +811,7 @@ export type ToroRealMenuView = {
   focusableCapabilities: string[];
   availableSubmenus: Record<string, ToroResolvedMenu>;
   focus: ToroCapabilityFocus | null;
-  emptyProjectRead?: { readAt: string; coverage: string };
+  emptyProjectRead?: { readAt: string; coverage: string; organizationLabel?: string };
   state: "resolved" | "context_choice_required" | "no_menu";
 };
 
@@ -947,8 +952,8 @@ export async function resolveCurrentToroReadOnlyMenu(
   const projectItem = menu?.items.find(item => item.capability === "projects.status");
   let emptyProjectRead;
   if (focusCapability === "projects.status" && projectItem && projectSlice?.projects.length === 0) {
-    const { readAt, coverage } = portalProjectFocus(projectSlice, projectItem.label);
-    emptyProjectRead = { readAt, coverage };
+    const { readAt, coverage, organizationLabel } = portalProjectFocus(projectSlice, projectItem.label);
+    emptyProjectRead = { readAt, coverage, organizationLabel };
   }
 
   return {

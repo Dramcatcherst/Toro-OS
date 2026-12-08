@@ -70,6 +70,23 @@ it("distinguishes missing permission, failed reads, empty batches and an unrelat
   expect(unrelated).toContain("no está disponible");
 });
 
+it("keeps the organization, evidence and suggested action with the authorized project", () => {
+  const scoped = { ...read, organizationLabel: "Compañía de prueba",
+    items: [{ ...read.items[0], progress: { percent: 0, needsRevalidation: true, blocked: true } },
+      { title: "Entregado", progress: { percent: 100, needsRevalidation: false } }] };
+  const html = renderToStaticMarkup(<PortalGeneralPlan management projects={scoped} />);
+  const rows = [...html.matchAll(/<details[^>]*><summary><span[^>]*><strong>(.*?)<\/strong>([\s\S]*?)<\/details>/g)];
+  expect(rows).toHaveLength(2);
+  expect(rows[0][1]).toBe("Proyecto de prueba");
+  expect(rows[0][2]).toContain("qué requisito falta");
+  expect(rows[0][2]).toContain("Corte mensual");
+  expect(rows[1][2]).toContain("evidencia de cierre");
+  expect(html).toContain("Compañía de prueba");
+  const restricted = renderToStaticMarkup(<PortalGeneralPlan management={false} projects={scoped} />);
+  for (const value of ["Compañía de prueba", "Proyecto de prueba", "Corte mensual", "Bloqueo registrado"])
+    expect(restricted).not.toContain(value);
+});
+
 it("labels the shared project projection independently on each tab", () => {
   const html = renderToStaticMarkup(<>
     <PortalProjectProgress headingId="hotel-projects-title" projects={read} />

@@ -10,11 +10,24 @@ import styles from "./hotel-control-center.module.css";
 
 function ProjectRow({ project }: { project: ToroCapabilityFocusItem }) {
   const percent = projectPercent(project.progress?.percent);
+  const source = project.evidence?.reportedSource;
+  const blocked = project.progress?.blocked === true;
   return <li className={styles.project}>
-    <div className={styles.projectName}><strong>{project.title}</strong>
-      {percent === null ? <span>Avance sin registrar</span> : <b>{percent.toLocaleString("es-CR")} %</b>}
-    </div>
+    <details className={styles.projectDetail}>
+      <summary><span className={styles.projectName}><strong>{project.title}</strong>
+        {percent === null ? <span>Avance sin registrar</span> : <b>{percent.toLocaleString("es-CR")} %</b>}
+      </span></summary>
+      <p><strong>Siguiente paso · </strong>{blocked ? "Confirma en el caso qué requisito falta, quién lo resuelve y cuándo se revisará."
+        : project.progress?.needsRevalidation ? "Pide al responsable que compruebe el último hito antes de usar este avance."
+        : percent === null ? "Registra en el caso el último hito comprobado y cómo se medirá el avance."
+        : percent === 100 ? "Comprueba la evidencia de cierre con el responsable."
+        : "Contrasta el siguiente hito con la última prueba del caso."}</p>
+      <p>{project.evidence?.observedAt ? `Registro del ${formatAttentionCut(project.evidence.observedAt)}` : "Fecha del registro sin verificar"}
+        {source && source !== "No informada" ? ` · ${source}` : " · Fuente sin informar"}
+        {project.progress?.needsRevalidation === null ? " · Vigencia sin confirmar" : ""}</p>
+    </details>
     {percent !== null ? <progress max={100} value={percent} aria-label={`Avance registrado de ${project.title}`} /> : null}
+    {blocked ? <em>Bloqueo registrado</em> : null}
     {project.progress?.needsRevalidation ? <em>Requiere revalidación</em> : null}
   </li>;
 }
@@ -25,6 +38,7 @@ export function PortalProjectProgress({ projects, headingId }: { projects: ToroC
   return <section className={styles.box + " " + styles.projectBox} aria-labelledby={headingId}>
     <h3 id={headingId}><ChartNoAxesCombined size={18} aria-hidden="true" /> Avance de proyectos</h3>
     {!read ? <p className={styles.empty}>La lectura de proyectos no está disponible ahora.</p> : <>
+      {read.organizationLabel && <p className={styles.cut}>Organización · {read.organizationLabel}</p>}
       {rows.length ? <>
         <ul className={styles.projects}>{rows.slice(0, 3).map((project, index) => <ProjectRow key={index} project={project} />)}</ul>
         {rows.length > 3 ? <details className={styles.more}><summary>{rows.length === 4 ? "Ver el otro proyecto del lote" : `Ver los otros ${rows.length - 3} proyectos del lote`}</summary>
@@ -33,11 +47,6 @@ export function PortalProjectProgress({ projects, headingId }: { projects: ToroC
       </> : <p className={styles.empty}>La consulta autorizada no devolvió proyectos activos.</p>}
       <details className={styles.source}><summary>Fuentes y cobertura de proyectos</summary>
         <p>{read.coverage} · Consulta: {formatAttentionCut(read.readAt)}</p>
-        <ul>{rows.map((project, index) => <li key={index}><strong>{project.title}</strong>{" · "}
-          {project.evidence?.observedAt ? `Registro del ${formatAttentionCut(project.evidence.observedAt)}` : "Fecha del registro sin verificar"}
-          {project.evidence?.reportedSource && project.evidence.reportedSource !== "No informada" ? ` · ${project.evidence.reportedSource}` : ""}
-          {project.progress?.needsRevalidation === null ? " · Vigencia sin confirmar" : ""}
-        </li>)}</ul>
       </details>
     </>}
   </section>;

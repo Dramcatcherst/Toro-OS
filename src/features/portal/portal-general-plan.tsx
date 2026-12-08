@@ -36,7 +36,7 @@ export function PortalGeneralPlan({ management, projects, interventions }: {
     <section className={styles.guide} aria-labelledby="portal-plan-handoff-heading">
       <h3 id="portal-plan-handoff-heading">Qué hago ahora</h3>
       <ol className={styles.steps}>
-        <li><strong>Abre el caso que ya existe.</strong> Mira qué falta y quién lo lleva.</li>
+        <li><strong>Abre el caso que ya existe.</strong> Comprueba la organización activa, qué falta y quién lo lleva.</li>
         <li><strong>Anota lo que comprobaste.</strong> Guarda la fecha, la prueba y quién hará el siguiente paso.</li>
         <li><strong>Si hace falta, pide una decisión.</strong> Da las opciones y el plazo. Usa el mismo hilo autorizado de correo.
           En el chat de trabajo, comparte solo la referencia del caso. Guarda la respuesta en el caso.</li>

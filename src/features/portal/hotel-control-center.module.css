@@ -31,7 +31,7 @@
 .source ul { padding-left:15px; }
 .source summary,.more summary { width:fit-content; padding:4px 0; font-size:.75rem; color:#315462; cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
 .projects { list-style:none; display:grid; gap:3px; padding:0; margin:5px 0 2px; }
-.projectName { display:flex; align-items:baseline; justify-content:space-between; gap:6px; }
+.projectName { display:inline-flex; width:calc(100% - 1.5em); vertical-align:middle; align-items:baseline; justify-content:space-between; gap:6px; }
 .projectName strong { flex:1; font-size:.82rem; font-weight:600; }
 .projectName span,.project em { font-size:.72rem; color:#624a20; }
 .projectName b { color:#235578; font-size:.8rem; font-variant-numeric:tabular-nums; }
@@ -40,6 +40,10 @@
 .project progress::-webkit-progress-value { background:#477495; }
 .project progress::-moz-progress-bar { background:#477495; }
 .project em { display:block; font-style:normal; }
+.projectDetail { font-size:.75rem; line-height:1.4; color:#3c5260; }
+.projectDetail summary { padding:4px 2px; cursor:pointer; }
+.projectDetail p { margin:2px 0 4px; }
+@media(pointer:coarse){ .projectDetail summary { min-height:44px; align-content:center; } }
 .refresh { position:relative; display:flex; align-items:center; gap:2px; color:#38586b; }
 .refresh button,.refresh summary { display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:4px 7px; color:#22566e; background:#fff; border:1px solid #b4c7d0; border-radius:6px; font-size:.79rem; font-weight:600; cursor:pointer; }
 .refresh button { gap:4px; white-space:nowrap; }
