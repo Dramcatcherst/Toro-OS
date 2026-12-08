@@ -52,6 +52,27 @@ Operaciones elige propiedad, período y dominio en el expediente privado. El ope
 
 4. **Aceptar la prueba.** Confirmar `verified=true`, la propiedad, las claves elegidas y el número esperado de entradas. En el expediente privado guardar la revisión del código, el manifiesto, el corte del origen y los agregados. Ante error, huella ausente o diferencia de identidad, el ensayo queda pendiente de investigación. Para demostrar paridad de negocio, comparar por separado en el ámbito autorizado las claves distintas y faltantes del dominio, las fechas y los totales pertinentes con el origen del mismo período. Comunicar solo cobertura y diferencias agregadas. La verificación de bytes de un original binario acredita su integridad; sus filas y totales se validan con el lector de su formato. Una referencia de Excel o sus filas transformadas no acreditan custodia del archivo original. Los datos de prueba permanecen fuera de las tablas operativas del hotel y de Kross.
 
+### Comprobar archivos recuperados fuera de Supabase
+
+Sistemas toma del expediente privado la propiedad y la huella del manifiesto. En una carpeta privada prepara los bytes exactos del manifiesto sellado y los archivos recuperados desde los originales autorizados. Para una proyección de Airtable o Dropbox debe conservar la revisión, los campos, el criterio de selección y el orden de la captura. Registra qué metadatos proceden del expediente y qué valores se volvieron a leer del original. Obtener el archivo de datos de la propia instancia sirve para comprobar su integridad interna. La independencia de la recuperación requiere evidencia del otro origen.
+
+El siguiente comando funciona en el PC o en Cloud con Python 3, sin red. Repite el argumento `--object` por cada conjunto disponible.
+
+```bash
+python3 scripts/kross_verify_offline.py \
+  --manifest /ruta/privada/manifiesto.json --sha256 "$HUELLA_DEL_EXPEDIENTE" \
+  --property "$PROPIEDAD_DEL_EXPEDIENTE" \
+  --object "$CLAVE_DEL_CONJUNTO" /ruta/privada/objeto-recuperado
+```
+
+El resultado muestra objetos verificados, total del manifiesto, filas recontadas y bytes. En originales binarios solo se acredita el contenido por tamaño y huella. Una muestra válida devuelve código 0 y señala los pendientes. Con `--complete`, la cobertura parcial devuelve 1. Una diferencia de identidad, tamaño, huella, recuento o archivo devuelve 2. Para acumular pruebas, unir las claves verificadas de la misma propiedad y la misma huella de manifiesto. Conservar los totales y el origen en el expediente privado. La ocupación y las ventas del turno requieren además un corte operativo fechado.
+
+### Contar las reservas que aparecen en dos fuentes
+
+Antes de usar dos proyecciones recuperadas en un informe, compara la propiedad, el período y la fecha real de cada corte. Con ambos archivos verificados, cuenta por separado filas, identificadores nativos presentes, identificadores distintos por fuente, identificadores compartidos y total de la unión. Conserva las filas que carecen de identidad como pendientes. Agrupa las habitaciones o líneas de una misma reserva según la unidad que necesita el informe. Para contar reservas utiliza la pareja propiedad e identificador nativo. Para medir ocupación hace falta también la unidad vendible y la noche correspondiente.
+
+Para los identificadores compartidos compara entrada, salida, estado y canal. Registra cuántos pares son comparables y cuántos coinciden en cada campo. Una etiqueta de revisión describe el trabajo del equipo y puede coexistir con el estado de una estancia. El nombre del sistema de reservas por sí solo tampoco acredita el canal de venta. Conserva ambas etiquetas hasta que el catálogo o la lectura del PMS permitan traducirlas. El expediente privado guarda los recuentos, las definiciones pendientes y una referencia a las dos fuentes. Una nueva ejecución con el mismo manifiesto y selección reutiliza ese resultado.
+
 ### Elegir la fuente y conservar un export original
 
 | Vía | Evidencia y uso | Qué comprobar en Dreamcatcher |

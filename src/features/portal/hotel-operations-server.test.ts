@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({ revalidate: vi.fn(), allocate: vi.fn(), rpc: v
 vi.mock("@/features/context/resolver", () => ({ resolveToroContextWithSupabase: mocks.revalidate }));
 vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: mocks.allocate }));
 vi.mock("@/lib/server/portal-read-rpc", () => ({ portalReadRpcSelected: mocks.selected, readPortalBrainRpc: mocks.rpc }));
-import { loadHotelOperations, loadHotelOperationsWithClient } from "./hotel-operations-server";
+import { checkWebsiteBookingStatus, loadHotelOperations, loadHotelOperationsWithClient } from "./hotel-operations-server";
 const cut = "2026-11-07T12:00:00.000Z";
 const task = { id: "11111111-1111-4111-8111-111111111111", org_id: scope.orgId, property_id: scope.propertyId,
   task_name: "Synthetic task", status: "blocked", priority: "critical", area: "Recepción", owner_name: null,
@@ -28,7 +28,7 @@ beforeEach(() => {
   vi.resetAllMocks(); vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal"); vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "true");
   mocks.selected.mockReturnValue(false); mocks.revalidate.mockResolvedValue(authorizedContext());
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 it("reads only bounded exact-property fields with the authenticated client and rechecks identity", async () => {
   const { db, schema, chains } = database(); const result = await loadHotelOperationsWithClient(authorizedContext(), db);
   expect(result.state).toBe("ready"); expect(result.tasks.items[0].canonicalRef).toBe(task.id); expect(result.readAt).not.toBeNull();
@@ -117,4 +117,30 @@ it("keeps an invalid task projection partial even when the RPC call succeeds", a
     hotelOperations: { propertyId: scope.propertyId, tasks: { rows: [task, task], limit: 201 }, krossHealth: { rows: [], limit: 26 } } });
   const result = await loadHotelOperationsWithClient(authorizedContext(), database().db);
   expect(result.state).toBe("partial"); expect(result.tasks.state).toBe("unavailable"); expect(result.tasks.rowsRead).toBeNull();
+});
+
+
+it("reads the two declared capabilities from the fixed public source without credentials", async () => {
+  const fetcher = vi.fn().mockResolvedValue(Response.json({
+    status: "ok", publicHandoff: "available", availabilityRead: "unavailable", extraField: "ignored",
+  }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await checkWebsiteBookingStatus()).toEqual({
+    verified: true, checkedAt: expect.any(String), handoffAvailable: true, availabilityRead: false,
+  });
+  expect(fetcher).toHaveBeenCalledExactlyOnceWith("https://dreamcatcherhotel.com/api/booking/status", {
+    headers: { Accept: "application/json" }, credentials: "omit", redirect: "error",
+    cache: "no-store", signal: expect.any(AbortSignal),
+  });
+});
+
+it("keeps a failed or incomplete booking status unknown", async () => {
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(Response.json({ status: "ok", publicHandoff: "available" }))
+    .mockResolvedValueOnce(new Response("Unavailable", { status: 503 }))
+    .mockRejectedValueOnce(new Error("timed out"));
+  vi.stubGlobal("fetch", fetcher);
+  for (let check = 0; check < 3; check++) {
+    expect(await checkWebsiteBookingStatus()).toEqual({ verified: false, checkedAt: expect.any(String) });
+  }
 });

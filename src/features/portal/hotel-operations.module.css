@@ -25,9 +25,10 @@
 .coverage p { margin:4px 0 8px; }
 .coverage ul { padding-left:18px; }
 .coverage li { margin:5px 0; overflow-wrap:anywhere; }
-.panel :is(summary,a):focus-visible { outline:3px solid #0969a2; outline-offset:2px; }
+.manualLink { min-height:44px; display:inline-flex; align-items:center; gap:6px; color:#075d8b; text-decoration:underline; }
+.panel :is(summary,a,button):focus-visible { outline:3px solid #0969a2; outline-offset:2px; }
 @media (max-width:359px) { .sourceGrid { gap:6px; } .source { padding:6px; } }
-@media (forced-colors:active) { .source,.tasks,.priority,.tasks li+li,.coverage { border-color:CanvasText; color:CanvasText; background:Canvas; } .panel :is(summary,a):focus-visible { outline-color:Highlight; } }
+@media (forced-colors:active) { .source,.tasks,.priority,.tasks li+li,.coverage { border-color:CanvasText; color:CanvasText; background:Canvas; } .panel :is(summary,a,button):focus-visible { outline-color:Highlight; } }
 
 .consultation { border:1px solid #9db5c6; border-radius:6px; background:#f4f8fb; color:#203c50; padding:0 10px; font-size:13px; }
 .consultation summary { min-height:44px; padding:12px 0; font-weight:650; cursor:pointer; }

@@ -5,7 +5,7 @@ import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtu
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { emptyHotelOperations, HOTEL_OPERATIONS_SCOPE, projectHotelTasks } from "@/features/portal/hotel-operations";
 
-const mocks = vi.hoisted(() => ({ interventions: vi.fn(), menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), portalDeployment: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), krossFinance: vi.fn(), commerce: vi.fn(), review: vi.fn() }));
+const mocks = vi.hoisted(() => ({ interventions: vi.fn(), menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), portalDeployment: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), bookingStatus: vi.fn(), krossFinance: vi.fn(), commerce: vi.fn(), review: vi.fn() }));
 vi.mock("@/features/portal/plan-interventions-server", () => ({ readPlanInterventions: mocks.interventions }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
@@ -13,7 +13,7 @@ vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionRe
 vi.mock("@/features/portal/kross-finance-server", () => ({ readHotelKrossFinance: mocks.krossFinance }));
 vi.mock("@/features/portal/hotel-commerce-server", () => ({ readHotelCommerce: mocks.commerce }));
 vi.mock("@/features/portal/hotel-tour-review-server", () => ({ readTourReview: mocks.review }));
-vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations }));
+vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations, checkWebsiteBookingStatus: mocks.bookingStatus }));
 vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: () => null, useRouter: () => ({ refresh: vi.fn() }) }));
 import PortalPage, { generateMetadata } from "./page";
@@ -45,6 +45,7 @@ it("shows login without private navigation to anonymous visitors", async () => {
   expect(html).not.toContain("Dreamcatcher");
   expect(html).not.toContain("Accesos de la jornada");
   expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
+  expect(html).not.toContain("Expediente de actualización");
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(mocks.operations).not.toHaveBeenCalled();
 });
@@ -83,6 +84,7 @@ it("keeps the hotel tools out of another authorized organization", async () => {
   expect(mocks.operations).not.toHaveBeenCalled();
   expect(html).toContain("Los accesos del hotel no corresponden al contexto de esta cuenta.");
   expect(html).not.toContain('aria-label="Herramientas del hotel"');
+  expect(html).not.toContain("Expediente de actualización");
   expect(html).not.toContain("/my-toro/herramientas#equipo");
   expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
 });
@@ -136,6 +138,7 @@ it("does not read priorities when disabled or expose them to an auditor", async 
   expect(html).not.toContain('id="portal-pending-heading"');
   expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
   expect(html).not.toContain("Revisar el turno");
+  expect(html).not.toContain("Expediente de actualización");
   expect(mocks.operations).toHaveBeenCalledTimes(1);
 });
 
@@ -159,6 +162,8 @@ it.each(["denied", "disabled", "unavailable"] as const)("withholds the managemen
   mocks.operations.mockResolvedValue(emptyHotelOperations(state));
   const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
+  expect(html).not.toContain("Expediente de actualización");
+  expect(html).not.toContain("data-stay-key=");
   if (state === "denied") expect(html).not.toContain("Revisar el turno");
 });
 
@@ -189,12 +194,37 @@ it("offers only the profile's focusable consultations on the home panel", async 
 });
 
 it("opens the native operations tab through a strict deep link for an authorized hotel context", async () => {
+  mocks.operations.mockResolvedValue(emptyHotelOperations("ready", "ready"));
   const context = view(); mocks.menu.mockResolvedValue(context);
   const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "operations" }) }));
   expect(mocks.operations).toHaveBeenCalledExactlyOnceWith(context.context);
   expect(html).toContain("Operación · Dreamcatcher"); expect(html).toContain("Sin dato actual verificado");
+  expect(html).toContain("Plan General de la web");
+  expect(html).toContain("Expediente de actualización");
+  expect(html).toContain("schema=operations&amp;filter=knowledge_key%3Aeq%3Adreamcatcher_web_audit_dcw100_20260922_v2");
   const panel = html.match(/<div role="tabpanel"[^>]*id="[^"]*-panel-operations"[^>]*>/)?.[0];
   expect(panel).toBeDefined(); expect(panel).not.toContain("hidden");
+});
+
+it("checks the public booking status only when requested by an authorized hotel operator", async () => {
+  mocks.operations.mockResolvedValue(emptyHotelOperations("ready", "ready"));
+  const operator = view();
+  mocks.menu.mockResolvedValue(operator);
+  mocks.bookingStatus.mockResolvedValue({ verified: true, checkedAt: "2026-12-08T03:22:00Z", handoffAvailable: true, availabilityRead: false });
+  const request = { searchParams: Promise.resolve({ tab: "operations", checkBooking: "1" }) };
+  await PortalPage({ searchParams: Promise.resolve({ tab: "operations" }) });
+  expect(mocks.bookingStatus).not.toHaveBeenCalled();
+  const html = renderToStaticMarkup(await PortalPage(request));
+  expect(mocks.bookingStatus).toHaveBeenCalledTimes(1);
+  expect(html).toContain("Acceso al motor Kross: disponible");
+  expect(html).toContain("Lectura de disponibilidad desde la web: no habilitada");
+  expect(html).toContain("/es/reserve?action=stay&amp;unit=DC-ROOM-3");
+  expect(html).toContain("/en/reserve?action=stay&amp;unit=DC-ROOM-3");
+  expect(html).toContain("knowledge_key%3Aeq%3AKROSS-UX-2026-10-14");
+  operator.context.membership!.roles = ["AUDITOR"];
+  const restricted = renderToStaticMarkup(await PortalPage(request));
+  expect(mocks.bookingStatus).toHaveBeenCalledTimes(1);
+  expect(restricted).not.toContain("Pruebas de servicios adicionales en Kross");
 });
 
 it("sanitizes priority read failures instead of presenting zero pending tasks", async () => {

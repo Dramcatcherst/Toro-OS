@@ -22,7 +22,7 @@ import { PortalSignOut } from "@/features/auth/portal-sign-out";
 import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
 import { initialPortalTab, portalTabPath, requestedPortalTab } from "@/features/portal/portal-tabs";
 import { canReadHotelOperations } from "@/features/portal/hotel-operations";
-import { loadHotelOperations } from "@/features/portal/hotel-operations-server";
+import { checkWebsiteBookingStatus, loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { readHotelCommerce } from "@/features/portal/hotel-commerce-server";
 import { canAttemptTourReview } from "@/features/portal/hotel-tour-review";
 import { readTourReview } from "@/features/portal/hotel-tour-review-server";
@@ -60,7 +60,7 @@ function UnavailableSection() {
   </main>;
 }
 
-async function PortalContent(requestedTab?: string | string[]) {
+async function PortalContent(requestedTab?: string | string[], requestedBookingCheck?: string | string[]) {
   if (isPublicDemo()) redirect("/brain");
   const knownTab = requestedPortalTab(requestedTab);
   const destinationTab = knownTab ?? "home";
@@ -152,6 +152,8 @@ async function PortalContent(requestedTab?: string | string[]) {
       projects = { ...view.emptyProjectRead, capability: projectItem.capability, label: projectItem.label, items: [] };
     }
   }
+  const bookingStatus = scopedOperations && requestedTab === "operations" && requestedBookingCheck === "1"
+    ? await checkWebsiteBookingStatus() : undefined;
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
@@ -166,7 +168,7 @@ async function PortalContent(requestedTab?: string | string[]) {
         reports={reportOperations || ownerReport ? <><HotelOperationsReport operations={reportOperations} /><OwnerReportPanel report={ownerReport} /></> : null}
         workday={resolveWorkday(view, scopedOperations, Boolean(directoryAuthorized))}
         controlCenter={scopedOperations ? <HotelControlCenter operations={scopedOperations} projects={projects} /> : null}
-        hotelOperations={scopedOperations ? <HotelOperationsPanel view={scopedOperations} /> : null}
+        hotelOperations={scopedOperations ? <HotelOperationsPanel view={scopedOperations} bookingStatus={bookingStatus} /> : null}
         krossFinance={krossFinance ? <KrossFinancePanel view={krossFinance} /> : null}
         financeAvailable={consistentScope && attention.state === "ready"}
         attention={attentionAllowed && consistentScope ? <PortalAttentionSummary {...attention} canReviewDecisions={canReviewDecisions} direction={direction} /> : null} />
@@ -179,8 +181,8 @@ async function PortalContent(requestedTab?: string | string[]) {
 }
 
 export default async function PortalPage({ searchParams }: {
-  searchParams?: Promise<{ tab?: string | string[] }>;
-}) {
+  searchParams?: Promise<{ tab?: string | string[]; checkBooking?: string | string[] }>;
+} = {}) {
   const query = await searchParams;
-  return <PrivateViewGuard>{await PortalContent(query?.tab)}</PrivateViewGuard>;
+  return <PrivateViewGuard>{await PortalContent(query?.tab, query?.checkBooking)}</PrivateViewGuard>;
 }
