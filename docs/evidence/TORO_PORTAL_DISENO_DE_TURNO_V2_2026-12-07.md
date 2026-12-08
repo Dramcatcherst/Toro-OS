@@ -482,6 +482,42 @@ Se cargó la maqueta autónoma con Chromium y Playwright locales, con datos fict
 Revisión local del HTML probado: `d80ca2a3c7bda382b2b409660a72e32b3bb335afbd29c4bdde0f6aff9e8db33d`.
 
 
+## Ensayo integrado de recepción y relevo
+
+Un expediente ficticio, **TUR-007**, permite seguir una llegada desde el ingreso de demostración hasta que la persona del siguiente turno localiza lo pendiente. El último mensaje recibido, el texto preparado para el huésped y la instrucción de relevo interno tienen audiencia, propósito y evidencia distintos. Caja se mantiene como recorrido de control y permite volver al caso con el contexto de trabajo.
+
+**Lo que aporta respecto a la maqueta anterior.** En la referencia, el acceso y el turno vivían en archivos independientes. Se podía preparar texto y consultar Caja, pero faltaba la continuidad demostrable del mismo expediente entre operadores. El tiempo de finalización de ese recorrido anterior queda sin dato comparable. El archivo integrado usa únicamente datos ficticios y estado de demostración.
+
+| Suceso del turno | Resultado que el operador debe poder explicar |
+| --- | --- |
+| Recepción prepara un borrador y hace el relevo | Identificar qué se consultó, qué queda por revisar y el nuevo responsable. El último contacto con la huésped conserva su propia evidencia. |
+| Cambia la fecha de estancia | Conservar el vínculo al mismo caso y volver a revisar el borrador y su fecha antes de proponer contacto. |
+| La huésped retira su consentimiento | Mantener visible el trabajo interno y bloquear la salida afectada. La relectura de un recibo antiguo no debe deshacer esa decisión. |
+| El canal deja de estar disponible | Conservar el material permitido, marcar el estado del canal y evitar que un reintento duplique el caso o sugiera entrega externa. |
+| La persona entra en Caja y corrige el efectivo | Recalcular cada moneda por separado, mantener el significado de cálculo local y volver al expediente identificado. |
+
+**Ejecución.** Sobre el HTML de demostración con SHA-256 `0d19fc308b4b2363a5f4a382637667a2dbe721f84f6dc6d99bfd9b15b14bb4df`, el comprobador de interfaz registró 18 de 18 escenarios aprobados en conjunto en vistas de 390 × 844 y 1366 × 768. Registró 142 comprobaciones, 0 solicitudes externas y 0 errores JavaScript. El ensayo de ingreso, ficha y edición con axe-core registró 10 combinaciones de etapa y anchura y 0 reglas con infracciones detectadas. Voz, lector, teclado nativo y rendimiento humano se verifican por separado.
+
+**Criterios del lote.** Se seleccionaron nueve identificadores del catálogo de 500. Constituyen objetivos de aceptación. El caso demostrativo usa una huésped y deja pendiente la selección entre homónimos de UX159. La prioridad de integración del marco y Caja del Plan sigue vigente. La propuesta del recorrido de recepción reutiliza la resolución de hotel, las fichas de tareas, la edición de respuestas y las capacidades de reanudación ya presentes en ramas existentes. [Selección y recuperación de la misma tarea, PR422](https://github.com/Dramcatcherst/Toro-OS/pull/422) · [Contenido y canales para huéspedes, PR410](https://github.com/Dramcatcherst/Toro-OS/pull/410).
+
+- Entrar desde la tarea · UX081 · Acción comprensible para sesión ausente, vigente y caducada. Se alcanza el paso correspondiente sin bucle.
+- Elegir ámbito · UX084 · Dos contextos autorizados se distinguen por nombre y tipo antes de elegir. Mezclar datos de hoteles falla la prueba.
+- Resolver destinatario · UX159 · Ante dos coincidencias permitidas del mismo nombre se elige explícitamente o se cancela.
+- Preparar la llegada · UX357 · El texto usa hechos autorizados de esa llegada. Tarifa interna, otras reservas y notas laborales quedan fuera de la vista previa.
+- Redactar dos salidas · UX286 · La nota de personal permanece en el expediente interno y el texto entregable al huésped la excluye.
+- Entender el siguiente botón · UX408 · La ficha distingue guía, consulta y acción externa disponible aunque solo la guía esté habilitada. Mostrar «Borrador» y «Preparar relevo» según el estado.
+- Ceder el trabajo · UX160 · La ficha incluye asunto, responsable, plazo y evidencia. Expresa «Responsable pendiente» y «Sin comprobante» cuando correspondan.
+- Recuperar en el turno siguiente · UX326 · Un asunto abierto conserva el mismo identificador al cruzar dos turnos, con responsable efectivo y siguiente acción.
+- Registrar el resultado · UX200 · Recibo por versión, dispositivo, navegador, rol de ensayo y recorrido. Registrar PASS, FAIL o NOT_RUN junto con evidencia saneada y siguiente acción.
+
+**Comparación de la tarea.** En la maqueta integrada el recorrido requirió diez acciones, incluida una edición, y cero desplazamientos explícitos en los tres tamaños observados (320, 390 y 1366 px). La anterior carecía de un relevo de principio a fin. Tras la entrega interna a Mara, la fila de Mensajes indica «Relevo interno» y el contador de envíos al huésped permanece en cero. Diez verificaciones suplementarias ensayaron reapertura y conservación de los cambios en la sesión receptora.
+
+**Recibo del relevo de muestra.** Una segunda sesión recupera la referencia, el turno receptor y el corte de estado con un recibo de formato limitado. La redacción personalizada permanece en la ventana de origen. En el mismo contexto, repetir un recibo antiguo tras cambiar la fecha y retirar el permiso conserva ambas decisiones y el bloqueo. Antes de usar ese flujo en el hotel, el servidor deberá verificar identidad y vigencia.
+
+**Criterio de servicio incorporado al cierre.** El [Plan vigente tras PR435](../product/TORO_BRAIN_GENERAL_PLAN.md#resultados-del-hotel-y-criterios-de-servicio) sitúa la hospitalidad, la veracidad, la discreción y la responsabilidad en el relevo entre los criterios de trabajo de Dreamcatcher. Hipótesis del piloto: el turno receptor identifica con menos búsquedas quién dará seguimiento y qué respuesta sigue pendiente. Recepción evalúa si esa respuesta respeta el idioma y la necesidad del huésped. Jefatura compara tiempo hasta resolución verificada, volumen de casos elegibles y reaperturas en turnos equivalentes, además del esfuerzo de operar el proceso. No hay mediciones humanas, ahorro ni resultado comercial atribuible en esta entrega. Dirección conserva el orden de prioridades del Plan, incluida la primera aplicación prevista en Revenue.
+
+**Aceptación pendiente.** El piloto humano propone seis tareas con un registro vacío para tiempos, errores, comprensión y ayuda requerida, y una clave separada. El recibo simulado sirve para ensayar la interfaz de relevo. Una aceptación operativa requiere la autoridad del expediente, sesión legítima de cada usuario, permisos vigentes revalidados, inventario aplicado al despliegue y evidencia del sistema externo para cualquier envío o movimiento. La prueba con datos sintéticos no atribuye la causa del 401 de PR407.
+
 ## Superprompt operativo para la siguiente sesión
 
 Para pegar en ChatGPT o Codex al retomar. En esta pasada el encargo es diseño, investigación y prueba con datos ficticios. Cambiar a implementación requiere que Mauricio lo pida. No despliegues ni envíes mensajes desde este encargo.
