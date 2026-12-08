@@ -5,6 +5,7 @@ import { resolveCurrentToroReadOnlyMenu } from "@/features/menu/server";
 import { canReadHotelDirectory, DIRECTORY_SCOPE } from "@/features/tools/directory";
 import { loadHotelDirectory } from "@/features/tools/server";
 import { hasPortalOrganizationContext, resolvePortalModules } from "@/features/portal/model";
+import { readPlanInterventions } from "@/features/portal/plan-interventions-server";
 import { PortalGeneralPlan } from "@/features/portal/portal-general-plan";
 import { PortalAccessGuide } from "@/features/portal/portal-access-guide";
 import { PortalEdition } from "@/features/portal/portal-edition";
@@ -117,6 +118,8 @@ async function PortalContent(requestedTab?: string | string[]) {
   const scopeLabel = hotelAllowed || krossFinance?.state === "ready" ? "Dreamcatcher Hotel" : "Organización activa";
   const reportOperations = scopedOperations?.state === "disabled" ? null : scopedOperations;
   const direction = managementScopeVerified ? { reportHref: ownerReport?.reportHref ?? null } : undefined;
+  const planManagement = Boolean(direction) && attentionAllowed;
+  const interventions = requestedTab === "plan" && planManagement ? await readPlanInterventions() : undefined;
   const projectItem = view.menu?.items.find(item => item.capability === "projects.status");
   let projects;
   if (managementScopeVerified && projectItem) {
@@ -136,7 +139,7 @@ async function PortalContent(requestedTab?: string | string[]) {
         experiences={requestedTab === "experiences" && experiencesAvailable
           ? <HotelCommercePanel management={commerce} review={review} catalogue={scopedCatalog} /> : null}
         initialTab={initialPortalTab(requestedTab, hotelAllowed, Boolean(mailPanel), experiencesAvailable)} mailPanel={mailPanel}
-        generalPlan={<PortalGeneralPlan management={Boolean(direction) && attentionAllowed} projects={projects} />}
+        generalPlan={<PortalGeneralPlan management={planManagement} projects={projects} interventions={interventions} />}
         accessGuide={<PortalAccessGuide links={consistentScope ? operationalLinks : []} />}
         reports={reportOperations || ownerReport ? <><HotelOperationsReport operations={reportOperations} /><OwnerReportPanel report={ownerReport} /></> : null}
         workday={resolveWorkday(view, scopedOperations, Boolean(directoryAuthorized))}

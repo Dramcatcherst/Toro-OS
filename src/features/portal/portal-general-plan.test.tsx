@@ -28,6 +28,8 @@ it("links Dirección to one canonical plan, its objectives and the daily superpr
   expect(html).toContain(docs + "TORO_CATALOGO_DE_EJECUCION.md#reglas-de-simplificación");
   expect(html).toContain("100 formas de trabajar con menos pasos (S001–S100)");
   expect(html).toContain("100 mejoras del hotel (H01–H100)");
+  expect(html).toContain("TORO_CATALOGO_DE_EJECUCION.md#intervenciones-prioritarias-del-hotel");
+  expect(renderToStaticMarkup(<PortalGeneralPlan management interventions={null} />)).toContain("No se pudo leer la lista completa");
   expect(html).toContain(docs + "TORO_VERSION_FINAL_SUPERPROMPT_V1.md");
   for (const expected of ["Cómo medir los objetivos", "Alegra", "Kross", "/portal?tab=reports", "/portal?tab=operations"]) {
     expect(html).toContain(expected);

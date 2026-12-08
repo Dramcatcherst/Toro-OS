@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ToroCapabilityFocus } from "@/features/menu/server";
 import { PortalProjectProgress } from "./hotel-control-center";
+import { PlanInterventionPicker } from "./plan-intervention-picker";
+import type { InterventionCatalog } from "./plan-interventions";
 import styles from "./portal-general-plan.module.css";
 
 const docs = "https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/";
@@ -17,9 +19,10 @@ const objectives = [
     action: "Amplía la prueba si cumple el beneficio esperado y conserva la calidad del servicio." },
 ];
 
-export function PortalGeneralPlan({ management, projects }: {
+export function PortalGeneralPlan({ management, projects, interventions }: {
   management: boolean;
   projects?: ToroCapabilityFocus | null;
+  interventions?: InterventionCatalog | null;
 }) {
   return <section className={styles.plan} aria-labelledby="portal-plan-heading">
     <header className={styles.header}>
@@ -40,6 +43,7 @@ export function PortalGeneralPlan({ management, projects }: {
       </nav>
     </section>
     {management ? <>
+      <PlanInterventionPicker catalog={interventions} />
       <nav className={styles.links} aria-label="Documentos vigentes del Plan">
         <a href={plan} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Plan General vigente en GitHub</a>
         <a href={plan + "#resultados-del-hotel-y-criterios-de-servicio"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Objetivos y criterios de servicio</a>

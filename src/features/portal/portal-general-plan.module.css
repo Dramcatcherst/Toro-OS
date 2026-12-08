@@ -29,3 +29,14 @@
   .links a { color: LinkText; }
   .links a:focus-visible { outline-color: Highlight; }
 }
+.interventions { margin: 12px 0; padding: 12px; border: 1px solid #91acbc; border-radius: 8px; }
+.interventions h3, .interventions h4 { font-size: 16px; font-weight: 650; }
+.interventions label { display: block; margin: 6px 0 2px; font-size: 14px; }
+.interventions :is(input,select,textarea) { display: block; width: 100%; max-width: 40rem; min-height: 44px; padding: 6px 8px; border-radius: 4px; color: #18384d; background: #fff; }
+.interventions article { margin-top: 10px; padding-top: 8px; border-top: 1px solid #91acbc; }
+.interventions dl { display: grid; grid-template-columns: minmax(7.5rem,auto) 1fr; column-gap: 12px; row-gap: 4px; font-size: 14px; line-height: 1.5; }
+.interventions dt { font-weight: 650; }
+.interventions p { margin: 4px 0; font-size: 14px; }
+.interventions button { min-height: 44px; padding: 5px 12px; border-radius: 5px; background: #d9edf7; color: #18384d; font-weight: 650; }
+.interventions :is(button,input,select,textarea):focus-visible { outline: 3px solid #f5c35e; outline-offset: 2px; }
+@media (max-width: 600px) { .interventions dl { display: block; } .interventions dt { margin-top: 5px; } }

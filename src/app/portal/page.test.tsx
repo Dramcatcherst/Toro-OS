@@ -5,7 +5,8 @@ import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtu
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { emptyHotelOperations, HOTEL_OPERATIONS_SCOPE, projectHotelTasks } from "@/features/portal/hotel-operations";
 
-const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), krossFinance: vi.fn(), commerce: vi.fn(), review: vi.fn() }));
+const mocks = vi.hoisted(() => ({ interventions: vi.fn(), menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), krossFinance: vi.fn(), commerce: vi.fn(), review: vi.fn() }));
+vi.mock("@/features/portal/plan-interventions-server", () => ({ readPlanInterventions: mocks.interventions }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
@@ -455,10 +456,12 @@ it.each(["management", "staff", "unverified scope"] as const)("opens Plan Genera
   expect(html).not.toContain("DETALLE_PRIVADO_NO_USADO");
   if (profile === "management") {
     expect(html).toContain("Dirección y avance");
+    expect(mocks.interventions).toHaveBeenCalledOnce();
     expect(html).toContain("Dirección de prueba");
     expect(html).toContain("#resultados-del-hotel-y-criterios-de-servicio");
   } else {
     expect(html).toContain("Guía para tu jornada");
+    expect(mocks.interventions).not.toHaveBeenCalled();
     expect(html).not.toContain("Dirección de prueba");
     expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
   }

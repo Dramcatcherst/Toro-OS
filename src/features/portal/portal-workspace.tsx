@@ -96,7 +96,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
       setCatalogueQuery("");
     }
     if (tab !== next) {
-      if (next === "experiences" || tab === "experiences") {
+      if (next === "experiences" || next === "plan" || tab === "experiences") {
         router.push(portalTabPath(next), { scroll: false });
       } else {
         window.history.pushState(null, "", portalTabPath(next));
