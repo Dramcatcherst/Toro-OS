@@ -85,6 +85,12 @@ El Portal ofrece inicio y tareas por rol. WhatsApp y el chat consultan el mismo 
 
 Una **competencia** resuelve una clase de problemas y se acredita también ante un caso nuevo, una excepción y una fuente incompleta. Una **plantilla** prepara un formato, guion o borrador reutilizable. Para delegar, identifica la competencia requerida, el rol habilitado, la herramienta y la prueba en destino. La plantilla conserva versión y audiencia. Un texto bien redactado puede servir para la preparación aunque todavía falte evidencia de la ejecución. [Sistema de agentes y competencias](TORO_AGENT_AND_SKILL_SYSTEM_V1.md)
 
+### Navegación web autorizada
+
+Desde el 7 de diciembre de 2026, TORO usa el conector nativo del servicio cuando admite la operación y el rol tiene acceso al recurso. Si el trabajo requiere la interfaz web, usa Google Chrome con la pestaña o el perfil autorizado. También se puede usar el navegador de Codex cuando esté disponible y abra la página requerida. Para datos privados o acciones, comprueba el dominio, la cuenta y el rol en la sesión que usas. Si falta acceso, registra la operación pendiente y la evidencia que falta.
+
+Opera y Opera Browser Connector quedan retirados de los flujos de TORO, incluidas las instrucciones de recuperación y las automatizaciones. Las menciones en recibos fechados conservan lo observado en ese momento. Una sesión iniciada en otro dispositivo acredita acceso únicamente en ese dispositivo.
+
 ### Cómo usar las familias de mejoras
 
 - **H01–H100** selecciona pruebas del hotel en [Cartera operativa](#cartera-operativa-y-100-mejoras-de-dreamcatcher). **F01–F25** conserva sus cien criterios históricos de producto **M001–M100** en el [contrato de frentes](#ampliación-del-producto-final-cerebro-25-frentes-y-100-mejoras--2026-10-10).
@@ -1821,6 +1827,8 @@ TORO debe buscar de forma continua oportunidades verificables para aumentar la r
 
 
 **ALCANCE Y OBJETIVO (owner 07/10/2026):** Se integra de manera PERMANENTE a `revenue_booking_stack` de Dreamcatcher Hotel como canal de intercambio complementario, NO como segunda OTA monetaria ni proyecto independiente. Objetivo a corto plazo: financiar noches de alojamiento de 2 adultos durante viaje de finales octubre–noviembre 2026 en Tailandia, Vietnam, Camboya, Bali/Indonesia, Seúl/Corea. Crear valor real de habitaciones con baja probabilidad de venta en octubre, protegiendo ventas monetarias, precio y categoría. **Decisión:** continuar Basic (sin fee anual) y no comprar Premium hasta resultado neto comprobado. La nota de investigación y evidencia (NO autoridad normativa) está en [HOTELSWAPS_EVALUACION_Y_PILOTO_ASIA_20261007.md](../research/HOTELSWAPS_EVALUACION_Y_PILOTO_ASIA_20261007.md).
+
+Para volver a comprobar esta cuenta, sigue la [ruta de navegación vigente](#navegación-web-autorizada). La observación siguiente corresponde al 7 de octubre de 2026.
 
 **Cuenta e identidad (observado):** administración identificada en portal con cuenta `admin@dreamcatcherhotel.com`, Hotel Manager Mauricio Fernández, Dreamcatcher Hotel, membresía Basic ID `1888663`; el contrato permite que Hotel Manager desempeñe Swap Manager sin crear otro usuario. Capturas del propietario (07/10) muestran 0 Coins balance hotel; 0 Coins balance Guest; texto **1000 Coins available for transfer** (contradicción operativa NO resuelta: no contabilizar como saldo real, no transferir sin prueba). Portal autenticado NO accesible desde conectores actuales: navegador móvil no comparte sesión; Opera Browser Connector desconectado; TinyFish sin cookies signed-in para hotelswaps.com. Ningún QA privado ni consulta de reservas Asia se declara HECHO por la captura.
 

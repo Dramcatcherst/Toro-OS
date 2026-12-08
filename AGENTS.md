@@ -81,6 +81,8 @@ Do not onboard external businesses until the readiness gate in `docs/product/NEW
 - Vercel: deployment/runtime evidence.
 - Specialist transactional systems retain domain authority.
 
+For web access, follow the [authorized browsing policy](docs/product/TORO_BRAIN_GENERAL_PLAN.md#navegación-web-autorizada). Use a native service connector for supported operations. Use an authorized Chrome tab or profile for browser work, or the Codex browser when available and verified for the task.
+
 Never silently resolve a source conflict. Record the conflict, authority, freshness and required correction.
 
 ## Operating configuration and optimization
