@@ -34,9 +34,226 @@
 
 **Después, una prueba repetible.** Priorizar un caso de recepción desde la fuente vigente hasta su acuse en Portal y WhatsApp, con denegación de otro ámbito y reconexión sin duplicado. En paralelo, Finanzas puede conciliar una estancia y Sistemas comprobar la identidad del artefacto servido. Una dependencia bloqueada detiene el efecto que depende de ella. El equipo continúa las unidades independientes dentro del presupuesto y autorización actuales.
 
-**Al cerrar el turno.** Usar las auditorías y cierres existentes. El comprobante privado recoge qué cambió, qué queda pendiente y quién lo tiene. Para evitar repetir el mismo trabajo, consultar el último resultado y su identificador antes de actuar. En la bandeja del dueño dejar una sola decisión material preparada cada vez, con opciones, recomendación, impacto y plazo real si existe. Consultas de rutina y verificaciones físicas se asignan al rol que puede resolverlas. Mantener los horarios aprobados y los procesos en pausa hasta una decisión en su propio expediente.
+**Al cerrar el turno.** Usar las auditorías y cierres existentes. El comprobante privado recoge qué cambió, qué queda pendiente y quién lo tiene. Para evitar repetir el mismo trabajo, consultar el último resultado y su identificador antes de actuar. En la bandeja del dueño dejar una sola decisión material preparada cada vez, con opciones, recomendación, impacto y plazo real si existe. Consultas de rutina y verificaciones físicas se asignan al rol que puede resolverlas. La reactivación específica de TORO · Avance y optimización y su relación con los cierres se rigen por la [coordinación horaria](#coordinación-horaria-y-trabajo-entre-turnos).
 
 **Cómo medirlo.** Comparar por turno casos elegibles con cierre en destino, proporción de lecturas PMS dentro del límite informativo de 60 minutos, duplicados al reintentar y minutos de intervención del dueño. Para el negocio, seguir reservas confirmadas y contribución después de comisiones y costo de servicio. Sin denominador o período comparable, registrar «sin medición». Los cobros, cambios de tarifas, reservas, permisos, publicaciones y decisiones jurídicas mantienen su autoridad específica.
+
+## Cartera operativa y 100 mejoras de Dreamcatcher
+
+**Decisión del propietario, 7 de diciembre de 2026, Costa Rica.** Dreamcatcher Hotel & Villas será la primera prueba de la cartera TORO. La prioridad del turno es resolver lo que afecta al huésped, la seguridad, el cumplimiento o la caja. Esta sección reúne cien mejoras para elegir y verificar con los responsables existentes. El propietario conserva las decisiones materiales que excedan los permisos del equipo. El estado de cada trabajo se consulta en su expediente.
+
+### Biblia y autoridad hotelera
+
+La **Biblia TORO OS / Dreamcatcher, edición 4.0 del 22 de septiembre de 2026**, documenta el ADN de TORO, sus autoridades y Dreamcatcher como hotel de referencia. Un procedimiento hotelero concreto conserva la aprobación, versión y prueba del área responsable. El lector autorizado la resuelve en `operations.knowledge_items` por la clave `biblia_release_2026_09_22_v4`. Al aplicarla, contrasta edición, sección, fecha y correcciones vigentes con la autoridad del dato. La edición 3 del 18 de septiembre conserva valor histórico. La clave técnica `business_truth_bible` identifica el módulo de Datos e Integraciones de Dreamcatcher. Los procedimientos nuevos o corregidos se proponen al responsable de la Biblia con procedencia y prueba de campo.
+
+| Pregunta | Autoridad y resultado esperado |
+| --- | --- |
+| ¿Qué decide TORO y dónde encaja el hotel? | Este Plan contiene la dirección. La Constitución delimita los permisos y el modelo de producto. El mapa de relaciones identifica proyecto madre, módulos y dependencias. [Constitución](TORO_BRAIN_CONSTITUTION.md) · [Arquitectura](TORO_BRAIN_MASTER_ARCHITECTURE.md) · [Mapa de cartera](TORO_PORTFOLIO_RELATIONSHIP_MAP_V1.md) |
+| ¿Cuál es el expediente de trabajo? | En el ámbito autorizado, `operations.projects` y `operations.tasks` conservan identidad, dueño y estado. El mapa privado `toro_portfolio_relationship_map_v1` relaciona los objetos. El contrato `toro_master_execution_contract_v1` conserva los recibos y la siguiente unidad. [Control Plane](TORO_CONTROL_PLANE_RUNTIME_V1.md) |
+| ¿Qué fuente confirma un hecho del hotel? | Kross confirma reservas, inventario y condiciones de venta. Quovis acredita la emisión, Hacienda el estado fiscal, Alegra los registros contables y bancos o procesadores la liquidación. DreamTeam conserva el ámbito laboral autorizado. Dropbox custodia los originales. Airtable sirve de proyección humana según el ámbito. Un conflicto conserva ambas observaciones, su fecha y la comprobación pendiente. [Control financiero](DREAMCATCHER_FINANCIAL_CONTROL_CENTER_V1.md) · [People](TORO_PEOPLE_DREAMTEAM_INTEGRATION.md) |
+| ¿Qué se entregó al usuario? | GitHub identifica código y revisión, Vercel identifica el artefacto que sirve el dominio y el recibo de destino demuestra el resultado para el perfil probado. Portal y WhatsApp consultan los mismos objetos autorizados. [Contrato de despliegue](TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md) · [WhatsApp y Portal](TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md) · [Pruebas de producto](TORO_PRODUCT_PROOF_WORKFLOW_BOARD_V1.md) |
+
+### Organización de la cartera
+
+TORO conserva su raíz. El proyecto madre `dreamcatcher_hotel_master` reúne datos, operaciones, ingresos, web y finanzas hoteleras. Los ejes CONTROL, OPERATE, GROW y BUILD agrupan la responsabilidad funcional. Cabuya, DIEX, propiedades, otras sociedades y asuntos personales conservan identidad, titulares y permisos propios. La conexión entre dos proyectos identifica qué resultado recibe cada uno. Un asunto personal solo aporta al equipo el resumen permitido cuando existe una dependencia de negocio.
+
+| Decisión | Cuándo corresponde | Comprobante y continuidad |
+| --- | --- | --- |
+| Mantener | El ámbito es correcto, hay responsable y el siguiente resultado tiene consumidor. | Reutilizar el registro y verificar su próxima unidad. |
+| Consolidar | Dos entradas pretenden el mismo resultado sobre el mismo objeto y ámbito. | Comparar contenido y efectos, conservar aportes y excepciones, enlazar la entrada absorbida y dejar un solo escritor. |
+| Reubicar | El responsable, fuente o titular pertenece a otro frente. | El receptor confirma alcance y siguiente acción. El origen conserva la referencia y sus límites de acceso. |
+| Archivar | Terminó el propósito o quedó absorbido y ya se conocen consumidores, decisiones exclusivas y recuperación. | Registrar procedencia, destino y condición de reapertura. Eliminar o publicar requiere la autorización correspondiente. |
+| Crear | Existe un resultado material fuera del alcance del trabajo vigente. | Documentar búsqueda previa, propietario, presupuesto, autoridad, dependencia, resultado medible y condición de salida. Usar una tarea dentro del proyecto apropiado cuando baste. |
+
+### Coordinación horaria y trabajo entre turnos
+
+**Cambio específico de cadencia.** El mandato horario sustituye la instrucción anterior de mantener en pausa **TORO · Avance y optimización**. Se reactiva ese coordinador existente a la hora en punto todos los días, en `America/Costa_Rica`, para coordinar la cartera TORO y realizar una auditoría ligera de Dreamcatcher con prioridad al turno hotelero. Se mantienen los controles profundos a las 06:00 y 13:00, los cierres por áreas a las 17:00 y el resumen del coordinador los viernes a las 17:00. Cuando coinciden, el coordinador consume el resultado del responsable de ese control o cierre. Las demás automatizaciones siguen su estado y horario propios. Los cambios efectivos de configuración y la primera ejecución se comprueban en su registro privado.
+
+1. **Abrir la hora.** Resolver la revisión de este Plan, la [Biblia del hotel](#biblia-y-autoridad-hotelera) si interviene un procedimiento, el proyecto y último comprobante. Recuperar de cada área cambios desde su corte, bloqueos con plazo y decisiones del turno. Conservar límites de lectura, presupuesto, escritor y cursor de cada fuente.
+2. **Elegir por efecto.** Atender una excepción P0 del turno cuando exista. Después priorizar la brecha P1 que permita cerrar un caso verificable; reservar P2 para mediciones y pilotos con capacidad. Una unidad bloqueada declara dato, permiso o decisión faltante, responsable y próxima condición de revisión. El coordinador puede seguir con trabajo independiente autorizado.
+3. **Coordinar sin doble efecto.** Antes de actuar, cotejar objeto, versión, escritor y recibo. Si hay reclamación vigente, consumir el resultado de ese responsable. Ante un resultado incierto o un lease vencido, determinar la situación del destino antes de repetir. El alcance horario cubre lectura y trabajo rutinario reversible ya permitido. Pagos, asientos definitivos, reservas, cambios de tarifa, publicación, mensajes externos, permisos y decisiones jurídicas conservan sus condiciones específicas.
+4. **Cerrar y aprender.** Registrar evidencia de destino, resultado, excepción, próxima acción y persona o función que la recibe. Una hora sin novedad conserva su comprobante acotado y evita otro aviso al propietario. Para mejorar un procedimiento se necesita la señal, el caso afectado, la corrección propuesta, la fuente y la comprobación posterior. Las decisiones rutinarias llegan al cierre existente; lo urgente llega a su canal autorizado.
+5. **Demostrar autonomía.** Verificar historial del coordinador, próxima ejecución y primer comprobante bajo la nueva cadencia. Para acreditar funcionamiento independiente del PC se requiere una prueba con el PC desconectado, identidad del ejecutor de nube, efecto y recuperación. Una configuración guardada o un runtime heredado solo acreditan su propio estado observado.
+
+Los carriles existentes conservan su material único. El registro general de automatizaciones está propuesto en la [PR 419](https://github.com/Dramcatcherst/Toro-OS/pull/419), la venta móvil y restauración por marca en la [PR 408](https://github.com/Dramcatcherst/Toro-OS/pull/408) y el recorrido del huésped, guía y WhatsApp en la [PR 410](https://github.com/Dramcatcherst/Toro-OS/pull/410). Comparar sus cambios con la última revisión antes de incorporar una decisión, ejecutar un efecto o retirar una propuesta. Para aprender de WhatsApp, reutilizar el análisis privado de las dos cuentas referido por `whatsapp_dual_account_analysis_20261110`. Identificar cuenta, ámbito, período, lote ya revisado y siguiente unidad; conservar en el expediente privado la referencia al mensaje o corrección y su acuse. Los metadatos o un lote leído solo acreditan esa cobertura.
+
+### Cómo usar las cien mejoras
+
+Cada H identifica un resultado auditable dentro de una operación existente. **Afinar control vigente** añade un caso límite, una comparación o una prueba concreta a un compromiso anterior. **Ensayo propuesto** incorpora una hipótesis de operación que requiere validar alcance y capacidad con el dueño del proceso. Todas las filas quedan propuestas para ejecución cuando proceda. Ninguna se contabiliza como implementación, ahorro, cambio fiscal o autorización por aparecer aquí. Si ya existe evidencia suficiente, registrar el vínculo y pasar al siguiente faltante. Los H conviven con los frentes F01–F25 y sus criterios M001–M100 de producto. Cada prueba reutiliza la tarea o caso pertinente; el inventario no crea cien proyectos, tareas ni automatizaciones.
+
+P0 protege huéspedes, seguridad, identidad, obligaciones o dinero ante efectos materiales. P1 completa y verifica la operación habitual. P2 ensaya optimización cuando exista una base de comparación. La prioridad de una fila orienta la selección. La urgencia de un caso real depende de su impacto y vencimiento. Los responsables que siguen son funciones, con asignación efectiva en el expediente del objeto.
+
+#### Gobierno y cartera
+
+**Proyecto receptor.** `toro_executive_control`. **Responsable funcional.** CONTROL · Dirección y coordinación de cartera. **Base vigente.** Identidades de proyectos y tareas, mapa de relaciones y recibos de traspaso. [Mapa de relaciones](TORO_PORTFOLIO_RELATIONSHIP_MAP_V1.md)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H01 | P0 | Afinar control vigente | Identificar el expediente antes de reasignar un trabajo. | Dos asuntos de nombre parecido resuelven a sus claves, propiedad y objetivo correctos. El recibo guarda cuál continuó y quién lo toma. |
+| H02 | P0 | Afinar control vigente | Detectar dos responsables de escritura para el mismo efecto. | En una muestra de publicación, mensaje o cargo se identifica un solo escritor por destino e intención. Un segundo intento encuentra el primer recibo. |
+| H03 | P1 | Ensayo propuesto | Hacer rastreable la decisión de mantener una iniciativa. | La ficha indica consumidor real, resultado pendiente, responsable y próxima revisión. Un trabajo activo con evidencia conserva su identidad. |
+| H04 | P1 | Ensayo propuesto | Consolidar dos solicitudes que buscan el mismo resultado. | Un caso de muestra conserva referencias y decisiones exclusivas de ambas entradas, un responsable y un único resultado pendiente. |
+| H05 | P1 | Ensayo propuesto | Reubicar trabajo en el proyecto que recibe el resultado. | El nuevo ámbito reconoce la transferencia y el original conserva un enlace. Las personas con acceso solo al origen ven únicamente el resumen permitido. |
+| H06 | P1 | Afinar control vigente | Ensayar la recuperación antes de proponer un archivo. | Una persona autorizada localiza el original y su historial desde el índice. El expediente deja identificados consumidores y condición de reapertura. |
+| H07 | P1 | Ensayo propuesto | Evaluar si un faltante justifica un proyecto nuevo. | El expediente describe un resultado sin dueño actual, límites, patrocinador, costo y criterio de salida. Un caso que sí cabe se deriva al dueño existente. |
+| H08 | P0 | Afinar control vigente | Separar obligaciones de sociedades y proyectos de propiedad. | Un caso compartido identifica quién contrata, paga y utiliza el servicio; un cargo de otra entidad queda pendiente de documentación. |
+| H09 | P1 | Afinar control vigente | Clasificar dependencias que cruzan un turno o proyecto. | Una unidad de trabajo registra el dato que espera, productor, receptor, fecha de corte y próxima alternativa permitida. |
+| H10 | P2 | Ensayo propuesto | Contrastar el costo de coordinar una iniciativa con su utilidad. | La revisión compara resultados aceptados, horas de seguimiento y bloqueos del mismo período; deja una decisión fundada de continuar, simplificar o aplazar. |
+
+#### Recepción y atención al huésped
+
+**Proyecto receptor.** `critical_hotel_operations`. **Responsable funcional.** OPERATE · Recepción y comunicación. **Base vigente.** PMS, comunicación con el huésped, expedientes y recuperación del servicio. [Recepción y recuperación del servicio](DREAMCATCHER_GUEST_FEEDBACK_AND_PREVENTION_2026-10-17.md)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H11 | P0 | Afinar control vigente | Rastrear la llegada tardía de un huésped hasta el turno receptor. | Una llegada de prueba lleva hora local, vía confirmada, persona que recibe la novedad y acuse en el mismo caso sin exponer datos al turno ajeno. |
+| H12 | P0 | Afinar control vigente | Resolver una discrepancia entre hora prometida y condiciones de entrada. | Una muestra contrasta PMS, contenido enviado y política autorizada; el huésped solo recibe la hora confirmada por recepción. |
+| H13 | P1 | Ensayo propuesto | Entregar el contexto mínimo en un cambio de agente o idioma. | El siguiente agente recupera idioma, última respuesta humana y petición abierta de un caso de prueba, sin copiar la conversación completa. |
+| H14 | P1 | Ensayo propuesto | Probar la recepción de una solicitud accesible por vía alternativa. | Un recorrido con teclado o lector permite solicitar ayuda y recuperar el acuse; registrar la alternativa humana y qué partes del recorrido se probaron. |
+| H15 | P1 | Ensayo propuesto | Clasificar solicitudes de equipamiento antes de prometerlo. | Dos peticiones coincidentes sobre el mismo artículo muestran disponibilidad física confirmada, hora de devolución y responsable de la decisión. |
+| H16 | P0 | Afinar control vigente | Reconciliar depósito reportado y saldo antes de contestar al huésped. | Recepción recibe un estado permitido y su fecha. Finance contrasta la evidencia con el medio de pago y resuelve la diferencia sin duplicar el cobro. |
+| H17 | P1 | Ensayo propuesto | Validar cambio de unidad en el relevo de recepción. | Una mudanza autorizada deja una sola asignación vigente, referencias de ambas unidades y confirmación de llaves, limpieza y pertenencias. |
+| H18 | P1 | Afinar control vigente | Distinguir mensaje leído de petición resuelta en un reclamo. | Un reclamo conserva la respuesta enviada, la acción humana y su verificación como eventos separados, con responsable si se reabre. |
+| H19 | P1 | Ensayo propuesto | Comprobar el cierre operativo de una salida anticipada. | Una salida de muestra reconcilia ocupación efectiva, llave devuelta y asuntos pendientes. Cargos y ajustes conservan su revisión correspondiente. |
+| H20 | P1 | Ensayo propuesto | Vincular objetos olvidados con custodia y entrega autorizada. | Un caso simulado permite reconstruir dónde quedó el objeto, quién lo recibió y cómo se verificó a quien lo reclama, sin divulgar datos en canales abiertos. |
+
+#### Habitaciones, aseo y mantenimiento
+
+**Proyecto receptor.** `critical_hotel_operations`. **Responsable funcional.** OPERATE · Operación del hotel y mantenimiento. **Base vigente.** Inventario físico, rondas de inspección y órdenes de mantenimiento. [Mantenimiento e inspección](DREAMCATCHER_MAINTENANCE_DELIVERY_V1.md)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H21 | P0 | Afinar control vigente | Distinguir habitación desocupada, limpia e inspeccionada. | Una salida real o simulada deja tres estados con hora y responsable; recepción ofrece la unidad cuando se acredita su disponibilidad en la fuente autorizada. |
+| H22 | P0 | Afinar control vigente | Verificar la reapertura de una unidad fuera de servicio. | Una avería de muestra conserva bloqueo, reparación, inspección y decisión autorizada en el inventario físico antes de ofrecer la unidad. |
+| H23 | P1 | Ensayo propuesto | Localizar acumulación de cambios de habitación en la misma franja. | El turno contrasta salidas, llegadas y tiempos efectivamente capturados; prioriza una sola ronda y registra retrasos sin inferir productividad personal. |
+| H24 | P1 | Ensayo propuesto | Controlar una reposición de lencería por unidad y turno. | El recuento distingue entregado, usado, enviado a lavado y faltante; una discrepancia se localiza por lote y responsable. |
+| H25 | P1 | Afinar control vigente | Revisar una avería recurrente después de la reparación. | El siguiente control usa el mismo activo, síntoma y prueba funcional. Una repetición reabre su expediente en lugar de contar otra reparación exitosa. |
+| H26 | P0 | Afinar control vigente | Escalar una condición de seguridad observada en un área común. | En un ejercicio autorizado se documentan área afectada, aislamiento humano, persona notificada y prueba de reapertura en el registro operativo. |
+| H27 | P1 | Ensayo propuesto | Preparar mantenimiento en ventanas que respeten ocupación y descanso. | Una orden propuesta cruza horario acordado, ocupación autorizada y acceso. El encargado confirma ventana y condiciones reales antes de ingresar. |
+| H28 | P1 | Ensayo propuesto | Separar consumo normal y pérdida de amenidades en el inventario. | Un conteo por unidad y estancia distingue reposición, traslado y merma; los números se reconcilian con salida de almacén y revisión de turno. |
+| H29 | P1 | Afinar control vigente | Asegurar el relevo de áreas que quedan sin inspección. | Toda área omitida de una ronda de muestra queda marcada como pendiente, con motivo, próximo responsable y acuse; el denominador conserva las omitidas. |
+| H30 | P2 | Ensayo propuesto | Mejorar la visita de un proveedor de mantenimiento. | En una visita se vinculan ventana, alcance, autorización de acceso, piezas usadas y acta funcional. El resultado indica si procede garantía. |
+
+#### Restauración, desayunos, compras e inventario
+
+**Proyecto receptor.** `critical_hotel_operations`. **Responsable funcional.** OPERATE · Alimentos y bebidas, compras y Finanzas. **Base vigente.** Previsión y liquidación de desayunos, recepción de mercancía e historial de compras. [Economía del desayuno](DREAMCATCHER_BREAKFAST_ECONOMICS_MASTER_PLAN_V1.md)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H31 | P0 | Afinar control vigente | Evitar una promesa alimentaria sin confirmación del operador. | Una consulta de alergia llega al responsable designado y conserva su confirmación o alternativa antes de que recepción comunique la respuesta. |
+| H32 | P1 | Afinar control vigente | Relacionar ocupación elegible con desayunos previstos por marca. | Una jornada distingue huésped elegible, acompañante, visitante y cortesía. Se compara previsión con servicios registrados sin mezclar habitación y persona. |
+| H33 | P1 | Afinar control vigente | Asignar diferencias de desayuno a categorías verificables. | En un día con discrepancia se concilian previsión, servicios y liquidación; cortesía, anulación, cambio de fecha o diferencia sin explicar conservan su evidencia. |
+| H34 | P1 | Ensayo propuesto | Medir porciones preparadas, servidas y descartadas en una receta. | El operador registra cantidades comparables para el mismo servicio; el cálculo declara unidad, rendimiento y merma desconocida si falta conteo. |
+| H35 | P1 | Afinar control vigente | Comparar presentaciones de compra con rendimiento utilizable. | Dos ofertas del mismo insumo se convierten a costo por unidad aprovechable, con empaque, moneda e impuestos identificados y anomalías separadas. |
+| H36 | P1 | Afinar control vigente | Probar una devolución parcial de mercancía. | El expediente de compra relaciona recepción, lote, devolución, nota de crédito y saldo pendiente. Un crédito posterior no modifica el movimiento original. |
+| H37 | P1 | Afinar control vigente | Evitar doble consumo entre evento, restaurante y desayuno. | Un traslado de insumo conserva lote, cantidad, destino y acuse; la suma del origen y los destinos pasa una comprobación de conservación. |
+| H38 | P1 | Ensayo propuesto | Separar inventario prometido, recibido y utilizable. | Un pedido con faltante o producto rechazado muestra las tres cantidades y la decisión del responsable. El saldo disponible solo usa recepción aceptada. |
+| H39 | P2 | Ensayo propuesto | Estimar una reposición urgente antes de comprar. | Para un insumo se documentan consumo reciente, plazo observado, próxima entrega y sustituto permitido. Se contrasta después la estimación con la entrega real. |
+| H40 | P2 | Afinar control vigente | Evaluar una venta de alimentos a externos en una franja acotada. | Si el servicio está autorizado, una muestra separa pedidos, cobros, costo incremental y capacidad desplazada. El resultado determina si repetir el ensayo. |
+
+#### Reservas, tarifas y distribución
+
+**Proyecto receptor.** `revenue_booking_stack`. **Responsable funcional.** GROW · Revenue, canales y Recepción. **Base vigente.** Comparación Booking/Kross, venta directa, cotizaciones y operaciones de grupo. [Control hotelero y contribución](DREAMCATCHER_FINANCIAL_CONTROL_CENTER_V1.md)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H41 | P0 | Afinar control vigente | Probar el bloqueo compartido habitación–villa en ambos sentidos. | Con inventario de prueba autorizado se cotejan la villa y sus unidades al cerrar y reabrir un intervalo; se conserva el resultado por marca y canal. |
+| H42 | P0 | Afinar control vigente | Detectar una cotización pública distinta de la campaña confirmada. | Para la misma unidad, cuenta, fechas y ocupación se unen campaña, acuse y oferta pública posterior. Una divergencia sigue abierta aunque exista acuse. |
+| H43 | P1 | Afinar control vigente | Comparar desayuno incluido, de pago y cortesía promocional. | Una pareja de tarifas equivalentes conserva tratamiento del desayuno por huésped y noche, y el costo de la cortesía se identifica por separado. |
+| H44 | P1 | Afinar control vigente | Comprobar comisiones sobre su base contractual real. | Un caso relaciona fecha de creación, canal, base comisionable, impuestos, comisión cobrada y liquidación. Se identifica qué partida explica la diferencia. |
+| H45 | P1 | Afinar control vigente | Probar el cargo único de limpieza en estadía dividida. | Una muestra de varias noches, una villa y un cambio de habitación contrasta categoría y condiciones publicadas con el cargo final, por cuenta. |
+| H46 | P1 | Afinar control vigente | Detectar cuándo una estancia exclusiva bloquea la noche equivocada. | El cruce de fechas usa hora local, día de salida y noche siguiente. La consulta independiente documenta qué unidades pueden ofrecerse en cada canal. |
+| H47 | P1 | Afinar control vigente | Comprobar una solicitud de grupo en términos de contribución. | Una propuesta separa habitaciones, alimentación, proveedores, comisiones y capacidad desplazada. El expediente muestra anticipo y confirmación verificables. |
+| H48 | P1 | Ensayo propuesto | Enlazar cancelación, devolución y recuperación de inventario. | Para una cancelación autorizada se identifican la política aplicable, reapertura del cupo y situación del reembolso como tres comprobaciones distintas. |
+| H49 | P1 | Afinar control vigente | Verificar una consulta de disponibilidad con edades límite. | Un caso de niños y adultos retiene fechas, edades y moneda durante el traspaso al motor. Los importes provienen de la respuesta de Kross. |
+| H50 | P2 | Ensayo propuesto | Separar pérdida de demanda y falta de disponibilidad al medir búsquedas. | Una ventana comparable clasifica consultas sin inventario, fallos técnicos y abandono observable, mostrando los casos sin señal suficiente. |
+
+#### Marca, web, ventas y reputación
+
+**Proyecto receptor.** `dreamcatcher_website`. **Responsable funcional.** GROW · Web, marca, reputación y Revenue. **Base vigente.** Web bilingüe, galería, catálogo de alojamientos, directorio de canales y opiniones. [Marca y orden del catálogo del hotel](TORO_BRAIN_GENERAL_PLAN.md#identidad-de-dreamcatcher-y-orden-de-los-alojamientos)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H51 | P0 | Afinar control vigente | Vincular el botón de reserva en cada idioma con el producto físico correcto. | Para una ficha y una villa se cotejan enlace visible, destino final, unidad e idioma. El primer paso de reserva queda separado de la confirmación. |
+| H52 | P1 | Afinar control vigente | Probar el orden de catálogo después de que el huésped use filtros. | En ES y EN aparecen las unidades 2 y 10 en orden numérico y las villas según la regla vigente. Un orden elegido explícitamente se conserva. |
+| H53 | P1 | Afinar control vigente | Comprobar legibilidad de precios y controles en las dos paletas del hotel. | En un móvil real se leen moneda, importe, condiciones y botón en modos día y noche. El recibo identifica artefacto, idioma y limitaciones del dispositivo. |
+| H54 | P1 | Ensayo propuesto | Medir si un visitante encuentra la estancia adecuada sin la interfaz guiada. | Una prueba sin ayuda localiza capacidad y acceso a reserva desde navegación convencional. Registrar en qué paso duda o abandona cada participante. |
+| H55 | P1 | Afinar control vigente | Confirmar derechos y disponibilidad de una obra antes de ofrecerla. | Una ficha liga foto original, autorización, identificador de obra y responsable que confirma disponibilidad; sin esa cadena la galería solo admite consulta general. |
+| H56 | P1 | Afinar control vigente | Verificar vigencia de una recomendación local de la guía Santa Teresa. | Una entrada de muestra incluye fuente, última confirmación, horario o estacionalidad y una alternativa cuando no hay confirmación vigente. |
+| H57 | P1 | Ensayo propuesto | Evitar atribuir a varias superficies una sola oportunidad comercial. | Una consulta que pasa de la web al canal permitido mantiene una sola referencia de oportunidad. Se distinguen clic, contacto atendido y venta conciliada. |
+| H58 | P1 | Afinar control vigente | Comprobar un cambio de ficha institucional desde el punto de vista del huésped. | Para una ficha se compara solicitud, aceptación del proveedor y lectura pública posterior por idioma. Los retrasos de propagación quedan identificados. |
+| H59 | P1 | Afinar control vigente | Conectar una reseña recurrente con una corrección verificable de servicio. | Una muestra relaciona tema anonimizado, causa revisada, intervención y reapertura si reincide. La respuesta pública conserva revisión y canal autorizados. |
+| H60 | P2 | Ensayo propuesto | Comparar campañas solo sobre conjuntos de reservas que ya maduraron. | Un análisis muestra período, cancelaciones, comisión, muestra atribuible y ventanas pendientes. Una reserva abierta no se suma como contribución realizada. |
+
+#### Finanzas y caja
+
+**Proyecto receptor.** `finance_controls`. **Responsable funcional.** CONTROL · Finanzas, Administración y contabilidad. **Base vigente.** Expedientes de comprobantes, registros contables, pagos, conciliación y caja por entidad. [Política de evidencia financiera](TORO_FINANCE_EXPENSE_EVIDENCE_POLICY_V1.md)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H61 | P0 | Afinar control vigente | Reconciliar una estancia desde el PMS hasta el abono bancario. | La muestra enlaza cargo, factura emitida, estado fiscal, registro contable, comisión y depósito; se identifica el tramo faltante y quién puede acreditarlo. |
+| H62 | P0 | Afinar control vigente | Resolver un distinto estado fiscal y contable para el mismo comprobante. | Quovis, Hacienda y Alegra aportan sus evidencias por separado. Un rechazo o una nota asociada se rastrea antes de considerar conciliado el caso. |
+| H63 | P1 | Afinar control vigente | Explicar diferencias por tipo de cambio sin mezclar monedas. | Una transacción conserva moneda original, fecha, tasa aplicada y abono. El reporte separa efecto cambiario, comisión y diferencia sin soporte. |
+| H64 | P0 | Afinar control vigente | Evitar doble ingreso al registrar anticipos y saldo final. | Un evento de prueba vincula el anticipo como aplicación posterior sobre la misma obligación y concilia ambos cobros con el total correspondiente. |
+| H65 | P1 | Afinar control vigente | Seguir una factura recibida después del cierre del período. | Se documentan período del servicio, fecha de recepción y tratamiento revisado. El nuevo soporte llega al expediente correcto sin alterar un cierre aprobado. |
+| H66 | P1 | Afinar control vigente | Probar correspondencia de un payout que agrupa reservas y devoluciones. | Las partidas explican depósito, ajustes, retenciones y comisiones. Las reservas sin asignar quedan visibles con monto por moneda en el expediente autorizado. |
+| H67 | P1 | Ensayo propuesto | Tratar una reversión de tarjeta sin crear una segunda venta. | La autorización, liquidación y reversión se enlazan a la misma operación. El saldo en revisión conserva fecha y fuente bancaria. |
+| H68 | P1 | Afinar control vigente | Prevenir un pago duplicado desde dos correos de proveedores. | Dos remitentes o reenvíos del mismo comprobante llevan a una sola obligación y al historial de comprobaciones, preservando originales distintos. |
+| H69 | P1 | Afinar control vigente | Separar flujo esperado de caja disponible del día. | El resumen autorizado distingue saldo observado, fecha bancaria, depósitos por aplicar y previsión. Un extracto ausente mantiene explícita la cobertura. |
+| H70 | P2 | Ensayo propuesto | Poner a prueba un escenario de margen de una unidad de alojamiento. | Se varía un costo o comisión a la vez y se muestra qué hipótesis podría cambiar la decisión. El escenario conserva fecha y fuente de los supuestos. |
+
+#### Equipo, horarios y continuidad del turno
+
+**Proyecto receptor.** `critical_hotel_operations`. **Responsable funcional.** OPERATE · TORO People, DreamTeam y jefatura del turno. **Base vigente.** Identidad, turnos, asistencia, permisos y expedientes restringidos de People. [Integración de DreamTeam y People](TORO_PEOPLE_DREAMTEAM_INTEGRATION.md)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H71 | P0 | Afinar control vigente | Confirmar quién puede recibir un relevo laboral privado. | Una prueba con dos perfiles y un empleado fuera del ámbito permite verificar acceso al propio caso y rechazo de acceso ajeno sin mostrar su existencia. |
+| H72 | P1 | Ensayo propuesto | Validar un cambio de turno que atraviesa medianoche. | Horario original, nuevo horario, fecha local y acuse de recepción conservan la misma referencia. La nómina refleja solo el cambio revisado. |
+| H73 | P1 | Afinar control vigente | Resolver asistencia faltante sin inventar horas. | Un registro incompleto identifica el tramo pendiente, fuente y revisión de RR. HH. El cálculo distingue horas confirmadas de las que esperan soporte. |
+| H74 | P1 | Ensayo propuesto | Evitar que dos áreas cuenten dos veces la misma guardia. | Un turno dividido conserva distribución por función y la suma de horas de la persona; una discrepancia regresa al responsable correspondiente. |
+| H75 | P1 | Afinar control vigente | Verificar que el reemplazo de una persona reciba las tareas correctas. | Una ausencia se ensaya con tareas abiertas. El sustituto recibe solo lo necesario para su turno y se confirma el retorno de responsabilidad. |
+| H76 | P1 | Afinar control vigente | Retirar los accesos transitorios de un reemplazo a tiempo. | Al vencer el período de cobertura se prueba la denegación en la superficie autorizada y se conserva el historial de lo realizado durante la sustitución. |
+| H77 | P1 | Ensayo propuesto | Convertir una instrucción verbal relevante en procedimiento revisable. | Un operador reproduce un paso con la versión corriente, señala una ambigüedad y el responsable decide conservar o corregir el procedimiento con evidencia. |
+| H78 | P1 | Ensayo propuesto | Revisar si una capacitación redujo errores en una tarea concreta. | Comparar la misma tarea y definición antes y después en una muestra voluntaria. Registrar cobertura, error observado y limitaciones de la comparación. |
+| H79 | P2 | Ensayo propuesto | Contrastar la demanda prevista de personal con el servicio observado. | Una semana de prueba relaciona horarios agregados con llegadas, desayunos y eventos; deja visibles picos, fuentes ausentes y límites laborales vigentes. |
+| H80 | P2 | Ensayo propuesto | Probar que el reporte de socios conserva privacidad laboral. | El resumen agregado se contrasta con la fuente restringida y se verifica que no permita identificar a una persona de un turno pequeño. |
+
+#### Sistemas, continuidad y acceso
+
+**Proyecto receptor.** `business_truth_bible`. **Responsable funcional.** BUILD · Sistemas, Identidad y Control Plane. **Base vigente.** Entornos, identidades, recibos, backups, recuperación y consumidores de los conectores. [Control Plane](TORO_CONTROL_PLANE_RUNTIME_V1.md)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H81 | P0 | Afinar control vigente | Comprobar una sesión con la revisión de fuente que realmente consumió. | El consumidor devuelve actor permitido, ámbito, identificación de revisión, fecha y resultado autorizado. La prueba negativa usa otra organización sin exponer datos. |
+| H82 | P0 | Afinar control vigente | Reconciliar un lease vencido antes de recuperar una unidad. | La revisión localiza el efecto anterior o documenta incertidumbre, verifica quién puede reclamarlo y registra una decisión única de continuación. |
+| H83 | P0 | Afinar control vigente | Ensayar contingencia de recepción si falla el consumo en nube. | El equipo abre el canal aprobado, preserva una referencia de caso y concilia la captura al recuperar el servicio sin crear dos solicitudes. |
+| H84 | P0 | Afinar control vigente | Probar que una restauración respeta ámbito y cambios humanos posteriores. | Sobre una prueba autorizada se recupera un objeto, se contrasta versión y se comprueba que una corrección humana posterior permanece accesible y preservada. |
+| H85 | P1 | Afinar control vigente | Distinguir fracaso del proveedor de pérdida de permiso en un canal. | Dos casos controlados muestran al operador la siguiente acción correcta. El diagnóstico registra hora y clase del error sin conservar credenciales. |
+| H86 | P1 | Afinar control vigente | Revalidar el destino de los accesos institucionales tras un release. | Una muestra de enlaces comprueba proyecto, dominio, ruta final y rol. Un sitio secundario que aún responde se marca para revisión de sus consumidores. |
+| H87 | P1 | Afinar control vigente | Conservar continuidad cuando dos eventos del mismo caso llegan fuera de orden. | En un ensayo se procesa el segundo evento antes que el primero y el estado final conserva versión, comprobantes y un solo efecto. |
+| H88 | P1 | Afinar control vigente | Comprobar qué documentos del hotel puede recuperar el ejecutor de nube. | Una muestra identifica original, hash o versión, ámbito y límite de lectura; un documento prohibido permanece inaccesible para ese actor. |
+| H89 | P1 | Afinar control vigente | Probar que un cambio de perfil mantiene separados recepción y administración. | El recorrido parte de la sesión de recepción y comprueba cierre, acceso posterior autorizado y ausencia del contenido restringido al volver atrás. |
+| H90 | P2 | Afinar control vigente | Preparar una baja de integración sin romper un destino activo. | Un inventario identifica consumidores, alternativa, último comprobante y recuperación. El responsable puede decidir el retiro con esa evidencia. |
+
+#### Medición, aprendizaje y decisiones
+
+**Proyecto receptor.** `toro_executive_control`. **Responsable funcional.** CONTROL y BUILD · Dirección, Conocimiento y dueños de proceso. **Base vigente.** Tablero de prueba del producto, cierres de turno y seguimiento de decisiones del dueño. [Tablero de prueba del producto](TORO_PRODUCT_PROOF_WORKFLOW_BOARD_V1.md)
+
+| ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
+| --- | --- | --- | --- | --- |
+| H91 | P1 | Afinar control vigente | Fijar un denominador estable para el cierre efectivo del turno. | La muestra enumera casos elegibles y distingue cerrados en destino, todavía abiertos, pendientes de verificación y excluidos con motivo. |
+| H92 | P1 | Ensayo propuesto | Identificar en qué fase una solicitud de huésped pasa más tiempo. | Un caso con marcas de recepción, asignación, respuesta y resolución permite estimar cada espera; los intervalos sin datos quedan indeterminados. |
+| H93 | P1 | Afinar control vigente | Vincular una corrección humana a la regla o prueba que debe mejorar. | Una corrección repetida puede localizar su fuente, versión y consecuencia. Se comprueba el comportamiento tanto en el caso corregido como en uno similar. |
+| H94 | P1 | Afinar control vigente | Demostrar que un segundo ejecutor puede retomar el expediente. | En una unidad autorizada, el segundo ejecutor recupera el último comprobante y realiza solo el siguiente paso, sin repetir adquisiciones ni pisar cambios. |
+| H95 | P1 | Afinar control vigente | Medir si la coordinación reduce interrupciones materiales al dueño. | En períodos comparables se cuentan decisiones elegibles, consultas repetidas y minutos observados. Las respuestas rutinarias del equipo se contabilizan aparte. |
+| H96 | P1 | Afinar control vigente | Distinguir una alerta verdaderamente nueva de una repetición sin cambio. | El mismo objeto y versión genera una sola alerta. Un nuevo vencimiento, fallo o respuesta del responsable justifica una reevaluación documentada. |
+| H97 | P1 | Afinar control vigente | Cerrar el ciclo de aprendizaje entre una queja y el siguiente turno. | Se comprueba que la mejora quedó en el procedimiento aplicable y que otro turno pudo ejecutarla; un mensaje difundido por sí solo deja pendiente la prueba. |
+| H98 | P2 | Afinar control vigente | Comparar una mejora de servicio contra un período razonablemente comparable. | La evaluación declara alcance, ocupación, canal o temporada y tamaño de muestra. Si los grupos difieren demasiado, el resultado se clasifica como inconcluso. |
+| H99 | P2 | Ensayo propuesto | Identificar trabajo repetido por señal anticuada o falta de acuse. | La semana de muestra cuenta repeticiones por causa y costo observado. Se prueba el cambio sobre una causa antes de extenderlo. |
+| H100 | P2 | Afinar control vigente | Decidir qué aprendizaje probado es reutilizable fuera de Dreamcatcher. | Sobre un ejemplo sintético se conserva el método y se retiran datos privados, identidades y condiciones locales. El uso externo sigue su proceso de preparación. |
+
+**Primer ciclo recomendado.** Recepción elige un caso con una petición abierta y fuente vigente. TORO lo vincula con el turno, un responsable y una prueba de cierre. Finanzas o Sistemas pueden avanzar en paralelo sobre un objeto independiente si existe capacidad. El siguiente cierre recoge casos elegibles y verificados, duplicados, lecturas caducadas y minutos observados del propietario. Los porcentajes requieren denominador y período conocidos. La decisión de escalar, corregir o retirar una mejora se toma después del recibo y la comparación. [Instrucción de ejecución](TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario)
 
 ## Portal TORO: estado, brechas y orden de publicación — 7 de diciembre de 2026
 
