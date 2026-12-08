@@ -90,7 +90,7 @@ it.each([["preview", true], ["production", false], ["development", false]] as co
 it.each([true,false])("coloca tres pasos y una acción de perfil antes de los documentos", (management) => {
   const html = renderToStaticMarkup(<PortalGeneralPlan management={management} />);
   expect(html.match(/<li>/g)).toHaveLength(3);
-  const navigation=html.match(/<nav[^>]*aria-label="Siguiente paso del Plan"[^>]*>(.*?)<\/nav>/s)?.[1];
+  const navigation=html.match(/<nav[^>]*aria-label="Siguiente paso del Plan"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   expect(navigation?.match(/<a /g)).toHaveLength(1);
   expect(navigation).toContain(management ? "/portal?tab=operations" : "/my-toro");
   for(const evidence of ["la fecha, la prueba","quién hará","opciones y el plazo","hilo autorizado","referencia del caso","Guarda la respuesta"])
