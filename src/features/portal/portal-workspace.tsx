@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { initialPortalTab, portalTabPath, type PortalTab as Tab } from "./portal-tabs";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowRight, LayoutGrid, Network, Ellipsis, X, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home, Mail, FolderOpen, Map } from "lucide-react";
+import { ArrowRight, LayoutGrid, Network, Ellipsis, X, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home, Mail, FolderOpen, Map, Compass } from "lucide-react";
 import { PortalToolLinks, getToolPresentation } from "@/features/tools/portal-tool-links";
 import type { ToolCatalogueItem, ToolCatalogueMode, ToolLink } from "@/features/tools/directory";
 import { PortalToolCatalogue } from "@/features/tools/portal-tool-catalogue";
@@ -30,14 +30,15 @@ function subscribeSection(change: () => void) {
 const browserQuery = () => window.location.search;
 const serverQuery = () => null;
 
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, krossFinance, hotelOperations, controlCenter, workday, initialTab: serverTab, mailPanel, reports, generalPlan, accessGuide }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, krossFinance, hotelOperations, controlCenter, workday, initialTab: serverTab, mailPanel, reports, generalPlan, accessGuide, experiencesAvailable = false, experiences }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
-  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; krossFinance?: ReactNode; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: Tab; mailPanel?: ReactNode; reports?: ReactNode; generalPlan?: ReactNode; accessGuide?: ReactNode;
+  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; krossFinance?: ReactNode; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: Tab; mailPanel?: ReactNode; reports?: ReactNode; generalPlan?: ReactNode; accessGuide?: ReactNode; experiencesAvailable?: boolean; experiences?: ReactNode;
 }) {
+  const router = useRouter();
   const search = useSearchParams();
   const query = useSyncExternalStore(subscribeSection, browserQuery, serverQuery);
   const requestedTabs = (query === null ? search : new URLSearchParams(query))?.getAll("tab");
-  const requested = initialPortalTab(requestedTabs ? (requestedTabs.length === 1 ? requestedTabs[0] : undefined) : serverTab, hotelAllowed, Boolean(mailPanel));
+  const requested = initialPortalTab(requestedTabs ? (requestedTabs.length === 1 ? requestedTabs[0] : undefined) : serverTab, hotelAllowed, Boolean(mailPanel), experiencesAvailable);
   const [favorites, setFavorites] = useState(() => [...preferred.filter(key => links.some(link => link.id === key)), ...links.filter(link => !preferred.includes(link.id)).map(link => link.id)].slice(0, 9));
   const [catalogueQuery, setCatalogueQuery] = useState("");
   const [catalogueSearchId, setCatalogueSearchId] = useState(0);
@@ -62,6 +63,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const tabs = [
     { key: "home" as Tab, label: "Inicio", short: "Inicio", Icon: Home, keywords: "hoy jornada turno favoritos" },
     ...(hotelAllowed ? [{ key: "operations" as Tab, label: "Operación", short: "Operación", Icon: BedDouble, keywords: "hotel control hotelero recepción habitaciones limpieza tareas personal mantenimiento" }] : []),
+    ...(experiencesAvailable ? [{ key: "experiences" as Tab, label: "Tours y experiencias", short: "Tours", Icon: Compass, keywords: "excursiones proveedores inventario comisiones solicitudes" }] : []),
     { key: "money" as Tab, label: "Dinero", short: "Dinero", Icon: Wallet, keywords: krossFinance ? "caja colones dólares efectivo cierre Kross financiero finanzas" : "caja colones dólares efectivo cierre" },
     ...(hasPeople ? [{ key: "people" as Tab, label: "Personas", short: "Personas", Icon: Users, keywords: "equipo asistencia horarios" }] : []),
     ...(hasGrowth ? [{ key: "growth" as Tab, label: "Mercadeo", short: "Mercadeo", Icon: Megaphone, keywords: "marketing comunicación respuestas" }] : []),
@@ -91,8 +93,12 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
       setCatalogueQuery("");
     }
     if (tab !== next) {
-      window.history.pushState(null, "", portalTabPath(next));
-      window.dispatchEvent(new Event(sectionEvent));
+      if (next === "experiences" || tab === "experiences") {
+        router.push(portalTabPath(next), { scroll: false });
+      } else {
+        window.history.pushState(null, "", portalTabPath(next));
+        window.dispatchEvent(new Event(sectionEvent));
+      }
     }
     setDockExpanded(false);
     requestAnimationFrame(() => {
@@ -151,6 +157,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
           openSection={openTab} searchCatalogue={searchCatalogue} />
       </div>
     {panel("plan", generalPlan)}
+    {experiencesAvailable ? panel("experiences", experiences) : null}
     {panel("home", <>
       <div className={styles.homeLayout} data-aside={hasTurnTools}>
         <div className={styles.dailyColumn}>
