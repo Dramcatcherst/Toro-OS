@@ -996,14 +996,9 @@ El 7 de diciembre de 2026, la auditoría de Dreamcatcher siguió a una familia e
 
 **Idioma, ocupación y avance sin extras · recibo `DC-KROSS-UX-104-111-R2`.** Las [capturas anotadas de esta repetición](https://chatgpt.com/library?file_id=libfile_fde3_f-2bc8e31979c48191836a0fb2ee15db38_9187889a6bbc81919b4a5afd33a8070b&account_id=personal) documentan el recorrido. En Chrome, desde la web oficial y desde el catálogo público de Kross, las cuatro combinaciones de origen e idioma (ES/EN) conservaron la lengua elegida en Resultados, Servicios y Datos. Se llegó sin extras a Datos con la habitación 3 del 14 al 16 de diciembre de 2026, dos adultos y dos menores de 6 y 9 años. El total fue USD 370,03 (alojamiento USD 327,46 e impuestos USD 42,57). En tres reentradas con el mismo perfil se retomaron las fechas con dos adultos y cero menores. Se repusieron las edades antes de avanzar. La causa queda abierta. El cambio de idioma observado en R1 sigue pendiente de reproducir (111). La mejora 126 conserva su prueba específica sobre cómo identificar el avance sin extras.
 
-<details>
-<summary>Recomendación del piloto antes de la autorización del propietario</summary>
-
 **Publicación propuesta.** Revenue somete a decisión la corrección de los atributos exteriores en el texto inglés identificado de la habitación 3. El efecto esperado es que la familia pueda elegir con la expectativa correcta. Antes de editar, guardar el texto original. Después, releer el catálogo y los resultados en ES y EN. Para revertir, restaurar ese campo y repetir la comprobación. Los cuatro recorridos terminaron antes del pago. La comprensión de huéspedes reales, la conversión y el ingreso incremental siguen sin medir.
 
-</details>
-
-**Corrección autorizada de la habitación 3 en Kross EN.** El propietario confirmó que `DC-ROOM-3` carece de balcón y de terraza y autorizó corregir esas dos menciones en inglés. La edición está pendiente de acceso al editor de esa unidad. Cuando tenga acceso, Revenue guarda el texto anterior, corrige los atributos y registra la fecha y el texto visible en las dos fichas oficiales y en el catálogo y los resultados de Kross en español e inglés (mejora 104). Las decisiones sobre otros atributos y la publicación de versiones de la web o del Portal conservan su propio alcance. En la mejora 126 se comprueban los recorridos con cero extras y con extras seleccionados.
+La mejora 126 conserva por separado los recorridos con cero extras y con extras seleccionados.
 
 En Google Travel, para dos viajeros del 14 al 16 de diciembre, apareció la web del hotel y se mostraron ocho intermediarios en los precios. La opción de precio directo quedó pendiente de comprobar en otras fechas y mercados. Revenue contrasta la entidad y las cotizaciones en Hotel Center con el canal correspondiente de Kross. En esta auditoría no se pudo estimar conversión o ingreso incremental. Para medirlos se aplican los [criterios de servicio del hotel](#resultados-del-hotel-y-criterios-de-servicio). Los recorridos de prueba y las reservas confirmadas se contabilizan por separado.
 
