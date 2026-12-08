@@ -26,6 +26,8 @@ import { isPortalDeployment } from "@/lib/server/public-demo";
 
 import { portalTabPath, requestedPortalTab } from "@/features/portal/portal-tabs";
 
+export const metadata = { title: "Mi espacio" };
+
 const CONTEXT_SELECTION_ENDPOINT = "/api/brain/context/selection";
 
 const profileLabels: Record<string, string> = {

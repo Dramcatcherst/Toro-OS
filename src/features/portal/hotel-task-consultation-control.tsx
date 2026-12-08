@@ -17,6 +17,16 @@ function RefreshTaskRead() {
   </button>;
 }
 
+export function TaskHandoffInstructions({ checkpoint }: { checkpoint: TaskCheckpoint }) {
+  const [copyStatus, setCopyStatus] = useState("");
+  return <details className={styles.consultation}><summary>Preparar relevo en Work o Codex</summary>
+        <p>Usa estas instrucciones en tu espacio de trabajo autorizado. Puedes pegar la primera línea aquí en otra sesión.</p>
+        <label>Instrucciones para el mismo expediente<textarea rows={4} readOnly value={taskHandoff(checkpoint)} /></label>
+        <button type="button" onClick={async () => setCopyStatus(await copyPortalDraft(taskHandoff(checkpoint)))}>Copiar instrucciones</button>
+        {copyStatus ? <p role="status">{copyStatus}</p> : null}
+      </details>;
+}
+
 export function HotelTaskConsultation({ tasks, available, readAt }: {
   tasks: TaskChoice[]; available: boolean; readAt: string | null;
 }) {
@@ -24,11 +34,9 @@ export function HotelTaskConsultation({ tasks, available, readAt }: {
   const [selected, setSelected] = useState<TaskCheckpoint | null>(null);
   const [pasted, setPasted] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const [copyStatus, setCopyStatus] = useState("");
   const current = available && selected ? tasks.find(task => task.reference === selected.reference) : undefined;
   function select(checkpoint: TaskCheckpoint | null) {
     setSelected(checkpoint ? { reference: checkpoint.reference, updatedAt: checkpoint.updatedAt } : null);
-    setCopyStatus("");
     setInvalid(false);
   }
   function resume(event: FormEvent<HTMLFormElement>) {
@@ -58,12 +66,8 @@ export function HotelTaskConsultation({ tasks, available, readAt }: {
       <p>Último cambio registrado · {formatAttentionCut(current.updatedAt)}. Consulta · {formatAttentionCut(readAt ?? undefined)}.</p>
       <p role="status">{compareTaskCut(current.updatedAt, selected.updatedAt)}</p>
       <RefreshTaskRead />
-      <details key={current.reference}><summary>Preparar seguimiento en Work o Codex</summary>
-        <p>Usa estas instrucciones en tu espacio de trabajo autorizado. Puedes pegar la primera línea aquí en otra sesión.</p>
-        <label>Instrucciones para el mismo expediente<textarea rows={4} readOnly value={taskHandoff(current)} /></label>
-        <button type="button" onClick={async () => setCopyStatus(await copyPortalDraft(taskHandoff(current)))}>Copiar instrucciones</button>
-        {copyStatus ? <p role="status">{copyStatus}</p> : null}
-      </details>
+      <TaskHandoffInstructions key={current.reference + current.updatedAt} checkpoint={current}/>
+
     </section> : !available ? <p role="status">No se pudo consultar el lote de tareas.</p>
       : selected ? <p role="status">La referencia no aparece en las tareas abiertas visibles de esta consulta.</p>
       : !tasks.length ? <p role="status">No hay tareas abiertas en el lote consultado.</p> : null}

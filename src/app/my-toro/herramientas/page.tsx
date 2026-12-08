@@ -5,6 +5,8 @@ import { PortalHeader } from "@/features/portal/portal-header";
 import { PortalToolCatalogue } from "@/features/tools/portal-tool-catalogue";
 import styles from "../my-toro.module.css";
 
+export const metadata = { title: "Guía del turno y herramientas" };
+
 export const dynamic = "force-dynamic";
 
 const shiftSteps = [

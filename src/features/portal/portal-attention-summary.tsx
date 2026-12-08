@@ -14,6 +14,13 @@ export function PortalAttentionSummary({ state, projection, canReviewDecisions =
   canReviewDecisions?: boolean; direction?: { reportHref: string | null };
 }) {
   const ready = state === "ready" && projection !== null;
+  const items = ready ? projection.items : [];
+  const day = projection?.reportContext?.reportingDate;
+  const datedInvoices = items.filter(item => item.kind === "invoice" && ["unknown", "payment_reported"].includes(item.state.trim().toLowerCase())
+    && day && item.dueDate && item.dueDate < day && formatAttentionDate(item.dueDate) !== "Fecha no verificada");
+  const datedRefs = new Set(datedInvoices.map(item => item.dedupeRef));
+  const prioritiesToShow = items.filter(item => !datedRefs.has(item.dedupeRef));
+  const critical = prioritiesToShow.filter(item => item.priority === "critical").length;
   return <section className={styles.panel + " " + styles.pendingPanel} aria-labelledby="portal-pending-heading">
     <div className={styles.panelHeading}><h2 id="portal-pending-heading"><CircleAlert size={20} aria-hidden="true" />Lo que depende de mí</h2>
       <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Prioridades y finanzas<ArrowRight size={15} aria-hidden="true" /></Link>
@@ -28,9 +35,8 @@ export function PortalAttentionSummary({ state, projection, canReviewDecisions =
       Abrir decisiones registradas<ArrowRight size={15} aria-hidden="true" />
     </Link> : null}
     {ready ? <>
-      <p className={styles.panelBody}>Decide qué revisar como Dirección. Cada caso indica su responsable registrado.</p>
-      {projection.critical > 0 ? <p className={styles.criticalNote}>{projection.critical === 1 ? "1 señal crítica" : `${projection.critical} señales críticas`} · por verificar</p> : null}
-      <div className={styles.pendingList}>{projection.items.slice(0, 2).map(item => {
+      {critical > 0 ? <p className={styles.criticalNote}>{critical === 1 ? "1 señal crítica" : `${critical} señales críticas`} · por verificar</p> : null}
+      <div className={styles.pendingList}>{prioritiesToShow.slice(0, 2).map(item => {
         const href = safeEvidenceHref(item.sourceUrl);
         return <details key={item.dedupeRef} className={styles.pendingItem}>
           <summary><span className={styles.priority} data-priority={item.state === "unknown" ? undefined : item.priority}>{item.state === "unknown" ? "Verificar" : priorities[item.priority]}</span>
@@ -47,8 +53,13 @@ export function PortalAttentionSummary({ state, projection, canReviewDecisions =
           </div>
         </details>;
       })}</div>
+      {datedInvoices.length ? <details className={styles.subtleDisclosure}>
+        <summary>Facturas anteriores con pago por verificar · {datedInvoices.length}</summary>
+        <p>La fecha corresponde al documento. Consulta el estado del pago en la revisión financiera.</p>
+        <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Revisar facturas<ArrowRight size={15} aria-hidden="true" /></Link>
+      </details> : null}
       {!projection.items.length ? <p role="status" className={styles.emptyNote}>Sin coincidencias en esta consulta. La cobertura parcial no confirma ausencia de pendientes.</p> : null}
-      <details className={styles.subtleDisclosure}><summary>{Math.min(projection.items.length, 2)} de {projection.items.length} disponibles · cobertura parcial</summary>
+      <details className={styles.subtleDisclosure}><summary>{Math.min(prioritiesToShow.length, 2)} de {projection.items.length} disponibles · cobertura parcial</summary>
         {projection.selection?.truncated ? <p>{projection.selection.matchedInReadBatch} coincidencias en el lote leído; la vista completa también está limitada.</p> : null}
         <p>{formatAttentionCut(projection.generatedAt)}. Total de la organización no verificado.</p>
       </details>

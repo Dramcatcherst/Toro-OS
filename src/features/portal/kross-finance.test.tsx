@@ -1,0 +1,54 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi, afterEach } from "vitest";
+import { authorizedContext } from "@/features/tools/fixtures.test-utils";
+import { HOTEL_OPERATIONS_SCOPE as scope } from "./hotel-operations";
+import { KrossFinancePanel } from "./kross-finance-panel";
+import { projectKrossFinance } from "./kross-finance";
+import { readHotelKrossFinance } from "./kross-finance-server";
+
+const mocks = vi.hoisted(() => ({ client: vi.fn(), rpc: vi.fn(), context: vi.fn(), capability: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: mocks.client }));
+vi.mock("@/lib/server/public-demo", () => ({ internalCapabilityEnabled: mocks.capability }));
+vi.mock("@/features/context/resolver", () => ({ resolveToroContextWithSupabase: mocks.context }));
+const actor = authorizedContext();
+actor.membership!.roles = ["GERENCIA"];
+const readAt = "2024-11-06T12:00:00Z";
+const row = { source:"production",month:"2024-10-01",records:2,importedAt:readAt,
+  firstDate:null,lastDate:null,lodgingUsd:0,reservationUsd:45.25,paymentsUsd:null,uncertain:0 };
+const pay = { ...row,source:"payments",month:"2024-09-01",firstDate:"2024-09-10",lastDate:"2024-09-20",
+  lodgingUsd:null,reservationUsd:null,paymentsUsd:null,uncertain:1 };
+const data = {contract:"kross-finance-months-v1",orgId:scope.orgId,propertyId:scope.propertyId,actorId:actor.userId,readAt,months:[pay,row]};
+afterEach(() => vi.resetAllMocks());
+function setup() { mocks.client.mockResolvedValue({rpc:mocks.rpc});mocks.rpc.mockResolvedValue({data,error:null});mocks.context.mockResolvedValue(actor);mocks.capability.mockReturnValue(true); }
+describe("Dinero del PMS",()=>{
+  it("separa los meses, el cero real, la incertidumbre y las monedas en una lectura autenticada",async()=>{
+    setup();const summary=await readHotelKrossFinance(actor);
+    expect(mocks.rpc).toHaveBeenCalledWith("toro_portal_kross_finance_months_v1",{p_org_id:scope.orgId});
+    const html=renderToStaticMarkup(<KrossFinancePanel view={summary}/>);
+    for(const signal of ["Alojamiento registrado en el informe","octubre","septiembre","USD","0,00","Sin importe verificado","1 registro pendiente","CRC de origen","2024-09-10"]) expect(html).toContain(signal);
+    expect(html).not.toContain("CRC 0");expect(html).not.toContain(actor.userId);
+  });
+  it.each([
+    {...data,actorId:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"},
+    {...data,orgId:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}, {...data,propertyId:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"},
+    {...data,months:[row,row]}, {...data,months:[{...pay,paymentsUsd:200}]},
+    {...data,months:[{...pay,firstDate:"2024-08-01"}]}, {...data,months:[{...row,importedAt:"2025-12-10T00:00:00Z"}]},
+    {...data,months:[{...row,reservation_reference_safe:"private"}]},
+  ])("rechaza un sobre fuera de alcance, incompleto o incoherente",raw=>{
+    expect(projectKrossFinance(raw,actor.userId)).toEqual({state:"unavailable"});
+  });
+  it("una ausencia del RPC, un mes vacío y la ausencia de permisos dan estados distintos",async()=>{
+    setup();mocks.rpc.mockResolvedValueOnce({error:{code:"PGRST202"},data:null});
+    const html=renderToStaticMarkup(<KrossFinancePanel view={await readHotelKrossFinance(actor)}/>);
+    expect(html).toContain("lectura financiera del hotel está pendiente");expect(html).not.toMatch(/USD|0,00/);
+    expect(renderToStaticMarkup(<KrossFinancePanel view={{state:"ready",months:[]}}/>)).toContain("sin períodos");
+    mocks.rpc.mockResolvedValueOnce({error:{code:"42501"},data:null});expect(await readHotelKrossFinance(actor)).toBeNull();
+    expect(renderToStaticMarkup(<KrossFinancePanel view={null}/>)).toBe("");
+  });
+  it("respeta perfil de despliegue y pertenencia al hotel antes y después de la lectura",async()=>{
+    setup();mocks.capability.mockReturnValueOnce(false);expect(await readHotelKrossFinance(actor)).toBeNull();
+    const restricted={...actor,membership:{...actor.membership!,roles:["AUDITOR" as const]}};
+    expect(await readHotelKrossFinance(restricted)).toBeNull();expect(mocks.rpc).not.toHaveBeenCalled();
+    mocks.context.mockResolvedValue(restricted);expect(await readHotelKrossFinance(actor)).toBeNull();
+  });
+});

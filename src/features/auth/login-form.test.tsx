@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   router: { replace: vi.fn(), refresh: vi.fn() },
   documentReplace: vi.fn(),
-  search: vi.fn(),
   fetch: vi.fn(),
   browser: vi.fn(),
   signIn: vi.fn(),
@@ -38,7 +37,6 @@ vi.mock("react", async () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => mocks.router,
-  useSearchParams: () => ({ get: mocks.search }),
 }));
 vi.mock("@/lib/supabase/browser", () => ({
   createBrowserSupabaseClient: mocks.browser,
@@ -53,7 +51,6 @@ beforeEach(() => {
   mocks.refs = [];
   mocks.states = [" qa.operator ", "synthetic-password", null, false, false];
   mocks.setters = [];
-  mocks.search.mockReturnValue("/portal");
   mocks.browser.mockReturnValue({ auth: { signInWithPassword: mocks.signIn } });
   mocks.signIn.mockResolvedValue({ error: null });
   vi.stubGlobal("fetch", mocks.fetch);
@@ -62,8 +59,8 @@ beforeEach(() => {
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-async function submit(dreamTeamAccess = true) {
-  const form = LoginForm({ dreamTeamAccess });
+async function submit(dreamTeamAccess = true, nextPath = "/portal") {
+  const form = LoginForm({ dreamTeamAccess, nextPath });
   const preventDefault = vi.fn();
   await form.props.onSubmit({ preventDefault } as unknown as FormEvent<HTMLFormElement>);
   expect(preventDefault).toHaveBeenCalledOnce();
@@ -97,20 +94,22 @@ describe("DreamTeam login navigation", () => {
   });
 
   it("retains a safe local query and fragment when replacing the document", async () => {
-    mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: "/portal?focus=people#team" }));
+    const destination = "/portal?tab=reports#team";
+    mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: destination }));
 
-    await submit();
+    await submit(true, destination);
 
-    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith("/portal?focus=people#team");
+    const request = mocks.fetch.mock.calls[0][1] as RequestInit;
+    expect(JSON.parse(request.body as string).nextPath).toBe(destination);
+    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith(destination);
   });
 
   it.each(["https://outside.example/private", "//outside.example/private"])(
     "contains an external next destination (%s) at both request and navigation boundaries",
     async destination => {
-      mocks.search.mockReturnValue(destination);
       mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: destination }));
 
-      await submit();
+      await submit(true, destination);
 
       const request = mocks.fetch.mock.calls[0][1] as RequestInit;
       expect(JSON.parse(request.body as string).nextPath).toBe("/my-toro");
@@ -180,14 +179,14 @@ describe("DreamTeam login navigation", () => {
   it("admits one submission and locks the credential fields while that attempt is pending", async () => {
     let complete!: (value: Response) => void;
     mocks.fetch.mockImplementation(() => new Promise<Response>(resolve => { complete = resolve; }));
-    const form = LoginForm({ dreamTeamAccess: true });
+    const form = LoginForm({ dreamTeamAccess: true, nextPath: "/portal" });
     const event = { preventDefault: vi.fn() } as unknown as FormEvent<HTMLFormElement>;
     const first = form.props.onSubmit(event);
     const second = form.props.onSubmit(event);
     await Promise.resolve();
     expect(mocks.fetch).toHaveBeenCalledOnce();
     mocks.stateIndex = 0; mocks.refIndex = 0;
-    const html = renderToStaticMarkup(LoginForm({ dreamTeamAccess: true }));
+    const html = renderToStaticMarkup(LoginForm({ dreamTeamAccess: true, nextPath: "/portal" }));
     expect(html).toMatch(/<input[^>]+type="text"[^>]+disabled=""/);
     expect(html).toMatch(/<input[^>]+type="password"[^>]+disabled=""/);
     complete(Response.json({ ok: true, nextPath: "/portal" }));

@@ -14,6 +14,8 @@ import { PortalSignOut } from "@/features/auth/portal-sign-out";
 import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
 import styles from "@/features/portal/portal.module.css";
 
+export const metadata = { title: "Cerebro" };
+
 // Evaluate server deployment policy per request; never reuse a pre-rendered operational view.
 export const dynamic = "force-dynamic";
 

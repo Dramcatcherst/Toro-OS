@@ -69,3 +69,18 @@ it("only renders a native private report link when supplied by the guarded serve
   expect(html).toContain("Informe de Dirección");
   expect(renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={projection} />)).not.toContain(synthetic);
 });
+
+it("reserves the home rows for actionable records while leaving unverified past invoices accessible", () => {
+  const invoice = { ...projection.items[0], kind: "invoice" as const, title: "Factura histórica", state: "unknown", dueDate: "2021-06-25" };
+  const reported = { ...invoice, dedupeRef: "reported", title: "Factura reportada", state: "payment_reported" };
+  const outstanding = { ...invoice, title: "Vencimiento confirmado", dedupeRef: "owed", state: "overdue" };
+  const reportContext = { asOf: projection.generatedAt, reportingDate: "2026-10-12", timeZone: "America/Costa_Rica", dateBasis: "toro_time_zone" } as const;
+  const html = renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={{ ...projection, reportContext,
+    items: [invoice, reported, outstanding, projection.items[1]], critical: 2 }} />);
+  expect(html).not.toContain("Factura histórica");
+  expect(html).not.toContain("Factura reportada");
+  expect(html).toContain("Vencimiento confirmado");
+  expect(html).toContain("Revisar mantenimiento");
+  expect(html).toContain("Facturas anteriores con pago por verificar · 2");
+  expect(html).toContain("1 señal crítica");
+});

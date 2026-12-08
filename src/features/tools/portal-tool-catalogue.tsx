@@ -73,10 +73,10 @@ export function selectToolCatalogue(items: ToolCatalogueItem[], filters: ToolCat
 }
 
 /** The caller supplies only destinations already permitted and sanitized by the server reader. */
-export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", section }: {
-  items: ToolCatalogueItem[]; idPrefix: string; mode?: ToolCatalogueMode; section?: string;
+export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", section, initialQuery = "" }: {
+  items: ToolCatalogueItem[]; idPrefix: string; mode?: ToolCatalogueMode; section?: string; initialQuery?: string;
 }) {
-  const [filters, dispatch] = useReducer(toolCatalogueReducer, initialToolCatalogueFilters);
+  const [filters, dispatch] = useReducer(toolCatalogueReducer, { ...initialToolCatalogueFilters, query: initialQuery });
   const instance = useId();
   const catalogueId = idPrefix + "-" + instance;
   const selection = selectToolCatalogue(items, filters);

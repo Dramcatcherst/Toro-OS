@@ -7,13 +7,15 @@ import { loadHotelDirectory } from "@/features/tools/server";
 import { hasPortalOrganizationContext, resolvePortalModules } from "@/features/portal/model";
 import { PortalGeneralPlan } from "@/features/portal/portal-general-plan";
 import { PortalAccessGuide } from "@/features/portal/portal-access-guide";
+import { PortalEdition } from "@/features/portal/portal-edition";
 import { PortalWorkspace } from "@/features/portal/portal-workspace";
 import { PortalAttentionSummary, type PortalAttentionState } from "@/features/portal/portal-attention-summary";
 import { canViewOwnerAttention, hasVerifiedOwnerAttentionScope, type OwnerAttentionProjection } from "@/features/attention/owner-attention";
 import { loadOwnerAttentionProjection, ownerAttentionReadEnabled } from "@/features/attention/owner-attention-server";
 import { PortalConnectionNote, PortalHeader } from "@/features/portal/portal-header";
 import styles from "@/features/portal/portal.module.css";
-import { isPublicDemo } from "@/lib/server/public-demo";
+import { LoginPanel } from "@/features/auth/login-panel";
+import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { redirect } from "next/navigation";
 import { PortalSignOut } from "@/features/auth/portal-sign-out";
 import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
@@ -26,8 +28,12 @@ import { HotelControlCenter } from "@/features/portal/hotel-control-center";
 import { PortalMailPanel } from "@/features/portal/portal-mail-panel";
 import { PORTAL_GMAIL_LINK } from "@/features/tools/portal-navigation";
 import { OwnerReportPanel } from "@/features/portal/owner-report-panel";
+import { readHotelKrossFinance } from "@/features/portal/kross-finance-server";
+import { KrossFinancePanel } from "@/features/portal/kross-finance-panel";
 import { readOwnerReport } from "@/features/portal/owner-report-server";
 import { resolveWorkday } from "@/features/portal/portal-workday";
+
+export const metadata = { title: "Portal de trabajo" };
 
 export const dynamic = "force-dynamic";
 
@@ -41,17 +47,17 @@ async function PortalContent(requestedTab?: string | string[]) {
       <PortalAccessRecovery retryPath={requestedPath} />
     </div></main>;
   }
-  if (!view || view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
-    const chooseOrganization = view?.state === "context_choice_required";
-    const signInHref = requestedPath === "/portal" ? "/login?next=/portal" : `/login?next=${encodeURIComponent(requestedPath)}`;
+  if (!view) return <LoginPanel dreamTeamAccess={isPortalDeployment()} nextPath={requestedPath} />;
+  if (view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
+    const chooseOrganization = view.state === "context_choice_required";
     const contextHref = chooseOrganization ? `/my-toro?portalTab=${initialPortalTab(requestedTab, true, true)}` : "/my-toro";
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <p className={styles.eyebrow}>TORO · OPERATION SYSTEM</p><h1 className={styles.accessHeading}>Tu espacio de trabajo</h1>
-      <p className={styles.contextNote}>{view ? "Revisa tu contexto autorizado en Mi espacio para abrir el Portal." : "Inicia sesión con tu cuenta de trabajo para acceder al Portal."}</p>
-      <Link className={styles.personalLink + " mt-6"} href={view ? contextHref : signInHref} prefetch={false}>
-        {chooseOrganization ? "Elegir organización" : view ? "Ir a Mi espacio" : "Iniciar sesión"}<ArrowRight size={16} aria-hidden="true" />
+      <p className={styles.contextNote}>Revisa tu contexto autorizado en Mi espacio para abrir el Portal.</p>
+      <Link className={styles.personalLink + " mt-6"} href={contextHref} prefetch={false}>
+        {chooseOrganization ? "Elegir organización" : "Ir a Mi espacio"}<ArrowRight size={16} aria-hidden="true" />
       </Link>
-      {view ? <PortalSignOut className={styles.textLink} /> : null}
+      <PortalSignOut className={styles.textLink} />
     </div></main>;
   }
   const modules = resolvePortalModules(view);
@@ -84,7 +90,10 @@ async function PortalContent(requestedTab?: string | string[]) {
   const canOpenGmail = consistentScope && operationalLinks.some(link => link.id === PORTAL_GMAIL_LINK.id && link.url === PORTAL_GMAIL_LINK.url);
   const mailSummary = consistentScope && attention.state === "ready" ? attention.projection?.mailSummary ?? null : null;
   const mailPanel = canOpenGmail || mailSummary ? <PortalMailPanel summary={mailSummary} canOpenGmail={canOpenGmail} /> : null;
-  const ownerReport = managementScopeVerified ? await readOwnerReport(view.context) : null;
+  const [ownerReport, krossFinance] = await Promise.all([
+    managementScopeVerified ? readOwnerReport(view.context) : null,
+    managementScopeVerified && consistentScope && attentionAllowed ? readHotelKrossFinance(view.context) : null,
+  ]);
   const direction = managementScopeVerified ? { reportHref: ownerReport?.reportHref ?? null } : undefined;
   const projectItem = view.menu?.items.find(item => item.capability === "projects.status");
   let projects;
@@ -108,13 +117,14 @@ async function PortalContent(requestedTab?: string | string[]) {
         workday={resolveWorkday(view, scopedOperations, Boolean(directoryAuthorized))}
         controlCenter={scopedOperations ? <HotelControlCenter operations={scopedOperations} projects={projects} /> : null}
         hotelOperations={scopedOperations ? <HotelOperationsPanel view={scopedOperations} /> : null}
+        krossFinance={krossFinance ? <KrossFinancePanel view={krossFinance} /> : null}
         financeAvailable={consistentScope && attention.state === "ready"}
         attention={attentionAllowed && consistentScope ? <PortalAttentionSummary {...attention} canReviewDecisions={canReviewDecisions} direction={direction} /> : null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
         <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
         <p>Mi TORO es tu espacio personal dentro de este mismo Portal. Accesos según tu cuenta.</p>
       </details>
-      <PortalConnectionNote />
+      <footer className={styles.portalFooter}><PortalConnectionNote /><PortalEdition /></footer>
     </div></main>
   </>;
 }

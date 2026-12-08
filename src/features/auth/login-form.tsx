@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
@@ -9,9 +9,8 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { safeNextPath } from "./safe-next";
 import { authFetch, withAuthBudget } from "./request-budget";
 
-export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boolean }) {
+export function LoginForm({ dreamTeamAccess = false, nextPath }: { dreamTeamAccess?: boolean; nextPath: string }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +30,7 @@ export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boole
         const { response, result } = await withAuthBudget(15_000, async signal => {
           const response = await authFetch(signal)("/api/auth/login", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ identifier: email.trim(), password, nextPath: safeNextPath(searchParams.get("next"), { portalOnly: true }) }),
+            body: JSON.stringify({ identifier: email.trim(), password, nextPath: safeNextPath(nextPath, { portalOnly: true }) }),
           });
           const result = await response.json();
           return { response, result };
@@ -52,7 +51,7 @@ export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boole
           setError("No pudimos entrar. Revisa tu correo y contraseña.");
           return;
         }
-        router.replace(safeNextPath(searchParams.get("next")));
+        router.replace(safeNextPath(nextPath));
       }
       setPassword("");
       router.refresh();

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { RefreshCw } from "lucide-react";
+import { Info, RefreshCw } from "lucide-react";
 import { createPortalReadRefresh } from "./portal-read-refresh";
 import styles from "./hotel-control-center.module.css";
 
@@ -34,9 +34,8 @@ export function PortalReadRefresh() {
     <button type="button" disabled={pending} onClick={() => controller.current?.request(true)}>
       <RefreshCw size={14} aria-hidden="true" />{pending ? "Consultando…" : "Actualizar ahora"}
     </button>
-    <span>Consulta cada 2 min con la página visible y conexión.</span>
-    <details><summary>Cuándo se actualiza</summary>
-      <p>También se consulta al volver a la ventana o recuperar conexión si ya pasaron 2 min.
+    <details><summary aria-label="Cuándo se actualiza"><Info size={16} aria-hidden="true" /></summary>
+      <p>Consulta cada 2 min con la página visible y conexión. También se consulta al volver a la ventana o recuperar conexión si ya pasaron 2 min.
         Puedes actualizar manualmente. Cada registro conserva su fecha de origen.</p>
     </details>
   </div>;

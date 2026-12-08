@@ -10,7 +10,7 @@
 .groups { display:grid; gap:8px; margin-top:10px; }
 .group { min-width:0; padding:8px; border:1px solid #9cb8ca; border-radius:8px; background:#dce8f0; color:#203c50; }
 .groupHeading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 8px; }
-.groupHeading h3 { margin:0; color:#203c50; font-size:15px; font-weight:650; line-height:1.4; }
+.groupHeading h3 { min-width:0; max-width:100%; margin:0; overflow-wrap:anywhere; color:#203c50; font-size:15px; font-weight:650; line-height:1.4; }
 .groupHeading > span { color:#40576a; font-size:12px; line-height:1.5; }
 @media (max-width:400px) { .group { padding:7px; } }
 @media (forced-colors:active) { .group { background:Canvas; color:CanvasText; border-color:CanvasText; } .groupHeading h3, .groupHeading > span { color:CanvasText; } }

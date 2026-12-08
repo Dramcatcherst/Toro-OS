@@ -5,12 +5,13 @@ import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtu
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { emptyHotelOperations, HOTEL_OPERATIONS_SCOPE, projectHotelTasks } from "@/features/portal/hotel-operations";
 
-const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn() }));
+const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), krossFinance: vi.fn() }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
+vi.mock("@/features/portal/kross-finance-server", () => ({ readHotelKrossFinance: mocks.krossFinance }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations }));
-vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo }));
+vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: () => true }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: () => null, useRouter: () => ({ refresh: vi.fn() }) }));
 import PortalPage from "./page";
 
@@ -32,7 +33,11 @@ it("keeps the public demo from resolving any private navigation", async () => {
 it("shows login without private navigation to anonymous visitors", async () => {
   mocks.menu.mockResolvedValue(null);
   const html = renderToStaticMarkup(await PortalPage({}));
-  expect(html).toContain("/login?next=/portal");
+  expect(html).toContain("Con tu acceso de DreamTeam.");
+  expect(html).toContain('src="/brand/toro/toro-logo-master-v1.jpg"');
+  expect(html).toMatch(/autocomplete="username"/i);
+  expect(html).toContain('type="password"');
+  expect(html).not.toContain('href="/login');
   expect(html).not.toContain('aria-label="Portal TORO"');
   expect(html).not.toContain("Dreamcatcher");
   expect(html).not.toContain("Accesos de la jornada");
@@ -81,6 +86,7 @@ it("incorporates reviewed tools into the same Portal without nested controls", a
   mocks.directory.mockResolvedValue(reviewedDirectory(links));
   const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).toContain('aria-label="Herramientas del hotel"');
+  expect(html).not.toContain('type="password"');
   expect(html).toContain("Mi espacio");
   expect(html).toContain("Equipo · sesión propia");
   expect(html).toContain('rel="noopener noreferrer"');
@@ -96,6 +102,7 @@ it.each(["choice", "inactive"])("hides modules for %s context", async reason => 
   expect(html).not.toContain("MÓDULO 00");
   expect(html).not.toContain('aria-label="Portal TORO"');
   expect(html).toContain('action="/api/auth/logout"');
+  expect(html).not.toContain('type="password"');
 });
 it("presents the canonical structure without rendering fabricated links for pending modules", async () => {
   mocks.menu.mockResolvedValue(view());
@@ -359,11 +366,11 @@ it("opens the report tab on first render and serves the authorized Dropbox desti
 
 it("restores only a recognized section when the report link requires a sign in", async () => {
   mocks.menu.mockResolvedValue(null);
-  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({tab:"reports"}) }));
-  expect(html).toContain("/login?next=%2Fportal%3Ftab%3Dreports");
-  expect(html).not.toContain("Consultar documentos de respaldo");
-  const repeated = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({tab:["reports","mail"]}) }));
-  expect(repeated).toContain('href="/login?next=/portal"');
+  const requested = await PortalPage({ searchParams: Promise.resolve({tab:"reports"}) });
+  expect(requested.props.children.props.nextPath).toBe("/portal?tab=reports");
+  expect(renderToStaticMarkup(requested)).not.toContain("Consultar documentos de respaldo");
+  const repeated = await PortalPage({ searchParams: Promise.resolve({tab:["reports","mail"]}) });
+  expect(repeated.props.children.props.nextPath).toBe("/portal");
 });
 
 it.each(["ready", "wrong organization", "denied operations", "denied directory"])("gates the mail section and its counts in the initial response (%s)", async state => {
@@ -446,4 +453,24 @@ it.each(["ready", "denied"] as const)("renders a scoped room task only when the 
     else expect(html).not.toContain(text);
   }
   expect(html).not.toContain(record.task_name);
+});
+
+it("loads the Kross financial reader only after verifying the hotel and management session", async () => {
+  const session = view();
+  mocks.menu.mockResolvedValue(session);
+  mocks.directory.mockResolvedValue(reviewedDirectory([]));
+  mocks.operations.mockResolvedValue(emptyHotelOperations("denied"));
+  await PortalPage({});
+  expect(mocks.krossFinance).not.toHaveBeenCalled();
+  mocks.operations.mockResolvedValue(emptyHotelOperations("ready", "ready"));
+  await PortalPage({});
+  expect(mocks.krossFinance).toHaveBeenCalledExactlyOnceWith(session.context);
+  mocks.krossFinance.mockClear();
+  mocks.directory.mockResolvedValue({ state: "denied" });
+  await PortalPage({});
+  expect(mocks.krossFinance).not.toHaveBeenCalled();
+  if (session.context.membership) session.context.membership.roles = ["EMPLEADO"];
+  mocks.directory.mockResolvedValue(reviewedDirectory([]));
+  await PortalPage({});
+  expect(mocks.krossFinance).not.toHaveBeenCalled();
 });
