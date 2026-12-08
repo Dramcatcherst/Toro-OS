@@ -33,8 +33,17 @@ function fixture(t) {
   git(source, "commit", "-m", "Plan");
   git(temporary, "clone", "--no-local", source, copy);
   const run = (...args) => {
+    const started = Date.now();
     const r = spawnSync(process.execPath, [cli, ...args], { cwd: copy, env, encoding: "utf8" });
-    return { code: r.status, report: JSON.parse(r.stdout) };
+    const finished = Date.now();
+    const report = JSON.parse(r.stdout);
+    const observed = Date.parse(report.observacion.inicio_utc);
+    assert.ok(observed >= started && observed <= finished, "el comprobante debe fechar esta ejecución");
+    assert.deepEqual(report.observacion, {
+      inicio_utc: new Date(observed).toISOString(),
+      plataforma_proceso: process.platform,
+    });
+    return { code: r.status, report };
   };
   return { temporary, source, copy, git, run };
 }
@@ -151,4 +160,59 @@ test("el inventario acepta varias raíces, acota cobertura y no sigue enlaces", 
   assert.equal(ok.archivos, 2);
   assert.equal(absent.errores.length, 1);
   assert.ok(!JSON.stringify(report).includes("privado"));
+});
+
+const catalog = "docs/product/TORO_CATALOGO_DE_EJECUCION.md";
+const prompt = "docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md";
+
+test("la rama publicada conserva el Plan pero carece del catálogo y tiene un superprompt antiguo", t => {
+  const { source, copy, git, run } = fixture(t);
+  writeFileSync(path.join(source, prompt), "Instrucción anterior\n");
+  git(source, "add", prompt);
+  git(source, "commit", "-m", "Prompt original");
+  git(source, "branch", "turno");
+  writeFileSync(path.join(source, catalog), "Catálogo publicado\n");
+  writeFileSync(path.join(source, prompt), "Instrucción vigente\n");
+  git(source, "add", ".");
+  git(source, "commit", "-m", "Publicar dos documentos de ejecución");
+  const main = git(source, "rev-parse", "HEAD");
+  git(source, "switch", "turno");
+  writeFileSync(path.join(source, name), content + "Entrega del turno\n");
+  git(source, "commit", "-am", "Ampliar Plan en la candidata");
+  const head = git(source, "rev-parse", "HEAD");
+  const refs = git(copy, "show-ref");
+
+  const { code, report } = run("--candidata", "turno");
+  assert.equal(code, 1);
+  assert.equal(report.candidata.main, main);
+  assert.equal(report.candidata.head, head);
+  assert.equal(report.candidata.base_incluida, false);
+  assert.equal(report.candidata.estado, "REVISAR_CANDIDATA");
+  const [plan, catalogo, superprompt] = report.candidata.documentos;
+  assert.equal(plan.estado, "SOLO_ADICIONES");
+  assert.deepEqual([plan.agregadas, plan.retiradas], [1, 0]);
+  assert.equal(catalogo.estado, "AUSENTE");
+  assert.equal(catalogo.blob_candidata, null);
+  assert.equal(superprompt.estado, "CAMBIADO");
+  assert.notEqual(superprompt.blob_main, superprompt.blob_candidata);
+
+  git(source, "merge", "main", "--no-edit");
+  const updated = run("--candidata", "turno");
+  assert.equal(updated.code, 0);
+  assert.equal(updated.report.candidata.estado, "BASE_INCLUIDA_CON_ADICIONES_AL_PLAN");
+  assert.equal(updated.report.candidata.base_incluida, true);
+  assert.deepEqual(updated.report.candidata.documentos.map(d => d.estado), ["SOLO_ADICIONES", "IDENTICO", "IDENTICO"]);
+  assert.equal(run("--candidata", "main").report.candidata.estado, "BASE_Y_DOCUMENTOS_VIGENTES");
+  assert.equal(git(copy, "show-ref"), refs);
+  assert.equal(git(copy, "status", "--porcelain"), "");
+});
+
+test("una rama sin publicar o sin los documentos de autoridad no declara vigencia", t => {
+  const { run } = fixture(t);
+  const missing = run("--candidata", "sin-publicar");
+  assert.equal(missing.code, 2);
+  assert.equal(missing.report.candidata.estado, "REFERENCIA_NO_DISPONIBLE");
+  const incomplete = run("--candidata", "main");
+  assert.equal(incomplete.code, 2);
+  assert.equal(incomplete.report.candidata.estado, "VERIFICACION_INCOMPLETA");
 });

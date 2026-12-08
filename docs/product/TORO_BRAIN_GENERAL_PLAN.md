@@ -318,6 +318,372 @@ P0 protege huéspedes, seguridad, identidad, obligaciones o dinero ante efectos 
 
 **Primer ciclo recomendado.** Recepción elige un caso con una petición abierta y fuente vigente. TORO lo vincula con el turno, un responsable y una prueba de cierre. Finanzas o Sistemas pueden avanzar en paralelo sobre un objeto independiente si existe capacidad. El siguiente cierre recoge casos elegibles y verificados, duplicados, lecturas caducadas y minutos observados del propietario. Los porcentajes requieren denominador y período conocidos. La decisión de escalar, corregir o retirar una mejora se toma después del recibo y la comparación. [Instrucción de ejecución](TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario)
 
+## Auditoría de experiencia del Portal TORO: 20 especialidades y 200 mejoras
+
+**Corte del 7 de diciembre de 2026, Costa Rica.** La tarea inmediata es contar efectivo, revisar el turno o abrir una herramienta en el ámbito correcto. El rediseño debe acercar la información necesaria al lugar donde se actúa. Este apartado guía el prototipo siguiente y conserva la separación entre propuesta, comportamiento observado y aceptación en producción.
+
+### Evidencia y lectura de la pantalla
+
+Se combinaron 20 perspectivas de revisión asistida por IA: cinco revisiones de conjunto y quince segundas lecturas especializadas. La captura suministrada muestra Dinero en Chrome de escritorio. Sus barras de pestañas, favoritos y depuración pertenecen al navegador y se excluyen de las medidas del Portal. La captura permite inspeccionar jerarquía y contexto visible. El recorrido completo de acceso, el comportamiento en un teléfono físico, la opinión de usuarios y las métricas de producción quedan pendientes de prueba.
+
+| Observación | Impacto en la tarea | Decisión de diseño |
+| --- | --- | --- |
+| Sobre la primera denominación aparecen identidad y contexto, ocho destinos, seis agentes con «Sin señal», el acceso global y el título de la tarea. | El operador recorre varias franjas antes de llegar al conteo. El estado de agentes compite con el dinero que está revisando. | Mantener hotel y módulo visibles. Condensar el estado de agentes en una entrada accesible y reducir el peso de la búsqueda fuera de Inicio. |
+| El acceso «Pide o busca…» parece un campo. En el código de producción es un enlace a Mi TORO. | El aspecto promete que se puede escribir en el sitio donde se acaba de hacer clic. | Si la acción abre otra vista, usar un verbo de navegación. Reservar el aspecto de campo para una búsqueda que acepte escritura allí mismo. |
+| En la parte visible de la captura, las tarjetas de CRC y USD se extienden casi de borde a borde. El total CRC está al pie y el USD aún queda fuera del recorte. | La distancia etiqueta–campo aumenta el riesgo de contar un billete en la fila vecina. Comparar los resultados exige buscarlos en partes distintas. | Proximidad entre denominación y cantidad, cifras alineadas y resumen por moneda antes de las filas. Usar espacio sobrante para detalle contextual. |
+| «Dinero y cierre de caja» encabeza una calculadora local. El texto inferior explica el alcance. Al abrirla se ve cero en los totales. | El título puede hacer pensar que se guardó un cierre y un cero inicial puede interpretarse como efectivo verificado. Son hipótesis para probar con operadores. | Llamar a la tarea «Conteo de caja». Ejemplo de ayuda: «Cuenta CRC y USD por separado. El cálculo es local. Copia el resumen si quieres conservarlo». Distinguir conteo iniciado, cero comprobado y monto esperado ausente. Evitar prometer persistencia. |
+| La marca azul TORO, el contexto del hotel, el estado visible de la pestaña y los grupos de monedas ya orientan al usuario. | Sustituirlos todos a la vez dificultaría reconocer el Portal durante el turno. | Conservar la marca y la estructura reconocible. Reservar superficies claras para editar o leer cifras y el fondo oscuro para el marco de navegación. |
+
+**Prueba reproducible de Caja.** Se renderizó en Chromium 154 el componente React de Caja, su calculadora y CSS de módulo de [producción `c2d2c68`](https://github.com/Dramcatcherst/Toro-OS/blob/c2d2c6827bfed0991fdb6945c9a118d2e47e78d2/src/features/portal/portal-cash-tools.tsx) y, por separado, de [PR414 `e583f7a`](https://github.com/Dramcatcherst/Toro-OS/pull/414). Se usó un contenedor de ensayo idéntico con la clase de página, estilos globales básicos y datos ficticios, sin la cabecera completa, red ni credenciales. A cada ancho, con altura de 800 px CSS: escribir 2 en el primer billete CRC, pulsar Tab, leer ambos totales y abrir «Monedas» con Enter. Se midió con `Range.getBoundingClientRect()` desde el final del texto de esa denominación hasta el borde del input. Los valores son del componente aislado y dependen de la fuente y del contenedor.
+
+| Ancho (px CSS) | 320 | 390 | 620 | 768 | 899 | 900 | 1280 | 1440 | 1920 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Distancia texto–campo, producción | 22 | 57 | 132 | 206 | 271 | 54 | 149 | 189 | 309 |
+| Distancia texto–campo, candidato PR414 | 22 | 57 | 132 | 206 | 271 | 54 | 149 | 189 | 309 |
+
+En las 18 combinaciones se mantuvieron dos tarjetas contiguas, el primer input midió 44 px de alto y el documento no desbordó horizontalmente. El total pasó a ₡40.000,00, USD permaneció en cero, Tab avanzó al billete de ₡10.000 y Enter desplegó las monedas. A 899 → 900 px cambió la cuadrícula interior y la distancia cayó de 271 a 54 px. **Adoptar la densidad global de PR414 deja este problema concreto de Caja sin resolver.** Faltan pruebas en el Portal completo, con teclado virtual, textos ampliados, lector de pantalla y los navegadores de destino. Un ancho de Chromium no reproduce iOS Safari ni el menú «Sitio de escritorio» de Android.
+
+### Dirección visual y recorrido propuesto
+
+- **Escritorio.** En la parte superior, marca, contexto y cuenta. A continuación, navegación y tarea activa. Dentro de Caja, título y estado local, totales separados y filas cortas de denominación, cantidad y subtotal. En ancho sobrante, un resumen útil con esperado y diferencia de la moneda que se está revisando. Conservar el orden de lectura al plegar ese resumen. Reutilizar lo comprobado de [PR384](https://github.com/Dramcatcherst/Toro-OS/pull/384) para catálogo y fichas, de [PR398](https://github.com/Dramcatcherst/Toro-OS/pull/398) para filtros y de [PR414](https://github.com/Dramcatcherst/Toro-OS/pull/414) para densidad y pruebas.
+- **Móvil y ventana estrecha.** Contexto corto, tarea y resumen a la vista. Una moneda editable por vez cuando dos columnas dificulten la lectura. Controles CRC/USD visibles, cantidades conservadas al alternar y moneda escrita junto al total. Campo activo por encima del teclado virtual. Dejar «Monedas» desplegable y «Calcular aparte» en segundo plano. Tomar la decisión por el ancho útil del panel y comprobarla al girar o compartir pantalla. Mantener disponibles todas las herramientas autorizadas.
+- **Color, tipografía y gráficos.** Azul marino para el marco, cian para la acción, verde marfil y campos blancos en Caja, foco dorado sobre oscuro y azul sobre claro. Los acentos de categorías llevan texto o símbolo. Cifras tabulares y código de moneda al lado del importe. Usar barras horizontales de subtotales por denominación como detalle opcional posterior al conteo. Para Hoy, barras por estado con filas de respaldo y tamaño del lote. En Reportes, líneas solo con historia comparable y huecos explícitos. Cada gráfico conserva tabla accesible, unidad, corte y alcance; evitar una gráfica de saldo global que sume CRC y USD. [Reglas visuales vigentes](TORO_PORTAL_DESIGN_RULES.md)
+- **Entrada y navegador.** Recorrido previsto: abrir [Portal](https://toro.dreamcatcherhotel.com/portal), identificarse si se solicita, elegir el hotel cuando haya varios contextos y regresar al destino autorizado. En un navegador integrado, ofrecer «Copiar enlace» y una guía breve para abrirlo en el navegador elegido. La persona puede pegar el enlace en Chrome o usar la opción del sistema cuando esté disponible. Conservar una ruta limpia y volver a autenticar cuando el navegador de destino lo requiera. El usuario controla la vista de escritorio del navegador. Separar esa opción de una eventual preferencia de densidad dentro del Portal. [Comportamiento de enlaces externos en Chrome para Android](https://developer.chrome.com/docs/android/intents)
+- **Accesibilidad.** Preservar el objetivo táctil de 44 px del proyecto al compactar espacios, medir contraste real de texto y controles, probar reflujo a 320 px CSS y zoom al 200 %, teclado y lectura de totales. Una etiqueta directa o un marcador adicional permite interpretar cada color en una gráfica. [Reflujo](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) · [Tamaño de objetivo](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+
+### Orden para probar el rediseño
+
+| Entrega | Responsable propuesto | Prueba de salida |
+| --- | --- | --- |
+| 1. Prototipo de cabecera y Caja con importes ficticios | Diseño + Operación/Finanzas | Comparar actual y propuesta en orden alternado. Contar dos billetes de ₡20.000 y tres de US$20, corregir una cantidad y cambiar de moneda. Medir tiempo, errores de fila, exactitud de cada total y comprensión de que el conteo es local. |
+| 2. Recorrido de entrada y herramientas en móvil y PC | Identidad + equipo Portal | Desde enlace directo, llegar al destino correcto con uno y con varios contextos. Probar cambio de hotel, atrás y cierre de sesión. En dispositivo real medir foco, teclado virtual y apertura voluntaria en otro navegador mediante enlace limpio. |
+| 3. Hoy, decisión y gráficos | Operación + responsables de datos | Examinar una tarea sin fecha, un lote parcial y una fuente caída. Pedir a la persona que explique alcance y decisión. Verificar cifras de cada gráfico contra su tabla y su fuente. |
+| 4. Integración y aceptación | Escritor y revisor del Portal existentes | Integrar solo mejoras seleccionadas con evidencia. Conservar CI, perfil, acceso positivo y negativo, aislamiento y rollback para el SHA exacto. La captura del usuario y el ensayo local de Caja no cierran la QA de PR407. Consultar la sección de publicación de este Plan. |
+
+**Primera tanda recomendada:** UX043, UX053, UX054, UX081, UX105, UX111, UX121 y UX124. Probar primero el conteo y la comprensión del acceso. Si una mejora ya está en una rama, comparar su comportamiento antes de incorporarla. Las 200 entradas incluyen mejoras nuevas, refinamientos y controles de regresión. Cada criterio describe un resultado por verificar. P1 señala prioridad alta para la experiencia, P2 la siguiente iteración y P3 un refinamiento. Esta prioridad no crea un bloqueo obligatorio de publicación.
+
+### Inventario de 200 mejoras verificables
+
+<details>
+<summary>01. Dirección visual y marca · UX001–UX010</summary>
+
+- **UX001 · P2.** Conservar la firma azul TORO y su descriptor como una sola unidad desde el acceso hasta Caja. *Aceptación:* Comparar login, selector de hotel y Caja a 390 y 1440 px. La firma mantiene proporciones y se ve completa.
+- **UX002 · P2.** Aplicar a la entrada, selector de contexto y escritorio la misma combinación de marco azul oscuro, superficie de trabajo y acento primario. *Aceptación:* Comparar las tres etapas y comprobar que los tres elementos usan estilos compartidos y se reconocen como el mismo producto.
+- **UX003 · P2.** Diferenciar el hotel activo de la tarea abierta mediante dos niveles visuales, contexto en la cabecera y tarea en el contenido. *Aceptación:* Un operador identifica el hotel y la tarea al ver Dinero sin desplegar Menú.
+- **UX004 · P1.** Acercar el título de Caja a los grupos de monedas y situar la explicación de conteo local en ese encabezado. *Aceptación:* En un recorrido de arriba abajo se leen el título y el alcance antes del primer campo de CRC y de USD.
+- **UX005 · P2.** Dar el mayor peso visual a los paneles que requieren edición y presentar la búsqueda como una superficie más ligera. *Aceptación:* En Dinero se localiza primero el área de conteo y el buscador sigue siendo reconocible y utilizable.
+- **UX006 · P2.** Definir radios de esquina compartidos para paneles, controles y etiquetas breves. *Aceptación:* El selector de hotel, el buscador, los campos y las tarjetas usan el radio asignado a su familia en móvil y escritorio.
+- **UX007 · P2.** Separar paneles ordinarios con bordes discretos y reservar la elevación para menús superpuestos. *Aceptación:* Al abrir Menú sobre Caja se distingue su plano. Al cerrarlo las tarjetas siguen separadas sin sombras superpuestas.
+- **UX008 · P2.** Alinear pestañas, buscador, título y paneles con un mismo margen de contenido. *Aceptación:* Superponer una guía vertical en Dinero a 390 y 1440 px y comprobar el eje inicial de los cuatro bloques.
+- **UX009 · P3.** Usar el activo oficial verificado en el icono de pestaña del navegador y mantener la firma tipográfica hasta disponer del maestro. *Aceptación:* Comprobar que el icono servido por el navegador deriva del activo aprobado antes de dar por cerrada la identidad.
+- **UX010 · P3.** Definir margen óptico y tamaño máximo para los logos externos del catálogo. *Aceptación:* Comparar tres fichas autorizadas en Herramientas. Cada logo conserva su proporción y espacio libre tanto en lista como en detalle.
+
+</details>
+
+<details>
+<summary>02. Tipografía y lectura de importes · UX011–UX020</summary>
+
+- **UX011 · P1.** Definir una escala tipográfica para título de tarea, grupo de moneda, denominación y ayuda. *Aceptación:* Medir los cuatro estilos a 390 y 1440 px. Las funciones se distinguen y el texto auxiliar conserva al menos 12 px.
+- **UX012 · P2.** Usar cifras tabulares en totales e importes que se actualizan durante el conteo. *Aceptación:* Alternar importes sintéticos de igual longitud con dígitos 1 y 8. El borde derecho permanece fijo.
+- **UX013 · P2.** Alinear las cantidades a la derecha en sus campos y las denominaciones al inicio de cada fila. *Aceptación:* Escribir 1, 12 y 123 unidades en filas consecutivas. Se pueden comparar sus magnitudes sin desplazar la mirada de columna.
+- **UX014 · P1.** Acortar etiquetas de billetes enteros y conservar decimales cuando sean parte de la denominación. *Aceptación:* CRC 20 000 aparece sin decimales redundantes. USD 0,25 conserva sus centavos y ambas cantidades producen el importe esperado.
+- **UX015 · P2.** Mantener cifra y código de moneda juntos cuando estén en la misma etiqueta. *Aceptación:* Probar un total largo a 320 px y con texto ampliado. La moneda permanece junto al número o en un encabezado asociado visible.
+- **UX016 · P2.** Usar una familia de lectura compartida para etiquetas, ayuda e importes y reservar la firma tipográfica para la cabecera. *Aceptación:* En búsqueda y Caja se leen ₡, $, tildes y cifras tanto antes como después de cargar la fuente.
+- **UX017 · P2.** Limitar la longitud de línea de las explicaciones y dar a sus dos líneas más aire que a las cifras breves. *Aceptación:* Una ayuda de dos frases se lee en escritorio sin recorrer dos tarjetas y conserva separación entre líneas en móvil.
+- **UX018 · P1.** Explicar cerca de la primera entrada si se espera cantidad de billetes o importe de dinero. *Aceptación:* Una persona nueva puede explicar qué escribir junto a USD 20 y qué representa el total antes de teclear.
+- **UX019 · P2.** Permitir leer completos los nombres largos de herramientas y de contexto mediante dos líneas o detalle accesible. *Aceptación:* Probar un nombre de 45 caracteres. Su texto completo puede consultarse en móvil sin depender de pasar el puntero.
+- **UX020 · P3.** Reservar las mayúsculas para la firma, códigos de moneda y siglas necesarias. *Aceptación:* Revisar las ocho pestañas: títulos y ayudas mantienen capitalización habitual, mientras CRC y USD siguen inequívocos.
+
+</details>
+
+<details>
+<summary>03. Color y significado · UX021–UX030</summary>
+
+- **UX021 · P1.** Definir parejas de colores para fondo y texto de lectura, acción, foco y estado. *Aceptación:* Inspeccionar Dinero, Inicio y Herramientas. Cada uso cumple la función acordada y su texto se lee sobre la superficie correspondiente.
+- **UX022 · P1.** Ajustar el contraste del texto auxiliar sobre la búsqueda clara y las tarjetas verde marfil. *Aceptación:* Medir texto y superficie en reposo, edición y ayuda. Cada pareja cumple el objetivo de contraste 4,5:1 del Portal.
+- **UX023 · P1.** Aplicar foco azul sobre campos claros y dorado cuando el contorno cae sobre la navegación oscura. *Aceptación:* Recorrer con Tab navegación, buscador y primer campo de cada moneda. El contorno de 3 px se distingue en cada entorno.
+- **UX024 · P2.** Aplicar los colores por área en insignias o encabezados cortos para conservar la superficie de lectura estable. *Aceptación:* Al cambiar de Operación a Dinero, el color de área cambia y los controles habituales retienen el mismo tratamiento.
+- **UX025 · P1.** Combinar símbolo y texto en señales de disponibilidad, cobertura parcial y estado desconocido. *Aceptación:* En escala de grises se distinguen los tres estados y puede leerse su significado en las tarjetas o la franja de agentes.
+- **UX026 · P2.** Distinguir CRC y USD mediante marcas discretas emparejadas con sus códigos. *Aceptación:* Con importes iguales, cada tarjeta sigue identificándose tanto en color como en escala de grises.
+- **UX027 · P1.** Usar un color neutro para una caja que acaba de abrirse y reservar los acentos de variación para una diferencia con referencia. *Aceptación:* Una caja inicial, un conteo completado a cero y una diferencia real se distinguen por tratamiento y texto.
+- **UX028 · P2.** Diferenciar el campo en edición y el error de entrada con señales visuales que puedan coexistir. *Aceptación:* Probar una fila con valor inválido y foco. Ambas señales se distinguen y el error persiste al abandonar el campo.
+- **UX029 · P2.** Preparar variantes de selección y separación de grupos con colores del sistema en modo de contraste forzado. *Aceptación:* Activar contraste forzado y verificar la pestaña Dinero activa, el contorno de los campos y el límite entre los grupos.
+- **UX030 · P3.** Conservar los colores originales de las marcas de proveedores dentro del lenguaje cromático de TORO. *Aceptación:* Comparar cada logo de proveedor en el catálogo y el detalle con el activo verificado. Su color permanece idéntico en ambas superficies.
+
+</details>
+
+<details>
+<summary>04. Iconos y componentes · UX031–UX040</summary>
+
+- **UX031 · P2.** Usar una familia de pictogramas coherente en las ocho pestañas, con caja óptica, trazo y eje compartidos. *Aceptación:* Inspeccionar Inicio, Operación, Dinero y Más en una fila. Sus pictogramas comparten centro visual con el texto y grosor de línea.
+- **UX032 · P1.** Representar con el mismo icono y verbo la acción de copiar en Caja y en plantillas. *Aceptación:* Tras localizar Copiar en Caja, un usuario identifica la misma acción en una plantilla sin abrir el menú de ayuda.
+- **UX033 · P1.** Acompañar la flecha externa de Clima y herramientas con un nombre accesible que describa el destino. *Aceptación:* Al explorar con lector de pantalla se oye el nombre y el comportamiento real de apertura una sola vez.
+- **UX034 · P2.** Hacer consistente la orientación y posición de los indicadores de despliegue en Monedas, Más y Menú. *Aceptación:* Abrir y cerrar los tres controles y comprobar que el indicador permanece junto al nombre y concuerda con el estado.
+- **UX035 · P1.** Usar verbos visibles en las acciones locales de Caja para distinguir copiar un conteo de reiniciarlo. *Aceptación:* Una persona diferencia ambos botones antes de usarlos y cada botón anuncia un nombre inequívoco por lector de pantalla.
+- **UX036 · P1.** Distinguir los elementos informativos de los controles mediante borde, cursor y respuesta al pulsar. *Aceptación:* La hora, el selector de hotel y Menú exponen interacción solo cuando ejecutan una acción real.
+- **UX037 · P2.** Definir qué etiquetas secundarias pueden contraerse en ancho intermedio y conservar siempre el nombre accesible de su icono. *Aceptación:* Para cada acción cuyo texto se contrae se puede conocer el nombre con teclado y lector de pantalla.
+- **UX038 · P2.** Unificar la pestaña activa en un componente donde icono y texto se muevan juntos y el cambio de estado mantenga el ancho. *Aceptación:* Alternar Dinero, Operación y Personas. Las pestañas vecinas permanecen en su posición y el foco sigue al elemento esperado.
+- **UX039 · P2.** Convertir icono, nombre y extremo del selector de contexto en una única superficie de activación. *Aceptación:* Pulsar cada zona en móvil y escritorio. Las tres abren la misma lista autorizada y cambiar de hotel requiere elección explícita.
+- **UX040 · P3.** Prever un icono neutro para herramientas sin activo verificado y conservar su nombre escrito. *Aceptación:* Simular una imagen no disponible. El nombre sigue legible y el listado conserva su alineación y posición.
+
+</details>
+
+<details>
+<summary>05. Densidad en escritorio · UX041–UX050</summary>
+
+- **UX041 · P1.** Agrupar contexto de hotel, reloj y clima en una cabecera de una línea en escritorio y dar el espacio recuperado a la tarea activa. *Aceptación:* En una ventana de 1280 × 720, el hotel, el menú y el título de Dinero quedan visibles juntos sin desplazamiento vertical.
+- **UX042 · P2.** Alinear título, monedas y resultados a una misma cuadrícula para que el ojo recorra Caja de arriba abajo. *Aceptación:* A 1440 px los bordes iniciales del título y de la primera tarjeta coinciden, y los de ambas monedas comparten un mismo eje horizontal superior.
+- **UX043 · P1.** Acercar cada cantidad a su denominación. En la captura hay una franja vacía amplia entre ambas. *Aceptación:* En cada fila de billetes de 1440 y 1920 px, etiqueta y campo quedan en la misma unidad visual con un intervalo máximo propuesto de 24 px.
+- **UX044 · P2.** Situar CRC y USD en columnas de trabajo con anchura útil limitada y aprovechar el espacio sobrante para el resumen cuando quepa. *Aceptación:* A 1920 px se ven ambas monedas y el resumen sin que una cifra se parta. A 1024 px el resumen pasa debajo si no cabe.
+- **UX045 · P2.** Reunir la banda de agentes sin señal en un resumen desplegable de disponibilidad mientras se trabaja en Dinero. *Aceptación:* La vista cerrada ocupa una línea e indica la falta de señal. Al abrirla siguen visibles los seis nombres mostrados en la captura.
+- **UX046 · P1.** Alinear las filas equivalentes de CRC y USD y mantener los campos de introducción a distancia constante. *Aceptación:* Con ambas listas de monedas plegadas, los primeros campos de billetes quedan alineados y ninguno cambia de posición al introducir tres dígitos.
+- **UX047 · P2.** Anclar el subtotal de cada moneda a su zona de trabajo cuando la pantalla de escritorio tenga altura suficiente. *Aceptación:* En 1440 × 900 se puede consultar el subtotal al recorrer billetes y monedas. Ningún control queda tapado cuando se llega al final del panel.
+- **UX048 · P2.** Reducir el espacio que ocupa la entrada global «Pide o busca» en vistas de trabajo sin perder su acceso directo. *Aceptación:* A 1280 × 720, la búsqueda se abre con un clic desde Dinero y cerrar la búsqueda devuelve la vista a la misma posición.
+- **UX049 · P2.** Usar una densidad compacta opcional en escritorio para la consulta repetitiva, preservando el tamaño de los controles de captura. *Aceptación:* Al alternar densidad en una lista de doce tareas, caben más filas en 800 px de alto y los controles de Caja conservan su superficie accionable.
+- **UX050 · P3.** Mantener la calculadora y los enlaces secundarios fuera del recorrido visual entre el primer billete y el total. *Aceptación:* A 1280 × 720, un usuario puede ubicar el campo, el importe esperado y su total sin cruzar una columna de enlaces externos.
+
+</details>
+
+<details>
+<summary>06. Diseño adaptable y táctil · UX051–UX060</summary>
+
+- **UX051 · P1.** Adaptar la cuadrícula de Caja al ancho disponible dentro del panel, incluso cuando comparte pantalla con otra aplicación. *Aceptación:* Al estrechar el panel de 900 a 360 px, las monedas pasan de dos columnas a una sin barra horizontal de página.
+- **UX052 · P1.** Mantener a Personas localizable desde Inicio en móvil incluso si se oculta su panel lateral. *Aceptación:* A 390 px una cuenta autorizada llega a Personas desde Inicio con un control visible y el contenido restringido sigue sujeto al mismo permiso.
+- **UX053 · P1.** En móvil, permitir pasar de CRC a USD sin recorrer todas las denominaciones y sin perder el conteo de la otra moneda. *Aceptación:* A 360 px, tras ingresar un billete CRC, cambiar a USD y volver, el billete CRC conserva su cantidad en la misma sesión.
+- **UX054 · P1.** Tener en cuenta el teclado virtual al editar la última denominación y mostrar el campo y su etiqueta juntos. *Aceptación:* En un teléfono de prueba, abrir el teclado, editar el último campo, cerrarlo y comprobar que el valor y la ubicación siguen visibles.
+- **UX055 · P2.** Ajustar paneles y menús a la altura útil cuando la barra del navegador se expande o se oculta en móvil. *Aceptación:* En retrato con la barra del navegador visible y oculta se alcanza el último control del menú en ambos estados.
+- **UX056 · P2.** Respetar el área segura de teléfonos con recorte y el gesto de inicio en los controles cercanos al borde. *Aceptación:* En un dispositivo con recorte, en vertical y horizontal, ningún botón principal coincide con el recorte ni el indicador inferior.
+- **UX057 · P1.** Conservar la sección activa y los campos editados al girar o al cambiar el ancho de una tableta. *Aceptación:* Con dos cantidades de prueba, alternar entre vertical, horizontal y pantalla dividida mantiene moneda, sección y ambos valores.
+- **UX058 · P2.** En tabletas estrechas, transformar listas amplias en fichas con pares de etiqueta y valor según el espacio disponible. *Aceptación:* En un panel de 600 px, una tarea larga conserva prioridad, responsable, fecha y fuente. Se puede leer entera sin arrastrar la página a los lados.
+- **UX059 · P2.** Hacer que las herramientas de una misma sección se reorganicen por su propio ancho en un panel lateral o ventana flotante. *Aceptación:* Abrir el catálogo en paneles de 360, 540 y 800 px. Cada tarjeta adapta su estructura aunque la ventana exterior siga midiendo 1440 px.
+- **UX060 · P1.** Mantener utilizable el formulario al ampliar el texto desde el navegador o el sistema. *Aceptación:* A 200 % de texto a 390 px, título, etiqueta, cantidad y subtotal siguen legibles sin superposición y cada campo conserva su etiqueta.
+
+</details>
+
+<details>
+<summary>07. Navegadores y apertura externa · UX061–UX070</summary>
+
+- **UX061 · P1.** Dar a cada pestaña del navegador un título reconocible con tarea y marca, sin incluir datos privados. *Aceptación:* Con Hoy y Caja en pestañas separadas de Chrome, se distinguen por el título incluso al cambiar de ventana.
+- **UX062 · P1.** Ofrecer «Abrir en el navegador» con instrucciones para el navegador integrado y una alternativa para copiar el enlace. *Aceptación:* Desde una vista integrada sin apertura programática permitida, se llega a la URL canónica mediante el menú del dispositivo o se copia con una acción.
+- **UX063 · P2.** Añadir una ayuda breve para «Abrir en Chrome» solo donde el usuario pueda elegirlo en el sistema. *Aceptación:* Con y sin Chrome instalado, la ayuda permite continuar en el navegador disponible y nunca deriva automáticamente a una tienda.
+- **UX064 · P2.** Respetar «Sitio de escritorio» del navegador sin forzar redirecciones por tipo de dispositivo. *Aceptación:* En Android alternar «Sitio de escritorio», recargar y volver a vista móvil conserva la ruta canónica y permite usar la sección seleccionada.
+- **UX065 · P1.** Evitar que abrir el enlace fuera del navegador integrado transfiera información de la sesión a través de la URL. *Aceptación:* El enlace copiado o abierto externamente contiene solo la ruta y parámetros permitidos. Si falta sesión en el otro navegador se ofrece el acceso normal.
+- **UX066 · P2.** Mantener el botón Atrás predecible entre una herramienta, el Portal y la aplicación de origen. *Aceptación:* En Chrome Android, Safari iOS y Firefox de escritorio, recorrer Portal → ficha → destino y volver no produce un bucle de redirección.
+- **UX067 · P1.** Prever una explicación accionable cuando el navegador bloquee la ventana de un destino externo elegido. *Aceptación:* Con bloqueo de ventanas activado, la herramienta ofrece abrir o copiar un enlace visible y el Portal continúa en su estado anterior.
+- **UX068 · P2.** Normalizar el comportamiento del teclado numérico y la interpretación de cantidades entre navegadores. *Aceptación:* En Chrome Android, Safari iOS y Firefox de escritorio se introduce y corrige el mismo conteo de billetes con idéntico subtotal, sin incremento accidental al desplazarse.
+- **UX069 · P2.** Mantener las acciones de los menús utilizables cuando el navegador o el equipo carecen de puntero con hover. *Aceptación:* En tableta táctil y portátil con ratón se puede abrir y cerrar el menú de contexto y elegir una opción sin que el hover sea el único acceso.
+- **UX070 · P2.** Abrir el destino externo de Kross mediante una acción reconocible del usuario y conservar una salida cuando el navegador limite contenido incrustado. *Aceptación:* Con bloqueo de terceros en un navegador de prueba sigue visible el enlace al motor oficial y permite volver al Portal sin completar reservas.
+
+</details>
+
+<details>
+<summary>08. Rendimiento y estabilidad · UX071–UX080</summary>
+
+- **UX071 · P1.** Medir el tiempo hasta el primer panel útil y priorizar ese contenido en lugar de recursos secundarios. *Aceptación:* En el mismo escenario móvil medir cinco cargas frías antes y después. Adoptar como objetivo una mediana de LCP igual o inferior a 2,5 s y publicar la configuración de la medición.
+- **UX072 · P1.** Aplazar la construcción de contenido pesado de pestañas inactivas conservando el borrador de Caja cuando el usuario regresa. *Aceptación:* El perfil inicial de Inicio muestra menos nodos o trabajo de montaje. Tras introducir un conteo de prueba y cambiar de pestaña, el conteo se conserva.
+- **UX073 · P2.** Proteger la carga diferida del widget Kross y reservar su espacio inicial para evitar saltos al abrirlo. *Aceptación:* Con el detalle cerrado no se solicita el widget. Al abrirlo se conserva la posición del encabezado y la carga no desplaza el botón que se está pulsando.
+- **UX074 · P2.** Evitar trabajo del reloj cuando la pestaña del navegador está oculta y recalcular al volver a ella. *Aceptación:* Tras cinco minutos en segundo plano, el reloj muestra la hora correcta al volver y la traza carece de actualizaciones visuales periódicas mientras estaba oculto.
+- **UX075 · P1.** Reducir el coste de recalcular el conteo para que teclear en CRC no vuelva a dibujar todo el espacio de trabajo. *Aceptación:* Una traza introduciendo diez cantidades registra respuesta visual por tecla inferior a 200 ms en el equipo móvil de referencia y mantiene intacto USD.
+- **UX076 · P2.** Cargar los gráficos de detalle bajo demanda y fijar su relación de aspecto antes de recibir los datos. *Aceptación:* Con red lenta, el hueco reservado se mantiene entre el estado de carga y el gráfico y el encabezado siguiente no salta al completarse.
+- **UX077 · P2.** Conservar geometría estable al pasar de «Sin señal» a un estado de agente disponible o desconocido. *Aceptación:* Con estados sintéticos alternos, la posición de la búsqueda y del primer campo de Caja varía como máximo 2 px.
+- **UX078 · P2.** Entregar únicamente los recursos tipográficos usados en el primer panel, con métricas de reserva ajustadas. *Aceptación:* En una primera carga lenta el cambio de fuente conserva las líneas del título y del subtotal y las solicitudes de fuentes se justifican por texto visible.
+- **UX079 · P2.** Separar el indicador de carga de cada panel del de la aplicación completa para poder seguir trabajando ante fuentes lentas. *Aceptación:* Simular demora de la fuente de Operación deja navegables Caja y Herramientas, y la demora se anuncia solo en Operación.
+- **UX080 · P1.** Medir estabilidad y respuesta de la interfaz tras una secuencia completa de navegación con datos sintéticos. *Aceptación:* Registrar CLS y latencia de interacción al pasar por Inicio, Dinero y Herramientas en móvil y escritorio. Proponer CLS ≤ 0,1 y verificar que las mediciones no incluyan campos ni importes.
+
+</details>
+
+<details>
+<summary>09. Acceso, sesión y contexto · UX081–UX090</summary>
+
+- **UX081 · P1.** Mostrar «Entrar al Portal» al visitante y reservar «Abrir mi espacio» para sesiones utilizables. *Aceptación:* Con sesión ausente, vigente y vencida, cada acción conduce al paso esperado sin bucles.
+- **UX082 · P1.** Conservar el destino interno solicitado antes de ingresar. *Aceptación:* Tras entrar desde un enlace a Caja se recupera Caja si está autorizada. Un destino externo o ajeno al ámbito conduce a una ruta interna segura.
+- **UX083 · P1.** Preparar el formulario para gestores de contraseñas mediante campos identificables y pegado permitido. *Aceptación:* Android y escritorio identifican usuario y contraseña con el gestor autorizado. Pegar no trunca el contenido.
+- **UX084 · P2.** Distinguir en el selector las cuentas personales y las organizaciones mediante nombre y tipo. *Aceptación:* Con dos contextos autorizados se reconoce cada uno antes de elegir. La elección es explícita.
+- **UX085 · P1.** Distinguir visualmente los contextos con nombres similares antes de solicitar la selección. *Aceptación:* Con dos organizaciones ficticias llamadas Hotel Central y ámbitos autorizados distintos, el selector ofrece un segundo identificador comprensible.
+- **UX086 · P1.** Mantener el contexto reconocible al desplazarse dentro de una tarea sensible. *Aceptación:* A mitad de Caja se identifica la organización activa sin abandonar el conteo en teléfono y escritorio.
+- **UX087 · P2.** Indicar en la cuenta el rol efectivo cuando proceda de una membresía verificada. *Aceptación:* Dos usuarios con roles distintos ven el suyo. Una membresía indeterminada nunca se presenta como administrativa.
+- **UX088 · P1.** Distinguir «Cambiar contexto» y «Salir de TORO» en el menú de cuenta. *Aceptación:* Cambiar mantiene la sesión autorizada. Después de salir, Atrás no recupera una vista privada.
+- **UX089 · P1.** Explicar qué ocurre con el trabajo local cuando caduca la sesión y ofrecer el regreso al acceso corporativo. *Aceptación:* Una expiración simulada durante un conteo oculta los datos privados e identifica qué información temporal se perdió.
+- **UX090 · P1.** Presentar el estado «Entrando…» durante una solicitud de acceso y evitar envíos duplicados. *Aceptación:* Doble clic, doble toque y Enter repetido producen una sola solicitud. Tras una respuesta de error el control vuelve a estar disponible.
+
+</details>
+
+<details>
+<summary>10. Arquitectura de información · UX091–UX100</summary>
+
+- **UX091 · P1.** Ordenar los destinos principales por tarea y dar una ubicación estable a las actividades del turno. *Aceptación:* Con el rol adecuado se localizan Caja, Mensajes y Operación desde Inicio en un máximo de dos selecciones cada uno.
+- **UX092 · P2.** Hacer reconocible «Más» como índice de los módulos 00–11 y agruparlos por función. *Aceptación:* Se localizan los doce módulos y cada entrada abre su destino permitido o explica su disponibilidad.
+- **UX093 · P1.** Llevar el atajo «Mensajes y utilidades» directamente a la preparación de mensajes. *Aceptación:* Desde Inicio, una selección deja visible el título de Mensajes sin recorrer el catálogo completo.
+- **UX094 · P2.** Conservar consulta, filtros y posición al regresar de una ficha de herramienta. *Aceptación:* Tras abrir el tercer resultado y volver se mantienen la lista y el punto de lectura.
+- **UX095 · P1.** Dar a las vistas principales una dirección interna navegable mediante Atrás y Adelante. *Aceptación:* La secuencia Inicio → Dinero → Operación se recorre en ambos sentidos y respeta el ámbito al recargar un enlace.
+- **UX096 · P2.** Agrupar en Inicio los destinos recientes por tarea dentro del contexto autorizado. *Aceptación:* Tras usar tres herramientas del mismo hotel, se puede reabrir una desde Inicio. Al cambiar de hotel no se arrastran accesos del anterior.
+- **UX097 · P2.** Separar en Herramientas los destinos internos y los que abren servicios externos. *Aceptación:* Antes de abrir un elemento de cada grupo, el usuario puede predecir si seguirá en TORO o pasará a otro servicio.
+- **UX098 · P2.** Vincular cada caso de Hoy con su evidencia autorizada y un camino de regreso. *Aceptación:* Al volver se recupera el mismo caso. Una referencia inaccesible muestra su estado sin perder la ubicación.
+- **UX099 · P2.** Ordenar los favoritos por contexto y mantener accesible el directorio completo. *Aceptación:* Con cero favoritos y con el máximo admitido se puede abrir el catálogo. Ningún favorito del ámbito anterior aparece al cambiar.
+- **UX100 · P2.** Ofrecer una guía breve de primera visita con destinos reales como turno, Caja y herramientas. *Aceptación:* Una cuenta de prueba puede seguir un recorrido completo, omitir la guía y abrirla posteriormente desde Ayuda.
+
+</details>
+
+<details>
+<summary>11. Teclado y tecnología asistiva · UX101–UX110</summary>
+
+- **UX101 · P1.** Ofrecer un salto directo por teclado al contenido activo. *Aceptación:* Desde el inicio de Dinero, «Ir al contenido» conduce al panel visible sin atravesar cabecera y pestañas.
+- **UX102 · P1.** Conservar una sola parada de Tab en el conjunto de pestañas y navegación por flechas. *Aceptación:* En los anchos probados Tab entra por la pestaña activa, las flechas recorren las demás y Tab sale al panel asociado.
+- **UX103 · P1.** Devolver el foco a «Menú» cuando se cierra con Escape. *Aceptación:* Abrir, recorrer y cerrar el menú con teclado deja el foco visible en el botón de origen.
+- **UX104 · P1.** Prevenir que las cabeceras fijas oculten los campos enfocados. *Aceptación:* Con zoom y teclado físico, la denominación enfocada y su etiqueta quedan visibles sin desplazamiento manual.
+- **UX105 · P1.** Nombrar cada cantidad de Caja con moneda, denominación y unidad. *Aceptación:* Al navegar por campos con lector de pantalla se distinguen inequívocamente los billetes de 20 dólares y de 20 000 colones.
+- **UX106 · P2.** Anunciar los cambios de subtotal al terminar la edición de una cantidad. *Aceptación:* Se oye un subtotal con moneda por edición finalizada. Escribir tres dígitos no genera tres anuncios superpuestos.
+- **UX107 · P1.** Conservar semántica y orden del grupo desplegable «Monedas». *Aceptación:* El lector anuncia su estado. Plegado excluye sus campos del recorrido y desplegado los sitúa detrás de su activador.
+- **UX108 · P1.** Distinguir los controles repetidos de filas mediante nombres accesibles vinculados a cada elemento. *Aceptación:* La lista de controles del lector permite elegir la evidencia del caso A o B sin explorar cada fila.
+- **UX109 · P2.** Permitir consultar el detalle de un gráfico con teclado además de puntero o toque. *Aceptación:* Cada dato accesible al pasar el puntero también aparece al enfocar o tocar la marca y puede cerrarse conservando el punto de lectura.
+- **UX110 · P2.** Respetar la preferencia del sistema de reducir movimiento en paneles y cambios de vista. *Aceptación:* Al activarla se mantiene el foco y la posición sin desplazamientos animados.
+
+</details>
+
+<details>
+<summary>12. Contenido y mensajes de ayuda · UX111–UX120</summary>
+
+- **UX111 · P1.** Renombrar «Dinero y cierre de caja» para describir el conteo manual local realmente disponible. *Aceptación:* Antes de ingresar cantidades, una persona puede explicar si el conteo se guarda y si registra un cierre.
+- **UX112 · P1.** Identificar a qué corresponde «Sin señal» y mostrar la última observación solo si existe. *Aceptación:* Con telemetría ausente e internet disponible, el texto alude a los agentes y mantiene desconocida la hora si falta.
+- **UX113 · P2.** Hacer que «Pide o busca…» indique si abre una vista o acepta texto directamente. *Aceptación:* Quien lo usa puede anticipar dónde escribir y el control responde de acuerdo con su etiqueta.
+- **UX114 · P1.** Redactar mensajes distintos para fuente caída, permiso insuficiente y búsqueda válida sin coincidencias. *Aceptación:* Tres respuestas simuladas producen tres explicaciones útiles sin revelar la existencia de objetos ajenos.
+- **UX115 · P2.** Explicar el límite de una lista con cifras que reflejen la cobertura disponible. *Aceptación:* En un lote truncado se indica cuántos elementos se muestran y que puede haber más. Un total desconocido no produce un porcentaje.
+- **UX116 · P1.** Explicar el error de cantidad junto a la denominación y conservar los demás valores. *Aceptación:* Una fracción de billete o un valor fuera del rango identifica la fila y el formato aceptado sin borrar el resto del conteo.
+- **UX117 · P2.** Diferenciar en el texto la fecha de los datos y la hora de consulta. *Aceptación:* Un dato de ayer abierto hoy conserva ambas etiquetas y su antigüedad original.
+- **UX118 · P2.** Dar una explicación breve de «esperado», «contado» y «diferencia» donde se usan esos importes. *Aceptación:* Con cifras ficticias el usuario identifica el origen de cada importe y el significado de una diferencia positiva o negativa.
+- **UX119 · P2.** Ofrecer una referencia técnica saneada en errores de acceso solo cuando ya exista. *Aceptación:* Un rechazo de causa desconocida conserva lenguaje neutro. Si hay referencia autorizada se copia sin credenciales ni datos de terceros.
+- **UX120 · P2.** Etiquetar en Mensajes el último paso completado al preparar, copiar o abrir una respuesta. *Aceptación:* Copiar y después abrir el destino producen estados distintos. «Enviado» exige un recibo autorizado.
+
+</details>
+
+<details>
+<summary>13. Caja y conteo de efectivo · UX121–UX130</summary>
+
+- **UX121 · P1.** Llevar los totales CRC y USD a la cabecera de Caja conservándolos separados. *Aceptación:* Dos billetes de ₡5.000 y tres de $20 muestran ₡10.000 y $60 al editar cualquiera de las monedas.
+- **UX122 · P2.** Presentar cada denominación en una fila con valor facial, cantidad y subtotal. *Aceptación:* Tres billetes de ₡2.000 muestran ₡6.000 junto a la cantidad y suman esa cifra una sola vez.
+- **UX123 · P2.** Resumir en el control «Monedas» la cantidad de piezas y su subtotal. *Aceptación:* Agregar cuatro monedas de ₡100 y plegar el grupo deja visibles «4 monedas» y «₡400».
+- **UX124 · P1.** Distinguir «Sin iniciar», «En conteo» y «Conteo en cero» por moneda mediante una acción explícita. *Aceptación:* Con solo USD capturado, CRC conserva «Sin iniciar» hasta que se confirma haber contado cero colones.
+- **UX125 · P1.** Expresar la diferencia contra el esperado con importe y sentido en palabras. *Aceptación:* Para ₡9.000 contados y ₡10.000 esperados se lee «Faltan ₡1.000». Sin esperado se lee «Pendiente de comparar».
+- **UX126 · P1.** Ofrecer una vista de revisión de las denominaciones introducidas antes de copiar. *Aceptación:* Con ceros, cantidades válidas y una entrada inválida, la vista enumera lo introducido por moneda y enlaza con la celda que requiere corrección.
+- **UX127 · P2.** Permitir vaciar una sola denominación y recuperar el valor anterior. *Aceptación:* Vaciar la fila ₡20.000 y pulsar «Deshacer» restaura su cantidad y conserva las demás.
+- **UX128 · P1.** Ofrecer reinicio por moneda y confirmación si se perdería un conteo iniciado. *Aceptación:* Cancelar conserva todo. Confirmar «Reiniciar CRC» mantiene el detalle y el total de USD.
+- **UX129 · P2.** Agrupar en el resumen para copiar las denominaciones usadas y los totales por moneda. *Aceptación:* La vista previa y el texto copiado coinciden, indican «Conteo local» y conservan bloques separados CRC y USD.
+- **UX130 · P3.** Plegar la calculadora auxiliar detrás de «Calcular aparte» y aislar su resultado de los importes capturados. *Aceptación:* Calcular 7 × 3 devuelve 21 y deja intactos todos los valores de Caja.
+
+</details>
+
+<details>
+<summary>14. Hoy y operación del hotel · UX131–UX140</summary>
+
+- **UX131 · P1.** Agrupar Hoy por vencimiento del hotel, con «Sin fecha» como grupo propio. *Aceptación:* Muestras de ayer, hoy, mañana y fecha ausente caen en cuatro grupos correctos al corte de Costa Rica.
+- **UX132 · P2.** Explicar la prioridad registrada y su procedencia en el detalle de la tarea. *Aceptación:* La prioridad sintética «Alta» conserva su fuente. Si falta el valor se lee «Sin prioridad registrada».
+- **UX133 · P1.** Exponer la cobertura de Operación junto a la lista con filas leídas, visibles y señal de límite. *Aceptación:* Con 201 filas elegibles se distingue el lote de 200, las 12 visibles y el total desconocido.
+- **UX134 · P1.** Mostrar por separado la disponibilidad de tareas y del resumen PMS cuando una lectura falla. *Aceptación:* Con tareas válidas y PMS caído se conservan las tareas y el panel PMS señala indisponibilidad, sin publicar ocupación cero.
+- **UX135 · P2.** Filtrar las tareas por responsable dentro del lote autorizado e incluir «Sin asignar». *Aceptación:* En seis tareas con dos sin responsable, esa opción devuelve esas dos y conserva la cobertura original.
+- **UX136 · P1.** Indicar qué tareas necesitan revalidación y el corte de la evidencia utilizada. *Aceptación:* Un registro marcado conserva la advertencia al recargar. La fecha ausente se presenta como desconocida.
+- **UX137 · P2.** Cambiar entre resumen de turno y detalle de tarea sin perder el filtro de vencimiento. *Aceptación:* Desde el grupo «Sin fecha», abrir dos tareas y volver conserva el grupo y la posición elegidos.
+- **UX138 · P1.** Separar el estado de la tarea del resultado de negocio que se pretendía obtener. *Aceptación:* Una tarea terminada sin comprobante muestra «Tarea completada · Resultado por verificar» en Hoy y en su detalle.
+- **UX139 · P2.** Agrupar tareas por área operativa según el valor registrado y reservar un grupo para área desconocida. *Aceptación:* Recepción, mantenimiento y tareas sin área aparecen una sola vez en su grupo respectivo.
+- **UX140 · P2.** Distinguir las tareas sin responsable para que el gerente pueda reconocer la falta de asignación. *Aceptación:* Con un lote de dos tareas asignadas y una sin responsable, solo la última muestra «Sin asignar» y ninguna persona recibe una asignación implícita.
+
+</details>
+
+<details>
+<summary>15. Buscar y directorio de herramientas · UX141–UX150</summary>
+
+- **UX141 · P1.** Permitir buscar indistintamente con y sin tildes y respetar las palabras originales en el resultado. *Aceptación:* «operacion» encuentra «Operación» dentro del ámbito autorizado. La ficha mantiene la ortografía de la fuente.
+- **UX142 · P2.** Incluir equivalencias del vocabulario hotelero en el índice de herramientas. *Aceptación:* «Efectivo» y «caja» llevan al mismo destino Dinero y muestran una sola ficha por destino.
+- **UX143 · P1.** Distinguir herramienta, tarea y documento mediante su tipo y origen en cada resultado. *Aceptación:* Tres objetos autorizados llamados «Cierre de turno» se distinguen antes de abrirlos y conducen a destinos distintos.
+- **UX144 · P2.** Ordenar primero coincidencias exactas de nombre dentro de los objetos autorizados. *Aceptación:* La herramienta «Caja» precede a objetos donde «caja» aparece solo en la descripción.
+- **UX145 · P1.** Indicar cuándo los resultados son una muestra limitada y cómo refinarla. *Aceptación:* Con 30 coincidencias autorizadas y límite de 25 se muestran 25, el límite y cómo refinar, sin atribuir un total global.
+- **UX146 · P2.** Ofrecer filtros combinables de categoría y proveedor según el catálogo autorizado. *Aceptación:* Al combinar categoría y proveedor solo aparecen fichas que cumplen ambas condiciones. Cada filtro se puede retirar.
+- **UX147 · P1.** Resolver consultas vacías o de solo espacios antes de presentar coincidencias. *Aceptación:* Tres espacios devuelven al estado inicial sin enumerar personas, tareas ni documentos.
+- **UX148 · P2.** Completar la ficha de herramienta con propósito, sistema responsable y alcance del acceso. *Aceptación:* La ficha Kross indica qué consulta permite y cuál es su autoridad. La de Alegra identifica su función contable.
+- **UX149 · P2.** Agrupar accesos equivalentes a una herramienta por destino canónico. *Aceptación:* Si una herramienta está en favoritos y catálogo, se devuelve una ficha que identifica ambas ubicaciones.
+- **UX150 · P2.** Permitir limpiar con una sola acción todos los filtros de búsqueda activos. *Aceptación:* Con proveedor y categoría seleccionados, «Limpiar filtros» recupera la lista autorizada y mantiene visible la consulta escrita.
+
+</details>
+
+<details>
+<summary>16. Personas y comunicaciones · UX151–UX160</summary>
+
+- **UX151 · P1.** Mostrar en Personas el ámbito del directorio y las funciones concretas habilitadas según el perfil. *Aceptación:* Con dos perfiles de prueba, el rol sin planilla ve solo sus opciones y el directorio no enumera terceros.
+- **UX152 · P1.** Distinguir en el directorio la asignación a un turno de la presencia efectivamente registrada. *Aceptación:* Una persona programada sin registro de entrada aparece como «Programada · Asistencia sin verificar».
+- **UX153 · P2.** Permitir filtrar por área y turno dentro del equipo autorizado, con categoría para datos sin asignar. *Aceptación:* Dos homónimos en turnos distintos se distinguen por área y franja sin revelar identificadores privados.
+- **UX154 · P1.** Mostrar la última revisión conocida de una plantilla en su ficha si el catálogo aporta ese dato. *Aceptación:* Una plantilla sin fecha figura «Revisión desconocida». Una con fecha enseña ese corte antes de copiarla.
+- **UX155 · P2.** Organizar las plantillas por propósito del turno y mostrar su finalidad antes de seleccionarlas. *Aceptación:* Una plantilla de relevo y otra de seguimiento se distinguen por finalidad aunque ambas se llamen «Aviso».
+- **UX156 · P1.** Resaltar los campos pendientes de completar en una plantilla antes de abrir el canal. *Aceptación:* La marca sintética {hora} queda señalada y una vista previa refleja el valor que la sustituye.
+- **UX157 · P2.** Previsualizar saltos de línea y caracteres locales del mensaje tal como se copiará. *Aceptación:* Un borrador con «₡», tildes y dos párrafos conserva los tres elementos al copiarlo a un destino de prueba.
+- **UX158 · P1.** Advertir de cambios sin copiar al sustituir una plantilla ya editada. *Aceptación:* Editar una plantilla, seleccionar otra y cancelar conserva el texto previo. Confirmar reemplaza solo el borrador local.
+- **UX159 · P1.** Resolver coincidencias de destinatario antes de usar una plantilla vinculada a un contacto. *Aceptación:* Con dos contactos sintéticos del mismo nombre se puede elegir por contexto autorizado o cancelar.
+- **UX160 · P2.** Estructurar el relevo del turno con asunto, responsable, plazo y evidencia disponible en un borrador revisable. *Aceptación:* El relevo conserva «Responsable pendiente» y «Sin comprobante» cuando corresponde y solo incluye datos del contexto activo.
+
+</details>
+
+<details>
+<summary>17. Gráficos para decisiones · UX161–UX170</summary>
+
+- **UX161 · P2.** Mostrar en Caja una barra horizontal por denominación con el subtotal que aporta al conteo de la moneda activa. *Aceptación:* Con tres billetes de ₡1.000 y uno de ₡2.000, las marcas llevan ₡3.000 y ₡2.000 y sus longitudes guardan una proporción 3:2.
+- **UX162 · P1.** Separar las escalas, etiquetas y totales de los gráficos de CRC y USD. *Aceptación:* Un caso con ₡500 y US$20 produce dos series con sus unidades y ninguna cantidad combinada.
+- **UX163 · P1.** Interrumpir la línea de tendencia cuando falte una observación y explicar el hueco al inspeccionarlo. *Aceptación:* Con valores diarios 14, ausente y 9, el día intermedio figura «Sin dato» y las dos marcas quedan separadas.
+- **UX164 · P2.** Ordenar una vista compacta de tareas por estado con barras horizontales y abrir las filas que forman cada barra. *Aceptación:* Al abrir la barra de cuatro tareas pendientes del lote visible aparecen las mismas cuatro referencias bajo el mismo filtro.
+- **UX165 · P2.** Ofrecer la tabla de valores junto a cada gráfico para lectura detallada y acceso con teclado. *Aceptación:* La tabla y el gráfico presentan las mismas categorías, unidades, fechas y cifras al aplicar el mismo filtro.
+- **UX166 · P2.** Mostrar el período, la granularidad y la zona horaria utilizada en las series de reportes. *Aceptación:* Dos tareas de prueba a ambos lados de medianoche de Costa Rica aparecen en días distintos y el encabezado identifica esa zona.
+- **UX167 · P2.** Reservar una línea de objetivo para indicadores con meta autorizada, unidad y fecha de vigencia disponibles. *Aceptación:* Un ejemplo con objetivo pinta y rotula la línea en su unidad. Al retirar la meta, desaparecen la línea y la distancia al objetivo.
+- **UX168 · P2.** Usar símbolos además del color en las leyendas de series seleccionables y registrar qué series están visibles. *Aceptación:* En escala de grises se distinguen las series por símbolo o trazo. Ocultar una actualiza leyenda y vista sin alterar los datos.
+- **UX169 · P2.** Explicar el denominador de cada porcentaje operativo junto al dato y contemplar la división entre cero. *Aceptación:* Un caso de tres tareas cerradas sobre diez examinadas muestra «3 de 10» y 30 %. Con denominador cero aparece «Sin base».
+- **UX170 · P3.** Limitar las etiquetas directas en categorías numerosas y dejar el desglose completo disponible. *Aceptación:* Con doce categorías, las cinco principales y «Otras» conservan el total. Al desplegar «Otras» se identifican sus siete componentes.
+
+</details>
+
+<details>
+<summary>18. Calidad del dato y evidencia · UX171–UX180</summary>
+
+- **UX171 · P1.** Mostrar el período real cubierto por un agregado cuando la fuente tiene huecos. *Aceptación:* Un conjunto de siete días con cinco informados identifica 5/7 y enumera los dos días ausentes al abrir el detalle.
+- **UX172 · P1.** Reconocer objetos deduplicados y explicar su procedencia en la ficha consolidada. *Aceptación:* Dos referencias autorizadas al mismo objeto generan una ficha que conserva ambas referencias y evita contar dos veces la misma tarea.
+- **UX173 · P1.** Mostrar en el resumen de Buscar cuántos objetos se examinaron, coincidieron y se devolvieron en el ámbito autorizado. *Aceptación:* Con 30 coincidencias autorizadas y límite 25 figuran 30 examinadas, 30 coincidentes y 25 devueltas. El total global queda desconocido.
+- **UX174 · P1.** Incluir en la ficha de cada decisión su fuente, corte, organización, responsable y la referencia de evidencia disponible. *Aceptación:* Se puede reconstruir qué vio el responsable al decidir. Un campo sin fuente se identifica expresamente como pendiente.
+- **UX175 · P1.** Separar la decisión tomada de la comprobación posterior del resultado en el historial del caso. *Aceptación:* Una tarea marcada como decidida sin comprobante permanece con resultado pendiente. Un recibo autorizado permite mostrar el resultado y su fecha.
+- **UX176 · P2.** Incluir una vista de discrepancias cuando dos fuentes autorizadas difieran sobre un mismo indicador. *Aceptación:* Con cifras sintéticas de 8 y 10 se ven ambos valores, sus cortes y autoridades, y la resolución queda pendiente hasta registrar el criterio.
+- **UX177 · P2.** Conservar el vencimiento original de las tareas de Hoy y distinguirlo del momento en que se cargó el panel. *Aceptación:* Una fecha literal se mantiene al cambiar de dispositivo. Una tarea sin fecha presenta «Sin vencimiento registrado».
+- **UX178 · P2.** Identificar en los informes la regla de cálculo y la versión utilizada cuando la fórmula de un indicador cambie. *Aceptación:* Reabrir un informe de prueba anterior al cambio muestra la fórmula original y deja reproducir el valor con sus entradas.
+- **UX179 · P2.** Separar «estimación» y «medición confirmada» en los indicadores que alimentan decisiones. *Aceptación:* Un valor estimado lleva la etiqueta y el supuesto de origen en ficha y resumen. Confirmar exige una referencia de comprobación.
+- **UX180 · P2.** Enlazar con la evidencia original autorizada desde el detalle y conservar la información del caso si el enlace caduca. *Aceptación:* Un enlace de prueba caducado devuelve un aviso recuperable y mantiene visibles fuente, fecha y estado de la decisión.
+
+</details>
+
+<details>
+<summary>19. Privacidad en pantalla · UX181–UX190</summary>
+
+- **UX181 · P1.** Mostrar el hotel u organización activa en el encabezado de un detalle abierto desde un enlace directo. *Aceptación:* Abrir el mismo tipo de ficha con dos organizaciones de prueba muestra siempre el ámbito que autorizó la lectura.
+- **UX182 · P1.** Invalidar los resultados visibles y las consultas pendientes al cambiar de contexto. *Aceptación:* Al pasar de A a B con una respuesta de A demorada, ningún rótulo, cifra o fila de A reaparece en B.
+- **UX183 · P1.** Verificar que el botón Atrás y la restauración de pestañas tras cerrar sesión protejan también las vistas de detalle. *Aceptación:* Tras salir y volver a una ficha en un navegador de prueba se solicita acceso y la ficha previa no se muestra.
+- **UX184 · P1.** Evitar que Buscar revele por sugerencias o conteos nombres presentes únicamente en otro ámbito. *Aceptación:* Un término exclusivo de B produce en A la misma respuesta visible que un término inexistente.
+- **UX185 · P1.** Tratar nombres de personas, importes y textos de mensajes como datos que deben abrirse solo bajo el permiso correspondiente. *Aceptación:* El perfil de prueba sin permiso recibe una vista restringida. El contenido protegido tampoco está en el HTML o árbol accesible entregado.
+- **UX186 · P2.** Proteger títulos de pestaña y vistas previas al copiar o compartir un vínculo corporativo. *Aceptación:* La previsualización de un vínculo autorizado usa el nombre genérico del módulo y omite importes, destinatarios y nombres de huéspedes.
+- **UX187 · P1.** Restringir descargas, vistas imprimibles o copias de reportes a los campos autorizados si se ofrecen esas funciones. *Aceptación:* Dos roles con permisos distintos obtienen columnas acordes también en la versión de impresión o exportación disponible.
+- **UX188 · P2.** Diferenciar preferencias personales del dispositivo y preferencias del ámbito para que un equipo compartido abra un estado seguro. *Aceptación:* Tras cambiar usuario y organización, el nuevo perfil no hereda búsquedas recientes, fichas abiertas ni nombres de favoritos privados.
+- **UX189 · P1.** Presentar un estado neutro al abrir una ficha que ya salió del ámbito del usuario durante la sesión. *Aceptación:* Si se retira la membresía en una prueba aislada, se ocultan los detalles y el mensaje evita revelar la organización o el propietario de la ficha.
+- **UX190 · P2.** Definir qué puede contener un recibo de diagnóstico antes de ofrecer el botón «Copiar diagnóstico». *Aceptación:* El texto de prueba contiene etapa, versión e identificador saneado y excluye correo, cookies, tokens, contenido de negocio y URL con parámetros.
+
+</details>
+
+<details>
+<summary>20. Medición y aceptación del diseño · UX191–UX200</summary>
+
+- **UX191 · P1.** Comparar el recorrido de entrada de la versión actual y del prototipo con los mismos escenarios sintéticos y orden alternado. *Aceptación:* El acta muestra éxito, tiempo y retrocesos por versión, tarea y tamaño de pantalla, junto con el número de participantes o sesiones de prueba.
+- **UX192 · P2.** Medir si se encuentra Caja sin instrucciones desde Inicio con una prueba de primer clic. *Aceptación:* Registrar destino del primer clic y éxito posterior por participante. Separar resultados de teléfono y escritorio.
+- **UX193 · P2.** Medir si la jerarquía visual permite reconocer ámbito, módulo y siguiente acción después de una exposición breve. *Aceptación:* Tras cinco segundos de vista, recoger las tres respuestas por separado y comparar errores entre la versión actual y el prototipo.
+- **UX194 · P1.** Ensayar con tareas de decisión si se interpreta correctamente un dato ausente o una cobertura parcial. *Aceptación:* Anotar cuántos participantes confunden «desconocido» con cero o «lote parcial» con total antes y después del rediseño.
+- **UX195 · P2.** Medir el coste de corregir una denominación mal introducida durante un conteo sintético. *Aceptación:* Registrar tiempo de recuperación, campos modificados accidentalmente y coincidencia del total final con el caso de referencia.
+- **UX196 · P2.** Clasificar los hallazgos del ensayo por frecuencia e impacto en el trabajo para elegir el siguiente lote de cambios. *Aceptación:* Cada hallazgo incluye escenario, intentos, incidencia observable y consecuencia. Un bloqueo de acceso conserva prioridad aunque ocurra una sola vez.
+- **UX197 · P1.** Crear comparaciones visuales reproducibles para estados vacío, parcial, cargando y error con la misma plantilla de datos. *Aceptación:* Las capturas anotan versión, ancho, zoom y estado. Al comparar se puede distinguir un cambio de contenido de uno de presentación.
+- **UX198 · P2.** Medir continuidad al rotar el teléfono o redimensionar el escritorio a mitad de una tarea. *Aceptación:* El guion registra filtro, moneda, ficha y borrador antes y después del cambio, e identifica cualquier pérdida.
+- **UX199 · P2.** Ensayar qué entiende el usuario al terminar una operación manual para evitar falsas expectativas de guardado o envío. *Aceptación:* Tras un conteo o una plantilla sintéticos, preguntar qué se registró o envió y contrastar la respuesta con el comportamiento real del prototipo.
+- **UX200 · P1.** Emitir un recibo de aceptación por versión y recorrido antes de recomendar publicación. *Aceptación:* El recibo identifica SHA, dispositivo, navegador, rol sintético, tarea y PASS/FAIL/NOT_RUN. Cada fallo deja un enlace a evidencia saneada y una acción pendiente.
+
+</details>
+
 ## Portal TORO: estado, brechas y orden de publicación — 7 de diciembre de 2026
 
 **Alcance.** Dreamcatcher Hotel & Villas, dentro del Portal TORO existente. Este corte actualiza la auditoría de octubre. La decisión de qué incorporar, en qué orden y con qué prueba de cierre se mantiene aquí. Los contratos subordinados definen el detalle técnico y el expediente privado conserva las pruebas de acceso. El dominio público es [toro.dreamcatcherhotel.com](https://toro.dreamcatcherhotel.com).
