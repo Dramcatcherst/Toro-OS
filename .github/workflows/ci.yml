@@ -41,10 +41,10 @@ jobs:
       - name: Verify recovery of private communications archives using fixtures
         run: python3 -m unittest discover -s tests -p 'test_comms_backup_zip.py' -v
 
-      - name: Directory write contract SQL
+      - name: Directory write contract and hourly queue checks
         run: |
           npm install --prefix "$RUNNER_TEMP/toro-directory-sql-qa" --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.5.8
-          TORO_SQL_TEST_PGLITE_MODULE="file:$RUNNER_TEMP/toro-directory-sql-qa/node_modules/@electric-sql/pglite/dist/index.js" node --test tests/directory-write-contract.test.mjs
+          TORO_SQL_TEST_PGLITE_MODULE="file:$RUNNER_TEMP/toro-directory-sql-qa/node_modules/@electric-sql/pglite/dist/index.js" node --test tests/directory-write-contract.test.mjs tests/hourly-task-coverage.test.mjs tests/verify-hourly-queue-totals.test.mjs
 
       - name: Lint
         run: npm run lint

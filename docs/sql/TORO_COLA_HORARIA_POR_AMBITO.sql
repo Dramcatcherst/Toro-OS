@@ -4,6 +4,10 @@
 -- sustituir las tres expresiones :'variable' por literales equivalentes.
 -- SOLO_ORGANIZACION selecciona exclusivamente tareas con property_id nulo.
 -- Las marcas de actividad y revalidación orientan la revisión individual de elegibilidad.
+-- Para consolidar ámbitos, usar solo una fila es_total por ámbito y una ventana común.
+-- Verificar antes de publicar con node scripts/verify-hourly-queue-totals.mjs archivo.json
+-- (formato: {"scopes":[{"org_id":"UUID","property_id":null}],"rows":[...]}).
+-- Las marcas de revalidación verdadera, falsa y nula dividen las activas sin bloqueo.
 -- Estado de cierre y presencia de nota se cuentan aparte. Verificar el efecto en su destino.
 with parametros as (
   select
@@ -55,9 +59,11 @@ with parametros as (
     count(*) filter (where creada) as creadas_en_hora,
     count(*) filter (where actualizada) as ultima_actualizacion_en_hora,
     count(*) filter (where creada or actualizada) as tareas_con_cambio_en_hora,
+    count(*) filter (where activa and estado_normalizado = 'blocked') as activas_bloqueadas,
     count(*) filter (where activa_no_bloqueada) as activas_no_bloqueadas,
     count(*) filter (where activa_no_bloqueada and por_revalidar) as activas_no_bloqueadas_por_revalidar,
     count(*) filter (where activa_no_bloqueada and not por_revalidar) as activas_no_bloqueadas_sin_marca_de_revalidacion,
+    count(*) filter (where activa_no_bloqueada and por_revalidar is null) as activas_no_bloqueadas_revalidacion_desconocida,
     count(*) filter (where activa and estado_normalizado is null) as activas_sin_estado,
     count(*) filter (where cerrada_por_estado) as cerradas_por_estado,
     count(*) filter (where tiene_nota_de_cierre) as tareas_con_nota_de_cierre,
