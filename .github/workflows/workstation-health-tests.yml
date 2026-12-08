@@ -9,6 +9,8 @@ on:
       - package-lock.json
       - scripts/pc-health-classifier.mjs
       - scripts/pc-health.ps1
+      - scripts/verify-general-plan.mjs
+      - tests/verify-general-plan.test.mjs
       - tests/pc-health-classifier.test.mjs
       - tests/pc-health-powershell-smoke.ps1
       - docs/runbooks/TORO_WORKSTATION_HEALTH.md
@@ -21,6 +23,8 @@ on:
       - package-lock.json
       - scripts/pc-health-classifier.mjs
       - scripts/pc-health.ps1
+      - scripts/verify-general-plan.mjs
+      - tests/verify-general-plan.test.mjs
       - tests/pc-health-classifier.test.mjs
       - tests/pc-health-powershell-smoke.ps1
       - docs/runbooks/TORO_WORKSTATION_HEALTH.md
@@ -51,3 +55,5 @@ jobs:
           node-version: 24
       - shell: pwsh
         run: ./tests/pc-health-powershell-smoke.ps1
+      - name: Verify plan comparison and folder inventory on Windows
+        run: node --test tests/verify-general-plan.test.mjs
