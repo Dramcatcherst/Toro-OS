@@ -7471,17 +7471,9 @@ Candidato de código y 50 controles con estados explícitos en [contrato de mant
 <!-- END:DREAMCATCHER_GUEST_JOURNEY_BRAND_CHANNELS_20261112 -->
 
 
-### ChatGPT Business Hub de Dreamcatcher
-
-**Mandato del 8 de diciembre de 2026.** Mantener la ficha existente de Dreamcatcher Hotel & Villas como canal permanente de descubrimiento y venta directa. Se atiende dentro de Dreamcatcher · Web y reseñas y Revenue & Booking Stack. Huella Digital conserva la evidencia en `operations.knowledge_items/dreamcatcher_digital_footprint_20261017_v1`, recibo `DC-BUSINESS-HUB-20261208-R1`. Reutilizar la cola y la revisión comercial existentes.
-
-**Estado comprobado.** La captura del propietario muestra el perfil Dreamcatcher, Editar, Creador de agentes, Productos, estadísticas de marca y agente, y una solicitud de verificación con identificación oficial para editar. Mauricio completa la verificación en el panel oficial. La sesión automatizada de Chrome tiene bloqueado el acceso al dominio. El estado del dominio y del teléfono sigue por comprobar y la ficha queda pendiente de edición y lectura pública.
-
-**Publicación por etapas.** Revenue y Recepción cotejan nombre, categoría, dirección y pin de recepción, teléfono y WhatsApp, horarios y servicios con web oficial, Kross, Google Business/Hotels y Bing. Confirman el horario operativo antes de actualizar perfiles. Publicar fotos reales autorizadas y descripción ES/EN según capacidad del panel. Usar [web oficial](https://dreamcatcherhotel.com) y [reserva directa](https://dreamcatcherhotel.com/es/reserve?action=catalog&currency=USD). Kross resuelve tarifa, disponibilidad, extras y confirmación. Tratar grupos, retiros y uso exclusivo como consulta hasta confirmar condiciones.
+La ficha comercial y su revisión mensual se rigen por [ChatGPT Business Hub de Dreamcatcher en el Plan General vigente](https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md#chatgpt-business-hub-de-dreamcatcher), incorporado en [la PR #498](https://github.com/Dramcatcherst/Toro-OS/pull/498).
 
 **Agente y productos.** Inspeccionar funciones habilitadas y preparar en borrador un agente público acorde a TERE con contenido comercial verificado. Probar fechas, ocupación, villas, mascotas, grupos, precios y escalamiento a recepción en ES/EN. Excluir datos internos, credenciales, reservas privadas y acceso a Supabase u OpenClaw. Productos se evalúa según soporte real de hospedaje y fuente vigente. Suscripciones, anuncios, invitaciones y permisos ampliados quedan sujetos a autorización específica.
-
-**Control recurrente.** Revenue revisa con Recepción tras cambios de datos y en el corte mensual comercial existente. Guardar antes y después, fecha de Costa Rica, fuente, responsable y discrepancias. Reabrir la ficha y comprobar la vista pública cuando esté disponible. Probar el enlace desde Android físico con dos adultos y fechas futuras hasta Servicios, sin pagar. Comparar ventanas de 28 días y documentar cobertura de impresiones, clics, consultas y reservas confirmadas atribuibles. Si falta atribución, reportar clics y reservas por separado. Sistemas escala enlaces rotos y accesos bloqueados en el expediente existente.
 
 <!-- BEGIN:DREAMCATCHER_GUEST_COMMUNICATION_EXPERIENCE_20261113 -->
 ## Dreamcatcher — modo de comunicación y experiencia del huésped (13/11/2026)
