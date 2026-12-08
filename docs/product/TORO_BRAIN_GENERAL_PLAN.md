@@ -1,11 +1,42 @@
 # TORO — Plan General
 
 **Status:** CURRENT MASTER PLAN
-**Date:** 2026-10-24
+**Fecha del corte base:** 2026-10-24
+**Revisión de acceso y uso diario:** 2026-12-07
 **Master product:** TORO
 **Visible brand/product:** TORO
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
+
+## Cómo trabajar con el Plan General vigente
+
+**Empieza aquí.** La dirección se edita en [este archivo de la rama principal](https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md). Entra por [el Portal TORO](https://toro.dreamcatcherhotel.com/portal) para el trabajo del día. El [superprompt de ejecución](TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario) permite delegar una unidad a ChatGPT Work o Codex. Para conocer la revisión vigente consulta el [historial del archivo](https://github.com/Dramcatcherst/Toro-OS/commits/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md).
+
+| Necesidad | Dónde resolverla | Cómo reconocer el resultado |
+| --- | --- | --- |
+| ¿Qué se decidió y por qué? | GitHub, este Plan y su historial. Las especificaciones por dominio desarrollan la decisión. | Revisión de `main`, identificador del contenido del archivo y sección que fundamenta la decisión. |
+| ¿Qué tengo que hacer hoy? | Portal → Inicio y, con acceso hotelero, Operación. En Supabase, proyecto, tarea y responsable del ámbito autorizado. | Siguiente acción, responsable, fuente y fecha. Una muestra vacía deja el total del turno por determinar. |
+| ¿Se completó el trabajo? | En el expediente del mismo objeto. El dueño ve las excepciones que requieren decisión. | Acción, resultado en destino, hora, verificador y referencia al comprobante. El progreso declarado del proyecto y el porcentaje de tareas cerradas se muestran por separado. |
+| ¿Qué versión usa el hotel? | Vercel para web/Portal, DreamTeam para el acceso que aún le corresponde y sistemas especialistas para los hechos del hotel. | Dominio → proyecto → despliegue → revisión, seguido de una prueba de la función con el rol correcto. Una vista previa tiene su propia aceptación. |
+| ¿Dónde dejo material de apoyo? | Dropbox para originales y archivos históricos, Airtable para la proyección humana autorizada, Notion/Pages para relato e informes privados. | Enlace a la autoridad, propósito, corte y ámbito. Un archivo exportado conserva valor histórico. |
+
+### La misma decisión desde nube, computador y conectores
+
+1. **Resolver el original.** En cada trabajo material, leer `Dramcatcherst/Toro-OS`, rama `main`, ruta `docs/product/TORO_BRAIN_GENERAL_PLAN.md`. Obtener la revisión y leer el archivo en esa revisión fija. Dos commits pueden contener exactamente el mismo plan: comparar el identificador del archivo (blob Git) además del commit. Leer únicamente las secciones pertinentes para la tarea.
+2. **Identificar quién lo consumió.** ChatGPT Work, Codex local, Codex Cloud, Portal y OpenClaw acreditan sus propias lecturas. Conservar en el comprobante privado ya autorizado superficie, cuenta o rol, ámbito, revisión, blob cuando esté disponible, sección aplicada, hora con zona y evidencia en destino. Una referencia guardada acredita configuración. La primera ejecución que lea y aplique el contenido acredita consumo para esa superficie y ese ámbito. Un nuevo commit que conserve el mismo blob preserva la identidad del texto.
+3. **Contrastar el PC.** En un clon autorizado que incluya el verificador, ejecutar `npm run plan:verificar` desde la raíz. Para revisar también otras carpetas elegidas por el propietario, usar `npm run plan:verificar -- --scan "ruta de trabajo" --scan "ruta sincronizada"`. Conservar el alcance del recorrido y los errores. Los formatos PDF, HTML y de oficina requieren cotejo de contenido antes de disponer de ellos. Una carpeta sin acceso queda pendiente. Si hay cambios locales, conservarlos, compararlos con el original y trasladar mediante PR solo las decisiones útiles. No sobrescribir el trabajo de nadie.
+4. **Comprobar cada vía.** Desde una conversación nueva en el proyecto Work, pedir que abra el original y explique una decisión de la revisión con su fuente. En Codex comparar contra el remoto oficial y adjuntar el resultado. En el Portal probar el acceso autorizado y el acceso restringido en el despliegue exacto. En un conector comprobar un objeto permitido y el rechazo de un ámbito ajeno. Registrar expresamente lectura pendiente, acceso bloqueado o contenido distinto cuando corresponda.
+5. **Prevenir otra edición rectora.** Las propuestas se preparan en ramas y se concilian con `main` antes de integrarlas. El control del árbol versionado se ejecuta con `npm run plan:verificar -- --check-tree`. Su alcance es el repositorio. Para retirar un duplicado, preservar primero sus decisiones exclusivas, los consumidores y una recuperación probada. Ninguna búsqueda cubre un dispositivo desconectado o una cuenta no autorizada.
+
+### Un ciclo de avance con menos intervención del dueño
+
+**Primero las excepciones del turno.** Recepción verifica reservas, peticiones y relevo con Kross y WeSpeak. Aseo y Mantenimiento cierran el trabajo físico con una unidad identificada e inspección. Restauración y Experiencias confirman prestación y costo con su operador. People conserva el ámbito laboral. Revenue y Web siguen reserva directa, villas, canal, marca y conversión. Finanzas llega desde la estancia o compra hasta el soporte fiscal y la liquidación bancaria. El mismo proyecto y la misma tarea acompañan todos los traspasos.
+
+**Después, una prueba repetible.** Priorizar un caso de recepción desde la fuente vigente hasta su acuse en Portal y WhatsApp, con denegación de otro ámbito y reconexión sin duplicado. En paralelo, Finanzas puede conciliar una estancia y Sistemas comprobar la identidad del artefacto servido. Una dependencia bloqueada detiene el efecto que depende de ella. El equipo continúa las unidades independientes dentro del presupuesto y autorización actuales.
+
+**Al cerrar el turno.** Usar las auditorías y cierres existentes. El comprobante privado recoge qué cambió, qué queda pendiente y quién lo tiene. Para evitar repetir el mismo trabajo, consultar el último resultado y su identificador antes de actuar. En la bandeja del dueño dejar una sola decisión material preparada cada vez, con opciones, recomendación, impacto y plazo real si existe. Consultas de rutina y verificaciones físicas se asignan al rol que puede resolverlas. Mantener los horarios aprobados y los procesos en pausa hasta una decisión en su propio expediente.
+
+**Cómo medirlo.** Comparar por turno casos elegibles con cierre en destino, proporción de lecturas PMS dentro del límite informativo de 60 minutos, duplicados al reintentar y minutos de intervención del dueño. Para el negocio, seguir reservas confirmadas y contribución después de comisiones y costo de servicio. Sin denominador o período comparable, registrar «sin medición». Los cobros, cambios de tarifas, reservas, permisos, publicaciones y decisiones jurídicas mantienen su autoridad específica.
 
 ## Portal TORO: estado, brechas y orden de publicación — 7 de diciembre de 2026
 

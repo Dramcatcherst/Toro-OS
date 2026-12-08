@@ -27,6 +27,11 @@ jobs:
           node-version: "24"
           cache: npm
 
+      - name: Verify canonical General Plan offline
+        run: |
+          node --test tests/verify-general-plan.test.mjs
+          npm run plan:verificar -- --check-tree
+
       - name: Install
         run: npm ci
 
