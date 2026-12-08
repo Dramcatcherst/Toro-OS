@@ -74,6 +74,28 @@ test('identical duplicate inside input batch is only planned once',()=>{const r=
 test('conflicting duplicate within batch quarantines both revisions',()=>{const r=normalize(invoice(),context),s=normalize(invoice({total:115}),context);const p=planEvidenceImport([r,s],[]);assert.equal(p.insert.length,0);assert.equal(p.conflicts.length,1);});
 test('cross-tenant rows do not collide',()=>{const r=normalize(invoice(),context),s=normalize(invoice(),{...context,orgId:'another-org'});assert.equal(planEvidenceImport([r],[s]).insert.length,1);});
 test('empty input never requests deletions',()=>assert.deepEqual(planEvidenceImport([],[]),{insert:[],unchanged:[],conflicts:[]}));
+test('scans the stored batch once and preserves replay order and duplicate conflicts', () => {
+  const row = id => normalize(invoice({ id }), context);
+  const incoming = ['new-b', 'existing', 'new-a', 'duplicate', 'changed'].map(row);
+  const storedRows = [row('duplicate'), row('unrelated'), row('existing'), row('duplicate'), row('changed')];
+  let storedRowsRead = 0;
+  const existing = new Proxy(storedRows, {
+    get(target, key, receiver) {
+      if (typeof key === 'string' && /^\d+$/.test(key)) storedRowsRead++;
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  const corrected = normalize(invoice({ id: 'changed', status: 'open' }), context);
+  const result = planEvidenceImport([...incoming, incoming[0], corrected], existing);
+  assert.deepEqual(result.insert.map(r => r.metadata.native_id), ['new-b', 'new-a']);
+  assert.deepEqual(result.unchanged.map(r => r.metadata.native_id), ['existing']);
+  assert.deepEqual(result.conflicts, ['duplicate', 'changed'].map(id => ({
+    key: JSON.stringify([context.orgId, 'alegra', row(id).source_key]),
+    reason: 'SOURCE_REVISION_CONFLICT',
+  })));
+  assert.ok(storedRowsRead <= storedRows.length, `read ${storedRowsRead} stored rows`);
+});
+
 test('same numeric ids never imply same service mapping',()=>assert.throws(()=>resolveServiceMapping({sourceSystem:'kross',sourceAccount:'hotel',sourceId:'3'},[]),/SERVICE_MAPPING_NOT_APPROVED/));
 test('unapproved breakfast mapping does not allow posting',()=>assert.throws(()=>resolveServiceMapping({sourceSystem:'kross',sourceAccount:'hotel',sourceId:'3'},[{sourceSystem:'kross',sourceAccount:'hotel',sourceId:'3',targetSystem:'alegra',targetAccount:'book',targetId:'2',status:'candidate'}]),/SERVICE_MAPPING_NOT_APPROVED/));
 test('explicit approved namespaced mapping returns correct target id',()=>{
@@ -166,7 +188,7 @@ for (const [field,value] of [['write_to_alegra',true],['eligible_for_ledger_post
 }
 function rehashProjection(row) {
   const projection={...row.metadata};
-  for (const key of ['projection_sha256','hash_scope','observed_at','header_arithmetic_valid','issues','bank_match_status','reservation_match_status','fiscal_acceptance','write_to_alegra','eligible_for_ledger_posting','full_source_document_captured']) delete projection[key];
+  for (const key of ['projection_sha256','hash_scope','observed_at','header_arithmetic_valid','payment_balance_rule','issues','bank_match_status','reservation_match_status','fiscal_acceptance','write_to_alegra','eligible_for_ledger_posting','full_source_document_captured']) delete projection[key];
   const stable=value=>Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])])):value;
   row.metadata.projection_sha256=createHash('sha256').update(JSON.stringify(stable(projection))).digest('hex');
 }
@@ -207,4 +229,57 @@ test('retains zoned observation timestamps with explicit fractional seconds',()=
     const row=normalize(invoice(),{...context,observedAt});
     assert.equal(planEvidenceImport([row],[]).insert.length,1);
   }
+});
+
+function salesObservation(changes) {
+  return normalize(invoice({
+    status: 'void', subtotal: '20.00', tax: '2.60', total: '22.60',
+    totalPaid: 0, balance: 0, payments: [], ...changes,
+  }), context);
+}
+
+test('keeps a void sale at face value and an explicitly zero receivable in staging', () => {
+  const row = salesObservation();
+  assert.equal(row.amount, '22.60');
+  assert.equal(row.metadata.total, '22.60');
+  assert.equal(row.metadata.total_paid, '0.00');
+  assert.equal(row.metadata.balance, '0.00');
+  assert.equal(row.metadata.source_status, 'void');
+  assert.deepEqual(row.metadata.issues, [
+    'RESERVATION_LINK_UNVERIFIED', 'BANK_MATCH_UNVERIFIED', 'FISCAL_ACCEPTANCE_UNVERIFIED', 'GENERIC_CLIENT',
+  ]);
+  assert.equal(row.metadata.eligible_for_ledger_posting, false);
+  assert.equal(planEvidenceImport([row], []).insert.length, 1);
+});
+
+test('retains real arithmetic differences and incomplete balance evidence', () => {
+  for (const changes of [{ status: 'open' }, { status: 'closed' }, { status: 'unknown' }, { totalPaid: '2.60' }, { balance: '2.60' }]) {
+    const row = salesObservation(changes);
+    assert.ok(row.metadata.issues.includes('PAYMENT_BALANCE_MISMATCH'));
+    assert.equal(planEvidenceImport([row], []).insert.length, 1);
+  }
+  const header = salesObservation({ tax: '3.00' });
+  assert.ok(header.metadata.issues.includes('HEADER_TOTAL_MISMATCH'));
+  for (const missing of [{ totalPaid: null }, { balance: null }]) {
+    const row = salesObservation(missing);
+    assert.equal(row.metadata[Object.hasOwn(missing, 'balance') ? 'balance' : 'total_paid'], null);
+    assert.equal(row.metadata.issues.includes('PAYMENT_BALANCE_MISMATCH'), false);
+  }
+});
+
+test('replays the original void-sale assessment without overwriting its historical evidence', () => {
+  const current = salesObservation();
+  const historical = structuredClone(current);
+  delete historical.metadata.payment_balance_rule;
+  historical.metadata.issues.splice(3, 0, 'PAYMENT_BALANCE_MISMATCH');
+  const original = structuredClone(historical);
+  assert.deepEqual(planEvidenceImport([historical], []).insert, [original]);
+  assert.deepEqual(planEvidenceImport([current], [historical]), { insert: [], unchanged: [current], conflicts: [] });
+  assert.deepEqual(historical, original);
+  const inconsistent = structuredClone(current);
+  inconsistent.metadata.issues = [...historical.metadata.issues];
+  assert.throws(() => planEvidenceImport([inconsistent], []), /INVALID_OBSERVATION/);
+  const unsupported = structuredClone(current);
+  unsupported.metadata.payment_balance_rule = 'unsupported';
+  assert.throws(() => planEvidenceImport([unsupported], []), /INVALID_OBSERVATION/);
 });
