@@ -14,12 +14,22 @@ const label = (value: string) => labels[value] ?? value;
 export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
   const allowed = view.state !== "denied";
   if (!allowed) return null;
+  const required = view.kross.items.filter(item => item.liveRequired === true);
+  const fresh = required.filter(item => item.freshness === "fresh").length;
+  const stale = required.filter(item => item.freshness === "stale").length;
+  const partialCoverage = view.kross.limitReached || view.kross.items.some(item => item.liveRequired === null);
   return <section className={hotel.panel} aria-labelledby="hotel-operations-heading">
     <div className={styles.sectionHeading}><h2 id="hotel-operations-heading"><ClipboardList size={18} aria-hidden="true" />Operación · Dreamcatcher</h2>
       <span>Consulta de TORO · sin escrituras</span></div>
     <div className={hotel.sourceGrid}>
       <div className={hotel.source}><strong>Trabajo registrado</strong><span>{view.tasks.state === "ready" ? `${view.tasks.items.length} tareas visibles · muestra parcial` : "No disponible"}</span></div>
-      <div className={hotel.source}><strong>Ocupación Kross</strong><span>Sin dato actual verificado</span></div>
+      <div className={hotel.source}>
+        <strong>Ocupación Kross</strong>
+        <span>Sin dato actual verificado</span>
+        {view.kross.state === "ready" && required.length > 0 ? <span>
+          Cortes obligatorios vigentes al consultar · {fresh} de {required.length}{partialCoverage ? " · muestra parcial" : ""}.
+        </span> : null}
+      </div>
     </div>
     {view.readAt ? <p className={hotel.cut}>Consulta: {formatAttentionCut(view.readAt)}. Cada tarea conserva la fecha de su último cambio.</p> : null}
     {view.state === "disabled" ? <p role="status" className={hotel.note}>La lectura canónica no está habilitada en este entorno.</p> : null}
@@ -37,10 +47,14 @@ export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
       <p className={hotel.note}>{view.tasks.rowsRead} filas leídas{view.tasks.limitReached ? " · límite alcanzado" : ""}. Se prioriza dentro del lote; total del hotel no verificado.</p>
     </> : <p role="status" className={hotel.note}>{view.tasks.state === "transport_unavailable" ? "El transporte actual aún no entrega tareas de esta propiedad. No se sustituyen por datos manuales." : "No se pudieron comprobar las tareas. La ausencia de lectura no significa cero pendientes."}</p>}
     <details className={hotel.coverage}><summary>Fuentes y cobertura Kross</summary>
-      <p>Esta vista no calcula ocupación, disponibilidad o tarifas desde copias históricas. Consulta Kross antes de comprometer una reserva.</p>
+      <p>Consulta el inventario físico y las reservas en Kross para confirmar ocupación, disponibilidad o tarifas.</p>
       {view.kross.state === "ready" ? <>
+        {required.length > 0 ? <p>
+          Cortes obligatorios caducados · {stale}. Vigencia por confirmar · {required.length - fresh - stale}.
+        </p> : null}
+        {required.length === 0 && view.kross.items.length > 0 ? <p>Ningún corte de esta lectura está identificado como obligatorio.</p> : null}
         <ul>{view.kross.items.map((item, index) => <li key={`${item.sourceName}:${index}`}>
-          <strong>{item.sourceName}</strong> · {item.freshness === "stale" ? "Corte caducado" : item.freshness === "fresh" ? "Corte informativo dentro de 60 min" : "Vigencia por verificar"}
+          <strong>{item.sourceName}</strong> · {item.liveRequired === true ? "Obligatorio" : item.liveRequired === false ? "De referencia" : "Uso por confirmar"} · {item.freshness === "stale" ? "Corte caducado" : item.freshness === "fresh" ? "Corte informativo dentro de 60 min" : "Vigencia por verificar"}
           <p>Corte de datos: {item.sourceAsOf ? formatAttentionCut(item.sourceAsOf) : "desconocido"}. {item.sourceAgeMinutes === null ? "Edad no verificable." : `Edad: ${item.sourceAgeMinutes} min.`}</p>
         </li>)}</ul>
         {!view.kross.items.length ? <p>No hay fuentes de esta propiedad en la consulta; conexión operativa desconocida.</p> : null}

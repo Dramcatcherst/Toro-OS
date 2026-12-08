@@ -80,3 +80,40 @@ it("does not confuse a successful empty read with proof that there is no pending
   expect(missing).toContain("no significa cero pendientes"); expect(missing).toContain("acceso privado es independiente");
   expect(renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />)).toBe("");
 });
+
+function krossPanel(rows: ReturnType<typeof healthFixture>[]) {
+  const view = { ...emptyHotelOperations("partial"), readAt: cut, kross: projectHotelKrossHealth(rows, cut) };
+  return renderToStaticMarkup(<HotelOperationsPanel view={view} />);
+}
+
+it("counts only required cuts, using their source date and safety flag", () => {
+  const current = { source_as_of: cut, safe_for_current_state: true, freshness_status: "fresh" };
+  const html = krossPanel([
+    healthFixture({ ...current, live_required: true }),
+    healthFixture({ ...current, live_required: true, safe_for_current_state: false }),
+    healthFixture({ live_required: true }),
+    healthFixture({ ...current, live_required: false }),
+  ]);
+  expect(html).toContain("Cortes obligatorios vigentes al consultar · 1 de 3.");
+  expect(html).toContain("Cortes obligatorios caducados · 1. Vigencia por confirmar · 1.");
+  expect(html).toContain("De referencia");
+  expect(html).toContain("Sin dato actual verificado");
+  expect(html).not.toContain("muestra parcial.");
+});
+
+it("signals unclassified records and truncated transport without counting the extra row", () => {
+  const undated = healthFixture({ live_required: true, source_as_of: null });
+  expect(krossPanel([undated, healthFixture({ live_required: null })])).toContain(
+    "Cortes obligatorios vigentes al consultar · 0 de 1 · muestra parcial.",
+  );
+  const truncated = krossPanel([undated, ...Array.from({ length: 24 }, () => healthFixture()), undated]);
+  expect(truncated).toContain("Cortes obligatorios vigentes al consultar · 0 de 1 · muestra parcial.");
+});
+
+it("withholds the ratio when none of the observed cuts is marked as required", () => {
+  const references = krossPanel([healthFixture(), healthFixture({ live_required: null })]);
+  expect(references).toContain("Ningún corte de esta lectura está identificado como obligatorio.");
+  for (const html of [references, krossPanel([]), renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />)]) {
+    expect(html).not.toContain("Cortes obligatorios vigentes al consultar");
+  }
+});

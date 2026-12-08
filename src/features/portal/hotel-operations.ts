@@ -34,6 +34,7 @@ export type HotelTask = {
 };
 export type HotelKrossHealth = {
   sourceName: string; snapshotKind: string; sourceAsOf: string | null; observedAt: string | null;
+  liveRequired: boolean | null;
   freshness: "fresh" | "stale" | "unknown"; sourceAgeMinutes: number | null;
 };
 export type HotelSourceState = "ready" | "unavailable" | "transport_unavailable";
@@ -94,7 +95,7 @@ export function projectHotelKrossHealth(input: unknown, readAt: string): HotelOp
       const freshness = age === null ? "unknown" : now - sourceTime > 60 * 60000 ? "stale"
         : row.freshness_status === "fresh" && row.safe_for_current_state === true ? "fresh" : "unknown";
       return { sourceName: row.source_name ?? "Fuente sin identificar", snapshotKind: row.snapshot_kind ?? "Tipo por verificar",
-        sourceAsOf: row.source_as_of, observedAt: row.observed_at, freshness, sourceAgeMinutes: age };
+        sourceAsOf: row.source_as_of, observedAt: row.observed_at, liveRequired: row.live_required, freshness, sourceAgeMinutes: age };
     }) };
 }
 
