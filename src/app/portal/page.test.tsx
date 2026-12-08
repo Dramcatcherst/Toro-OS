@@ -336,8 +336,9 @@ it("groups the daily guide and plan with management decisions while the private 
   const html = renderToStaticMarkup(await PortalPage({}));
   const panel = html.match(/<section[^>]*aria-labelledby="portal-pending-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
   expect(panel).toContain("Guía y documentos de Dirección");
-  expect(panel).toContain("TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario");
-  expect(panel).toContain("TORO_BRAIN_GENERAL_PLAN.md");
+  expect(panel).toContain('href="/portal?tab=plan"');
+  expect(html).toContain("TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario");
+  expect(html).toContain("TORO_BRAIN_GENERAL_PLAN.md");
   expect(html.match(/Plan General vigente en GitHub/g)).toHaveLength(1);
   expect(html).not.toContain("Informe de Dirección");
   mocks.operations.mockResolvedValue(emptyHotelOperations("denied"));
@@ -403,4 +404,27 @@ it("carries the requested plan through organization choice without reading busin
   expect(html).toContain("Elegir organización");
   expect(mocks.operations).not.toHaveBeenCalled();
   expect(mocks.directory).not.toHaveBeenCalled();
+});
+
+it.each(["management", "staff", "unverified scope"] as const)("opens Plan General using the verified scope for %s", async profile => {
+  const data = withProjects();
+  if (profile === "staff") data.context.membership!.roles = ["EMPLEADO"];
+  mocks.menu.mockResolvedValue(data);
+  mocks.directory.mockResolvedValue(reviewedDirectory([]));
+  mocks.operations.mockResolvedValue(emptyHotelOperations(profile === "unverified scope" ? "denied" : "ready", "ready"));
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "plan" }) }));
+  const panel = html.match(/<div role="tabpanel"[^>]*id="[^"]*-panel-plan"[^>]*>/)?.[0];
+  expect(panel).toBeDefined();
+  expect(panel).not.toContain("hidden");
+  expect(html).toContain("Cómo pedir ayuda y dar seguimiento");
+  expect(html).not.toContain("DETALLE_PRIVADO_NO_USADO");
+  if (profile === "management") {
+    expect(html).toContain("Dirección y avance");
+    expect(html).toContain("Dirección de prueba");
+    expect(html).toContain("#resultados-del-hotel-y-criterios-de-servicio");
+  } else {
+    expect(html).toContain("Guía para tu jornada");
+    expect(html).not.toContain("Dirección de prueba");
+    expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
+  }
 });

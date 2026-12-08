@@ -5,6 +5,8 @@ import { resolveCurrentToroReadOnlyMenu } from "@/features/menu/server";
 import { canReadHotelDirectory } from "@/features/tools/directory";
 import { loadHotelDirectory } from "@/features/tools/server";
 import { hasPortalOrganizationContext, resolvePortalModules } from "@/features/portal/model";
+import { PortalGeneralPlan } from "@/features/portal/portal-general-plan";
+import { PortalAccessGuide } from "@/features/portal/portal-access-guide";
 import { PortalWorkspace } from "@/features/portal/portal-workspace";
 import { PortalAttentionSummary, type PortalAttentionState } from "@/features/portal/portal-attention-summary";
 import { canViewOwnerAttention, hasVerifiedOwnerAttentionScope, type OwnerAttentionProjection } from "@/features/attention/owner-attention";
@@ -100,6 +102,8 @@ async function PortalContent(requestedTab?: string | string[]) {
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(requestedTab, hotelAllowed, Boolean(mailPanel))} mailPanel={mailPanel}
+        generalPlan={<PortalGeneralPlan management={Boolean(direction) && attentionAllowed} projects={projects} />}
+        accessGuide={<PortalAccessGuide links={consistentScope ? operationalLinks : []} />}
         reports={<><HotelOperationsReport operations={scopedOperations} /><OwnerReportPanel report={ownerReport} /></>}
         workday={resolveWorkday(view, scopedOperations, Boolean(directoryAuthorized))}
         controlCenter={scopedOperations ? <HotelControlCenter operations={scopedOperations} projects={projects} /> : null}
