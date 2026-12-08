@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowUpRight, CalendarDays, FolderOpen, MessagesSquare, Users, BedDouble, CreditCard, Wallet, Mail, House, Link as LinkIcon } from "lucide-react";
 import type { ToolCatalogueItem, ToolLink } from "./directory";
 import styles from "@/features/portal/portal.module.css";
+import rows from "./portal-tool-catalogue.module.css";
 
 export type PortalToolCategory = "Operación" | "Comunicación" | "Equipo" | "Dinero" | "Mercadeo" | "Google" | "Documentos" | "Otros";
 export type PortalToolPresentation = {
@@ -40,35 +41,43 @@ export function getToolPresentation(link: PresentableTool): PortalToolPresentati
 }
 
 /** Presentation only: destinations must already be filtered by the approved directory reader. */
-export function PortalToolLinks({ links, compact = false, wide = false, favorites = false, idPrefix = "tool", ariaLabel }: {
-  links: PresentableTool[]; compact?: boolean; wide?: boolean; favorites?: boolean; idPrefix?: string; ariaLabel?: string;
+export function PortalToolLinks({ links, compact = false, wide = false, catalogue = false, favorites = false, idPrefix = "tool", ariaLabel }: {
+  links: PresentableTool[]; compact?: boolean; wide?: boolean; catalogue?: boolean; favorites?: boolean; idPrefix?: string; ariaLabel?: string;
 }) {
-  return <nav aria-label={ariaLabel ?? (favorites ? "Favoritos del hotel" : "Herramientas del hotel")} className={favorites ? styles.favoritesGrid : wide ? styles.toolsWide : compact ? styles.toolsCompact : styles.toolsGrid}>
+  if (!links.length) return null;
+  const theme = catalogue ? rows : styles;
+  return <nav aria-label={ariaLabel ?? (favorites ? "Favoritos del hotel" : "Herramientas del hotel")} className={catalogue ? rows.list : favorites ? styles.favoritesGrid : wide ? styles.toolsWide : compact ? styles.toolsCompact : styles.toolsGrid}>
     {links.map(link => {
       const brand = getToolPresentation(link);
       const Icon = brand.Icon;
       const directory = "kind" in link && link.kind === "directory" ? link : null;
+      const nameId = idPrefix + "-" + link.id;
+      const noteId = idPrefix + "-note-" + link.id;
+      const hasMetadata = (wide || catalogue) && directory;
+      const showBrand = !favorites && brand.name !== brand.title;
+      const labelledBy = catalogue && showBrand ? nameId + "-brand " + nameId : nameId;
+      const describedBy = [noteId, hasMetadata && nameId + "-metadata", !link.url && nameId + "-pending"].filter(Boolean).join(" ");
       const content = <>
-        <span className={styles.toolVisual + (brand.logo ? " " + styles.lightLogo : "")} aria-hidden="true">
+        <span className={theme.toolVisual + (brand.logo ? " " + theme.lightLogo : "")} aria-hidden="true">
           {brand.logo ? <Image src={brand.logo} alt="" width={72} height={64} unoptimized /> : <Icon size={38} strokeWidth={1.6} />}
         </span>
-        <span className={styles.toolCopy}><strong id={idPrefix + "-" + link.id}>{favorites ? (Object.hasOwn(portalToolBrands, link.id) ? brand.name.split(" ·")[0] : brand.name) : brand.title}</strong>
-          {!favorites ? <span className={styles.toolBrand}>{brand.name}</span> : null}
-          <small id={idPrefix + "-note-" + link.id}>{favorites ? brand.title : brand.detail}
+        <span className={theme.toolCopy}><strong id={nameId}>{favorites ? (Object.hasOwn(portalToolBrands, link.id) ? brand.name.split(" ·")[0] : brand.name) : brand.title}</strong>
+          {showBrand ? <span id={nameId + "-brand"} className={theme.toolBrand}>{brand.name}</span> : null}
+          <small id={noteId}>{favorites ? brand.title : brand.detail}
             {link.url?.startsWith("https://") ? <span className={styles.srOnly}> · abre otra pestaña</span> : null}</small>
-          {wide && directory ? <span className={styles.toolMetadata}>
+          {hasMetadata ? <span className={theme.toolMetadata} id={nameId + "-metadata"}>
             <span>{directory.category}</span><span>{directory.state}</span><span>{directory.lifecycle}</span><span>{directory.scope}</span>
           </span> : null}
         </span>
-        {link.url ? <ArrowUpRight className={styles.toolArrow} size={18} aria-hidden="true" />
-          : <span className={styles.toolPending}>Destino pendiente</span>}
+        {link.url ? <ArrowUpRight className={theme.toolArrow} size={18} aria-hidden="true" />
+          : <span className={theme.toolPending} id={nameId + "-pending"}>Destino pendiente</span>}
       </>;
-      const className = styles.toolCard + (favorites ? " " + styles.favoriteCard : "") + (!link.url ? " " + styles.toolCardPending : "");
-      if (!link.url) return <article key={link.id} className={className} data-tool={link.id}
-        aria-labelledby={idPrefix + "-" + link.id} aria-describedby={idPrefix + "-note-" + link.id}>{content}</article>;
+      const className = theme.toolCard + (favorites ? " " + styles.favoriteCard : "") + (!link.url ? " " + theme.toolCardPending : "");
+      if (!link.url) return <article key={link.id} tabIndex={catalogue ? -1 : undefined} className={className} data-tool={link.id}
+        aria-labelledby={labelledBy} aria-describedby={describedBy}>{content}</article>;
       const external = link.url.startsWith("https://");
       return <a key={link.id} href={link.url} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}
-        className={className} data-tool={link.id} aria-labelledby={idPrefix + "-" + link.id} aria-describedby={idPrefix + "-note-" + link.id}>{content}</a>;
+        className={className} data-tool={link.id} aria-labelledby={labelledBy} aria-describedby={describedBy}>{content}</a>;
     })}
   </nav>;
 }

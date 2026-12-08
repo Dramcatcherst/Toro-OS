@@ -1,0 +1,50 @@
+.plan {
+  min-width: 0;
+  padding: clamp(12px, 1.4vw, 20px);
+  border: 1px solid #557086;
+  border-radius: 10px;
+  background: #173347;
+  color: #eff7fb;
+  overflow-wrap: anywhere;
+}
+.header h2 { font-size: 20px; font-weight: 650; }
+.header p, .guide p, .goals dd { margin-top: 5px; font-size: 14px; line-height: 1.5; }
+.header p, .guide p { color: #dbebf2; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 320px), 1fr)); gap: 10px; align-items: start; }
+.goals { min-width: 0; padding: 12px; border: 1px solid #9bb6c5; border-radius: 8px; background: #e3edf3; color: #203c50; }
+.goals h3, .guide h3 { font-size: 16px; font-weight: 650; }
+.goals dl { margin-top: 7px; }
+.goals dl div { padding: 7px 0; border-top: 1px solid #acc0ce; }
+.goals dt { font-size: 14px; font-weight: 650; }
+.goals dd { margin: 2px 0 0; }
+.guide { margin: 10px 0; }
+.steps { display: grid; gap: 4px; margin: 6px 0; padding-inline-start: 1.5em; list-style: decimal; color: #dbebf2; font-size: 14px; line-height: 1.5; }
+.steps li::marker { font-weight: 650; }
+.links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.links a { display: inline-flex; min-height: 44px; align-items: center; color: #a6e0ff; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.links a:focus-visible { outline: 3px solid #f5c35e; outline-offset: 2px; }
+@media (forced-colors: active) {
+  .steps { color: CanvasText; }
+  .plan, .goals { color: CanvasText; background: Canvas; border-color: CanvasText; }
+  .links a { color: LinkText; }
+  .links a:focus-visible { outline-color: Highlight; }
+}
+.interventions { margin: 12px 0; padding: 12px; border: 1px solid #91acbc; border-radius: 8px; }
+.interventions h3, .interventions h4 { font-size: 16px; font-weight: 650; }
+.interventions label { display: block; margin: 6px 0 2px; font-size: 14px; }
+.interventions :is(input,select,textarea) { display: block; width: 100%; max-width: 40rem; min-height: 44px; padding: 6px 8px; border-radius: 4px; color: #18384d; background: #fff; }
+.interventions article { margin-top: 10px; padding-top: 8px; border-top: 1px solid #91acbc; }
+.interventions dl { display: grid; grid-template-columns: minmax(7.5rem,auto) 1fr; column-gap: 12px; row-gap: 4px; font-size: 14px; line-height: 1.5; }
+.interventions dt { font-weight: 650; }
+.interventions p { margin: 4px 0; font-size: 14px; }
+.interventions button { min-height: 44px; padding: 5px 12px; border-radius: 5px; background: #d9edf7; color: #18384d; font-weight: 650; }
+.interventions :is(button,input,select,textarea):focus-visible { outline: 3px solid #f5c35e; outline-offset: 2px; }
+@media (max-width: 600px) { .interventions dl { display: block; } .interventions dt { margin-top: 5px; } }
+
+.filters { display: flex; flex-wrap: wrap; gap: 2px 12px; max-width: 40rem; }
+.filters > div { flex: 1 1 14rem; min-width: 0; }
+.resultCount { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
+.resultCount button { background: transparent; color: #a6e0ff; text-decoration: underline; }
+.resources { margin-block: 8px; border-block-start: 1px solid #557086; }
+.resources summary { width: fit-content; padding: 11px 2px; min-height: 44px; cursor: pointer; font-weight: 650; }
+.resources summary:focus-visible { outline: 3px solid #f5c35e; outline-offset: 2px; }

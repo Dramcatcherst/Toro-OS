@@ -2,12 +2,13 @@ import "server-only";
 
 import toolboxManifest from "../../../data/toro_role_toolbox_v1.json";
 
+import { roomCatalogueLabels, formatTaskRoomMentions } from "@/features/portal/room-label";
 import { resolveToroContext } from "@/features/context/resolver";
 import type { ToroResolvedContext } from "@/features/context/types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { portalReadRpcSelected } from "@/lib/server/portal-read-rpc";
 import { loadCanonicalBrainReadSliceWithClient, type CanonicalBrainReadSlice } from "@/features/brain/canonical-read";
-import { portalProjectFocus } from "./portal-projects";
+import { portalProjectFocus, projectPercent } from "./portal-projects";
 
 import { prioritizeToroMenuByAvailability, resolveToroMenu } from "./resolver";
 import { resolveAvailableToroSubmenus } from "./submenu-resolver";
@@ -323,6 +324,7 @@ export type ToroCapabilityFocusItem = {
   title: string;
   meta?: string;
   detail?: string;
+  progress?: { percent: number | null; needsRevalidation: boolean | null; blocked?: boolean };
   evidence?: { source: string; reportedSource: string; observedAt: string; readAt: string };
 };
 
@@ -330,7 +332,9 @@ export type ToroCapabilityFocus = {
   capability: string;
   label: string;
   items: ToroCapabilityFocusItem[];
+  organizationLabel?: string;
   coverage?: string;
+  readAt?: string;
 };
 
 const FOCUSABLE_CAPABILITIES = new Set([
@@ -482,11 +486,11 @@ async function loadCapabilityFocus(
     for (const raw of tasksResult.data ?? []) {
       const row = raw as unknown as Record<string, unknown>;
       items.push({
-        title: cleanText(row.task_name) ?? "Tarea crítica",
+        title: formatTaskRoomMentions(cleanText(row.task_name) ?? "Tarea crítica"),
         meta: [
           cleanText(row.status),
           cleanText(row.priority),
-          cleanText(row.area),
+          formatTaskRoomMentions(cleanText(row.area) ?? ""),
         ]
           .filter(Boolean)
           .join(" · "),
@@ -505,7 +509,7 @@ async function loadCapabilityFocus(
     const { data, error } = await supabase
       .schema("operations")
       .from("projects")
-      .select("project_name, status, priority, next_action, completion_pct")
+      .select("project_name, status, priority, next_action, completion_pct, updated_at, source_system, needs_revalidation")
       .eq("org_id", orgId)
       .eq("active", true)
       .order("updated_at", { ascending: false })
@@ -513,12 +517,15 @@ async function loadCapabilityFocus(
 
     if (error || !Array.isArray(data)) return null;
 
+    const readAt = new Date().toISOString();
     return {
       capability,
       label,
+      readAt,
+      coverage: `Cobertura parcial de ${data.length} ${data.length === 1 ? "proyecto" : "proyectos"} en el lote (tope 8), total organizacional desconocido.`,
       items: data.map((raw) => {
         const row = raw as unknown as Record<string, unknown>;
-        const completion = cleanNumber(row.completion_pct);
+        const completion = projectPercent(row.completion_pct);
         const status = cleanText(row.status);
         const priority = cleanText(row.priority);
         return {
@@ -527,6 +534,13 @@ async function loadCapabilityFocus(
             .filter(Boolean)
             .join(" · "),
           detail: briefDetail(row.next_action),
+          progress: {
+            percent: completion,
+            needsRevalidation: typeof row.needs_revalidation === "boolean" ? row.needs_revalidation : null,
+            blocked: status?.toUpperCase() === "BLOCKED",
+          },
+          evidence: { source: "operations.projects · Supabase / TORO", reportedSource: cleanText(row.source_system) ?? "No informada",
+            observedAt: cleanText(row.updated_at) ?? "", readAt },
         };
       }),
     };
@@ -583,15 +597,12 @@ async function loadCapabilityFocus(
 
     const roomItems = (roomsResult.data ?? []).map((raw) => {
       const row = raw as unknown as Record<string, unknown>;
-      const number = cleanNumber(row.room_number);
+      const { title, secondaryCode } = roomCatalogueLabels(row.room_number, cleanText(row.name_es) ?? cleanText(row.name_en));
       const capacity = cleanNumber(row.max_capacity);
       return {
-        title:
-          cleanText(row.name_es) ??
-          cleanText(row.name_en) ??
-          (number === null ? "Habitación" : `Habitación ${number}`),
+        title,
         meta: [
-          number === null ? null : `#${number}`,
+          secondaryCode,
           capacity === null ? null : `hasta ${capacity} personas`,
         ]
           .filter(Boolean)
@@ -800,11 +811,13 @@ export type ToroRealMenuView = {
   focusableCapabilities: string[];
   availableSubmenus: Record<string, ToroResolvedMenu>;
   focus: ToroCapabilityFocus | null;
+  emptyProjectRead?: { readAt: string; coverage: string; organizationLabel?: string };
   state: "resolved" | "context_choice_required" | "no_menu";
 };
 
 export async function resolveCurrentToroReadOnlyMenu(
   focusCapability?: string | null,
+  permitFocus?: (context: ToroResolvedContext) => boolean,
 ): Promise<ToroRealMenuView | null> {
   const context = await resolveToroContext({ mode: "organization" });
 
@@ -826,6 +839,7 @@ export async function resolveCurrentToroReadOnlyMenu(
     };
   }
 
+  if (permitFocus && !permitFocus(context)) focusCapability = null;
   const membership = context.membership;
 
   const discoveryMenu = resolveToroMenu({
@@ -915,12 +929,12 @@ export async function resolveCurrentToroReadOnlyMenu(
         focus = item.capability === "projects.status" && projectSlice
           ? portalProjectFocus(projectSlice, item.label) : null;
       } else {
-      focus = await loadCapabilityFocus(
-        context,
-        focusCapability,
-        item.label,
-        supabase,
-      );
+        try {
+          focus = await loadCapabilityFocus(context, focusCapability, item.label, supabase);
+        } catch {
+          // A failed detail read leaves the rest of the authorized menu usable.
+          focus = null;
+        }
       }
     }
   }
@@ -935,6 +949,12 @@ export async function resolveCurrentToroReadOnlyMenu(
     capabilityNotes["projects.status"] = "Proyectos del lote autorizado; cobertura parcial y vigencia por registro.";
   }
   const capabilityAlternatives = buildSafeAlternatives(menu);
+  const projectItem = menu?.items.find(item => item.capability === "projects.status");
+  let emptyProjectRead;
+  if (focusCapability === "projects.status" && projectItem && projectSlice?.projects.length === 0) {
+    const { readAt, coverage, organizationLabel } = portalProjectFocus(projectSlice, projectItem.label);
+    emptyProjectRead = { readAt, coverage, organizationLabel };
+  }
 
   return {
     context,
@@ -948,6 +968,7 @@ export async function resolveCurrentToroReadOnlyMenu(
     focusableCapabilities,
     availableSubmenus,
     focus,
+    emptyProjectRead,
     state: menu ? "resolved" : "no_menu",
   };
 }

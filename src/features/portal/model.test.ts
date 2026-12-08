@@ -34,7 +34,9 @@ it("offers financial priorities and a team guide without upgrading financial or 
   expect(modules[2].note).toContain("no confirma pagos ni conciliación");
   expect(modules[6].href).toBe("/my-toro/herramientas#equipo");
   expect(modules[6].note).toContain("consulta de personal sigue pendiente");
-  expect(modules[0].note).toContain("demostración");
+  expect(modules[0].note).toContain("fuentes autorizadas");
+  expect(modules[0].note).toContain("no están disponibles");
+  expect(modules[0].note).not.toContain("demostración");
 });
 
 it.each(["BLOCKED", "READY", "REQUEST_ACCESS"] as const)("never upgrades %s to a readable project route", state => {

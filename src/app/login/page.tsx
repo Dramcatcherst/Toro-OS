@@ -1,20 +1,14 @@
-import { Suspense } from "react";
-
-import { LoginForm } from "@/features/auth/login-form";
-import styles from "@/features/portal/portal.module.css";
+import { LoginPanel } from "@/features/auth/login-panel";
+import { safeNextPath } from "@/features/auth/safe-next";
 import { isPortalDeployment } from "@/lib/server/public-demo";
 
-export default function LoginPage() {
-  return (
-    <main className={styles.loginPage}>
-      <section className={styles.loginBox}>
-        <p className={styles.brand}><strong>TORO</strong><span>OPERATION SYSTEM</span></p>
-        <h1 className="mt-3 text-xl font-semibold tracking-tight">Entra a tu TORO</h1>
-        <p className="mb-4 mt-1 text-sm">{isPortalDeployment() ? "Con tu acceso de DreamTeam." : "Con tu cuenta de trabajo."}</p>
-        <Suspense fallback={<p className="text-sm text-slate-500">Cargando acceso…</p>}>
-          <LoginForm dreamTeamAccess={isPortalDeployment()} />
-        </Suspense>
-      </section>
-    </main>
-  );
+export const metadata = { title: "Ingreso a tu cuenta" };
+
+export default async function LoginPage({ searchParams }: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next } = await searchParams;
+  const dreamTeamAccess = isPortalDeployment();
+  const nextPath = safeNextPath(Array.isArray(next) ? next[0] : next, { portalOnly: dreamTeamAccess });
+  return <LoginPanel dreamTeamAccess={dreamTeamAccess} nextPath={nextPath} />;
 }

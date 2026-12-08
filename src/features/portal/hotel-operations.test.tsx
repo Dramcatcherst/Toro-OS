@@ -40,6 +40,14 @@ it("normalizes absent assignments without inventing a responsible person or date
   expect(tasks.state).toBe("ready"); expect(tasks.items[0]).toMatchObject({ owner: null, dueDate: null, status: "unknown", needsRevalidation: true });
   expect(tasks.items[0].updatedAt).toBe("2026-10-22T18:30:26.478Z");
 });
+it.each([null, " "])("keeps task provenance unverified when the source is missing (%s)", source => {
+  const tasks = projectHotelTasks([taskFixture({ source_system: source })]);
+  expect(tasks.items[0].sourceSystem).toBeNull();
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("partial"), tasks }} />);
+  expect(html).toContain("No indicada en el registro");
+  expect(html).not.toContain("Fuente: TORO.");
+  expect(projectHotelTasks([taskFixture({ source_system: "Proveedor de prueba" })]).items[0].sourceSystem).toBe("Proveedor de prueba");
+});
 it.each(["other_property", "null_property", "other_org", "private_field", "duplicate", "impossible_date"])("rejects the affected source for %s", reason => {
   let rows = [taskFixture()];
   if (reason === "other_property") rows = [taskFixture({ property_id: "33333333-3333-4333-8333-333333333333" })];
@@ -80,6 +88,86 @@ it("does not confuse a successful empty read with proof that there is no pending
   const missing = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />);
   expect(missing).toContain("no significa cero pendientes"); expect(missing).toContain("acceso privado es independiente");
   expect(renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />)).toBe("");
+});
+
+it("opens the shared notes workflow without exporting the selected case in a URL", () => {
+  const task = taskFixture();
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("partial"),
+    tasks: projectHotelTasks([task]) }} />);
+  const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
+  expect(links.every(link => !link[1].includes(task.id))).toBe(true);
+  const notesLinks = links.filter(link => link[1].startsWith("https://dreamcatcher-control-hotel.maufertoro.chatgpt.site/"));
+  expect(new Set(notesLinks.map(link => link[1]))).toEqual(new Set([
+    "https://dreamcatcher-control-hotel.maufertoro.chatgpt.site/#notas",
+    "https://dreamcatcher-control-hotel.maufertoro.chatgpt.site/#nueva-nota",
+  ]));
+  for (const link of notesLinks) {
+    expect(link[0]).toContain('referrerPolicy="no-referrer"');
+    expect(link[0]).toContain('rel="noopener noreferrer"');
+  }
+  expect(html).toContain(`value="${task.id}"`);
+  expect(html).toContain("Anotar el relevo de esta tarea");
+  expect(html).toContain("Copiar referencia");
+  expect(html).toContain("Quién continúa (persona o área)");
+  expect(html).toContain("Siguiente paso");
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>Copiar relevo<\/button>/);
+  expect(html).not.toContain("Borrador del relevo");
+  const unavailable = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />);
+  expect(unavailable).toContain("#notas");
+  expect(unavailable).not.toMatch(/Copiar referencia|Anotar el relevo de esta tarea/);
+  const denied = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />);
+  expect(denied).not.toMatch(/#notas|#nueva-nota|Copiar referencia|Copiar relevo|Quién continúa/);
+});
+
+function krossPanel(rows: ReturnType<typeof healthFixture>[]) {
+  const view = { ...emptyHotelOperations("partial"), readAt: cut, kross: projectHotelKrossHealth(rows, cut) };
+  return renderToStaticMarkup(<HotelOperationsPanel view={view} />);
+}
+
+it("counts only required cuts, using their source date and safety flag", () => {
+  const current = { source_as_of: cut, safe_for_current_state: true, freshness_status: "fresh" };
+  const html = krossPanel([
+    healthFixture({ ...current, live_required: true }),
+    healthFixture({ ...current, live_required: true, safe_for_current_state: false }),
+    healthFixture({ live_required: true }),
+    healthFixture({ ...current, live_required: false }),
+  ]);
+  expect(html).toContain("Cortes obligatorios vigentes al consultar · 1 de 3.");
+  expect(html).toContain("Cortes obligatorios caducados · 1. Vigencia por confirmar · 1.");
+  expect(html).toContain("De referencia");
+  expect(html).toContain("Sin dato actual verificado");
+  expect(html).not.toContain("muestra parcial.");
+});
+
+it("signals unclassified records and truncated transport without counting the extra row", () => {
+  const undated = healthFixture({ live_required: true, source_as_of: null });
+  expect(krossPanel([undated, healthFixture({ live_required: null })])).toContain(
+    "Cortes obligatorios vigentes al consultar · 0 de 1 · muestra parcial.",
+  );
+  const truncated = krossPanel([undated, ...Array.from({ length: 24 }, () => healthFixture()), undated]);
+  expect(truncated).toContain("Cortes obligatorios vigentes al consultar · 0 de 1 · muestra parcial.");
+});
+
+it("withholds the ratio when none of the observed cuts is marked as required", () => {
+  const references = krossPanel([healthFixture(), healthFixture({ live_required: null })]);
+  expect(references).toContain("Ningún corte de esta lectura está identificado como obligatorio.");
+  for (const html of [references, krossPanel([]), renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />)]) {
+    expect(html).not.toContain("Cortes obligatorios vigentes al consultar");
+  }
+});
+
+it("shows the source room, assignee and deadline on the task list, preserving reference and ownership", () => {
+  const record = taskFixture({ task_name: "Preparar habitación 007", area: "Hab. 007", assignee_name: "Persona de prueba" });
+  const tasks = projectHotelTasks([record]);
+  expect(tasks.items[0]).toMatchObject({ title: "Preparar #7", area: "#7", canonicalRef: record.id, owner: "Persona de prueba" });
+  expect(record.task_name).toBe("Preparar habitación 007");
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("partial"), tasks }} />);
+  const summary = html.match(/<summary[^>]*>(?:(?!<\/summary>)[\s\S])*?<strong>Preparar #7<\/strong>[\s\S]*?<\/summary>/)?.[0];
+  expect(summary).toContain(">#7<");
+  expect(summary).toContain("Persona de prueba");
+  expect(summary).toContain('dateTime="2026-11-08"');
+  expect(summary).toContain("08/11/2026");
+  expect(summary).not.toContain("Responsable sintético");
 });
 
 it("links each of the 23 stays to bilingual pages, its own source record and its review", () => {

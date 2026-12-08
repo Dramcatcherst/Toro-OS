@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BedDouble } from "lucide-react";
 
 import { loadLos50sEventOps } from "@/features/event-ops/los50s-server";
 
@@ -183,7 +184,7 @@ export default async function Los50sEventOpsPage() {
             <div className="border-b border-slate-800 p-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-bold text-white">Habitaciones</h2>
+                  <h2 className="flex items-center gap-2 text-xl font-bold text-white"><BedDouble size={20} aria-hidden="true" />Habitaciones</h2>
                   <p className="mt-1 text-xs text-slate-500">Preferencias y estado interno. La asignación pública sigue deshabilitada.</p>
                 </div>
                 <span className="text-xs font-semibold text-violet-300">{s.roomAssignmentsPending} pendientes</span>
@@ -201,7 +202,7 @@ export default async function Los50sEventOpsPage() {
                   </div>
                   <div className="text-right text-xs">
                     <div className="font-semibold text-violet-200">{room.status}</div>
-                    <div className="mt-1 text-slate-400">{room.roomCode ? `Hab. ${room.roomCode}` : "Sin asignar"}{room.bedLabel ? ` · ${room.bedLabel}` : ""}</div>
+                    <div className="mt-1 text-slate-400">{room.roomCode ?? "Sin asignar"}{room.bedLabel ? ` · ${room.bedLabel}` : ""}</div>
                     {(room.checkIn || room.checkOut) && <div className="mt-1 text-slate-600">{room.checkIn ?? "—"} → {room.checkOut ?? "—"}</div>}
                   </div>
                 </article>

@@ -50,6 +50,15 @@ describe("Owner Attention authorization", () => {
 });
 
 describe("Owner Attention projection", () => {
+  it.each([null, " ", "Fuente de prueba"])("attributes obligations only to their recorded source (%s)", source => {
+    const item = projectObligationAttention({
+      obligation_key: "test-obligation", obligation_name: "Obligación de prueba", counterparty: "Entidad de prueba",
+      status: "needs_verification", verification_status: null, next_due_date: null, next_review_date: null,
+      current_amount: null, current_amount_currency: null, owner_agent: null, human_owner: null,
+      source_system: source, source_path: null,
+    }, "2026-12-07");
+    expect(item?.sourceSystem).toBe(source?.trim() || "Fuente no indicada");
+  });
   it("elevates a declined-payment obligation to critical", () => {
     const item = projectObligationAttention(
       {

@@ -13,7 +13,7 @@ import {
   initialToolCatalogueFilters,
   PortalToolCatalogue,
   selectToolCatalogue,
-  TOOL_CATALOGUE_BATCH_SIZE,
+  TOOL_CATALOGUE_INITIAL_SIZE,
   toolCatalogueReducer,
   type ToolCatalogueFilters,
 } from "./portal-tool-catalogue";
@@ -127,40 +127,117 @@ describe("tool catalogue selection", () => {
     expect(selectToolCatalogue(reviewed, filters({ query: "/point-of-sale" })).filteredLinks).toEqual([]);
   });
 
-  it("returns batches of 48, grows one batch at a time and resets the batch on a filter", () => {
+  it("finds words in separate fields and in either order, preserving exact URL boundaries", () => {
+    const items = completeCatalogue();
+    for (const query of ["Analytics conversión", "conversion  ANALYTICS", "Laguna   conversión"]) {
+      expect(ids(selectToolCatalogue(items, filters({ query })).filteredLinks)).toEqual(["LINK-001"]);
+    }
+    expect(selectToolCatalogue(items, filters({ query: "Laguna private-url-fragment" })).filteredLinks).toHaveLength(0);
+  });
+
+  it("narrows the permitted set to cards with a destination and restores pending records on reset", () => {
+    const items = completeCatalogue();
+    const expanded = toolCatalogueReducer(initialToolCatalogueFilters, { type: "more" });
+    const withLink = toolCatalogueReducer(expanded, { type: "withDestination", value: true });
+    expect(withLink.visibleCount).toBe(TOOL_CATALOGUE_INITIAL_SIZE);
+    const selection = selectToolCatalogue(items, withLink);
+    expect(selection.filteredLinks).toHaveLength(items.filter(item => item.url).length);
+    expect(ids(selection.filteredLinks)).not.toContain("LINK-243");
+    expect(ids(selectToolCatalogue(items, toolCatalogueReducer(withLink, { type: "reset" })).filteredLinks)).toContain("LINK-243");
+  });
+
+  it("starts with 12 links, appends up to 48 and returns to 12 after filtering", () => {
     const complete = completeCatalogue();
     const first = selectToolCatalogue(complete, filters());
-    expect(first.visibleLinks).toHaveLength(TOOL_CATALOGUE_BATCH_SIZE);
+    expect(first.visibleLinks).toHaveLength(12);
     expect(first.filteredTotal).toBe(244);
     expect(first.hasMore).toBe(true);
     const more = toolCatalogueReducer(initialToolCatalogueFilters, { type: "more" });
-    expect(selectToolCatalogue(complete, more).visibleLinks).toHaveLength(96);
+    expect(selectToolCatalogue(complete, more).visibleLinks).toHaveLength(60);
     const narrowed = toolCatalogueReducer(more, { type: "project", value: "Dreamcatcher Marketing" });
-    expect(narrowed.visibleCount).toBe(TOOL_CATALOGUE_BATCH_SIZE);
+    expect(narrowed.visibleCount).toBe(TOOL_CATALOGUE_INITIAL_SIZE);
     let nearEnd = initialToolCatalogueFilters;
     for (let batch = 0; batch < 4; batch += 1) nearEnd = toolCatalogueReducer(nearEnd, { type: "more" });
-    const finalFour = selectToolCatalogue(complete, nearEnd);
-    expect(finalFour.visibleLinks).toHaveLength(240);
-    expect(finalFour.filteredTotal - finalFour.visibleLinks.length).toBe(4);
+    const penultimate = selectToolCatalogue(complete, nearEnd);
+    expect(penultimate.visibleLinks).toHaveLength(204);
+    expect(penultimate.filteredTotal - penultimate.visibleLinks.length).toBe(40);
     const completeState = toolCatalogueReducer(nearEnd, { type: "more" });
     expect(selectToolCatalogue(complete, completeState)).toMatchObject({ visibleLinks: expect.any(Array), hasMore: false });
     expect(selectToolCatalogue(complete, completeState).visibleLinks).toHaveLength(244);
     const html = renderToStaticMarkup(<PortalToolCatalogue items={complete} idPrefix="complete" mode="complete" />);
-    expect(html.match(/\sdata-tool=/g)).toHaveLength(TOOL_CATALOGUE_BATCH_SIZE);
+    expect(html.match(/\sdata-tool=/g)).toHaveLength(TOOL_CATALOGUE_INITIAL_SIZE);
     expect(html).toContain("Mostrar 48 más");
   });
 
-  it("recovers the catalogue after an empty result through reset", () => {
-    const categoryState = toolCatalogueReducer(initialToolCatalogueFilters, { type: "category", value: "Otros" });
-    const queryState = toolCatalogueReducer(categoryState, { type: "query", value: "unmatched synthetic term" });
-    expect(selectToolCatalogue(reviewed, queryState).filteredLinks).toEqual([]);
-    const reset = toolCatalogueReducer(queryState, { type: "reset" });
-    expect(reset).toEqual(initialToolCatalogueFilters);
-    expect(selectToolCatalogue(reviewed, reset).filteredLinks).toHaveLength(reviewed.length);
+  it("finds and filters a match outside the first screen before loading more", () => {
+    const complete = completeCatalogue();
+    const first = selectToolCatalogue(complete, filters());
+    const later = first.filteredLinks.at(-1)!;
+    expect(ids(first.visibleLinks)).not.toContain(later.id);
+    const items = complete.map(item => item.id === later.id
+      ? { ...item, name: "ZZ última herramienta", category: "Categoría exclusiva" } : item);
+    expect(ids(selectToolCatalogue(items, filters({ query: "ultima herramienta" })).visibleLinks)).toEqual([later.id]);
+    expect(ids(selectToolCatalogue(items, filters({ category: "Categoría exclusiva" })).visibleLinks)).toEqual([later.id]);
+    const html = renderToStaticMarkup(<PortalToolCatalogue items={items} idPrefix="late" mode="complete" initialQuery="ultima herramienta" />);
+    expect(html).toContain(`data-tool="${later.id}"`);
+    expect(html).toContain("1 visible · 1 coincidencia · 244 en el catálogo");
+    expect(html).not.toContain("Mostrar 48 más");
+  });
+
+  it("clears all filters in one action while preserving the exact query and first batch", () => {
+    const items = completeCatalogue();
+    const word = "  Métricas  ";
+    const active = filters({ provider: "Google Analytics", category: "Otros", project: "Dreamcatcher Marketing",
+      state: "activo", withDestination: true, query: word, visibleCount: 60 });
+    expect(selectToolCatalogue(items, active).filteredTotal).toBe(0);
+    const cleared = toolCatalogueReducer(active, { type: "reset" });
+    expect(cleared).toEqual(filters({ query: word }));
+    expect(ids(selectToolCatalogue(items, cleared).visibleLinks)).toEqual(["LINK-001"]);
+    const filteredOnly = toolCatalogueReducer(active, { type: "query", value: "" });
+    expect(filteredOnly).toEqual({ ...active, query: "", visibleCount: 12 });
+  });
+
+  it("preserves the edited word and compatible refinements across allowed sections", () => {
+    const items = completeCatalogue();
+    const selected = filters({ query: "Nueva búsqueda", project: "Dreamcatcher Marketing", category: "Otra",
+      provider: "Google Analytics", state: "inexistente", withDestination: true, visibleCount: 60 });
+    const moved = toolCatalogueReducer(selected, { type: "scope", items: [items[0]] });
+    expect(moved).toEqual(filters({ query: "Nueva búsqueda", project: "Dreamcatcher Marketing",
+      provider: "Google Analytics", withDestination: true }));
+    const onlyPending = [{ ...items[0], url: null }];
+    const linkedOnly = toolCatalogueReducer(moved, { type: "scope", items: onlyPending });
+    expect(linkedOnly.withDestination).toBe(true);
+    expect(selectToolCatalogue(onlyPending, { ...linkedOnly, query: "" }).visibleLinks).toHaveLength(0);
+    expect(toolCatalogueReducer(moved, { type: "scope", items: [] })).toEqual(filters({ query: "Nueva búsqueda", withDestination: true }));
+  });
+
+  it("filters by the recorded provider within the supplied section and keeps reviewed links distinct", () => {
+    const complete = completeCatalogue();
+    const items = [complete[0], ...reviewed];
+    expect(selectToolCatalogue(items, filters()).providers).toEqual(["Google Analytics"]);
+    const match = selectToolCatalogue(items, filters({ provider: "Google Analytics", category: "Analítica", query: "Conversión" }));
+    expect(ids(match.visibleLinks)).toEqual(["LINK-001"]);
+    expect(selectToolCatalogue(reviewed, filters()).providers).toEqual([]);
+    const html = renderToStaticMarkup(<PortalToolCatalogue items={reviewed} mode="fallback" initialQuery="Soporte" idPrefix="reviewed" />);
+    expect(html).toContain('aria-label="Borrar búsqueda"');
+    expect(html).not.toContain("Limpiar filtros");
+    expect(html).not.toContain("<span>Proveedor</span>");
+    expect(html).toContain("Cobertura parcial");
   });
 });
 
 describe("tool catalogue markup", () => {
+  it("labels the number displayed in each group when the initial batch cuts across projects", () => {
+    const base = completeCatalogue()[0];
+    const items = Array.from({ length: 18 }, (_, index) => ({
+      ...base, id: "visible-" + index, project: index ? "Segundo" : "Primero",
+    }));
+    const html = renderToStaticMarkup(<PortalToolCatalogue items={items} idPrefix="partial-group" mode="complete" />);
+    expect(html).toContain("1 mostrada</span>");
+    expect(html).toContain("11 mostradas</span>");
+    expect(html).toContain("18 en el catálogo");
+  });
+
   it("shows lifecycle so an archived reference cannot look current from its state alone", () => {
     const archived = completeCatalogue().find(item => item.id === "LINK-008");
     expect(archived).toMatchObject({ state: "registrado", lifecycle: "archivo/referencia" });
@@ -205,6 +282,14 @@ describe("tool catalogue markup", () => {
       expect(anchors.every(match => !match[0].includes("target="))).toBe(true);
     }
     expect(html.match(/data-tool="LINK-904"/g)).toHaveLength(2);
+  });
+
+  it("names the section and its partial coverage even when a search is active", () => {
+    const html = renderToStaticMarkup(<PortalToolCatalogue items={reviewed} section="Operación"
+      mode="fallback" idPrefix="section" initialQuery="proveedor" />);
+    expect(html).toContain("Sección Operación · Cobertura parcial");
+    expect(html).toContain("6 en esta sección");
+    expect(html).not.toContain("en el catálogo");
   });
 
   it.each([

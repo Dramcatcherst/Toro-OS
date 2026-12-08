@@ -2,11 +2,28 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { PortalCashTools } from "./portal-cash-tools";
 import {
-  CASH_DENOMINATIONS, buildCashSummary, calculateCashExpression, cashDraftReducer,
-  copyCashSummary, createCashDraft, getCashCount, parseExpectedMinor, parseQuantity,
+  CASH_DENOMINATIONS, buildCashSummary, cashBreakdown, calculateCashExpression, cashDraftReducer,
+  copyCashSummary, createCashDraft, describeCashDifference, getCashCount, parseExpectedMinor, parseQuantity,
 } from "./cash-calculation";
 
 describe("cash count", () => {
+  it("shortens whole denomination labels while preserving cents and exact amounts on the receipt", () => {
+    const html = renderToStaticMarkup(<PortalCashTools />).replace(/[\u00a0\u202f]/g, " ");
+    expect(html).toContain('<span>₡20 000</span>');
+    expect(html).toContain('aria-label="Cantidad de billetes CRC de ₡20 000"');
+    expect(html).toContain('aria-label="Cantidad de billetes USD de $1"');
+    expect(html).toContain('aria-label="Cantidad de monedas USD de $1"');
+    expect(html).toContain('aria-label="Cantidad de monedas USD de $0,25"');
+    expect(html).toContain('aria-label="Cantidad de monedas USD de $0,10"');
+    const draft = createCashDraft();
+    draft.quantities = { "CRC-bill-2000000": "1", "USD-coin-25": "1" };
+    const receipt = buildCashSummary(draft)?.replace(/[\u00a0\u202f]/g, " ");
+    expect(receipt).toContain("CRC: contado ₡20 000,00");
+    expect(receipt).toContain("billete ₡20 000,00 × 1");
+    expect(receipt).toContain("USD: contado $0,25");
+    expect(receipt).toContain("moneda $0,25 × 1");
+  });
+
   it("counts notes and coins exactly and keeps currencies independent", () => {
     const draft = createCashDraft();
     draft.quantities = { "CRC-bill-2000000": "2", "CRC-coin-2500": "3", "USD-bill-100": "2", "USD-coin-100": "1", "USD-coin-10": "3", "USD-coin-1": "2" };
@@ -25,6 +42,37 @@ describe("cash count", () => {
     expect(getCashCount("USD", draft).differenceMinor).toBe(-50);
     expect(parseExpectedMinor("0.29").value).toBe(29);
     expect(parseExpectedMinor("999999999.99").value).toBe(99_999_999_999);
+  });
+
+  it("builds a denomination breakdown for each currency from entered quantities only", () => {
+    const draft = createCashDraft();
+    draft.quantities = { "CRC-bill-100000": "3", "CRC-bill-200000": "1", "USD-bill-2000": "1", "USD-coin-25": "0" };
+    expect(cashBreakdown("CRC", draft).map(row => row.subtotalMinor)).toEqual([200000, 300000]);
+    expect(cashBreakdown("USD", draft)).toMatchObject([{ quantity: 1, subtotalMinor: 2000 }]);
+    expect(getCashCount("USD", draft).totalMinor).toBe(2000);
+  });
+
+  it("distinguishes an expected sum before counting from an explicit zero count", () => {
+    const draft = createCashDraft();
+    draft.expected.USD = "4,25";
+    expect(getCashCount("USD", draft)).toMatchObject({ hasCount: false, differenceMinor: null });
+    expect(buildCashSummary(draft)).toBeNull();
+    draft.quantities["USD-coin-1"] = "0";
+    expect(getCashCount("USD", draft)).toMatchObject({ hasCount: true, differenceMinor: -425 });
+    expect(buildCashSummary(draft)).toContain("Faltan");
+    draft.quantities["USD-coin-1"] = "";
+    expect(getCashCount("USD", draft).hasCount).toBe(false);
+  });
+
+  it("labels a shortage, surplus and balanced count without mixing currencies", () => {
+    expect(describeCashDifference(null, "USD")).toBe("Sin calcular");
+    expect(describeCashDifference(0, "USD")).toBe("Cuadra");
+    expect(describeCashDifference(-25, "USD")).toContain("Faltan");
+    expect(describeCashDifference(100, "CRC")).toContain("Sobran");
+    const draft = createCashDraft();
+    draft.quantities["USD-bill-100"] = "2"; draft.expected.USD = "2";
+    expect(buildCashSummary(draft)).toContain("CRC: sin contar");
+    expect(buildCashSummary(draft)).toContain("diferencia Cuadra");
   });
 
   it("keeps the maximum supported quantities exact without overflow or currency conversion", () => {
@@ -60,7 +108,26 @@ describe("cash count", () => {
     expect(getCashCount("CRC", reset).totalMinor).toBe(0);
     expect(getCashCount("USD", reset).expectedMinor).toBeNull();
     expect(draft.quantities["CRC-bill-100000"]).toBe("3");
-    expect(buildCashSummary(reset)).toContain("No se guardó");
+    expect(buildCashSummary(reset)).toBeNull();
+  });
+
+  it("writes a dated local receipt with a Costa Rica day and an optional denomination breakdown", () => {
+    const draft = createCashDraft();
+    draft.quantities["USD-bill-2000"] = "2";
+    draft.expected.CRC = "555";
+    const preparedAt = new Date("2026-12-08T05:15:00Z");
+    const detail = buildCashSummary(draft, { preparedAt });
+    const short = buildCashSummary(draft, { preparedAt, includeDenominations: false });
+    for (const text of [detail, short]) {
+      expect(text).toContain("7 de diciembre de 2026");
+      expect(text).toContain("23:15");
+      expect(text).toContain("Costa Rica");
+      expect(text).toContain("CRC: sin contar");
+      expect(text).not.toContain("555");
+      expect(text).toContain("No se guardó");
+    }
+    expect(detail).toContain("× 2");
+    expect(short).not.toContain("×");
   });
 
   it("only reports clipboard success after the browser writer succeeds", async () => {
@@ -87,7 +154,7 @@ it("renders both currencies, optional expectations and an honest local/manual wo
   expect(html).toContain("CRC · Colones"); expect(html).toContain("USD · Dólares");
   expect(html).toContain("Monto esperado CRC"); expect(html).toContain("Monto esperado USD");
   expect(html).toContain('max="9999"'); expect(html).toContain('step="1"');
-  expect(html).toContain("Copiar resumen"); expect(html).toContain("copiar manualmente");
+  expect(html).toContain("Copiar conteo"); expect(html).toContain("copiar manualmente");
   expect(html).toContain("No guarda datos"); expect(html).toContain("Reiniciar");
   expect(html).not.toContain("Resumen copiado al portapapeles.");
 });

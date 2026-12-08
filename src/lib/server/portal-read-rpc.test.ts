@@ -117,6 +117,27 @@ it("keeps one trusted cut and conservative financial coverage", async () => {
   expect(result.reportContext?.timeZone).toBe("America/Costa_Rica"); expect(result.coverage?.partial).toBe(true);
   expect(result.coverage?.totalInOrganization).toBeNull(); expect(result.coverage?.sources.map(s => s.limit)).toEqual([100,150,200]);
 });
+it("exposes mail counts only on opt-in, before resolution, priority limits and obligation deduplication", async () => {
+  const context = authorizedContext();
+  const data = payload(true);
+  const row = { org_id: context.orgId, subject: "Synthetic example", followup_state: "needs_reply", priority: "normal",
+    owner_agent: null, human_owner: null, due_date: null, source_url: null, mailbox: "synthetic@example.org",
+    related_obligation_key: "shared-obligation" };
+  data.sources.followups.rows = [
+    { ...row, followup_key: "first" }, { ...row, followup_key: "second", followup_state: "draft_ready" },
+    { ...row, followup_key: "third", followup_state: "resolved" },
+  ];
+  const db = asClient(client(data));
+  const standard = await loadOwnerAttentionProjectionWithClient(context, db);
+  expect(standard.mailSummary).toBeUndefined();
+  const scoped = await loadOwnerAttentionProjectionWithClient(context, db, { limit: 1, includeMailSummary: true });
+  expect(scoped.items).toHaveLength(1);
+  expect(scoped.mailSummary).toMatchObject({ asOf: cut, rowsRead: 3, withMailbox: 3, limitReached: false,
+    counts: { needsReply: 1, draftReady: 1, closed: 1 } });
+  expect(JSON.stringify(scoped.mailSummary)).not.toContain(row.mailbox);
+  context.membership!.roles = ["EMPLEADO"];
+  await expect(loadOwnerAttentionProjectionWithClient(context, db, { includeMailSummary: true })).rejects.toThrow("authorized");
+});
 it("rejects an impossible financial date without interpreting it as no attention", async () => {
   const p = payload(true);
   p.sources.invoices.rows = [{ org_id: p.orgId, invoice_key: "synthetic", issuer_name: "Synthetic issuer",

@@ -3,9 +3,11 @@ import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
 
-const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
+const tourApi = "/api/portal/tours";
+const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention", tourApi]);
 const portalContextSelectionApi = "/api/brain/context/selection";
 const portalAssets = new Set([
+  "/brand/toro/toro-logo-master-v1.jpg",
   "/brand/tools/whatsapp-official.svg", "/brand/tools/alegra-official.svg", "/brand/tools/google-calendar-official.svg",
   "/apple-icon.png", "/favicon.ico", "/icon.png", "/brand/tools/kross.png", "/brand/tools/wespeak.ico",
   "/brand/tools/dreamteam.svg", "/brand/tools/google.svg", "/brand/tools/dropbox.svg",
@@ -25,10 +27,9 @@ function portalResponse(request: NextRequest) {
   // of letting a later router normalization change an allowlisted destination.
   const canonical = !/[\\%\u0000-\u0020\u007f]/.test(path) &&
     !path.split("/").some(segment => segment.startsWith("."));
-  if (canonical && (path === "/api/auth/login" || path === "/api/auth/logout" || path === portalContextSelectionApi) &&
+  if (canonical && (path === "/api/auth/login" || path === "/api/auth/logout" || path === portalContextSelectionApi || path === tourApi) &&
       request.method === "POST" && !request.headers.has("Next-Action")) {
-    // Only bounded authentication, local logout and context-preference handlers may accept a
-    // POST. None admits operational writers or Server Actions.
+    // Exact handlers for authentication, context selection and the two scoped tour drafts.
     return privateResponse(NextResponse.next());
   }
   if (readOnly && canonical && path === "/") {
@@ -36,7 +37,7 @@ function portalResponse(request: NextRequest) {
   }
   const asset = portalAssets.has(path) || path.startsWith("/_next/static/");
   if (readOnly && canonical && (isPortalPagePath(path) || portalReadApis.has(path) || asset)) {
-    // SSR pages and the two read APIs retain their own verified identity, role,
+    // SSR pages and read APIs retain their own verified identity, role,
     // organization and RLS checks. A session-looking cookie is never a grant.
     return privateResponse(NextResponse.next());
   }
@@ -88,14 +89,14 @@ export async function proxy(request: NextRequest) {
   const response = publicSurfaceDecision(request);
   const path = request.nextUrl.pathname;
   const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
-  const contextSelectionPost = path === portalContextSelectionApi && request.method === "POST" &&
+  const authorizedPortalPost = (path === portalContextSelectionApi || path === tourApi) && request.method === "POST" &&
     request.headers.get("origin") === request.nextUrl.origin &&
     !request.headers.has("Next-Action") &&
     (fetchSite === undefined || fetchSite === "same-origin");
   if (isPortalDeployment() && response.headers.get("x-middleware-next") === "1" &&
       (((request.method === "GET" || request.method === "HEAD") &&
         ((isPortalPagePath(path) && path !== "/login" && path !== "/booking-assist") || portalReadApis.has(path))) ||
-        contextSelectionPost) &&
+        authorizedPortalPost) &&
       request.cookies.getAll().some(cookie => /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/.test(cookie.name))) {
     return refreshPortalSession(request, response);
   }

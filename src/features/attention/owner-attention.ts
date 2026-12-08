@@ -1,5 +1,6 @@
+import type { PortalMailSummary } from "@/features/comms/portal-mail-summary";
 import type { ToroResolvedContext } from "@/features/context/types";
-import type { ToroReportingContext } from "@/lib/reporting-policy";
+import { TORO_TIME_ZONE, type ToroReportingContext } from "@/lib/reporting-policy";
 
 export const OWNER_ATTENTION_CONTRACT_VERSION = "owner-attention-v1" as const;
 
@@ -53,10 +54,21 @@ export type OwnerAttentionProjection = {
   normal: number;
   items: OwnerAttentionItem[];
   /** Additive fields: absent on older producers; absence never means complete. */
+  mailSummary?: PortalMailSummary;
   reportContext?: ToroReportingContext;
   selection?: OwnerAttentionSelection;
   coverage?: OwnerAttentionCoverage;
 };
+
+/** Both authenticated Portal surfaces use the same scope and reporting receipt. */
+export function hasVerifiedOwnerAttentionScope(
+  projection: OwnerAttentionProjection, orgId: string | null,
+): projection is OwnerAttentionProjection & Required<Pick<OwnerAttentionProjection, "reportContext" | "coverage" | "selection">> {
+  return Boolean(orgId && projection.coverage?.scope?.kind === "organization" && projection.coverage.scope.orgId === orgId &&
+    Number.isFinite(Date.parse(projection.generatedAt)) &&
+    projection.reportContext?.timeZone === TORO_TIME_ZONE && projection.reportContext.asOf === projection.generatedAt &&
+    projection.selection && projection.selection.displayedCount === projection.items.length);
+}
 
 export type CommunicationFollowupRow = {
   followup_key: string;
@@ -228,7 +240,7 @@ export function projectObligationAttention(
     currency: row.current_amount_currency,
     ownerAgent: row.owner_agent,
     humanOwner: row.human_owner,
-    sourceSystem: row.source_system ?? "TORO Finance",
+    sourceSystem: row.source_system?.trim() || "Fuente no indicada",
     sourceUrl: row.source_path,
     mailbox: null,
   };

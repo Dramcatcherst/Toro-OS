@@ -1,0 +1,32 @@
+.breakdown table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .82rem; }
+.breakdown th, .breakdown td { text-align: start; vertical-align: top; padding: .3rem .125rem; overflow-wrap: anywhere; }
+.breakdown th[scope="row"] { font-weight: 500; }
+.breakdown th:nth-child(2), .breakdown td:nth-child(2) { width: 24%; text-align: center; }
+.breakdown th:last-child, .breakdown td:last-child { text-align: end; font-variant-numeric: tabular-nums; }
+.breakdown meter { display: block; width: 100%; height: .625rem; }
+
+.totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: .6rem 0; }
+.currencySummary { min-width: 0; padding: .5rem .7rem; border-radius: .5rem; border: 1px solid #a4b8c4; color: #234254; background: #f2f6f9; }
+.currencySummary h3 { margin: 0; font-size: 1rem; }
+.totalValue { display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap; }
+.totalValue > span { font-size: .78rem; }
+.totalValue output { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.chooseCurrency { display: none; }
+.inputs .denomination { grid-template-columns: minmax(0, 6rem) minmax(0, 5.625rem); justify-content: start; gap: .5rem; }
+.inputs .denomination > span { justify-self: end; }
+@media (max-width: 700px) {
+  .totals { gap: .375rem; }
+  .currencySummary { position: relative; padding: .25rem .45rem .5rem; }
+  .currencySummary[data-active="true"] { outline: 2px solid #17628a; outline-offset: -2px; background: #e1eef5; }
+  .currencySummary:focus-within { outline: 3px solid #0c5880; outline-offset: 2px; }
+  .desktopName { display: none; }
+  .chooseCurrency { display: inline-block; color: inherit; font: inherit; text-align: start; cursor: pointer; min-height: 44px; padding: 0; border: 0; background: transparent; }
+  .chooseCurrency::after { position: absolute; inset: 0; content: ""; }
+  .chooseCurrency[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .2em; }
+  .currencyForm[data-active="false"] { display: none; }
+  .currencyForm[data-active="true"] { grid-column: 1 / -1; }
+}
+@media (forced-colors: active) {
+  .currencySummary { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .currencySummary:focus-within, .currencySummary[data-active="true"] { outline-color: Highlight; }
+}

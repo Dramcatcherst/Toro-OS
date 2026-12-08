@@ -1,0 +1,432 @@
+{
+  "ambito": "Chromium local con registros sintéticos. Pruebas de componentes y recorridos, sin cuentas de producción.",
+  "recorridos": [
+    [
+      "acceso",
+      390,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 1
+      }
+    ],
+    [
+      "buscar",
+      390,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "dinero",
+      390,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "tours",
+      390,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 2
+      }
+    ],
+    [
+      "plan",
+      390,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "operacion",
+      390,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "acceso",
+      1366,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 1
+      }
+    ],
+    [
+      "buscar",
+      1366,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "dinero",
+      1366,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "tours",
+      1366,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 2
+      }
+    ],
+    [
+      "plan",
+      1366,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "operacion",
+      1366,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "acceso",
+      320,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 1
+      }
+    ],
+    [
+      "buscar",
+      320,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "dinero",
+      320,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "tours",
+      320,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 2
+      }
+    ],
+    [
+      "plan",
+      320,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ],
+    [
+      "operacion",
+      320,
+      {
+        "estado": "PASS",
+        "peticiones_sinteticas": 0
+      }
+    ]
+  ],
+  "medidas_de_caja": [
+    {
+      "width": 320,
+      "currencies": {
+        "CRC": {
+          "top": 67.390625,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        "USD": {
+          "top": 67.390625,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        }
+      },
+      "one_tap_preserved": true,
+      "amounts": [
+        "10000,00",
+        "60,00"
+      ],
+      "duplicate_totals": false
+    },
+    {
+      "width": 360,
+      "currencies": {
+        "CRC": {
+          "top": 44,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        "USD": {
+          "top": 44,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        }
+      },
+      "one_tap_preserved": true,
+      "amounts": [
+        "10000,00",
+        "60,00"
+      ],
+      "duplicate_totals": false
+    },
+    {
+      "width": 390,
+      "currencies": {
+        "CRC": {
+          "top": 44,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        "USD": {
+          "top": 44,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        }
+      },
+      "one_tap_preserved": true,
+      "amounts": [
+        "10000,00",
+        "60,00"
+      ],
+      "duplicate_totals": false
+    },
+    {
+      "width": 1366,
+      "currencies": {
+        "CRC": {
+          "top": 22,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        "USD": {
+          "top": 22,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        }
+      },
+      "one_tap_preserved": false,
+      "amounts": [
+        "10000,00",
+        "60,00"
+      ],
+      "duplicate_totals": false
+    },
+    {
+      "width": 1440,
+      "currencies": {
+        "CRC": {
+          "top": 22,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        "USD": {
+          "top": 22,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        }
+      },
+      "one_tap_preserved": false,
+      "amounts": [
+        "10000,00",
+        "60,00"
+      ],
+      "duplicate_totals": false
+    },
+    {
+      "width": 1920,
+      "currencies": {
+        "CRC": {
+          "top": 22,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        "USD": {
+          "top": 22,
+          "gaps": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        }
+      },
+      "one_tap_preserved": false,
+      "amounts": [
+        "10000,00",
+        "60,00"
+      ],
+      "duplicate_totals": false
+    }
+  ],
+  "casos_exactos": {
+    "UX162": {
+      "CRC": [
+        [
+          50000,
+          50000
+        ]
+      ],
+      "USD": [
+        [
+          2000,
+          2000
+        ]
+      ]
+    },
+    "UX125": "Faltan ₡1 000,00"
+  }
+}

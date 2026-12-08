@@ -1,3 +1,4 @@
+import { readBoundedText } from "@/lib/server/bounded-text";
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
@@ -33,26 +34,7 @@ function reply(error: string, status: number, retryAfter?: string) {
   } });
 }
 
-async function limitedText(body: ReadableStream<Uint8Array> | null, maximum: number, signal: AbortSignal) {
-  if (!body) throw new Error("missing_body");
-  const reader = body.getReader();
-  const parts: Uint8Array[] = [];
-  let size = 0;
-  const cancel = () => { void reader.cancel().catch(() => {}); };
-  signal.addEventListener("abort", cancel, { once: true });
-  try {
-    signal.throwIfAborted();
-    for (;;) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      size += chunk.value.byteLength;
-      if (size > maximum) throw new Error("oversized_body");
-      parts.push(chunk.value);
-    }
-    signal.throwIfAborted();
-    return Buffer.concat(parts).toString("utf8");
-  } finally { signal.removeEventListener("abort", cancel); cancel(); }
-}
+
 
 export async function dreamTeamLogin(request: Request) {
   if (!isPortalDeployment()) return reply("Acceso no disponible.", 404);
@@ -64,7 +46,7 @@ export async function dreamTeamLogin(request: Request) {
   try {
     return await withAuthBudget(10_000, async signal => {
       let credentials: z.infer<typeof input>;
-      try { credentials = input.parse(JSON.parse(await limitedText(request.body, 2048, signal))); }
+      try { credentials = input.parse(JSON.parse(await readBoundedText(request.body, 2048, signal))); }
       catch { signal.throwIfAborted(); return reply("Revisa el usuario y la contraseña.", 400); }
       const { url, publishableKey } = getSupabasePublicConfig();
       // The cookie and identity contracts below belong to this existing project.
@@ -83,7 +65,7 @@ export async function dreamTeamLogin(request: Request) {
         return reply("Usuario o contraseña incorrectos, o acceso no habilitado.", 401);
       }
       if (!upstream.ok) throw new Error("identity_unavailable");
-      const result = JSON.parse(await limitedText(upstream.body, 2048, signal));
+      const result = JSON.parse(await readBoundedText(upstream.body, 2048, signal));
       if (result?.ok !== true || result.nextPath !== "/") {
         return reply("Completa la actualización de tu acceso en DreamTeam y vuelve aquí.", 403);
       }

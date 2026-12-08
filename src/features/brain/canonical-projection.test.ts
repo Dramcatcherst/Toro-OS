@@ -60,6 +60,21 @@ function makeSlice(): CanonicalBrainReadSlice {
 }
 
 describe("buildCanonicalBrainProjection", () => {
+  it.each([null, " "])("keeps missing record provenance distinct from subsystem authority (%s)", source => {
+    const slice = makeSlice();
+    slice.projects[0].sourceSystem = source;
+    slice.krossHealth[0].sourceName = source;
+    const projection = buildCanonicalBrainProjection(slice);
+    expect(projection.nodes.find(node => node.id === slice.projects[0].ref)).toMatchObject({
+      sourceSystem: "Fuente no indicada", authoritySystem: "TORO Projects",
+    });
+    expect(projection.nodes.find(node => node.id === slice.krossHealth[0].ref)).toMatchObject({
+      sourceSystem: "Fuente no indicada", authoritySystem: "Kross",
+    });
+    expect(projection.sources).toContainEqual(expect.objectContaining({
+      sourceSystem: "Supabase", authoritySystem: "TORO structured runtime",
+    }));
+  });
   it("maps the safe read slice into the shared Visual Brain contract", () => {
     const projection = buildCanonicalBrainProjection(makeSlice());
 

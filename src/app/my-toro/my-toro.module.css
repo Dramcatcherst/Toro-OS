@@ -48,7 +48,7 @@
 .contextChoice:hover { border-color:#0969a2; background:#eef7fb; }
 .contextChoice span { color:#40576a; font-size:12px; }
 .contextChoice strong { min-width:0; font-size:14px; overflow-wrap:anywhere; }
-.contextNote { margin-top:12px; font-size:12px; line-height:1.6; }
+.retrySelection { display:inline-flex; align-items:center; min-height:44px; margin-top:6px; color:#075580; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
 .contextError { margin-top:12px; border:1px solid #b47d21; border-radius:7px; background:#fff7df; color:#704b0f !important; padding:10px; font-size:13px; }
 .links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 14px; }
 .tool { min-width: 0; border: 1px solid #30435d; border-radius: 9px; background: #14243a; padding: 12px; display: grid; gap: 5px; }

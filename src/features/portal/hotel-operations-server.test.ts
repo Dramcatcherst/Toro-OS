@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import { HOTEL_OPERATIONS_SCOPE as scope, HOTEL_TASK_READ_LIMIT, emptyHotelOperations } from "./hotel-operations";
+import { HotelOperationsPanel } from "./hotel-operations-panel";
 const mocks = vi.hoisted(() => ({ revalidate: vi.fn(), allocate: vi.fn(), rpc: vi.fn(), selected: vi.fn() }));
 vi.mock("@/features/context/resolver", () => ({ resolveToroContextWithSupabase: mocks.revalidate }));
 vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: mocks.allocate }));
@@ -70,6 +73,36 @@ it("uses the existing optional RPC envelope without a direct schema fallback", a
   expect(result.state).toBe("ready"); expect(result.readAt).toBe(cut); expect(result.tasks.items[0].canonicalRef).toBe(task.id);
   expect(schema).not.toHaveBeenCalled();
 });
+it.each([["direct", 200], ["direct", 201], ["rpc", 200], ["rpc", 201]] as const)(
+  "reports the bounded %s read of %i eligible tasks next to the visible list", async (transport, count) => {
+    const rows = Array.from({ length: count }, (_, index) => ({
+      ...task, id: `11111111-1111-4111-8111-${String(index).padStart(12, "0")}`,
+      task_name: `Tarea de prueba ${index + 1}`,
+    }));
+    const { db, schema, chains } = database(rows);
+    mocks.allocate.mockResolvedValue(db);
+    mocks.selected.mockReturnValue(transport === "rpc");
+    mocks.rpc.mockResolvedValue({ generatedAt: cut, hotelOperations: {
+      propertyId: scope.propertyId, tasks: { rows, limit: 201 }, krossHealth: { rows: [], limit: 26 },
+    } });
+    const view = await loadHotelOperations(authorizedContext());
+    expect(view.tasks).toMatchObject({ state: "ready", rowsRead: 200, total: null, limitReached: count === 201 });
+    if (transport === "rpc") expect(schema).not.toHaveBeenCalled();
+    else expect(chains.tasks.limit).toHaveBeenCalledWith(201);
+    const html = renderToStaticMarkup(createElement(HotelOperationsPanel, { view }));
+    const list = html.match(/<ol\b[^>]*>([\s\S]*?)<\/ol>/);
+    expect(list).not.toBeNull();
+    const intro = html.slice(0, list!.index);
+    expect(intro).toContain('<span role="status">12 tareas visibles</span>');
+    expect(intro).toContain('title="operations.tasks">Registro de tareas</span>');
+    expect(intro).toContain("200 filas leídas");
+    expect(intro.includes("límite de lectura alcanzado")).toBe(count === 201);
+    expect(intro).toContain("Total del hotel desconocido.");
+    expect(intro).not.toContain("201 filas");
+    expect(list![1].match(/<strong>Tarea de prueba \d+<\/strong>/g)).toHaveLength(12);
+    expect(html).not.toContain("Tarea de prueba 201");
+  },
+);
 it.each(["old_contract", "rpc_error", "bad_mode"])("does not invent data or bypass the %s transport", async reason => {
   mocks.selected.mockReturnValue(true);
   if (reason === "old_contract") mocks.rpc.mockResolvedValue({ generatedAt: cut });

@@ -35,7 +35,7 @@ export function resolvePortalModules(view: ToroRealMenuView): PortalModule[] {
       note: "La consulta integrada aún no está disponible para tu cuenta.", href: null, action: null };
     if (domain.ordinal === 0) return { ...item, status: "Explorador",
       href: "/brain", action: "Explorar Cerebro",
-      note: "El Cerebro indica si muestra una demostración o fuentes reales." };
+      note: "Consulta las fuentes autorizadas. Si la lectura falla, el Cerebro indica que los datos no están disponibles." };
     if (domain.ordinal === 1 && canViewOwnerAttention(view.context)) return { ...item,
       status: "Fuente por verificar", href: "/my-toro#owner-attention-heading", action: "Ver mi atención",
       note: "La vista Hoy informa si puede comprobar tus prioridades." };

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { portalTabPath, requestedPortalTab, type PortalTabPath, type PortalTab } from "@/features/portal/portal-tabs";
 
 import {
   parseToroOrganizationId,
@@ -31,7 +32,7 @@ function boundaryFailure(status: 403 | 404 | 413) {
 
 function redirectWithPreference(
   request: Request,
-  path: "/my-toro" | "/my-toro?context=invalid" | "/login?next=/my-toro",
+  path: PortalTabPath | "/my-toro" | "/my-toro?context=invalid" | `/my-toro?context=invalid&portalTab=${PortalTab}` | "/login?next=/my-toro",
   preferenceValue: string | null,
 ) {
   const response = privateResponse(NextResponse.redirect(new URL(path, request.url), 303));
@@ -119,9 +120,12 @@ export async function POST(request: Request) {
     return boundaryFailure(413);
   }
 
+  const tabValues = new URL(request.url).searchParams.getAll("portalTab");
+  const destinationTab = tabValues.length === 1 ? requestedPortalTab(tabValues[0]) : undefined;
+  const retryPath = destinationTab ? `/my-toro?context=invalid&portalTab=${destinationTab}` as const : "/my-toro?context=invalid";
   const input = parseInput(body);
   if (!input) {
-    return redirectWithPreference(request, "/my-toro?context=invalid", null);
+    return redirectWithPreference(request, retryPath, null);
   }
 
   try {
@@ -150,15 +154,15 @@ export async function POST(request: Request) {
       !context.canUseOrganizationData ||
       context.requiresContextChoice
     ) {
-      return redirectWithPreference(request, "/my-toro?context=invalid", null);
+      return redirectWithPreference(request, retryPath, null);
     }
 
     return redirectWithPreference(
       request,
-      "/my-toro",
+      destinationTab ? portalTabPath(destinationTab) : "/my-toro",
       serializeToroOrganizationPreference(context.userId, input.organizationId),
     );
   } catch {
-    return redirectWithPreference(request, "/my-toro?context=invalid", null);
+    return redirectWithPreference(request, retryPath, null);
   }
 }
