@@ -3206,7 +3206,12 @@ Canonical TORO-owned runtime data, identity, permissions, workflow state and aud
 [Control de la API](https://supabase.com/docs/guides/api/securing-your-api) · [Copias y recuperación](https://supabase.com/docs/guides/platform/backups) · [Entornos de Vercel](https://vercel.com/docs/deployments/environments)
 
 ## Airtable
-Transitional/reference estate while dependencies are removed.
+
+Airtable conserva las bases de consulta y los flujos que aún usan los equipos. Para decidir cuándo se puede retirar una base, Datos y SOBRESITO mantienen la evidencia en su expediente de recuperación de Supabase y actualizan las fichas de las tablas afectadas. El Portal presenta el resultado, el alcance y el siguiente paso.
+
+1. **Recuperar los datos.** Obtener el catálogo, los campos, las vistas y todas las páginas de registros, incluidas las tablas vacías. Cifrar el archivo en el destino de custodia autorizado para la entidad. Descargar esa copia, verificar su SHA-256, descifrarla y comparar los registros reconstruidos con los identificadores y las huellas del origen. La [herramienta de respaldo lógico](../../scripts/airtable_logical_backup.py) verifica el archivo y relee la base SQLite restaurada.
+2. **Recuperar el funcionamiento.** Si el expediente exige una restauración nativa, guardar la referencia de la instantánea de Airtable, restaurarla en el espacio autorizado y probar las relaciones y configuraciones que necesita el equipo. Registrar por separado la cobertura de los adjuntos, los archivos externos, los permisos, las interfaces y las automatizaciones que existan.
+3. **Comprobar el retiro.** El responsable de cada flujo prueba un caso desde el destino. Registrar el resultado en la ficha del consumidor y enlazarlo al expediente de la base. El coordinador recoge únicamente la prueba pendiente. La decisión de retiro conserva su aprobación por lote y su vía de recuperación.
 
 ## Dropbox
 Files/media/evidence/archive.
