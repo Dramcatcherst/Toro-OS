@@ -165,6 +165,61 @@ test("el inventario acepta varias raíces, acota cobertura y no sigue enlaces", 
 const catalog = "docs/product/TORO_CATALOGO_DE_EJECUCION.md";
 const prompt = "docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md";
 
+test("coteja los tres documentos de trabajo en un corte incluso si solo cambia el catálogo", t => {
+  const { copy, source, git, run } = fixture(t);
+  writeFileSync(path.join(source, catalog), "Catálogo vigente\n");
+  writeFileSync(path.join(source, prompt), "Guía vigente\n");
+  git(source, "add", ".");
+  git(source, "commit", "-m", "Publicar documentos de apoyo");
+  const head = git(source, "rev-parse", "HEAD");
+  const refs = git(copy, "show-ref");
+  const missing = run("--documentos");
+  assert.equal(missing.code, 1);
+  assert.equal(missing.report.comparacion.main, head);
+  assert.equal(missing.report.comparacion.estado, "COINCIDE");
+  assert.deepEqual(missing.report.comparacion.documentos_de_apoyo.map(d => d.estado), ["AUSENTE_LOCAL", "AUSENTE_LOCAL"]);
+  writeFileSync(path.join(copy, catalog), "Catálogo vigente\n");
+  writeFileSync(path.join(copy, prompt), "Guía vigente\r\n");
+  const matched = run("--documentos");
+  assert.equal(matched.code, 0);
+  const [matchingCatalog, matchingPrompt] = matched.report.comparacion.documentos_de_apoyo;
+  assert.equal(matchingCatalog.blob_main, git(source, "rev-parse", head + ":" + catalog));
+  assert.deepEqual(matchingCatalog.archivo_main, matchingCatalog.archivo_local);
+  assert.equal(matchingPrompt.estado, "SOLO_FIN_DE_LINEA");
+  writeFileSync(path.join(copy, catalog), "Edición privada fuera de Git\n");
+  const changed = run("--documentos");
+  assert.equal(changed.code, 1);
+  assert.equal(changed.report.comparacion.documentos_de_apoyo[0].estado, "DIFERENTE");
+  assert.ok(!JSON.stringify(changed.report).includes("Edición privada"));
+  assert.equal(readFileSync(path.join(copy, catalog), "utf8"), "Edición privada fuera de Git\n");
+  assert.equal(git(copy, "show-ref"), refs);
+  assert.equal(run().code, 0);
+});
+
+test("un catálogo ausente en main o un modo incompatible dejan el cotejo incompleto", t => {
+  const { run } = fixture(t);
+  const result = run("--documentos");
+  assert.equal(result.code, 2);
+  assert.deepEqual(result.report.comparacion.documentos_de_apoyo.map(d => d.estado), ["AUSENTE_EN_MAIN", "AUSENTE_EN_MAIN"]);
+  assert.equal(run("--documentos", "--check-tree").code, 2);
+  assert.equal(run("--documentos", "--candidata", "main").code, 2);
+});
+
+test("un enlace en lugar de un documento local solo permite informar lectura incompleta", { skip: process.platform === "win32" }, t => {
+  const { source, copy, temporary, git, run } = fixture(t);
+  writeFileSync(path.join(source, catalog), "Catálogo vigente\n");
+  writeFileSync(path.join(source, prompt), "Guía vigente\n");
+  git(source, "add", ".");
+  git(source, "commit", "-m", "Publicar documentos de apoyo");
+  const external = path.join(temporary, "privado.md");
+  writeFileSync(external, "Guía vigente\n");
+  symlinkSync(external, path.join(copy, prompt));
+  const result = run("--documentos");
+  assert.equal(result.code, 2);
+  assert.deepEqual(result.report.comparacion.documentos_de_apoyo.map(d => d.estado), ["AUSENTE_LOCAL", "LECTURA_LOCAL_INCOMPLETA"]);
+  assert.ok(!JSON.stringify(result.report).includes(external));
+});
+
 test("la rama publicada conserva el Plan pero carece del catálogo y tiene un superprompt antiguo", t => {
   const { source, copy, git, run } = fixture(t);
   writeFileSync(path.join(source, prompt), "Instrucción anterior\n");
