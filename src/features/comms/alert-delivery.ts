@@ -262,8 +262,8 @@ export function formatAlertDelivery(signal: AlertDeliverySignal, budget: AlertMe
   return message;
 }
 
-function healthTimestamp(value: string | null) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return Number.NaN;
+function timestampMs(value: unknown) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return Number.NaN;
   const calendar = value.slice(0, 10);
   const midnight = Date.parse(`${calendar}T00:00:00Z`);
   if (!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== calendar) return Number.NaN;
@@ -274,7 +274,7 @@ function eligibleBinding(binding: WhatsAppGroupBinding, signal: AlertDeliverySig
   if (!record(binding) || typeof binding.id !== "string" || !binding.id.trim() ||
     binding.id !== binding.id.trim() ||
     (binding.privacy !== "internal" && binding.privacy !== "restricted")) return false;
-  const checkedAt = healthTimestamp(binding.healthCheckedAt);
+  const checkedAt = timestampMs(binding.healthCheckedAt);
   return (
     binding.orgId === context.orgId &&
     binding.scope === "organization" &&
@@ -456,6 +456,12 @@ export function prepareToroMailAlertDelivery(
   };
 }
 
+/** Protected dispatch record. The provider hash comes from the original submission. */
+export type AlertDeliveryAttempt = Pick<AlertDeliveryCandidate, "status" | "dedupeKey" | "destinationBindingId"> & {
+  attemptedAt: string;
+  providerMessageHash: string | null;
+};
+
 export type ToroMailAlertDeliveryReceipt = {
   receiptId: string;
   dedupeKey: string;
@@ -464,39 +470,80 @@ export type ToroMailAlertDeliveryReceipt = {
   attemptedAt: string;
   deliveredAt: string | null;
   readbackAt: string | null;
+  /** Hash from the independently read provider event, in the channel ledger's format. */
+  providerMessageHash?: string | null;
 };
+
+function receiptTime(value: unknown): bigint | null {
+  const ms = timestampMs(value);
+  if (typeof value !== "string" || !Number.isFinite(ms)) return null;
+  // PostgreSQL preserves microseconds; sub-millisecond ordering must survive Date.parse.
+  const fraction = /\.(\d{1,6})/.exec(value)?.[1] ?? "";
+  return BigInt(ms) * BigInt(1000) + BigInt(fraction.padEnd(6, "0").slice(3));
+}
+
+function rejectedReceipt(error: string) {
+  return { valid: false, deliveryVerified: false, errors: [error] };
+}
+
+/** Compare protected records. This function neither authenticates their source nor contacts the transport. */
+export function validateAlertDeliveryReceipt(attempt: unknown, receipt: unknown, nowMs = Date.now()) {
+  if (!record(attempt) || attempt.status !== "ready" ||
+    typeof attempt.dedupeKey !== "string" || !attempt.dedupeKey.trim() ||
+    typeof attempt.destinationBindingId !== "string" || !attempt.destinationBindingId.trim()) {
+    return rejectedReceipt("delivery_candidate_not_ready");
+  }
+  if (!record(receipt)) return rejectedReceipt("invalid_receipt");
+  if (!Number.isSafeInteger(nowMs)) return rejectedReceipt("invalid_observation_time");
+
+  const errors: string[] = [];
+  const status = receipt.providerStatus;
+  if (status !== "accepted" && status !== "delivered" && status !== "failed") errors.push("unknown_provider_status");
+  if (typeof receipt.receiptId !== "string" || !receipt.receiptId.trim()) errors.push("missing_receipt_id");
+  if (receipt.dedupeKey !== attempt.dedupeKey) errors.push("dedupe_key_mismatch");
+  if (receipt.destinationBindingId !== attempt.destinationBindingId) errors.push("destination_binding_mismatch");
+
+  const attempted = receiptTime(receipt.attemptedAt);
+  const delivered = receiptTime(receipt.deliveredAt);
+  const readback = receiptTime(receipt.readbackAt);
+  const nextMillisecond = (BigInt(nowMs) + BigInt(1)) * BigInt(1000);
+  if (attempted === null) errors.push("invalid_attempt_time");
+  if ((status === "delivered" || receipt.readbackAt != null) && readback === null) errors.push("invalid_delivery_readback");
+  if (status === "delivered") {
+    if (delivered === null) errors.push("invalid_delivery_time");
+  } else if (receipt.deliveredAt != null) {
+    errors.push("unexpected_delivery_time");
+  }
+  if ([attempted, delivered, readback].some((value) => value !== null && value >= nextMillisecond)) errors.push("future_delivery_evidence");
+  const earliestReadback = delivered ?? attempted;
+  if ((attempted !== null && delivered !== null && delivered < attempted) ||
+      (earliestReadback !== null && readback !== null && readback < earliestReadback)) {
+    errors.push("receipt_time_out_of_order");
+  }
+
+  // Historical headers with only an acceptance or a failure remain readable.
+  if (status === "delivered" || attempt.attemptedAt != null) {
+    const submitted = receiptTime(attempt.attemptedAt);
+    if (submitted === null || submitted !== attempted) errors.push("persisted_attempt_time_mismatch");
+  }
+  if (status === "delivered" || attempt.providerMessageHash != null || receipt.providerMessageHash != null) {
+    if (typeof attempt.providerMessageHash !== "string" || attempt.providerMessageHash.length !== 64 ||
+        !/^[a-f0-9]{64}$/.test(attempt.providerMessageHash) ||
+        receipt.providerMessageHash !== attempt.providerMessageHash) errors.push("provider_message_hash_mismatch");
+  }
+  return { valid: !errors.length, deliveryVerified: !errors.length && status === "delivered", errors };
+}
 
 export function validateToroMailAlertDeliveryReceipt(
   decision: ToroMailAlertDeliveryDecision,
   receipt: ToroMailAlertDeliveryReceipt,
+  attempt?: AlertDeliveryAttempt,
+  nowMs = Date.now(),
 ) {
-  const errors: string[] = [];
-  const candidate = decision.candidate;
-  if (decision.status !== "ready" || !candidate?.destinationBindingId) {
-    errors.push("delivery_candidate_not_ready");
+  const candidate = decision?.candidate;
+  if (decision?.status !== "ready" || candidate?.status !== "ready") return rejectedReceipt("delivery_candidate_not_ready");
+  if (attempt && (attempt.dedupeKey !== candidate.dedupeKey || attempt.destinationBindingId !== candidate.destinationBindingId)) {
+    return rejectedReceipt("persisted_attempt_mismatch");
   }
-  if (!receipt.receiptId.trim()) errors.push("missing_receipt_id");
-  if (!receipt.attemptedAt.trim()) errors.push("missing_attempt_time");
-  if (candidate && receipt.dedupeKey !== candidate.dedupeKey) {
-    errors.push("dedupe_key_mismatch");
-  }
-  if (
-    candidate?.destinationBindingId &&
-    receipt.destinationBindingId !== candidate.destinationBindingId
-  ) {
-    errors.push("destination_binding_mismatch");
-  }
-  if (receipt.providerStatus === "delivered") {
-    if (!receipt.deliveredAt) errors.push("missing_delivery_time");
-    if (!receipt.readbackAt) errors.push("missing_delivery_readback");
-  }
-  return {
-    valid: errors.length === 0,
-    deliveryVerified:
-      errors.length === 0 &&
-      receipt.providerStatus === "delivered" &&
-      Boolean(receipt.deliveredAt) &&
-      Boolean(receipt.readbackAt),
-    errors,
-  };
+  return validateAlertDeliveryReceipt(attempt ?? candidate, receipt, nowMs);
 }

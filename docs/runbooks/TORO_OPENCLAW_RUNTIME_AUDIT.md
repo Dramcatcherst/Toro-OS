@@ -441,6 +441,18 @@ Only after M01 passes and the target account and owner allowlist are confirmed, 
 
 Status for this first pass remains `CONFIGURED_UNVERIFIED` or `EVIDENCE_PACKET_COMPLETE_UNVERIFIED` until the authorized host and canonical resolver evidence agree. The evaluator cannot promote live runtime merely because references are nonempty. Reuse M01–M12 criteria in `operations.knowledge_items/openclaw_whatsapp_runtime_audit_2026_09_v1` after M01/M02 pass.
 
+### Comprobar un acuse de salida en el host del operador
+
+En Node 24, el operador del puente existente puede cotejar el intento registrado con una lectura independiente del evento del proveedor. Obtén ambos por sus vías autenticadas y conserva los archivos de trabajo en el área privada autorizada.
+
+```sh
+node scripts/comms/verify-alert-receipt.mjs intento-privado.json lectura-proveedor.json
+```
+
+El primer archivo contiene `status` del candidato (`ready`), `dedupeKey`, `destinationBindingId`, `attemptedAt` y la huella `providerMessageHash` devuelta al remitir el mensaje. El segundo contiene `receiptId`, la misma clave y destino, `providerStatus`, `attemptedAt`, `deliveredAt`, `readbackAt` y la huella que identifica el mensaje en la lectura del proveedor. Usa el formato de `integrations.communication_channel_receipts.provider_message_hash` (64 caracteres hexadecimales minúsculos), tiempos con huso explícito y hasta seis decimales. Para una entrega acreditada hacen falta las dos huellas, la hora de entrega y la de comprobación.
+
+El comando lee los dos archivos y devuelve un estado y códigos de diagnóstico. La salida 0 confirma la coincidencia documental de una entrega. La salida 2 distingue aceptación o fallo sin entrega confirmada. La salida 1 indica que el registro requiere corrección o conciliación. El enrolamiento, autorización de envío y actualización del expediente corresponden al operador existente. Una muestra de prueba se registra como ensayo.
+
 ## Recepción y cuenta personal: prueba de captura y respaldo — 13/10/2026 CR
 
 Aplicar TORO Comms sección 19 y la misma lane #122/#170/#209. Mantener endpoints públicos enmascarados (recepción …4004, propietario …3792); resolver completos desde registro protegido. Son cuentas a leer, no meramente destinatarios de mensajes.
