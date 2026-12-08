@@ -326,7 +326,9 @@ function main() {
     console.log("npm run plan:verificar [-- --scan DIRECTORIO ...] | -- --check-tree | -- --candidata RAMA\n--candidata coteja la rama publicada con main y muestra ascendencia y cambios en los tres documentos de ejecución.\nCompara el plan de este checkout con main en GitHub. --check-tree valida los documentos tracked sin red. --scan inventaría candidatos solo por nombre en cada raíz indicada, excluyendo .git, node_modules, .next y enlaces. Códigos: 0 verificado (incluye solo CRLF/LF), 1 diferencia/conflicto, 2 verificación incompleta. Un candidato por nombre requiere revisión.");
     return;
   }
-  const report = {};
+  const report = {
+    observacion: { inicio_utc: new Date().toISOString(), plataforma_proceso: process.platform },
+  };
   let code = 0;
   try {
     const root = git(process.cwd(), "rev-parse", "--show-toplevel").toString().trim();
