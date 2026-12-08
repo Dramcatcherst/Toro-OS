@@ -2,7 +2,7 @@ import { PrivateViewGuard } from "@/features/auth/private-view-guard";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { resolveCurrentToroReadOnlyMenu } from "@/features/menu/server";
-import { canReadHotelDirectory } from "@/features/tools/directory";
+import { canReadHotelDirectory, DIRECTORY_SCOPE } from "@/features/tools/directory";
 import { loadHotelDirectory } from "@/features/tools/server";
 import { hasPortalOrganizationContext, resolvePortalModules } from "@/features/portal/model";
 import { PortalGeneralPlan } from "@/features/portal/portal-general-plan";
@@ -22,6 +22,10 @@ import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
 import { initialPortalTab, portalTabPath } from "@/features/portal/portal-tabs";
 import { canReadHotelOperations } from "@/features/portal/hotel-operations";
 import { loadHotelOperations } from "@/features/portal/hotel-operations-server";
+import { readHotelCommerce } from "@/features/portal/hotel-commerce-server";
+import { canAttemptTourReview } from "@/features/portal/hotel-tour-review";
+import { readTourReview } from "@/features/portal/hotel-tour-review-server";
+import { HotelCommercePanel } from "@/features/portal/hotel-commerce-panel";
 import { HotelOperationsReport } from "@/features/portal/hotel-operations-report";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
 import { HotelControlCenter } from "@/features/portal/hotel-control-center";
@@ -39,9 +43,11 @@ export const dynamic = "force-dynamic";
 
 async function PortalContent(requestedTab?: string | string[]) {
   if (isPublicDemo()) redirect("/brain");
-  const requestedPath = portalTabPath(initialPortalTab(requestedTab, true, true));
+  const requestedPath = portalTabPath(initialPortalTab(requestedTab, true, true, true));
   let view;
-  try { view = await resolveCurrentToroReadOnlyMenu("projects.status", canReadHotelOperations); }
+  try { view = requestedTab === "experiences"
+    ? await resolveCurrentToroReadOnlyMenu("catalog.experiences", context => hasPortalOrganizationContext(context) && context.orgId === DIRECTORY_SCOPE.orgId)
+    : await resolveCurrentToroReadOnlyMenu("projects.status", canReadHotelOperations); }
   catch {
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <PortalAccessRecovery retryPath={requestedPath} />
@@ -50,7 +56,7 @@ async function PortalContent(requestedTab?: string | string[]) {
   if (!view) return <LoginPanel dreamTeamAccess={isPortalDeployment()} nextPath={requestedPath} />;
   if (view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
     const chooseOrganization = view.state === "context_choice_required";
-    const contextHref = chooseOrganization ? `/my-toro?portalTab=${initialPortalTab(requestedTab, true, true)}` : "/my-toro";
+    const contextHref = chooseOrganization ? `/my-toro?portalTab=${initialPortalTab(requestedTab, true, true, true)}` : "/my-toro";
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <p className={styles.eyebrow}>TORO · OPERATION SYSTEM</p><h1 className={styles.accessHeading}>Tu espacio de trabajo</h1>
       <p className={styles.contextNote}>Revisa tu contexto autorizado en Mi espacio para abrir el Portal.</p>
@@ -87,6 +93,21 @@ async function PortalContent(requestedTab?: string | string[]) {
   const scopedOperations = operationsAllowed && operations?.state !== "denied" && directory?.state !== "denied" ? operations : null;
   const managementScopeVerified = scopedOperations?.state === "ready" || scopedOperations?.state === "partial";
   const consistentScope = operations?.state !== "denied" && directory?.state !== "denied";
+  const catalogItem = view.menu?.items.find(item => item.capability === "catalog.experiences");
+  const hotelScope = consistentScope && view.context.orgId === DIRECTORY_SCOPE.orgId;
+  const reviewEligible = hotelScope && canAttemptTourReview(view.context);
+  const readExperiences = requestedTab === "experiences" && hotelScope;
+  const [commerce, review] = await Promise.all([
+    readExperiences && operationsAllowed ? readHotelCommerce(view.context) : null,
+    readExperiences && reviewEligible ? readTourReview(view.context) : null,
+  ]);
+  const reception = Boolean(view.context.membership?.employeeId) &&
+    view.context.membership?.workArea?.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase() === "recepcion";
+  const experiencesAvailable = hotelScope && commerce?.state !== "denied" &&
+    (operationsAllowed || Boolean(catalogItem?.state === "READ_ONLY") ||
+     review?.state === "ready" || (reviewEligible && reception && review?.state !== "denied"));
+  const scopedCatalog = experiencesAvailable && catalogItem?.state === "READ_ONLY" &&
+    view.focusableCapabilities.includes("catalog.experiences") && view.focus?.capability === "catalog.experiences" ? view.focus : null;
   const canOpenGmail = consistentScope && operationalLinks.some(link => link.id === PORTAL_GMAIL_LINK.id && link.url === PORTAL_GMAIL_LINK.url);
   const mailSummary = consistentScope && attention.state === "ready" ? attention.projection?.mailSummary ?? null : null;
   const mailPanel = canOpenGmail || mailSummary ? <PortalMailPanel summary={mailSummary} canOpenGmail={canOpenGmail} /> : null;
@@ -110,7 +131,10 @@ async function PortalContent(requestedTab?: string | string[]) {
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
-        initialTab={initialPortalTab(requestedTab, hotelAllowed, Boolean(mailPanel))} mailPanel={mailPanel}
+        experiencesAvailable={experiencesAvailable}
+        experiences={requestedTab === "experiences" && experiencesAvailable
+          ? <HotelCommercePanel management={commerce} review={review} catalogue={scopedCatalog} /> : null}
+        initialTab={initialPortalTab(requestedTab, hotelAllowed, Boolean(mailPanel), experiencesAvailable)} mailPanel={mailPanel}
         generalPlan={<PortalGeneralPlan management={Boolean(direction) && attentionAllowed} projects={projects} />}
         accessGuide={<PortalAccessGuide links={consistentScope ? operationalLinks : []} />}
         reports={<><HotelOperationsReport operations={scopedOperations} /><OwnerReportPanel report={ownerReport} /></>}

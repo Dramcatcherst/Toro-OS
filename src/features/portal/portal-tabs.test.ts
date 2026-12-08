@@ -10,6 +10,8 @@ describe("destinos del Portal", () => {
     expect(initialPortalTab("mail", false, true)).toBe("mail");
     expect(initialPortalTab("operations", false, true)).toBe("home");
     expect(initialPortalTab("operations", true)).toBe("operations");
+    expect(initialPortalTab("experiences", true)).toBe("home");
+    expect(portalTabPath(initialPortalTab("experiences", false, false, true))).toBe("/portal?tab=experiences");
   });
   it("produce enlaces que funcionan al volver, sin arrastrar texto de consultas", () => {
     for (const raw of ["https://example.test", "../reports", "mail?body=subject", ["reports", "reports"]]) {

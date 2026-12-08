@@ -5,11 +5,13 @@ import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtu
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { emptyHotelOperations, HOTEL_OPERATIONS_SCOPE, projectHotelTasks } from "@/features/portal/hotel-operations";
 
-const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), krossFinance: vi.fn() }));
+const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), krossFinance: vi.fn(), commerce: vi.fn(), review: vi.fn() }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
 vi.mock("@/features/portal/kross-finance-server", () => ({ readHotelKrossFinance: mocks.krossFinance }));
+vi.mock("@/features/portal/hotel-commerce-server", () => ({ readHotelCommerce: mocks.commerce }));
+vi.mock("@/features/portal/hotel-tour-review-server", () => ({ readTourReview: mocks.review }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations }));
 vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: () => true }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: () => null, useRouter: () => ({ refresh: vi.fn() }) }));
@@ -473,4 +475,24 @@ it("loads the Kross financial reader only after verifying the hotel and manageme
   mocks.directory.mockResolvedValue(reviewedDirectory([]));
   await PortalPage({});
   expect(mocks.krossFinance).not.toHaveBeenCalled();
+});
+
+it("lee las fuentes de comercio solo al abrir Tours por una cuenta autorizada", async () => {
+  const session = view();
+  mocks.menu.mockResolvedValue(session); mocks.directory.mockResolvedValue(reviewedDirectory([]));
+  mocks.commerce.mockResolvedValue({state:"unavailable"});
+  const home = renderToStaticMarkup(await PortalPage({}));
+  expect(home).toContain("Tours y experiencias"); expect(mocks.commerce).not.toHaveBeenCalled();
+  const html = renderToStaticMarkup(await PortalPage({searchParams:Promise.resolve({tab:"experiences"})}));
+  expect(mocks.commerce).toHaveBeenCalledExactlyOnceWith(session.context);
+  expect(html).toContain("La fuente privada de gestión no está disponible"); expect(html).not.toContain("cero movimientos");
+  const panel = html.match(/<div role="tabpanel"[^>]*id="[^"]*-panel-experiences"[^>]*>/)?.[0];
+  expect(panel).toBeDefined(); expect(panel).not.toContain("hidden");
+});
+it("ignora la pestaña privada solicitada desde otra organización", async () => {
+  const session = view(); session.context.orgId="other-hotel"; session.context.membership!.orgId="other-hotel";
+  mocks.menu.mockResolvedValue(session);
+  const html=renderToStaticMarkup(await PortalPage({searchParams:Promise.resolve({tab:"experiences"})}));
+  expect(mocks.commerce).not.toHaveBeenCalled(); expect(html).not.toContain("Tours y experiencias");
+  expect(html).not.toContain("Ventas y comisiones");
 });
