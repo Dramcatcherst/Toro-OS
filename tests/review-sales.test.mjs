@@ -59,7 +59,7 @@ test('mide ambas metas contra su propia base y muestra pagos conciliados por can
   assert.deepEqual(report.comparacion.pagadas, { base: 8, actual: 12, diferencia_absoluta: 4, variacion_pct: 50, objetivo_pct: 50, objetivo_cumplido: true });
   assert.equal(report.base.penetracion_pagadas_pct, 20);
   assert.equal(report.actual.penetracion_pagadas_por_canal_pct.Motor, 50);
-  assert.equal(report.comparacion.pagadas_por_canal.Motor.diferencia_absoluta, 1);
+  assert.deepEqual(report.comparacion.pagadas_por_canal.Motor, { base: 2, actual: 3, diferencia_absoluta: 1, variacion_pct: 50, objetivo_pct: 50, objetivo_cumplido: true });
   assert.equal(reviewSales(before, { ...after, base_observada: { pagadas: 7 } }).comparacion.pagadas.objetivo_cumplido, false);
 });
 
@@ -80,6 +80,27 @@ test('permite una lectura parcial, suprime la variación hasta el cierre en Cost
   assert.equal(at('2027-01-04T23:59:59.999-06:00').estado, 'ventanas_completas');
   assert.equal(at('2027-01-05T06:00:00.000000Z').estado, 'ventanas_completas');
   assert.equal(reviewSales({ ...base, corte: '2026-12-06' }, current()).comparacion, null);
+});
+
+test('cuenta días completos posteriores al cierre; conserva unidades y suprime metas con distinta madurez', () => {
+  const before = { ...base, referencia_conciliacion: 'A', base_observada: { pagadas: 8, motor_netas: 0, pagadas_por_canal: { Motor: 0 } }, corte: '2026-12-21' };
+  const after = { ...current({ pagadas: 12, motor_netas: 5, pagadas_por_canal: { Motor: 1 } }), referencia_conciliacion: 'B' };
+  const report = reviewSales(before, after);
+  assert.equal(report.estado, 'madurez_distinta');
+  assert.equal(report.base.ventana.dias_cerrados_desde_fin, 14);
+  assert.equal(report.actual.ventana.dias_cerrados_desde_fin, 0);
+  assert.equal(report.comparacion.pagadas.variacion_pct, null);
+  assert.equal(report.comparacion.pagadas.objetivo_cumplido, null);
+  assert.equal(report.comparacion.pagadas_por_canal.Motor.diferencia_absoluta, 1);
+  assert.equal(report.comparacion.motor_netas.diferencia_absoluta, 5);
+  const sameAge = reviewSales({ ...base, corte: '2026-12-08T01:00:00-06:00' }, current());
+  assert.equal(sameAge.estado, 'ventanas_completas');
+});
+
+test('rechaza variantes de un mismo canal dentro de un corte o entre ventanas', () => {
+  assert.throws(() => reviewSales({ ...base, base_observada: { por_canal: { Booking: 3, booking: 1 } } }), /etiqueta/);
+  assert.throws(() => reviewSales({ ...base, base_observada: { por_canal: { Agencia: 3, AGENCIA: 1 } } }), /etiqueta/);
+  assert.throws(() => reviewSales({ ...base, base_observada: { por_canal: { Agencia: 2 } } }, current({ por_canal: { agencia: 3 } })), /etiqueta/);
 });
 
 test('rechaza ventanas incompatibles y fechas ambiguas o imposibles', () => {

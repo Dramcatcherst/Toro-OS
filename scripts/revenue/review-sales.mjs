@@ -39,7 +39,9 @@ function coverage(window, cutoff) {
   dateDay(cutoff.slice(0, 10));
   const instant = dateOnly ? Date.parse(cutoff + 'T00:00:00-06:00') + day - 1 : Date.parse(cutoff);
   if (!Number.isFinite(instant) || instant < localStart) throw Error('El corte debe alcanzar el inicio de la ventana');
-  return { inicio: bounds[0], fin: bounds[1], dias: (end - start) / day + 1, completa: instant >= localEnd };
+  const completa = instant >= localEnd;
+  const dias_cerrados_desde_fin = completa ? Math.floor((instant - localEnd) / day) : null;
+  return { inicio: bounds[0], fin: bounds[1], dias: (end - start) / day + 1, completa, dias_cerrados_desde_fin };
 }
 
 function quantity(value, field, money = false) {
@@ -64,6 +66,17 @@ function breakdown(values, field) {
     if (!label.trim() || label !== label.trim()) throw Error('Etiqueta de canal inválida en ' + field);
     return [label, quantity(value, field + '.' + label)];
   }));
+}
+
+function checkChannelLabels(...groups) {
+  const labels = new Map();
+  for (const group of [channels, ...groups]) {
+    for (const label of Object.keys(group ?? {})) {
+      const key = label.normalize('NFKC').toLocaleLowerCase('es');
+      if (labels.has(key) && labels.get(key) !== label) throw Error('Use una sola etiqueta para el canal: ' + labels.get(key));
+      labels.set(key, label);
+    }
+  }
 }
 
 function channelValue(group, label) {
@@ -112,6 +125,7 @@ function snapshot(input) {
   const values = Object.fromEntries([...totals, ...channelTotals].map(field => [field, quantity(row[field], field, field === 'usd_cargado')]));
   const charged = breakdown(row.por_canal, 'por_canal');
   const paid = breakdown(row.pagadas_por_canal, 'pagadas_por_canal');
+  checkChannelLabels(charged, paid);
   const paidReference = raw.referencia_conciliacion == null ? null : asText(raw.referencia_conciliacion, 'referencia_conciliacion');
   if ((values.pagadas !== null || Object.values(paid ?? {}).some(v => v !== null)) && !paidReference) {
     throw Error('Un conteo de pagadas requiere referencia_conciliacion');
@@ -147,19 +161,19 @@ function snapshot(input) {
   };
 }
 
-function change(base, actual, target) {
+function change(base, actual, comparable, target) {
   const known = base != null && actual != null;
   const difference = known ? actual - base : null;
-  const relative = known && base > 0 ? 100 * difference / base : null;
+  const relative = comparable && known && base > 0 ? 100 * difference / base : null;
   return { base: base ?? null, actual: actual ?? null, diferencia_absoluta: known ? round(difference) : null,
     variacion_pct: relative === null ? null : round(relative),
     ...(target == null ? {} : { objetivo_pct: target, objetivo_cumplido: relative === null ? null : relative >= target }) };
 }
 
-function channelChanges(base, actual) {
+function channelChanges(base, actual, comparable, targets = {}) {
   if (base == null && actual == null) return null;
   const keys = new Set([...Object.keys(base ?? {}), ...Object.keys(actual ?? {})]);
-  return Object.fromEntries([...keys].map(label => [label, change(channelValue(base, label), channelValue(actual, label))]));
+  return Object.fromEntries([...keys].map(label => [label, change(channelValue(base, label), channelValue(actual, label), comparable, channelValue(targets, label))]));
 }
 
 export function reviewSales(baseline, current) {
@@ -169,16 +183,18 @@ export function reviewSales(baseline, current) {
   if (base.propiedad !== actual.propiedad) throw Error('Los cortes deben corresponder a la misma propiedad');
   if (base.ventana.dias !== actual.ventana.dias) throw Error('Las ventanas deben tener igual duración');
   if (actual.ventana.inicio <= base.ventana.fin) throw Error('La ventana actual debe ser posterior y sin solapamiento');
-  if (!base.ventana.completa || !actual.ventana.completa) return { base, actual, estado: 'ventana_incompleta', comparacion: null };
   const previous = base.base_observada;
   const next = actual.base_observada;
+  checkChannelLabels(previous.por_canal, previous.pagadas_por_canal, next.por_canal, next.pagadas_por_canal);
+  if (!base.ventana.completa || !actual.ventana.completa) return { base, actual, estado: 'ventana_incompleta', comparacion: null };
+  const comparable = base.ventana.dias_cerrados_desde_fin === actual.ventana.dias_cerrados_desde_fin;
   const comparacion = Object.fromEntries([...totals, ...channelTotals].map(field => {
     const target = field === 'motor_netas' ? 20 : field === 'pagadas' ? 50 : null;
-    return [field, change(previous[field], next[field], target)];
+    return [field, change(previous[field], next[field], comparable, target)];
   }));
-  comparacion.por_canal = channelChanges(previous.por_canal, next.por_canal);
-  comparacion.pagadas_por_canal = channelChanges(previous.pagadas_por_canal, next.pagadas_por_canal);
-  return { base, actual, estado: 'ventanas_completas', comparacion };
+  comparacion.por_canal = channelChanges(previous.por_canal, next.por_canal, comparable);
+  comparacion.pagadas_por_canal = channelChanges(previous.pagadas_por_canal, next.pagadas_por_canal, comparable, { Motor: 50 });
+  return { base, actual, estado: comparable ? 'ventanas_completas' : 'madurez_distinta', comparacion };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
