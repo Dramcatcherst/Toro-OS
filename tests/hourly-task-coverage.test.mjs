@@ -23,11 +23,12 @@ before(async () => {
       id uuid, org_id uuid, property_id uuid, owner_name text, owner_agent text);
     CREATE TABLE operations.tasks (
       org_id uuid, property_id uuid, project_id uuid, status text, active boolean NOT NULL,
-      needs_revalidation boolean NOT NULL, completion_notes text, blocking_reason text,
+      needs_revalidation boolean, completion_notes text, blocking_reason text,
       owner_name text, assignee_name text, module_lead text, created_at timestamptz, updated_at timestamptz);`);
   for (const [organization, scope, status, active, review, note] of [
     [org, property, "todo", true, true, "Nota de seguimiento"],
     [org, property, "in_progress", true, false, null],
+    [org, property, "todo", true, null, null],
     [org, property, " \tBLOCKED\n", true, true, null],
     [org, property, " \t ", true, false, null],
     [org, property, null, true, false, null],
@@ -47,12 +48,14 @@ after(() => db.close());
 
 test("distingue actividad, estado conocido y marca de revalidación", async () => {
   const row = await coverage(org, property);
-  assert.equal(row.tareas_visibles, 9);
-  assert.equal(row.activas, 5);
+  assert.equal(row.tareas_visibles, 10);
+  assert.equal(row.activas, 6);
   assert.equal(row.por_revalidar, 2);
-  assert.equal(row.activas_no_bloqueadas, 2);
+  assert.equal(row.activas_bloqueadas, 1);
+  assert.equal(row.activas_no_bloqueadas, 3);
   assert.equal(row.activas_no_bloqueadas_por_revalidar, 1);
   assert.equal(row.activas_no_bloqueadas_sin_marca_de_revalidacion, 1);
+  assert.equal(row.activas_no_bloqueadas_revalidacion_desconocida, 1);
   assert.equal(row.activas_sin_estado, 2);
 });
 
