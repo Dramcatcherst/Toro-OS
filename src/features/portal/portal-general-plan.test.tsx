@@ -25,6 +25,9 @@ it("links Dirección to one canonical plan, its objectives and the daily superpr
   expect(html.split('href="' + plan + '"')).toHaveLength(2);
   expect(html).toContain(plan + "#resultados-del-hotel-y-criterios-de-servicio");
   expect(html).toContain(plan + "#cartera-operativa-y-100-mejoras-de-dreamcatcher");
+  expect(html).toContain(docs + "TORO_CATALOGO_DE_EJECUCION.md#reglas-de-simplificación");
+  expect(html).toContain("100 formas de trabajar con menos pasos (S001–S100)");
+  expect(html).toContain("100 mejoras del hotel (H01–H100)");
   expect(html).toContain(docs + "TORO_VERSION_FINAL_SUPERPROMPT_V1.md");
   for (const expected of ["Cómo medir los objetivos", "Alegra", "Kross", "/portal?tab=reports", "/portal?tab=operations"]) {
     expect(html).toContain(expected);
@@ -83,3 +86,14 @@ it.each([["preview", true], ["production", false], ["development", false]] as co
     expect(renderToStaticMarkup(<PortalGeneralPlan management={false} />).includes("Vista previa")).toBe(expected);
   },
 );
+
+it.each([true,false])("coloca tres pasos y una acción de perfil antes de los documentos", (management) => {
+  const html = renderToStaticMarkup(<PortalGeneralPlan management={management} />);
+  expect(html.match(/<li>/g)).toHaveLength(3);
+  const navigation=html.match(/<nav[^>]*aria-label="Siguiente paso del Plan"[^>]*>(.*?)<\/nav>/s)?.[1];
+  expect(navigation?.match(/<a /g)).toHaveLength(1);
+  expect(navigation).toContain(management ? "/portal?tab=operations" : "/my-toro");
+  for(const evidence of ["la fecha, la prueba","quién hará","opciones y el plazo","hilo autorizado","referencia del caso","Guarda la respuesta"])
+    expect(html).toContain(evidence);
+  if (management) expect(html.indexOf("Qué hago ahora")).toBeLessThan(html.indexOf("Documentos vigentes del Plan"));
+});

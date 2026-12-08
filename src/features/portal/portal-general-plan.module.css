@@ -17,11 +17,14 @@
 .goals dl div { padding: 7px 0; border-top: 1px solid #acc0ce; }
 .goals dt { font-size: 14px; font-weight: 650; }
 .goals dd { margin: 2px 0 0; }
-.guide { margin-top: 10px; }
+.guide { margin: 10px 0; }
+.steps { display: grid; gap: 4px; margin: 6px 0; padding-inline-start: 1.5em; list-style: decimal; color: #dbebf2; font-size: 14px; line-height: 1.5; }
+.steps li::marker { font-weight: 650; }
 .links { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .links a { display: inline-flex; min-height: 44px; align-items: center; color: #a6e0ff; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .links a:focus-visible { outline: 3px solid #f5c35e; outline-offset: 2px; }
 @media (forced-colors: active) {
+  .steps { color: CanvasText; }
   .plan, .goals { color: CanvasText; background: Canvas; border-color: CanvasText; }
   .links a { color: LinkText; }
   .links a:focus-visible { outline-color: Highlight; }

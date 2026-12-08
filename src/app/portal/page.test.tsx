@@ -451,7 +451,7 @@ it.each(["management", "staff", "unverified scope"] as const)("opens Plan Genera
   const panel = html.match(/<div role="tabpanel"[^>]*id="[^"]*-panel-plan"[^>]*>/)?.[0];
   expect(panel).toBeDefined();
   expect(panel).not.toContain("hidden");
-  expect(html).toContain("Cómo pedir ayuda y dar seguimiento");
+  expect(html).toContain("Qué hago ahora");
   expect(html).not.toContain("DETALLE_PRIVADO_NO_USADO");
   if (profile === "management") {
     expect(html).toContain("Dirección y avance");

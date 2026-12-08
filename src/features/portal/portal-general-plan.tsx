@@ -26,12 +26,29 @@ export function PortalGeneralPlan({ management, projects }: {
       <h2 id="portal-plan-heading">{management ? "Dirección y avance" : "Guía para tu jornada"}</h2>
       {process.env.VERCEL_ENV === "preview" ? <p>Vista previa para comprobar el Portal antes de su publicación.</p> : null}
     </header>
+    <section className={styles.guide} aria-labelledby="portal-plan-handoff-heading">
+      <h3 id="portal-plan-handoff-heading">Qué hago ahora</h3>
+      <ol className={styles.steps}>
+        <li><strong>Abre el caso que ya existe.</strong> Mira qué falta y quién lo lleva.</li>
+        <li><strong>Anota lo que comprobaste.</strong> Guarda la fecha, la prueba y quién hará el siguiente paso.</li>
+        <li><strong>Si hace falta, pide una decisión.</strong> Da las opciones y el plazo. Usa el mismo hilo autorizado de correo.
+          En el chat de trabajo, comparte solo la referencia del caso. Guarda la respuesta en el caso.</li>
+      </ol>
+      <nav className={styles.links} aria-label="Siguiente paso del Plan">
+        {management ? <Link href="/portal?tab=operations" prefetch={false}>Elegir una tarea en Operación</Link>
+          : <Link href="/my-toro" prefetch={false}>Abrir mi espacio de trabajo</Link>}
+      </nav>
+    </section>
     {management ? <>
       <nav className={styles.links} aria-label="Documentos vigentes del Plan">
         <a href={plan} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Plan General vigente en GitHub</a>
         <a href={plan + "#resultados-del-hotel-y-criterios-de-servicio"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Objetivos y criterios de servicio</a>
-        <a href={plan + "#cartera-operativa-y-100-mejoras-de-dreamcatcher"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Cartera y 100 mejoras del hotel</a>
+        <a href={docs + "TORO_CATALOGO_DE_EJECUCION.md#reglas-de-simplificación"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">100 formas de trabajar con menos pasos (S001–S100)</a>
+        <a href={plan + "#cartera-operativa-y-100-mejoras-de-dreamcatcher"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">100 mejoras del hotel (H01–H100)</a>
         <a href={docs + "TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Guía diaria y superprompt</a>
+      </nav>
+      <nav className={styles.links} aria-label="Resultados del Plan">
+        <Link href="/portal?tab=reports" prefetch={false}>Ver resultados y fechas en Reportes</Link>
       </nav>
       <div className={styles.grid}>
         {projects !== undefined ? <PortalProjectProgress projects={projects} headingId="portal-plan-projects-heading" /> : null}
@@ -44,17 +61,5 @@ export function PortalGeneralPlan({ management, projects }: {
         </section>
       </div>
     </> : null}
-    <section className={styles.guide} aria-labelledby="portal-plan-handoff-heading">
-      <h3 id="portal-plan-handoff-heading">Cómo pedir ayuda y dar seguimiento</h3>
-      <p>Empieza en el expediente existente. Indica qué comprobaste, en qué fecha y qué acción queda a cargo de quién.
-        Si necesitas una decisión, presenta las opciones y el plazo real.</p>
-      <p>En un correo conserva el hilo autorizado. En un chat de trabajo comparte sólo la referencia necesaria.
-        Registra la decisión en el expediente para que el siguiente turno pueda retomarla.</p>
-      <nav className={styles.links} aria-label="Siguiente paso del Plan">
-        {management ? <><Link href="/portal?tab=operations" prefetch={false}>Retomar una tarea en Operación</Link>
-          <Link href="/portal?tab=reports" prefetch={false}>Consultar cortes y cobertura en Reportes</Link></>
-          : <Link href="/my-toro" prefetch={false}>Ver las consultas de mi perfil</Link>}
-      </nav>
-    </section>
   </section>;
 }
