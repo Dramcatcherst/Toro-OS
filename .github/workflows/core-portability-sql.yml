@@ -12,6 +12,8 @@ on:
       - "tests/test_kross_native_file.py"
       - "scripts/kross_verify_offline.py"
       - "tests/test_kross_verify_offline.py"
+      - "scripts/pms_reservation_roundtrip.py"
+      - "tests/test_pms_reservation_roundtrip.py"
       - ".github/workflows/core-portability-sql.yml"
       - "supabase/drafts/20260923_identity_organization_memberships*.sql"
       - "tests/sql/identity_memberships_*.sql"
@@ -46,6 +48,9 @@ jobs:
 
       - name: Verify partial and complete recovery outside the database
         run: python -m unittest discover -s tests -p 'test_kross_verify_offline.py' -v
+
+      - name: Rehearse a scoped reservation list in an independent database
+        run: python -m unittest discover -s tests -p 'test_pms_reservation_roundtrip.py' -v
 
       - name: Ensure psql
         shell: bash

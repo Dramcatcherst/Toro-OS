@@ -73,6 +73,18 @@ Antes de usar dos proyecciones recuperadas en un informe, compara la propiedad, 
 
 Para los identificadores compartidos compara entrada, salida, estado y canal. Registra cuántos pares son comparables y cuántos coinciden en cada campo. Una etiqueta de revisión describe el trabajo del equipo y puede coexistir con el estado de una estancia. El nombre del sistema de reservas por sí solo tampoco acredita el canal de venta. Conserva ambas etiquetas hasta que el catálogo o la lectura del PMS permitan traducirlas. El expediente privado guarda los recuentos, las definiciones pendientes y una referencia a las dos fuentes. Una nueva ejecución con el mismo manifiesto y selección reutiliza ese resultado.
 
+### Ensayar el traslado a otro PMS
+
+Elegir un corte privado de una propiedad y un proveedor. Exportar en CSV UTF-8, con esta cabecera y en este orden: `organization_id,property_id,source_system,source_id,check_in,check_out,source_status,source_channel,snapshot_utc`. El ID se conserva como texto, las fechas de estancia en ISO y la hora del corte en UTC. El archivo representa reservas individuales con inicio y salida informados. Separar las filas fuera de alcance y declarar el denominador. Obtener el SHA-256 desde la lectura autorizada de origen. Al paginar, repetir la medición del origen después de la última página.
+
+```bash
+python3 scripts/pms_reservation_roundtrip.py --csv /ruta/privada/reservas.csv \
+  --sha256 "$HUELLA_DEL_ORIGEN" --organization "$ORGANIZACION" \
+  --property "$PROPIEDAD" --provider "$PROVEEDOR"
+```
+
+El ensayo carga los datos en SQLite en memoria, comprueba la identidad por empresa, propiedad, proveedor e ID y relee los nueve campos. La segunda importación debe crear cero filas. La reexportación canónica usa comillas dobles en todos los campos, LF y orden binario por identificador. Si el original usa el mismo formato, las huellas también deben coincidir. Conservar los recuentos, las huellas y el alcance en el expediente privado. Este ensayo cubre la lista de reservas. Para aceptar un PMS de destino, comprobar también su importador autorizado, habitaciones por noche, cancelaciones, importes y monedas, depósitos y saldos y el plan de reversión. Las equivalencias de estado y canal precisan su propia evidencia.
+
 ### Elegir la fuente y conservar un export original
 
 | Vía | Evidencia y uso | Qué comprobar en Dreamcatcher |
