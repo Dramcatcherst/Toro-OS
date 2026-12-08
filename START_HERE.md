@@ -8,6 +8,8 @@
 
 Para retomar un turno desde ChatGPT Work, Codex o el Portal, abre la [guía de trabajo del Plan vigente](https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md#cómo-trabajar-con-el-plan-general-vigente) y la [instrucción breve de ejecución](https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario). En un clon local, `npm run plan:verificar` compara el archivo del equipo con GitHub y muestra la revisión comprobada.
 
+Para revisar una rama publicada antes de informar que está al día, usa `npm run --silent plan:verificar -- --candidata NOMBRE_DE_RAMA`. El resultado identifica los commits de GitHub, comprueba si la rama incorpora el `main` observado y compara los archivos del Plan, el catálogo y el superprompt. Una adición al Plan se informa con su recuento de líneas. La revisión de su contenido corresponde al responsable. El código 1 señala diferencias para revisar y el 2 indica verificación incompleta.
+
 ## Read this first
 
 TORO is not a dashboard, chatbot, hotel app, or collection of agents.
