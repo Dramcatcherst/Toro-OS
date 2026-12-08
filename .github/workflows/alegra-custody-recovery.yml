@@ -1,0 +1,54 @@
+name: Alegra synthetic custody recovery
+
+on:
+  pull_request:
+    paths:
+      - "src/features/finance/alegra-document-custody*.ts"
+      - "tests/fixtures/alegra-custody*"
+      - ".github/workflows/alegra-custody-recovery.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      checkpoint: ${{ steps.capture.outputs.checkpoint }}
+      artifact_id: ${{ steps.archive.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - id: capture
+        name: Generate the synthetic documents and retain the receipt
+        run: node tests/fixtures/alegra-custody-drill.mjs capture "$RUNNER_TEMP"
+      - id: archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-custody-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/toro-custody-fixture
+          if-no-files-found: error
+          retention-days: 1
+
+  restore:
+    needs: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.capture.outputs.artifact_id }}
+          path: ${{ runner.temp }}/toro-custody-fixture
+          merge-multiple: true
+      - name: Restore by receipt on a fresh runner and check the missing-file control
+        env:
+          SYNTHETIC_RECOVERY_POINT: ${{ needs.capture.outputs.checkpoint }}
+        run: node tests/fixtures/alegra-custody-drill.mjs restore "$RUNNER_TEMP"
