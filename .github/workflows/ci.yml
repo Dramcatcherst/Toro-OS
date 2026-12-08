@@ -38,6 +38,9 @@ jobs:
       - name: Tests
         run: npm test
 
+      - name: Verify recovery of private communications archives using fixtures
+        run: python3 -m unittest discover -s tests -p 'test_comms_backup_zip.py' -v
+
       - name: Directory write contract SQL
         run: |
           npm install --prefix "$RUNNER_TEMP/toro-directory-sql-qa" --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.5.8
