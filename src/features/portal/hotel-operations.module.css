@@ -26,3 +26,14 @@
 .panel :is(summary,a):focus-visible { outline:3px solid #0969a2; outline-offset:2px; }
 @media (max-width:359px) { .sourceGrid { gap:6px; } .source { padding:6px; } }
 @media (forced-colors:active) { .source,.tasks,.priority,.tasks li+li,.coverage { border-color:CanvasText; color:CanvasText; background:Canvas; } .panel :is(summary,a):focus-visible { outline-color:Highlight; } }
+
+.consultation { border:1px solid #9db5c6; border-radius:6px; background:#f4f8fb; color:#203c50; padding:0 10px; font-size:13px; }
+.consultation summary { min-height:44px; padding:12px 0; font-weight:650; cursor:pointer; }
+.consultation label { display:grid; gap:4px; margin:6px 0; }
+.consultation :is(select,textarea,button) { width:100%; min-width:0; min-height:44px; padding:6px 8px; color:inherit; background:white; border:1px solid #728b9d; border-radius:4px; font:inherit; }
+.consultation button { width:auto; cursor:pointer; margin:4px 0; }
+.consultation button:disabled { opacity:.62; cursor:default; }
+.consultation section { border-top:1px solid #9db5c6; padding:8px 0; overflow-wrap:anywhere; }
+.consultation h3 { font-size:15px; }
+.consultation p { margin:5px 0; }
+.consultation :is(select,textarea,button):focus-visible { outline:3px solid #0969a2; outline-offset:2px; }

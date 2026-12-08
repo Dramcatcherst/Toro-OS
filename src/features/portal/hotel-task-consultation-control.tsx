@@ -1,0 +1,70 @@
+"use client";
+
+import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { compareTaskCut, readTaskCheckpoint, taskHandoff, type TaskCheckpoint } from "./hotel-task-consultation";
+import { copyPortalDraft } from "./portal-response-tools";
+import { formatAttentionCut } from "@/features/attention/owner-attention-presentation";
+import styles from "./hotel-operations.module.css";
+
+type TaskChoice = TaskCheckpoint & { title: string; detail: ReactNode };
+
+function RefreshTaskRead() {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  return <button type="button" disabled={pending} onClick={() => startTransition(() => router.refresh())}>
+    {pending ? "Consultando…" : "Volver a consultar TORO"}
+  </button>;
+}
+
+export function HotelTaskConsultation({ tasks, available, readAt }: {
+  tasks: TaskChoice[]; available: boolean; readAt: string | null;
+}) {
+  const [selected, setSelected] = useState<TaskCheckpoint | null>(null);
+  const [pasted, setPasted] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
+  const current = available && selected ? tasks.find(task => task.reference === selected.reference) : undefined;
+  function select(checkpoint: TaskCheckpoint | null) {
+    setSelected(checkpoint ? { reference: checkpoint.reference, updatedAt: checkpoint.updatedAt } : null);
+    setCopyStatus("");
+    setInvalid(false);
+  }
+  function resume(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const checkpoint = readTaskCheckpoint(pasted);
+    select(checkpoint);
+    setInvalid(!checkpoint);
+    setPasted("");
+  }
+  return <details className={styles.consultation}>
+    <summary>Consultar y retomar una tarea</summary>
+    <label>Tarea del turno<select value={current?.reference ?? ""} disabled={!available || !tasks.length}
+      onChange={event => select(tasks.find(task => task.reference === event.target.value) ?? null)}>
+      <option value="">Elige una tarea visible</option>
+      {available ? tasks.map(task => <option key={task.reference} value={task.reference}>{task.title}</option>) : null}
+    </select></label>
+    <details><summary>Retomar con una referencia guardada</summary>
+      <form onSubmit={resume}>
+        <label>Referencia o instrucciones que copiaste<textarea maxLength={1200} rows={2} value={pasted}
+          onChange={event => { setPasted(event.target.value); setInvalid(false); }} /></label>
+        <button type="submit" disabled={!pasted.trim()}>Consultar la misma tarea</button>
+      </form>
+      {invalid ? <p role="status">Pega la línea completa que empieza por TORO-TAREA.</p> : null}
+    </details>
+    {current && selected ? <section aria-label="Resultado de la consulta">
+      <h3>{current.title}</h3>{current.detail}
+      <p>Último cambio registrado · {formatAttentionCut(current.updatedAt)}. Consulta · {formatAttentionCut(readAt ?? undefined)}.</p>
+      <p role="status">{compareTaskCut(current.updatedAt, selected.updatedAt)}</p>
+      <RefreshTaskRead />
+      <details key={current.reference}><summary>Preparar seguimiento en Work o Codex</summary>
+        <p>Usa estas instrucciones en tu espacio de trabajo autorizado. Puedes pegar la primera línea aquí en otra sesión.</p>
+        <label>Instrucciones para el mismo expediente<textarea rows={4} readOnly value={taskHandoff(current)} /></label>
+        <button type="button" onClick={async () => setCopyStatus(await copyPortalDraft(taskHandoff(current)))}>Copiar instrucciones</button>
+        {copyStatus ? <p role="status">{copyStatus}</p> : null}
+      </details>
+    </section> : !available ? <p role="status">No se pudo consultar el lote de tareas.</p>
+      : selected ? <p role="status">La referencia no aparece en las tareas abiertas visibles de esta consulta.</p>
+      : !tasks.length ? <p role="status">No hay tareas abiertas en el lote consultado.</p> : null}
+  </details>;
+}

@@ -1,6 +1,7 @@
 import { ArrowUpRight, ClipboardList } from "lucide-react";
 import { formatAttentionCut, formatAttentionDate } from "@/features/attention/owner-attention-presentation";
 import { HOTEL_MANUAL_CONTINGENCY_URL, type HotelOperationsView } from "./hotel-operations";
+import { HotelTaskConsultation } from "./hotel-task-consultation-control";
 import styles from "./portal.module.css";
 import hotel from "./hotel-operations.module.css";
 
@@ -33,6 +34,19 @@ export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
     </div>
     {view.readAt ? <p className={hotel.cut}>Consulta: {formatAttentionCut(view.readAt)}. Cada tarea conserva la fecha de su último cambio.</p> : null}
     {view.state === "disabled" ? <p role="status" className={hotel.note}>La lectura canónica no está habilitada en este entorno.</p> : null}
+    <HotelTaskConsultation available={view.tasks.state === "ready"} readAt={view.readAt}
+      tasks={view.tasks.state === "ready" ? view.tasks.items.map(task => ({
+        reference: task.canonicalRef, updatedAt: task.updatedAt, title: task.title,
+        detail: <>
+          <p>{label(task.status)} · {label(task.priority)} · {task.owner ?? "Responsable por verificar"}</p>
+          <p>Fuente · {task.sourceSystem}. Fecha prevista · {formatAttentionDate(task.dueDate)}.</p>
+          <p><strong>Siguiente comprobación</strong> · {task.needsRevalidation
+            ? "Verifica el estado con la fuente antes de dar el caso por resuelto."
+            : task.status.toLowerCase() === "blocked" ? "Identifica qué impide continuar y quién puede resolverlo."
+            : task.owner ? "Confirma el avance con la persona responsable y revisa la evidencia del resultado."
+            : "Confirma quién se hará cargo del siguiente paso."}</p>
+        </>,
+      })) : []} />
     {view.tasks.state === "ready" ? <>
       <ol className={hotel.tasks}>{view.tasks.items.map(task => <li key={task.canonicalRef}>
         <details><summary><span className={hotel.priority} data-priority={task.priority.toLowerCase()}>{label(task.priority)}</span>
