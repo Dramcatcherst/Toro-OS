@@ -52,6 +52,43 @@ Operaciones elige propiedad, período y dominio en el expediente privado. El ope
 
 4. **Aceptar la prueba.** Confirmar `verified=true`, la propiedad, las claves elegidas y el número esperado de entradas. En el expediente privado guardar la revisión del código, el manifiesto, el corte del origen y los agregados. Ante error, huella ausente o diferencia de identidad, el ensayo queda pendiente de investigación. Para demostrar paridad de negocio, comparar por separado en el ámbito autorizado las claves distintas y faltantes del dominio, las fechas y los totales pertinentes con el origen del mismo período. Comunicar solo cobertura y diferencias agregadas. La verificación de bytes de un original binario acredita su integridad; sus filas y totales se validan con el lector de su formato. Una referencia de Excel o sus filas transformadas no acreditan custodia del archivo original. Los datos de prueba permanecen fuera de las tablas operativas del hotel y de Kross.
 
+### Elegir la fuente y conservar un export original
+
+| Vía | Evidencia y uso | Qué comprobar en Dreamcatcher |
+|---|---|---|
+| Informe guardado por el hotel | Dropbox permite volver a leer filas de algunos informes y conservar su procedencia. Una proyección tiene su propia huella. | Vincular la propiedad, revisión, fechas, alcance y lectura. Registrar si la hora de origen es desconocida. Para custodiar el archivo Excel se necesitan sus bytes originales. |
+| Sesión habitual del PMS | Kross Booking publica las funciones estadísticas del PMS y de Hotel Business. | Recepción comprueba con su cuenta asignada si puede descargar el informe. Registra la pantalla de propiedad, período, nombre del informe, revisión y hora de origen si existe. La ruta y el permiso concreto requieren comprobación en la cuenta. [PMS](https://www.krossbooking.com/es/caracteristicas/pms) · [Hotel Business](https://www.krossbooking.com/es/hotel-business) |
+| Entrega periódica a una ubicación del hotel | La documentación pública de Hotel Business describe informes personalizables y envíos para trámites italianos específicos. | Antes de automatizar un informe del hotel, verificar que la cuenta ofrece esa entrega, el destino privado y un segundo archivo de la misma serie. Registrar la demora observada. [Hotel Business](https://www.krossbooking.com/es/hotel-business) |
+| API o servicio de terceros | Los precios públicos cubren ofertas comerciales por unidad. Kross también publica un registro de socios. | No hay evidencia de precio, derechos, módulos o cobertura de API del hotel en esas páginas. El flujo aprobado usa los informes existentes sin contratar servicios ni compartir credenciales. [Precios](https://www.krossbooking.com/es/precio) · [Registro para socios](https://partner.krossbooking.com/) |
+
+**Ingreso de archivos.** Operaciones verifica el archivo entero en la ubicación privada original, la propiedad y la revisión con quien lo extrajo. Para este ingreso se aceptan reportes nativos agregados de ocupación diaria o Business on the Book. El CSV debe ser UTF-8 y el XLSX debe tener una sola hoja de datos. Revisar también metadatos y contenido no visible. Los reportes de huéspedes individuales, cobros, instrumentos de pago, notas libres y los libros mixtos de Recepción requieren un circuito específico. Si el conector solo entrega texto transformado, mantenerlo como proyección. Un hash de bloques de Dropbox usa un cálculo distinto del SHA-256 directo de los bytes.
+
+1. **Preparar el comprobante privado.** El operador calcula el SHA-256 de la descarga revisada, conserva el vínculo a su fuente y guarda este JSON en un directorio propio con permisos restringidos. Elegir `occupancy-daily` o `business-on-the-book`. Usar la misma etiqueta técnica de origen y revisión en los reintentos, con letras minúsculas, números, guion o guion bajo. La cobertura se refiere a las fechas operativas de la primera serie. Para una hora de origen desconocida se conserva `null`.
+
+   ```json
+   {
+     "organization_id": "<UUID de la organización comprobada>",
+     "property_id": "<UUID de la propiedad comprobada>",
+     "report": "occupancy-daily",
+     "origin_revision": "archivo-revision-001",
+     "sha256": "<64 caracteres hexadecimales del archivo original revisado>",
+     "period_start": "2026-01-01",
+     "period_end": "2026-08-31",
+     "source_as_of": null,
+     "reviewed_native_aggregate": true
+   }
+   ```
+
+2. **Inspeccionar, archivar y recuperar.** El operador usa Python 3.10+, el cliente `psql` con la conexión de servicio institucional preconfigurada y, para XLSX, `openpyxl==3.1.5`. La operación `inspect` funciona sin conexión. Verificar los recuentos antes de archivar. Estos comandos se ejecutan en el equipo autorizado que ya tiene el archivo.
+
+   ```sh
+   python scripts/kross_native_file.py inspect /privado/comprobante.json /privado/informe.xlsx
+   python scripts/kross_native_file.py archive /privado/comprobante.json /privado/informe.xlsx
+   python scripts/kross_native_file.py restore /privado/comprobante.json /privado/ensayo/informe.xlsx
+   ```
+
+3. **Sellar y comprobar.** `archive` registra los bytes y el comprobante en una sola transacción y devuelve las dos entradas `expected_sources`. Repetir la operación con el mismo origen y comparar ambas entradas. Para un manifiesto acumulado, agregar esas dos entradas a las claves y SHA del manifiesto anterior, conservando una sola revisión por clave en el nuevo corte. Usar los pasos de sellado y restauración anteriores. Confirmar el SHA de la copia recuperada y que `inspect` dé el mismo número de días y filas de totales. El destino de `restore` debe ser un archivo nuevo en un directorio privado. La baja de una extracción se realiza retirándola del siguiente manifiesto; la revisión anterior sigue disponible para recuperar.
+
 ### Historical checkpoint — optional-field quality integrated, 2026-10-24 UTC
 
 **Code state:** PR #373 was reviewed and squash-merged into protected `main`
