@@ -7,7 +7,7 @@ import { parseArgs } from "node:util";
 
 const repository = "https://github.com/Dramcatcherst/Toro-OS.git";
 const contract = "toro-context.yaml";
-const options = { candidata: { type: "string" }, "check-tree": { type: "boolean" }, scan: { type: "string", multiple: true }, help: { type: "boolean" } };
+const options = { candidata: { type: "string" }, documentos: { type: "boolean" }, "check-tree": { type: "boolean" }, scan: { type: "string", multiple: true }, help: { type: "boolean" } };
 const docs = /\.(?:md|markdown|mdx|txt|pdf|docx?|odt|rtf|html?|pages)$/i;
 const markdown = /\.(?:md|markdown|mdx)$/i;
 const possibleName = /(?:plan[\W_]*general|general[\W_]*plan|toro[\W_]*(?:(?:os|brain)[\W_]*)?master[\W_]*plan|master[\W_]*plan[\W_]*(?:de[\W_]*)?toro)/i;
@@ -112,21 +112,32 @@ function blob(cwd, commit, name) {
   return { id, bytes: git(cwd, "cat-file", "blob", id) };
 }
 
-function remotePlan(localRoot, commit) {
+function readOfficialPlan(store, commit, includeCompanions) {
+  const name = governance(blob(store, commit, contract).bytes).name;
+  const official = { name, ...blob(store, commit, name) };
+  if (includeCompanions) {
+    official.companions = companionDocs.map(([uso, ruta]) => {
+      const entry = treeFile(store, commit, ruta);
+      const bytes = entry.blob ? git(store, "cat-file", "blob", entry.blob) : null;
+      return { uso, ruta, entry, bytes };
+    });
+  }
+  return official;
+}
+
+function remotePlan(localRoot, commit, includeCompanions) {
   let store = localRoot;
   let temporary;
   try {
     try {
       git(store, "cat-file", "-e", commit + "^{commit}");
-      const name = governance(blob(store, commit, contract).bytes).name;
-      return { name, ...blob(store, commit, name) };
+      return readOfficialPlan(store, commit, includeCompanions);
     } catch {
       temporary = mkdtempSync(path.join(tmpdir(), "toro-plan-"));
       store = temporary;
       git(store, "init", "--bare", "--quiet");
       git(store, "fetch", "--no-tags", "--depth=1", repository, commit);
-      const name = governance(blob(store, commit, contract).bytes).name;
-      return { name, ...blob(store, commit, name) };
+      return readOfficialPlan(store, commit, includeCompanions);
     }
   } finally {
     if (temporary) rmSync(temporary, { recursive: true, force: true });
@@ -137,7 +148,27 @@ function details(bytes) {
   return { bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
 }
 
-function compare(root) {
+function compareBytes(local, official) {
+  if (local.equals(official)) return "COINCIDE";
+  const localText = local.toString("utf8");
+  const officialText = official.toString("utf8");
+  if (Buffer.from(localText).equals(local) && Buffer.from(officialText).equals(official) &&
+      localText.replaceAll("\r\n", "\n") === officialText.replaceAll("\r\n", "\n")) return "SOLO_FIN_DE_LINEA";
+  return "DIFERENTE";
+}
+
+function compareCompanion(root, { uso, ruta, entry, bytes }) {
+  const result = { uso, ruta, blob_main: entry.blob, archivo_main: bytes && details(bytes), archivo_local: null };
+  if (!bytes) return { ...result, estado: entry.tipo === "ausente" ? "AUSENTE_EN_MAIN" : "NO_REGULAR_EN_MAIN" };
+  try {
+    const local = readRegular(root, ruta);
+    return { ...result, archivo_local: details(local), estado: compareBytes(local, bytes) };
+  } catch (error) {
+    return { ...result, estado: error.code === "ENOENT" ? "AUSENTE_LOCAL" : "LECTURA_LOCAL_INCOMPLETA" };
+  }
+}
+
+function compare(root, includeCompanions) {
   const result = { estado: "DESCONOCIDO", repositorio: repository, rama_remota: "main" };
   const localName = governance(readRegular(root, contract)).name;
   result.ruta_local = localName;
@@ -160,17 +191,14 @@ function compare(root) {
     return result;
   }
   try {
-    const official = remotePlan(root, result.main);
+    const official = remotePlan(root, result.main, includeCompanions);
     result.ruta_main = official.name;
     result.blob_plan_main = official.id;
     result.archivo_main = details(official.bytes);
     if (local && localName === official.name) {
-      if (local.equals(official.bytes)) result.estado = "COINCIDE";
-      else if (local.toString("utf8").replaceAll("\r\n", "\n") === official.bytes.toString("utf8").replaceAll("\r\n", "\n") &&
-               Buffer.from(local.toString("utf8")).equals(local) && Buffer.from(official.bytes.toString("utf8")).equals(official.bytes)) {
-        result.estado = "SOLO_FIN_DE_LINEA";
-      } else result.estado = "DIFERENTE";
+      result.estado = compareBytes(local, official.bytes);
     } else if (local) result.estado = "RUTA_DIFERENTE";
+    if (includeCompanions) result.documentos_de_apoyo = official.companions.map(doc => compareCompanion(root, doc));
   } catch { result.motivo = "No se pudo verificar el objeto del commit remoto o su contrato"; }
   return result;
 }
@@ -323,7 +351,7 @@ function scan(directory) {
 function main() {
   const { values } = parseArgs({ options });
   if (values.help) {
-    console.log("npm run plan:verificar [-- --scan DIRECTORIO ...] | -- --check-tree | -- --candidata RAMA\n--candidata coteja la rama publicada con main y muestra ascendencia y cambios en los tres documentos de ejecución.\nCompara el plan de este checkout con main en GitHub. --check-tree valida los documentos tracked sin red. --scan inventaría candidatos solo por nombre en cada raíz indicada, excluyendo .git, node_modules, .next y enlaces. Códigos: 0 verificado (incluye solo CRLF/LF), 1 diferencia/conflicto, 2 verificación incompleta. Un candidato por nombre requiere revisión.");
+    console.log("npm run plan:verificar [-- --documentos] [--scan DIRECTORIO ...] | -- --check-tree | -- --candidata RAMA\n--documentos coteja también el catálogo y el superprompt locales con la misma revisión del Plan en GitHub.\n--candidata coteja la rama publicada con main y muestra ascendencia y cambios en los tres documentos de ejecución.\nCompara el plan de este checkout con main en GitHub. --check-tree valida los documentos tracked sin red. --scan inventaría candidatos solo por nombre en cada raíz indicada, excluyendo .git, node_modules, .next y enlaces. Códigos: 0 verificado (incluye solo CRLF/LF), 1 diferencia/conflicto, 2 verificación incompleta. Un candidato por nombre requiere revisión.");
     return;
   }
   const report = {
@@ -332,6 +360,7 @@ function main() {
   let code = 0;
   try {
     const root = git(process.cwd(), "rev-parse", "--show-toplevel").toString().trim();
+    if (values.documentos && (values["check-tree"] || values.candidata !== undefined)) throw new Error("--documentos se usa con la comparación local de los documentos de trabajo");
     if (values.candidata !== undefined) {
       if (values["check-tree"] || values.scan) throw new Error("--candidata se usa como comprobación independiente");
       report.candidata = compareBranch(root, values.candidata);
@@ -342,10 +371,13 @@ function main() {
       report.arbol = tree(root);
       if (report.arbol.conflictos.length) code = 1;
     } else {
-      report.comparacion = compare(root);
-      const status = report.comparacion.estado;
-      if (["DIFERENTE", "RUTA_DIFERENTE"].includes(status)) code = 1;
-      else if (!["COINCIDE", "SOLO_FIN_DE_LINEA"].includes(status)) code = 2;
+      report.comparacion = compare(root, values.documentos);
+      const states = [report.comparacion.estado, ...(report.comparacion.documentos_de_apoyo || []).map(doc => doc.estado)];
+      for (const state of states) {
+        if (["COINCIDE", "SOLO_FIN_DE_LINEA"].includes(state)) continue;
+        const difference = ["DIFERENTE", "RUTA_DIFERENTE", "AUSENTE_LOCAL"].includes(state);
+        code = Math.max(code, difference ? 1 : 2);
+      }
     }
   } catch (error) {
     code = 2;
