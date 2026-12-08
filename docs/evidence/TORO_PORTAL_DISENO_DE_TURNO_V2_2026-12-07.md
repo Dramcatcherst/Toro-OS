@@ -549,6 +549,10 @@ Para correo o WhatsApp identificar también la cuenta emisora y su responsable. 
 
 **Criterio de salida.** En la muestra pública, comprobar las ocho entradas a 320, 390, 768 y 1366 px, navegación por teclado y foco, menú y pie despejados, gráficos con alternativa legible y movimiento reducido. Inspeccionar HTML, recursos, almacenamiento, enlaces y actividad de red para descartar datos o destinatarios reales, conexiones administrativas y envíos. En la versión privada añadir sesión legítima, permisos por audiencia y fuente, cambio de hotel, caducidad y baja. Un resultado de maqueta se registra con la versión ensayada y deja pendiente la aceptación humana y operativa correspondiente.
 
+### Recibo de la muestra pública v2
+
+El 7 de diciembre de 2026 (Costa Rica), Sites devolvió `succeeded` y acceso `public` para [la propuesta de diseño TORO](https://toro-portal-propuesta.maufertoro.chatgpt.site), commit del sitio `011f03418456e0cc7f2dc50d630ee9bf91a6385c`. El HTML sintético de diseño tiene SHA-256 `86ab8dd3bca9c2378b8571df8937afff4ffdbbd0c49210945e904457c4217672`. Chromium 154.0.8037.57 aprobó 616 de 616 comprobaciones locales a 320, 390, 768 y 1366 px CSS, con cero envíos. El ensayo del HTML fuente dentro de un iframe local cargó solo los dos documentos locales y terminó sin errores. El proxy impidió verificar mediante GET anónimo independiente la respuesta pública del sitio. El dominio operativo conserva sus controles de publicación; [PR422](https://github.com/Dramcatcherst/Toro-OS/pull/422) mantiene 0/2 acuses reales para la revisión identificada.
+
 ## Superprompt operativo para la siguiente sesión
 
 Para pegar en ChatGPT o Codex al retomar. En esta pasada el encargo es diseño, investigación y prueba con datos ficticios. Cambiar a implementación requiere que Mauricio lo pida. No despliegues ni envíes mensajes desde este encargo.
