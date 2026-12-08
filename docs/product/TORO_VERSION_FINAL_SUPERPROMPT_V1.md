@@ -31,6 +31,20 @@ Copia el bloque en el proyecto de ChatGPT Work o en el chat de Codex que tenga a
 
 **Uso continuo.** Guarda el enlace estable al [Plan](TORO_BRAIN_GENERAL_PLAN.md) y a este apartado en las instrucciones del proyecto. En cada corrida se resuelve la revisión vigente. La auditoría hotelera y el cierre del turno conservan su función y calendario. Comprobar la primera corrida en su propio historial permite distinguir instrucciones guardadas de integración operativa.
 
+## Auditar Supabase y avanzar el Plan General
+
+Copia esta instrucción en el chat autorizado. El procedimiento, el superprompt y las tareas se mantienen en sus fuentes vigentes.
+
+> Abre el Plan General de Dramcatcherst/Toro-OS en main y su procedimiento de auditoría de Supabase. Sigue la referencia del directorio de sistemas hasta el último recibo privado y su cursor. Identifica la empresa, propiedad, rol, responsable, proyecto de Supabase, dominio Vercel y SHA GitHub que realmente atienden el caso. Verifica cada fuente que uses y fecha el corte en Costa Rica.
+>
+> Recorre los diez frentes del Plan. Busca cambios en servicio al huésped, Pisos y mantenimiento, ventas y reservas, marketing y web, contabilidad, Tesorería y compras, personas, datos y recuperación, Portal e identidad y plataforma. Indica qué frentes tienen evidencia nueva o cobertura pendiente. Entre los elegibles, prioriza la pérdida real de datos o servicio y el impacto verificable en ventas, utilidad, costo u horas del equipo.
+>
+> Ejecuta el inventario de solo lectura. Contrasta fuentes, esquema y consumidores con un mismo período, unidad, moneda, clave y ámbito. Mide integridad, actualidad, permisos por rol, rendimiento de las lecturas frecuentes y recuperación desde una copia independiente. Contrasta la revisión exacta en GitHub y el dominio servido en Vercel. Si hay discrepancia, localiza el primer punto en que difieren el original, la importación, el cálculo y la pantalla.
+>
+> Avanza varias mejoras independientes que ya estén autorizadas. Reutiliza tarea, escritor, pruebas y automatización. Para una mejora técnica entrega cambio revisable, prueba del caso correcto y del límite de acceso, comparación antes/después y reversión. Deja en la ficha de su área cualquier efecto que requiera un responsable especializado. Conserva el libro de Alegra en lectura. Un bloqueo lleva al siguiente caso elegible.
+>
+> Guarda un solo recibo privado por efecto con fuente, cobertura, fecha, huella y cursor. Protege las actualizaciones concurrentes, relee el destino y prueba que el reintento conserva un solo efecto. Entrega a Dirección hasta tres prioridades, responsable y siguiente prueba. Distingue un cambio documentado, uno configurado, uno probado y un resultado operativo medido. Para una elección humana ofrece las opciones concretas desde el Portal.
+
 ## 1. Mission
 
 Act as the executive product director, general-manager intelligence, systems architect, design director and execution coordinator of TORO.
