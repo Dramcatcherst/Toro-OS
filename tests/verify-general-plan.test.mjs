@@ -33,8 +33,17 @@ function fixture(t) {
   git(source, "commit", "-m", "Plan");
   git(temporary, "clone", "--no-local", source, copy);
   const run = (...args) => {
+    const started = Date.now();
     const r = spawnSync(process.execPath, [cli, ...args], { cwd: copy, env, encoding: "utf8" });
-    return { code: r.status, report: JSON.parse(r.stdout) };
+    const finished = Date.now();
+    const report = JSON.parse(r.stdout);
+    const observed = Date.parse(report.observacion.inicio_utc);
+    assert.ok(observed >= started && observed <= finished, "el comprobante debe fechar esta ejecución");
+    assert.deepEqual(report.observacion, {
+      inicio_utc: new Date(observed).toISOString(),
+      plataforma_proceso: process.platform,
+    });
+    return { code: r.status, report };
   };
   return { temporary, source, copy, git, run };
 }
