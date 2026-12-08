@@ -8,6 +8,69 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+## Guía de dirección y ejecución de TORO
+
+**Para trabajar hoy, abre el [Portal TORO](https://toro.dreamcatcherhotel.com/portal), elige tu ámbito y busca el asunto que necesita una acción.** Para cambiar la dirección del producto, empieza en este Plan. Para comprobar qué pasó con una reserva, un pago, una publicación o una incidencia, consulta el expediente y la fuente del hecho. Dreamcatcher Hotel & Villas es la primera prueba interna del producto.
+
+| Si necesitas… | Empieza por… | Resultado que debes poder explicar |
+| --- | --- | --- |
+| Tomar una decisión del portafolio | [Mapa de cartera](TORO_PORTFOLIO_RELATIONSHIP_MAP_V1.md) y [reglas de disposición](#organización-de-la-cartera) | Qué proyecto recibe el resultado, qué cambia y quién conserva la decisión. |
+| Resolver algo del turno | [Cartera hotelera H01–H100](#cartera-operativa-y-100-mejoras-de-dreamcatcher) y [Biblia del hotel](#biblia-y-autoridad-hotelera) | Una tarea vigente con responsable, plazo real si lo hay y prueba de aceptación. |
+| Mejorar la manera de trabajar | [Catálogo de ejecución](TORO_CATALOGO_DE_EJECUCION.md) y [coordinación horaria](#coordinación-horaria-y-trabajo-entre-turnos) | La regla aplicable, el paso que ahorra o el ensayo que permite verificar una mejora. |
+| Desarrollar una función o conectar un sistema | [Frentes de producto F01–F25](#ampliación-del-producto-final-cerebro-25-frentes-y-100-mejoras--2026-10-10) y [pruebas de producto](TORO_PRODUCT_PROOF_WORKFLOW_BOARD_V1.md) | Una capacidad comprobada en el entorno y para el perfil que la consume. |
+| Saber qué versión o dato usar | [Comprobación del Plan](#cómo-trabajar-con-el-plan-general-vigente) y [autoridad de las fuentes](#12-current-dataplatform-ownership) | Fuente, fecha, alcance, responsable y una explicación de cualquier discrepancia. |
+
+### Mapa de módulos y responsables
+
+Los módulos son entradas al mismo trabajo. Las vistas CONTROL, OPERATE, GROW y BUILD agrupan la cartera y Personal conserva su ámbito independiente. La ficha autorizada del proyecto identifica al responsable vigente. El módulo que entrega el resultado conserva la tarea y las otras áreas aportan evidencia.
+
+| Módulo del producto | Pregunta que resuelve | Responsable y fuente del resultado |
+| --- | --- | --- |
+| [0 · Cerebro](#módulo-0-cerebro) | ¿Qué está conectado y qué requiere una decisión? | Dirección y Sistemas relacionan los proyectos, permisos, hechos y decisiones de sus respectivos dueños. |
+| [1 · Hoy y Atención](#módulo-1-hoy-y-atención) | ¿Qué necesita mi intervención? | El responsable del caso entrega la excepción, su efecto y la siguiente acción en la bandeja del rol. |
+| [2 · Dinero](#módulo-2-dinero) | ¿Qué se vendió, facturó, cobró o contabilizó? | Finanzas concilia PMS, Quovis, Hacienda, banco o procesador y Alegra según el hecho. [Alineación financiera](TORO_DATA_ALIGNMENT_ALEGRA_SUPABASE_2026-10-15.md) |
+| [3 · Studio](#módulo-3-studio) | ¿Qué pieza o plantilla está preparada para qué audiencia? | El editor conserva procedencia, versión, derechos y autorización del canal. [Studio](TORO_STUDIO_V1.md) |
+| [4 · Clientes](#módulo-4-clientes) | ¿Qué pidió la persona y qué respuesta recibió? | Recepción o el titular del caso verifica PMS, canal autorizado, último contacto y resultado en destino. [WhatsApp y Portal](TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md) |
+| [5 · Operaciones](#módulo-5-operaciones) | ¿Está resuelta la necesidad del turno? | Recepción, Aseo, Mantenimiento y demás áreas verifican su entrega y el relevo en la unidad afectada. |
+| [6 · Personas](#módulo-6-personas) | ¿Quién puede recibir este trabajo y con qué preparación? | People y los mandos autorizados comprueban asignación y alcance laboral. [Ámbito de People](TORO_PEOPLE_DREAMTEAM_INTEGRATION.md) |
+| [7 · Crecimiento](#módulo-7-crecimiento) | ¿Qué mueve la ocupación, el ingreso neto o la demanda? | Revenue contrasta Kross y ofertas comparables. Redes, Marketing y Publicidad distinguen audiencia, demanda, inversión atribuida y reserva confirmada. [Mercadeo](#mercadeo-dentro-del-plan) |
+| [8 · Legal y Riesgo](#módulo-8-legal-y-riesgo) | ¿Qué condición legal o de seguridad determina el paso siguiente? | El titular autorizado contrasta obligación, entidad, vigencia y prueba antes de comprometer al negocio. |
+| [9 · Activos y Espacios](#módulo-9-activos-y-espacios) | ¿Qué unidad, equipo o espacio está disponible para uso? | Operaciones identifica el activo, comprobación física y responsable de habilitarlo. |
+| [10 · Proyectos](#módulo-10-proyectos) | ¿Dónde encaja una iniciativa y cuándo puede cerrarse? | El titular coteja proyecto, tarea, dependencias y aceptación en el registro estructurado. |
+| [11 · Sistemas](#módulo-11-sistemas) | ¿Qué versión, conector o ejecutor funciona en este ámbito? | Sistemas comprueba GitHub, Vercel y el resultado del consumidor real. [Auditor de sistemas](TORO_SYSTEMS_AUDITOR_V1.md) · [Continuidad en nube](TORO_CONTROL_PLANE_RUNTIME_V1.md) |
+
+### Fase, prioridad y bloqueo
+
+El producto está en **prueba interna**. Cada módulo acredita su fase por separado. **CURRENT** recoge lo observado y fechado. **NEXT** es la unidad elegible que puede entregar el siguiente resultado. **TARGET** describe el criterio de aceptación y **FUTURE** conserva posibilidades condicionadas. La adopción externa depende de la [prueba de producto](TORO_PRODUCT_PROOF_AND_COMMERCIALIZATION_V1.md) y de las [condiciones de incorporación](NEW_BUSINESS_READINESS_GATE.md). La [hoja de ruta por fases](#16-roadmap) conserva el orden de las dependencias.
+
+1. **Atender P0.** Prioriza seguridad, continuidad del turno, dinero, permisos y cumplimiento cuando el impacto esté documentado. P1 cierra una brecha que impide un resultado verificable. P2 permite comparar o ensayar una mejora cuando hay capacidad.
+2. **Resolver el destino del trabajo.** Mantén el objeto útil. Consolida coincidencias conservando decisiones y consumidores. Reubica con acuse del receptor. Archiva con procedencia y recuperación. Crea solo si se acredita un resultado sin cobertura y con responsable. Las condiciones completas se mantienen en [Organización de la cartera](#organización-de-la-cartera).
+3. **Acotar un bloqueo.** Anota en el mismo caso qué dato, dependencia, permiso o comprobación física falta, quién puede resolverlo y qué señal permitirá reanudar. Un plazo se registra cuando hay fuente para sostenerlo. El efecto dependiente espera y el equipo puede continuar otra unidad reversible autorizada. [Modelo de autonomía](TORO_AUTONOMY_AND_ACTION_MODEL_V1.md)
+
+### De una señal a un resultado medible
+
+**Elegir.** Parte del último comprobante y del cambio material. Define quién recibe el resultado, qué indicador cambiaría, su línea de base, período y población elegible. Si faltan datos, el primer trabajo puede ser medir la cobertura. Si el mismo objeto ya tiene escritor, aporta la referencia al caso vigente.
+
+**Comprobar.** Ejecuta la unidad rutinaria, reversible y autorizada dentro de sus permisos y presupuesto. Conserva el resultado observado, fuente y fecha, la comprobación en destino y las limitaciones. Una propuesta preparada, una implementación, una publicación, el uso real y un beneficio medido son avances diferentes. Un porcentaje declara siempre numerador, denominador y corte.
+
+**Aprender y decidir.** Compara resultados equivalentes antes y después, anota costos o efectos adversos y quién puede confirmar el cambio. Mantén, ajusta o retira la intervención con su evidencia. Una corrección humana conserva atribución y se valida en el caso siguiente. El cierre existente agrupa el avance. La bandeja del propietario destaca el efecto, la siguiente acción y, cuando proceda, la decisión que le corresponde. [Tablero de pruebas](TORO_PRODUCT_PROOF_WORKFLOW_BOARD_V1.md) · [Atención del propietario](TORO_OWNER_ATTENTION_PAYFLOW_V1.md)
+
+### Personas, competencias y conectores
+
+El Portal ofrece inicio y tareas por rol. WhatsApp y el chat consultan el mismo expediente dentro del ámbito de cada cuenta. GitHub conserva dirección y código, Supabase el registro estructurado, Vercel el despliegue, Dropbox los originales, Airtable la vista humana y Notion la documentación narrativa. Cada conector lee o escribe únicamente las operaciones permitidas por la autoridad del objeto. Un proveedor accesible, una vista previa y una respuesta de chat acreditan hechos distintos. [Contrato del Portal](TORO_USER_PORTAL_V1.md) · [Herramientas por rol](TORO_ROLE_TOOLBOX_V1.md) · [Contrato de conectores](TORO_CHATGPT_MCP_CONTRACT_V1.md)
+
+**Qué acredita un conector.** El [piloto de Alegra y Supabase](../evidence/TORO_ALEGRA_SUPABASE_PILOT_20261015.md) cotejó una muestra de proyecciones con su fuente. El espejo permite consultar ese corte. En una prueba distinta, la restauración local de artefactos simulados acreditó la recuperación de los archivos y atributos ensayados. Para certificar un respaldo íntegro y recuperable, el responsable delimita el universo, contrasta originales y permisos, restaura en un destino autorizado y verifica los casos faltantes o divergentes. La recuperación de producción requiere comprobación en el entorno operacional y su propia autorización. En reservas y tarifas, una muestra de Kross conserva la fecha y el alcance del corte. Una decisión que necesita disponibilidad actual requiere una lectura vigente. En software, coteja código integrado, dominio que sirve el artefacto y recorrido del rol. [Custodia y restauración de Alegra](#custodia-alegra--revalidación-de-procedencia-21102026) · [Contrato de despliegue](TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md)
+
+Una **competencia** resuelve una clase de problemas y se acredita también ante un caso nuevo, una excepción y una fuente incompleta. Una **plantilla** prepara un formato, guion o borrador reutilizable. Para delegar, identifica la competencia requerida, el rol habilitado, la herramienta y la prueba en destino. La plantilla conserva versión y audiencia. Un texto bien redactado puede servir para la preparación aunque todavía falte evidencia de la ejecución. [Sistema de agentes y competencias](TORO_AGENT_AND_SKILL_SYSTEM_V1.md)
+
+### Cómo usar las familias de mejoras
+
+- **H01–H100** selecciona pruebas del hotel en [Cartera operativa](#cartera-operativa-y-100-mejoras-de-dreamcatcher). **F01–F25** conserva sus cien criterios históricos de producto **M001–M100** en el [contrato de frentes](#ampliación-del-producto-final-cerebro-25-frentes-y-100-mejoras--2026-10-10).
+- **EJEC/M001–M100** identifica cien propuestas adicionales de mejora modular en el [catálogo](TORO_CATALOGO_DE_EJECUCION.md#mejoras-modulares). Usa la referencia completa en informes, tareas y comprobantes para que se pueda distinguir el criterio histórico del nuevo ensayo.
+- **S001–S100** son [reglas de simplificación](TORO_CATALOGO_DE_EJECUCION.md#reglas-de-simplificación). **T001–T100** son [reglas de interacción del coordinador horario](TORO_CATALOGO_DE_EJECUCION.md#interacciones-del-coordinador-horario). En cada pasada coteja objeto, momento y permisos. Guarda en el mismo expediente la regla que aplicó o el motivo por el que ninguna correspondía. La cadencia, las pausas y los escritores se resuelven en el [gobierno de automatizaciones](#gobierno-único-de-automatizaciones--7-de-diciembre-de-2026) y la [coordinación horaria](#coordinación-horaria-y-trabajo-entre-turnos). Una fila documentada acredita diseño. La ejecución y su efecto se comprueban por caso.
+
+**Primera aplicación comprobable.** El disparo horario pertenece al coordinador ya registrado. Al comenzar una pasada después de integrar este catálogo, el ejecutor coteja la revisión del Plan y del catálogo, lee el último comprobante y elige una regla aplicable o explica su ausencia. Registra en la misma tarea la referencia S o T, el cambio observado, la acción o bloqueo y la lectura posterior del resultado. Ese primer comprobante acredita adopción para la superficie, el ámbito y las reglas que consumió. Configurar el enlace acredita la referencia y permite preparar la prueba.
+
 ## Cómo trabajar con el Plan General vigente
 
 **Empieza aquí.** La dirección se edita en [este archivo de la rama principal](https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md). Entra por [el Portal TORO](https://toro.dreamcatcherhotel.com/portal) para el trabajo del día. El [superprompt de ejecución](TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario) permite delegar una unidad a ChatGPT Work o Codex. Para conocer la revisión vigente consulta el [historial del archivo](https://github.com/Dramcatcherst/Toro-OS/commits/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md).
@@ -67,7 +130,7 @@ TORO conserva su raíz. El proyecto madre `dreamcatcher_hotel_master` reúne dat
 
 ### Coordinación horaria y trabajo entre turnos
 
-**Cambio específico de cadencia.** El mandato horario sustituye la instrucción anterior de mantener en pausa **TORO · Avance y optimización**. Se reactiva ese coordinador existente a la hora en punto todos los días, en `America/Costa_Rica`, para coordinar la cartera TORO y realizar una auditoría ligera de Dreamcatcher con prioridad al turno hotelero. Se mantienen los controles profundos a las 06:00 y 13:00, los cierres por áreas a las 17:00 y el resumen del coordinador los viernes a las 17:00. Cuando coinciden, el coordinador consume el resultado del responsable de ese control o cierre. Las demás automatizaciones siguen su estado y horario propios. Los cambios efectivos de configuración y la primera ejecución se comprueban en su registro privado.
+**Cadencia vigente desde el 7 de diciembre de 2026.** El mandato del propietario levanta la pausa de **TORO · Avance y optimización**. El coordinador coteja cada hora en punto los cambios de la cartera TORO y hace una revisión ligera de Dreamcatcher con prioridad al turno hotelero, todos los días en `America/Costa_Rica`. El propietario pausó **Dreamcatcher · Auditorías operativas**. Las 06:00 y 13:00 quedan como referencias históricas. Para ejecutar de nuevo un control profundo se requiere mandato expreso y un productor habilitado en el registro vigente. Sus procedimientos, aprendizajes y comprobantes se conservan en `critical_hotel_operations`. Ante una pausa o un relevo, el coordinador consume los comprobantes del escritor vigente. Solo acredita cobertura cuando constan el responsable activo, el alcance aceptado y su primer resultado verificado. Si falta esa evidencia, informa «cobertura pendiente» y continúa el trabajo autorizado sin recrear el control. El cierre por áreas de las 17:00 y el resumen del coordinador de los viernes a las 17:00 conservan su función. Cada uno reutiliza los resultados con su fuente y fecha.
 
 1. **Abrir la hora.** Resolver la revisión de este Plan, la [Biblia del hotel](#biblia-y-autoridad-hotelera) si interviene un procedimiento, el proyecto y último comprobante. Recuperar de cada área cambios desde su corte, bloqueos con plazo y decisiones del turno. Conservar límites de lectura, presupuesto, escritor y cursor de cada fuente.
 2. **Elegir por efecto.** Atender una excepción P0 del turno cuando exista. Después priorizar la brecha P1 que permita cerrar un caso verificable; reservar P2 para mediciones y pilotos con capacidad. Una unidad bloqueada declara dato, permiso o decisión faltante, responsable y próxima condición de revisión. El coordinador puede seguir con trabajo independiente autorizado.
