@@ -205,158 +205,180 @@ Sistemas verifica ejecución, continuidad y recuperación con una muestra autori
 
 ## Reglas de simplificación
 
-Aplica la regla cuando coincidan la circunstancia y el objeto. Conserva el identificador, la evidencia mínima y el resultado en la misma tarea. Si ninguna regla corresponde, registra el motivo y sigue con la unidad autorizada.
+1. Busca tu tema. Elige la fila que se parece a lo que haces hoy.
+2. Haz el paso en la ficha que ya usa tu equipo. La columna «Responsable» indica quién puede comprobarlo.
+3. Comprueba qué cambió. Guarda el número de la fila y el resultado en esa ficha. Para medir el ahorro, compara los pasos, pantallas o minutos que necesita la misma persona para el mismo trámite, antes y después.
 
+**Qué significa el estado.** «Por comprobar» quiere decir que todavía falta una prueba para ese paso. «Prueba parcial» indica que se comprobó una parte. «Comprobada en muestra» quiere decir que lo probamos en los casos que indica la fila y cumplieron el criterio. El equipo puede consultar los comprobantes privados según su rol. Cuando llegue una nueva prueba, se actualiza la misma fila.
+
+| Si trabajas en… | Si trabajas en… |
+| --- | --- |
+| [Peticiones y proyectos](#s001) | [Mercadeo y publicidad](#s051) |
+| [Recepción y decisiones](#s011) | [Estadísticas e informes](#s061) |
+| [Ocupación y precios](#s021) | [Respaldo y cambio de programa](#s071) |
+| [Alegra y caja](#s031) | [WhatsApp y entregas](#s081) |
+| [Redes sociales](#s041) | [Portal, accesos y conexiones](#s091) |
+
+<details>
+<summary>Dónde trabajar y qué pruebas hay</summary>
+
+**Dónde actuar.** Entra por el Portal. Supabase conserva el caso operativo y la decisión. Para reservas y disponibilidad usa Kross mediante la sesión autorizada del hotel o sus exportaciones existentes. Si falta un campo, registra el último corte y el paso interno con el que el hotel puede verificarlo. Para el libro contable usa Alegra. El correo original permanece en su buzón, los documentos recibidos en Dropbox y los informes privados de Dirección en Drive. Usa el enlace con el permiso del rol. [Autoridades y conectores](TORO_BRAIN_GENERAL_PLAN.md#personas-competencias-y-conectores) · [Lectura interna de Kross](../runbooks/TORO_KROSS_FIRST_LIVE_READ_ACCEPTANCE_GATE.md)
+
+**Pruebas citadas.** El índice privado de Dirección registra la disposición de las dos exportaciones del Plan (S003). El piloto de Alegra cotejó proyecciones de lectura (S040). El respaldo de Kross permitió sellar un lote y restaurar objetos en tablas temporales verificando cantidades, identidad y huellas (S074, S079). La conciliación de saldos y la recuperación de todos los originales siguen pendientes. [Plan oficial y comprobación](TORO_BRAIN_GENERAL_PLAN.md#cómo-trabajar-con-el-plan-general-vigente) · [Piloto de Alegra](../evidence/TORO_ALEGRA_SUPABASE_PILOT_20261015.md) · [Ensayo del respaldo](../runbooks/TORO_KROSS_FIRST_LIVE_READ_ACCEPTANCE_GATE.md#ensayar-una-revisión-del-respaldo-en-supabase)
+
+En Tours del candidato del Portal, un ensayo en tres perfiles con acceso pasó de tres acciones a una en móvil y de dos a una en escritorio. Se probaron cuatro perfiles en ambas pantallas, incluido el perfil restringido (S091). El uso por personal del hotel sigue por verificar. El corte histórico de Kross aporta su fecha, con verificación en pantalla por interrupción aún pendiente (S095). La consulta entre superficies de nube documenta el relevo y queda por comprobar el PC físico (S099). La ruta activa de navegación retiró Opera. La recuperación de la tarea concreta se verifica al retirar cada herramienta (S100). [Candidato del Portal](https://github.com/Dramcatcherst/Toro-OS/pull/422) · [Corte de Kross](https://github.com/Dramcatcherst/Toro-OS/pull/450) · [Continuidad entre superficies](https://github.com/Dramcatcherst/Toro-OS/pull/434) · [Navegación vigente](TORO_BRAIN_GENERAL_PLAN.md#navegación-web-autorizada)
+
+</details>
 
 ### S001–S010 · Entrada y cartera
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S001 | Cuando llega una petición por un segundo canal, vincularla al caso abierto por entidad, objetivo y resultado. | El caso conserva ambas referencias y un solo responsable. |
-| S002 | Usar un título que describa el resultado solicitado y el objeto afectado al incorporar un chat. | Una búsqueda por cualquiera de los dos datos permite localizar el caso. |
-| S003 | Si una lista histórica ya se incorporó, enlazar su corte desde el caso y retirar su uso como cola. | La consulta diaria abre una sola cola vigente. |
-| S004 | Cuando una tarea cruza áreas, separar las entregas con criterios distintos dentro del mismo expediente. | Cada entrega señala quién produce y quién acepta, sin replicar el objetivo. |
-| S005 | Si una propuesta carece de resultado independiente, tratarla como paso del proyecto receptor. | El paso tiene responsable y hereda el ámbito del proyecto. |
-| S006 | Unificar las etiquetas sinónimas de prioridad en la vista de lectura, conservando el valor de origen. | El filtro devuelve el mismo conjunto para las etiquetas equivalentes. |
-| S007 | En una reunión, enlazar cada acuerdo al trabajo ya abierto antes de asignar otra tarea. | Cada acuerdo tiene una sola referencia de ejecución. |
-| S008 | Conservar una razón de descarte y una condición de reapertura para propuestas fuera de alcance. | El siguiente turno reconoce el descarte sin repetir la investigación. |
-| S009 | Si dos equipos esperan el mismo dato, asignar una sola solicitud al productor. | Los dos consumidores pueden señalar el mismo comprobante. |
-| S010 | Mostrar la siguiente acción concreta antes del historial completo del proyecto. | La persona puede identificar acción y responsable sin recorrer la conversación. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S001 | <a name="s001"></a>Si la misma petición llega por correo y por chat, enlaza ambos mensajes al caso abierto del mismo hotel. | Busca por ambos canales. Deben abrir el mismo caso con una sola persona a cargo. | Coordinación | Por comprobar |
+| S002 | <a name="s002"></a>Titula la petición con el resultado y el objeto. Por ejemplo, «Corregir el turno del sábado». | Busca «corregir» y «turno del sábado». La ficha aparece en ambas búsquedas. | Coordinación | Por comprobar |
+| S003 | <a name="s003"></a>Cuando ya incorporaste una lista antigua, deja en el expediente su corte y el enlace al destino vigente. | Abre el índice habitual. Lleva a la cola actual y permite consultar la procedencia de lo incorporado. | Coordinación | Prueba parcial · dos exportaciones del Plan |
+| S004 | <a name="s004"></a>Si dos áreas participan en una entrega, acuerda en la misma ficha qué entrega cada una y quién recibe. | El equipo siguiente encuentra su parte, su responsable y el resultado que debe aceptar. | Responsable del proyecto | Por comprobar |
+| S005 | <a name="s005"></a>Si una idea es solo un paso de un proyecto, añádela a ese proyecto. | Al buscar la idea se ve el paso, quién lo hace y a qué resultado contribuye. | Responsable del proyecto | Por comprobar |
+| S006 | <a name="s006"></a>Agrupa las etiquetas equivalentes de prioridad en el filtro de la cartera y conserva el valor original. | Filtra por las dos etiquetas antiguas y compara el conjunto con el de la prioridad común. | Coordinación | Por comprobar |
+| S007 | <a name="s007"></a>Al acabar una reunión, enlaza cada acuerdo con la tarea donde se hará. | Sigue un acuerdo desde el acta. Hay una sola tarea y una persona a cargo. | Responsable de la reunión | Por comprobar |
+| S008 | <a name="s008"></a>Al descartar una idea, anota el motivo y qué tendría que cambiar para retomarla. | El siguiente turno puede decidir si llegó ese cambio al abrir la idea. | Responsable del proyecto | Por comprobar |
+| S009 | <a name="s009"></a>Cuando dos equipos necesiten el mismo dato, pide el dato una vez e indica a ambos dónde estará. | Los dos equipos abren el mismo comprobante dentro de sus permisos. | Responsable del dato | Por comprobar |
+| S010 | <a name="s010"></a>Pon arriba de la ficha qué se hace ahora, quién lo hace y cuándo vence si tiene plazo. | Una persona que toma el turno identifica su próxima acción antes de abrir el historial. | Coordinación | Por comprobar |
 
 ### S011–S020 · Recepción y decisiones humanas
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S011 | Al pedir autorización, presentar el objeto, una recomendación y las opciones válidas en una sola tarjeta. | El decisor reconoce qué efecto tendría cada opción. |
-| S012 | Reutilizar el idioma registrado para una respuesta rutinaria cuando siga vigente. | Solo se solicita idioma si falta o hay una corrección explícita. |
-| S013 | Para varios campos faltantes del mismo trámite, reunir en una sola petición los que puede resolver esa persona. | La respuesta completa permite continuar en el mismo caso. |
-| S014 | Ofrecer «Necesito un dato» con el campo faltante antes de abrir otro chat de aclaración. | La petición de dato queda asociada a la decisión original. |
-| S015 | Conservar las respuestas válidas al corregir solo un campo del formulario. | La persona no vuelve a introducir datos que ya fueron aceptados. |
-| S016 | En una solicitud recibida por voz, mostrar una síntesis privada para confirmar solo lo ambiguo. | El responsable acepta el significado sin transcribir el audio en otras herramientas. |
-| S017 | Al reasignar un caso, transferir la referencia y la última acción comprobada. | El receptor retoma el punto de trabajo sin pedir al huésped que lo repita. |
-| S018 | Agrupar solicitudes del mismo huésped por estancia en la vista autorizada. | Cada solicitud mantiene estado propio y el agente evita buscar varias veces la estancia. |
-| S019 | Distinguir «visto», «aceptado por el responsable» y «resuelto» con palabras explícitas. | Una lectura del mensaje no cambia el estado de servicio. |
-| S020 | Cerrar una decisión con la elección y su comprobante en el expediente. | El siguiente turno puede responder qué se eligió sin contactar de nuevo al decisor. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S011 | <a name="s011"></a>Para pedir una decisión, reúne la recomendación, las opciones y el efecto de cada una en una tarjeta. | El responsable puede elegir, rechazar o pedir el dato que falta desde el mismo caso. | Responsable del caso | Por comprobar |
+| S012 | <a name="s012"></a>Contesta en el idioma que la persona ya indicó para ese trámite. | Prueba una consulta repetida y una corrección de idioma. La segunda respuesta usa el cambio. | Recepción | Por comprobar |
+| S013 | <a name="s013"></a>Reúne en un solo mensaje los datos que la misma persona puede completar para su trámite. | Una sola respuesta con todos los datos solicitados permite continuar la ficha. | Recepción | Por comprobar |
+| S014 | <a name="s014"></a>Si una decisión necesita un dato, usa «Necesito un dato» en esa decisión e identifica cuál. | Tras recibirlo, la persona vuelve a la misma elección con el dato visible. | Responsable del caso | Por comprobar |
+| S015 | <a name="s015"></a>Al corregir un campo, conserva las respuestas válidas del formulario. | Cambia una fecha de prueba. Los demás valores aceptados siguen presentes. | Responsable del Portal | Por comprobar |
+| S016 | <a name="s016"></a>Al recibir un audio, resume la petición en privado y pregunta solo por la parte ambigua. | El turno entiende lo acordado al leer la síntesis en el caso autorizado. | Recepción | Por comprobar |
+| S017 | <a name="s017"></a>Al entregar un caso al siguiente turno, pasa el enlace y la última acción comprobada. | La persona entrante retoma el siguiente paso a partir de esa acción. | Jefatura de turno | Por comprobar |
+| S018 | <a name="s018"></a>Agrupa las peticiones relativas a una estancia en la vista de esa estancia. | Abre dos peticiones de prueba. Cada una conserva su estado y ambas llevan a la misma estancia autorizada. | Recepción | Por comprobar |
+| S019 | <a name="s019"></a>Muestra por separado «visto», «aceptado» y «resuelto» en las solicitudes de servicio. | Leer el mensaje deja el servicio abierto. Al terminarlo aparece la prueba de resolución. | Jefatura de turno | Por comprobar |
+| S020 | <a name="s020"></a>Guarda la opción elegida y el comprobante antes de cerrar la decisión. | En el relevo se puede explicar qué se eligió y desde qué registro. | Responsable del caso | Por comprobar |
 
 ### S021–S030 · Ocupación, tarifas y canales
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S021 | Definir una sola unidad comercial vendible para cada producto del mismo inventario físico. | La villa y sus componentes no incrementan a la vez la capacidad del mismo día. |
-| S022 | Calcular noches disponibles en un corte compartido para ocupación y RevPAR. | Los dos indicadores citan el mismo denominador o explican su diferencia. |
-| S023 | Mostrar pendientes y confirmadas como series distintas en cada corte de demanda. | Una consulta de intención no aumenta las noches vendidas. |
-| S024 | Traducir los códigos de tarifa del canal al código canónico mediante una correspondencia revisable. | Un código nuevo aparece como pendiente una sola vez. |
-| S025 | Guardar moneda original y moneda comparable en la misma observación de precio. | El informe identifica la conversión sin mantener dos listas de tarifas. |
-| S026 | Reutilizar una cesta comparable de habitación, ocupantes, condiciones, fecha y canal. | Una tarifa incomparable queda excluida con razón visible. |
-| S027 | Restar descuentos y devoluciones una vez al producir la base de ADR. | El mismo ajuste no vuelve a restarse en el tablero. |
-| S028 | Usar la misma referencia para la cancelación y la reserva original. | El cambio de noches vendidas se explica sin buscar por nombre. |
-| S029 | Al estudiar una fecha sin oferta visible, distinguir cierre, agotamiento y fuente sin dato. | El equipo sabe qué excepción investigar sin lanzar tres gestiones a la vez. |
-| S030 | Guardar una recomendación de tarifa por fecha, producto y versión de demanda. | Un nuevo cálculo reemplaza la recomendación vigente conservando el historial. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S021 | <a name="s021"></a>Cuenta una villa y sus habitaciones según la unidad que se pueda vender esa noche. | Con un caso de villa completa, comprueba que la misma capacidad física se cuenta una vez. | Revenue | Por comprobar |
+| S022 | <a name="s022"></a>Usa el mismo corte de noches disponibles para ocupación e ingreso por habitación disponible (RevPAR). | Reconstruye ambos indicadores para una fecha y explica cualquier diferencia en las noches disponibles. | Revenue | Por comprobar |
+| S023 | <a name="s023"></a>Muestra las consultas, reservas pendientes y confirmadas por separado al revisar demanda. | Sigue una consulta hasta la confirmación. Las noches vendidas suben una vez, cuando corresponde. | Reservaciones | Por comprobar |
+| S024 | <a name="s024"></a>Asocia cada código de tarifa de un canal con la tarifa del hotel y revisa los códigos nuevos en una lista. | Al recibir el mismo código desconocido dos veces aparece una sola revisión pendiente. | Revenue | Por comprobar |
+| S025 | <a name="s025"></a>Conserva junto al precio original su moneda, el cambio usado y el valor comparable. | Toma un precio y reproduce el valor del informe con la moneda y el cambio registrados. | Revenue | Por comprobar |
+| S026 | <a name="s026"></a>Compara precios para la misma fecha, habitación, ocupantes, condiciones de cancelación y canal. | Un precio con otras condiciones aparece como excluido y explica por qué. | Revenue | Por comprobar |
+| S027 | <a name="s027"></a>Al calcular la tarifa media diaria (ADR), aplica cada descuento o devolución documentados una vez. | Reconstruye una estancia con ajuste. La tarifa media coincide con su ingreso neto y sus noches vendidas. | Revenue | Por comprobar |
+| S028 | <a name="s028"></a>Busca la reserva cancelada mediante su identificador de Kross y el hotel del registro. | Desde la cancelación se llega a la reserva original y se explica el cambio en noches. | Reservaciones | Por comprobar |
+| S029 | <a name="s029"></a>Si una fecha no ofrece habitaciones, comprueba en la sesión o exportación autorizada del hotel si hay cierre, agotamiento o falta de datos. | Guarda fuente y hora. Si el corte es insuficiente aparece «sin dato» hasta que el hotel tenga una lectura adecuada. | Reservaciones | Por comprobar |
+| S030 | <a name="s030"></a>Deja una recomendación de precio vigente por fecha, producto y revisión de demanda. | Al recalcular se ve la propuesta nueva y se recupera la anterior. La tarifa publicada conserva su propio registro. | Revenue | Por comprobar |
 
 ### S031–S040 · Alegra, caja y soporte fiscal
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S031 | Para consultar una factura, partir de la referencia del emisor y entidad legal. | Dos documentos con numeración similar no se consolidan por error. |
-| S032 | Vincular la copia recibida por correo con el original contable en vez de cargarla como otra factura. | Un mismo comprobante conserva sus canales de ingreso. |
-| S033 | Usar una sola ficha de discrepancia entre PMS, banco y contabilidad. | Cada fuente aporta su monto y fecha en la misma comparación. |
-| S034 | Presentar pago, factura y liquidación en campos separados de la estancia. | El usuario puede distinguir saldo del huésped y dinero recibido. |
-| S035 | Conservar la comisión del canal como partida identificada en la conciliación. | Una misma comisión no reduce dos veces el margen. |
-| S036 | Al encontrar varias monedas, dejar visible el tipo de cambio aplicado por fuente. | La persona resuelve la diferencia sin reconstruir hojas auxiliares. |
-| S037 | Reutilizar el original de Dropbox por referencia privada y versión en el expediente fiscal. | Contabilidad abre el mismo documento sin reenviarlo a todo el equipo. |
-| S038 | Concentrar las solicitudes de corrección contable en el escritor autorizado de la entidad. | Las demás áreas adjuntan evidencia al caso sin abrir otro asiento. |
-| S039 | Al clasificar una transferencia entre cuentas propias, vincular los dos movimientos. | El informe puede excluir la transferencia de ingresos comerciales. |
-| S040 | Separar las observaciones de lectura de la operación de registrar un pago. | Un cotejo completado deja intacto el libro salvo acción contable autorizada. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S031 | <a name="s031"></a>Antes de unir facturas, comprueba emisor, entidad legal y referencia de la factura. | Dos facturas con igual número pero distinto emisor o entidad aparecen separadas. | Contabilidad | Por comprobar |
+| S032 | <a name="s032"></a>Enlaza el adjunto recibido por correo a la factura que ya existe en Alegra. | Desde la factura se encuentra el correo autorizado y el comprobante se contabiliza una vez. | Contabilidad | Por comprobar |
+| S033 | <a name="s033"></a>Compara la diferencia entre Kross, el banco y Alegra en una sola ficha de conciliación. | Para el mismo caso se leen monto, fecha, moneda y fuente de cada lado, incluidos los datos pendientes. | Finanzas | Por comprobar |
+| S034 | <a name="s034"></a>En la estancia, separa lo facturado, lo pagado por el huésped y lo liquidado al hotel. | Con un pago parcial se distinguen el saldo del huésped y el efectivo recibido en banco. | Finanzas | Por comprobar |
+| S035 | <a name="s035"></a>Identifica la comisión del canal con su liquidación antes de calcular el margen. | Reconstruye el margen de una reserva con comisión. El descuento aparece una sola vez. | Finanzas | Por comprobar |
+| S036 | <a name="s036"></a>Deja el tipo de cambio y su fecha junto al monto de cada fuente. | Otra persona puede reproducir la diferencia entre una factura y el abono en otra moneda. | Contabilidad | Por comprobar |
+| S037 | <a name="s037"></a>En el expediente fiscal, enlaza la versión privada del original en Dropbox. | La persona autorizada abre esa versión. Una cuenta sin permiso no recibe el documento por ese enlace. | Contabilidad | Por comprobar |
+| S038 | <a name="s038"></a>Envía las correcciones contables al único responsable autorizado de la entidad en el expediente existente. | Las áreas aportan evidencia a la misma ficha y se identifica quién puede registrar la corrección. | Contabilidad | Por comprobar |
+| S039 | <a name="s039"></a>Relaciona la salida y la entrada en una transferencia entre cuentas propias. | Al reconstruir las ventas del período, esa transferencia queda fuera y conserva ambos movimientos. | Tesorería | Por comprobar |
+| S040 | <a name="s040"></a>Para verificar un cobro, usa la consulta de Alegra y registra la observación en el expediente. | Después del cotejo se puede releer la evidencia y comprobar que el libro conserva su estado previo. | Contabilidad | Prueba parcial · cotejo de proyecciones de Alegra |
 
 ### S041–S050 · Redes sociales y comunidad
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S041 | Registrar una cuenta por plataforma, marca y propietario con su identificador nativo. | Dos nombres de perfil que apuntan a la misma cuenta abren la misma ficha. |
-| S042 | Mantener una ficha de contenido y guardar las variantes por plataforma debajo. | Una modificación de la pieza base identifica qué variantes revisar. |
-| S043 | Vincular un comentario de servicio al caso operativo que puede resolverlo. | Marketing evita duplicar la incidencia que ya atiende Recepción. |
-| S044 | Separar borrador, aprobado, programado y publicado usando el recibo de la plataforma. | El calendario muestra qué existe públicamente con su enlace. |
-| S045 | Guardar las condiciones de utilización de una imagen junto al activo original. | Quien prepara otra publicación puede verificar su alcance sin pedir el archivo de nuevo. |
-| S046 | Consolidar preguntas frecuentes de la misma intención en una respuesta base por idioma. | Una corrección alcanza las variantes que la reutilizan. |
-| S047 | Reutilizar un identificador de campaña común en enlaces sociales y reservas atribuibles. | Un clic y su posible conversión se pueden cotejar sin copiar datos personales. |
-| S048 | Clasificar una mención como reseña, consulta o incidencia antes de enviarla a otra área. | Cada categoría tiene un destino y un plazo coherentes. |
-| S049 | Conservar el texto de una publicación histórica por referencia a la pieza y a su versión. | El análisis de resultados enlaza directamente la pieza que los obtuvo. |
-| S050 | Si un contenido se retira, registrar una sola causa y enumerar las publicaciones dependientes. | El responsable puede verificar cada retirada en la plataforma correspondiente. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S041 | <a name="s041"></a>Usa una ficha por cuenta social con marca, plataforma, titular e identificador de la cuenta. | Dos nombres usados para el mismo perfil llevan a una sola ficha de la marca correcta. | Comunidad | Por comprobar |
+| S042 | <a name="s042"></a>Guarda la pieza original y sus adaptaciones para cada red bajo la misma ficha. | Al cambiar la pieza base se puede enumerar qué versiones necesitan revisión. | Contenido | Por comprobar |
+| S043 | <a name="s043"></a>Si un comentario público trata un problema del huésped, deriva al caso de Recepción por vía privada. | Recepción ve la incidencia una vez y la respuesta pública mantiene en privado los detalles de la estancia. | Comunidad | Por comprobar |
+| S044 | <a name="s044"></a>Marca si una pieza es borrador, aprobada, programada o publicada según su comprobante. | Abre una pieza marcada publicada. Debe tener un enlace o recibo real de la plataforma. | Comunidad | Por comprobar |
+| S045 | <a name="s045"></a>Guarda los usos permitidos y la vigencia junto a la imagen original. | Antes de reutilizarla en anuncios, el equipo comprueba si esa red, período y finalidad están cubiertos. | Contenido | Por comprobar |
+| S046 | <a name="s046"></a>Prepara una respuesta base por idioma para las preguntas frecuentes que piden lo mismo. | Corrige un horario y comprueba qué respuestas del mismo idioma reciben el cambio. | Recepción | Por comprobar |
+| S047 | <a name="s047"></a>Usa el mismo identificador de campaña en enlaces sociales y en reservas con atribución comprobable. | Se puede seguir un enlace hasta una conversión documentada usando la referencia de campaña. | Mercadeo | Por comprobar |
+| S048 | <a name="s048"></a>Clasifica cada mención como reseña, consulta o incidencia y envíala al responsable de esa categoría. | Prueba una de cada tipo. Cada una muestra un destino y un plazo de atención adecuado. | Comunidad | Por comprobar |
+| S049 | <a name="s049"></a>Al analizar una publicación, enlaza al texto y a la versión que obtuvo los resultados. | El equipo puede abrir la pieza exacta aunque haya revisado el texto más tarde. | Contenido | Por comprobar |
+| S050 | <a name="s050"></a>Si se retira material, registra el motivo una vez y enumera dónde se publicó. | El responsable puede comprobar cada retiro en su plataforma y ver cuáles siguen pendientes. | Comunidad | Por comprobar |
 
 ### S051–S060 · Mercadeo y publicidad
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S051 | Asignar una sola ficha al objetivo de campaña, audiencia y oferta antes de producir piezas. | Creatividad, web y anuncios trabajan con el mismo objetivo. |
-| S052 | Separar campañas pagadas y actividad orgánica en la dimensión de adquisición. | La suma de resultados no mezcla gasto con alcance orgánico. |
-| S053 | Usar un único diccionario de parámetros de atribución por marca. | Dos enlaces de la misma campaña conservan los mismos valores canónicos. |
-| S054 | Guardar una sola definición de conversión primaria por experimento. | Los equipos comparan el resultado con el mismo evento. |
-| S055 | Consolidar el presupuesto por cuenta, moneda y período antes de distribuirlo a anuncios. | El tablero muestra el techo total y el reparto sin doble cómputo. |
-| S056 | En una prueba creativa, variar un elemento identificable por versión. | El informe explica qué diferencia se evaluó. |
-| S057 | Enlazar los anuncios alternativos al mismo expediente de aprobación de oferta cuando el alcance coincide. | El revisor puede detectar qué variante requiere una nueva autorización. |
-| S058 | Mantener una sola relación entre campaña, landing y motor de reservas. | Un enlace roto conduce al responsable del destino. |
-| S059 | Registrar una pausa de campaña como estado con motivo y posible revisión. | Una tarea de análisis no vuelve a habilitar inversión. |
-| S060 | Comparar conversiones de plataforma y reservas conciliadas en columnas separadas. | La dirección identifica la diferencia de atribución sin sumar las dos fuentes. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S051 | <a name="s051"></a>Antes de crear anuncios, reúne en una ficha el objetivo, la audiencia y la oferta de la campaña. | Web, anuncios y diseño apuntan al mismo objetivo al abrir su trabajo. | Mercadeo | Por comprobar |
+| S052 | <a name="s052"></a>Distingue en el informe qué llegó por publicidad pagada y qué llegó por actividad orgánica. | Para una campaña se puede leer el gasto pagado y el alcance orgánico por separado. | Mercadeo | Por comprobar |
+| S053 | <a name="s053"></a>Usa los nombres acordados para los parámetros de campaña de cada marca al generar enlaces. | Dos enlaces de la misma campaña conservan el mismo identificador al llegar al sitio. | Analítica de mercadeo | Por comprobar |
+| S054 | <a name="s054"></a>Elige la conversión principal del experimento antes de comparar resultados. | Dos personas pueden contar la misma conversión aplicando la definición a la misma muestra. | Analítica de mercadeo | Por comprobar |
+| S055 | <a name="s055"></a>Reparte un solo presupuesto por cuenta, moneda y período entre los anuncios. | La suma de las asignaciones cabe en el presupuesto y se ve cuánto queda disponible. | Mercadeo | Por comprobar |
+| S056 | <a name="s056"></a>Cambia un solo elemento a la vez al comparar dos versiones de una pieza. | El informe identifica el elemento probado y las condiciones que se mantuvieron iguales. | Contenido | Por comprobar |
+| S057 | <a name="s057"></a>Si una variante usa la misma oferta y alcance, enlaza la aprobación que ya tiene. | Una versión que cambie el precio, audiencia o vigencia queda pendiente de su propia autorización. | Mercadeo | Por comprobar |
+| S058 | <a name="s058"></a>Conecta campaña, página de llegada y motor de reservas en el recorrido registrado. | Prueba el enlace desde la campaña. Si falla, la ficha señala el destino afectado y su responsable. | Responsable web | Por comprobar |
+| S059 | <a name="s059"></a>Al pausar una campaña, anota el motivo, quién puede reanudarla y cuándo revisarlo. | Abrir el informe de seguimiento deja la campaña en pausa en la plataforma. | Mercadeo | Por comprobar |
+| S060 | <a name="s060"></a>Muestra por separado las conversiones que atribuye la plataforma y las reservas conciliadas. | El lector puede explicar la diferencia y calcular reservas confirmadas sin sumar las dos columnas. | Analítica de mercadeo | Por comprobar |
 
 ### S061–S070 · Estadísticas y reportes
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S061 | Mantener un glosario por métrica con fórmula, responsable, fuente y ámbito. | Dos tableros pueden reconstruir el mismo indicador. |
-| S062 | Mostrar siempre los conteos base junto al porcentaje de una muestra. | La lectura distingue un 100 % de un caso y un 100 % de cien. |
-| S063 | Si el denominador vale cero, devolver «sin base» con su motivo. | Los informes no muestran divisiones inválidas ni ceros engañosos. |
-| S064 | Usar una fecha de corte compartida para los indicadores de un mismo resumen. | Las series que llegan tarde se identifican como excepción. |
-| S065 | Separar los eventos ocurridos de los eventos cargados cuando se mide demora. | Una carga tardía no aparece como cambio ocurrido hoy. |
-| S066 | Convertir cada anomalía material en una sola ficha con evidencia y responsable. | Los reportes sucesivos actualizan la ficha en vez de multiplicar alertas. |
-| S067 | Ofrecer primero el agregado permitido y desplegar el detalle solo al abrirlo con acceso. | El usuario lee la señal sin descargar todas las filas. |
-| S068 | Cuando una métrica cambia de definición, versionarla y señalar el primer período comparable. | El informe evita calcular tendencia entre bases incompatibles. |
-| S069 | Usar el mismo comprobante de cierre para el tablero y para el resumen del turno. | No se necesita una segunda actualización manual del mismo resultado. |
-| S070 | Cerrar un informe con cambio, causa comprobada o pendiente y próxima acción. | El lector puede decidir qué hacer sin interpretar un listado de cifras sueltas. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S061 | <a name="s061"></a>Mantén para cada indicador una definición con fórmula, fuente, ámbito y responsable. | Dos personas pueden obtener el mismo valor usando el mismo corte y la definición publicada. | Responsable del indicador | Por comprobar |
+| S062 | <a name="s062"></a>Muestra cuántos casos cumplen y cuántos se revisaron junto a cada porcentaje. | Quien ve 100 % sabe si representa uno de uno o cien de cien. | Responsable del informe | Por comprobar |
+| S063 | <a name="s063"></a>Cuando la base del porcentaje sea cero, muestra «sin base» y el motivo. | Un período sin casos se distingue de un período con casos y ningún acierto. | Responsable del informe | Por comprobar |
+| S064 | <a name="s064"></a>Indica la fecha de corte del resumen y destaca las fuentes que cierran en otra fecha. | Al consultar un cierre antiguo se ve el día al que corresponde cada cifra. | Responsable del informe | Por comprobar |
+| S065 | <a name="s065"></a>Guarda por separado la fecha en que ocurrió el hecho y la fecha en que entró al sistema. | Un hecho de ayer cargado hoy se muestra en su día y permite medir la demora. | Responsable del dato | Por comprobar |
+| S066 | <a name="s066"></a>Si varios informes detectan la misma anomalía, actualiza su ficha con la nueva evidencia. | Dos cortes con el mismo problema conservan una investigación y un responsable. | Coordinación | Por comprobar |
+| S067 | <a name="s067"></a>Muestra primero el total permitido y abre el detalle solo a quien pueda verlo. | Una cuenta de prueba autorizada para el resumen puede leerlo sin descargar filas individuales. | Responsable del Portal | Por comprobar |
+| S068 | <a name="s068"></a>Cuando cambie la fórmula, conserva la anterior y marca el primer período comparable. | El gráfico identifica dónde cambia la base y evita calcular una tendencia entre tramos incompatibles. | Responsable del indicador | Por comprobar |
+| S069 | <a name="s069"></a>Usa el mismo comprobante de cierre para el Portal y el informe de turno. | Al corregir el cierre, las dos vistas remiten a la misma revisión. | Jefatura de turno | Por comprobar |
+| S070 | <a name="s070"></a>Acaba cada informe con lo que cambió, la causa comprobada o pendiente y la próxima acción. | Quien lo recibe sabe qué hacer, quién actúa y qué evidencia falta para confirmar la causa. | Responsable del informe | Por comprobar |
 
 ### S071–S080 · Portabilidad y respaldo
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S071 | Asignar a cada entidad un identificador estable independiente del proveedor. | Una reserva de ensayo conserva identidad al cambiar de adaptador. |
-| S072 | Mantener códigos y valores nativos en una correspondencia versionada. | Una futura importación puede reconstruir el significado original. |
-| S073 | Extraer incrementos con una marca de agua por origen y ámbito. | Un reintento retoma un corte conocido sin mover el cursor por adelantado. |
-| S074 | Generar un manifiesto por exportación con esquema, conteos y huellas. | El receptor comprueba integridad antes de cargar datos. |
-| S075 | Guardar el paquete de prueba y el mapeo de importación como objetos distintos. | Puede actualizarse una correspondencia sin alterar el original. |
-| S076 | Usar un solo juego desidentificado de prueba para comparar dos adaptadores. | Las diferencias se atribuyen al adaptador sobre los mismos casos. |
-| S077 | Conservar deducciones, anulaciones y reembolsos como eventos vinculados. | La exportación no pierde movimientos que cambian el resultado neto. |
-| S078 | Clasificar los campos sin equivalencia antes de aceptar una importación. | Los faltantes aparecen en una sola lista de excepciones por entidad. |
-| S079 | Probar la recuperación en un destino aislado con el mismo manifiesto. | Se obtienen conteos y saldos comparables sin modificar producción. |
-| S080 | Conservar el adaptador y la ruta de reversión hasta aceptar la conciliación del nuevo proveedor. | Un corte de migración tiene responsable, punto de retorno y evidencia. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S071 | <a name="s071"></a>Da a la reserva o entidad una clave estable del hotel y conserva la referencia del proveedor. | Exporta un caso de prueba a otro formato y comprueba que conserva la misma identidad y hotel. | Responsable de datos | Por comprobar |
+| S072 | <a name="s072"></a>Guarda el código original y la versión de la tabla que explica su significado. | Para un código antiguo se puede recuperar qué significaba en la fecha del movimiento. | Responsable de datos | Por comprobar |
+| S073 | <a name="s073"></a>Para incorporar cambios, parte del último corte aceptado de esa fuente y hotel. | Repite un lote interno. Los datos ya aceptados aparecen una vez y el corte avanza solo al verificar lo nuevo. | Responsable de integraciones | Por comprobar |
+| S074 | <a name="s074"></a>Adjunta al respaldo un índice que indique alcance, formato, cantidades y huellas digitales de los objetos. | Recalcula las huellas y compara las cantidades con el mismo índice. Distingue archivo original y filas recuperadas. | Responsable de respaldo | Comprobada en muestra · respaldo sellado de Kross |
+| S075 | <a name="s075"></a>Guarda por separado el paquete de prueba original y la tabla de equivalencias. | Corrige una equivalencia y comprueba que la huella del paquete original sigue igual. | Responsable de datos | Por comprobar |
+| S076 | <a name="s076"></a>Prueba dos conectores alternativos con los mismos casos sin datos personales. | Compara los resultados por caso y localiza qué conector cambió un campo. | Responsable de integraciones | Por comprobar |
+| S077 | <a name="s077"></a>En la exportación, vincula descuentos, anulaciones y reembolsos con su operación original. | Reconstruye una operación ajustada e identifica el movimiento responsable de cada diferencia en el neto. | Finanzas | Por comprobar |
+| S078 | <a name="s078"></a>Antes de importar, reúne en una lista por entidad los campos sin equivalencia en el destino. | La persona encargada puede contar los campos pendientes y decidir qué hacer con cada uno. | Responsable de datos | Por comprobar |
+| S079 | <a name="s079"></a>Restaura una muestra en un destino aislado usando el mismo índice que selló el respaldo. | Coteja hotel, objeto, cantidades y huellas. Para saldos, comprueba además la conciliación de esa muestra. | Responsable de respaldo | Prueba parcial · restauración de objetos de Kross |
+| S080 | <a name="s080"></a>Mantén disponible la ruta de retorno mientras se comprueba el cambio de programa. | En un ensayo, el responsable señala el último corte válido y demuestra cómo volver a él. | Responsable de sistemas | Por comprobar |
 
 ### S081–S090 · WhatsApp, horarios y entregas
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S081 | Vincular el destinatario al rol vigente y al propósito del reporte. | Se seleccionan solo los destinos verificados de ese ámbito. |
-| S082 | Preparar una sola versión breve del informe con enlace autorizado al detalle. | El teléfono recibe lo necesario para actuar y el detalle conserva su control de acceso. |
-| S083 | Usar una clave por reporte, corte, audiencia y versión antes de enviar. | Dos ejecuciones simultáneas no generan dos envíos equivalentes. |
-| S084 | Conservar separados preparado, en cola, enviado, entregado y leído. | Cada estado tiene evidencia del sistema que puede demostrarlo. |
-| S085 | Si falta destino verificado, dejar el reporte disponible en el Portal para el rol autorizado. | El flujo continúa y no inventa una entrega. |
-| S086 | Si dos rutinas coinciden en el mismo corte, elegir el comprobante del productor registrado. | Una audiencia recibe una sola novedad material. |
-| S087 | Cancelar los recordatorios futuros al recibir una decisión que resuelve el caso. | La persona no vuelve a recibir el mismo pedido cerrado. |
-| S088 | Si un usuario se excluye de un canal, aplicar la preferencia al generar la salida. | Un ciclo posterior conserva el pendiente en su ámbito autorizado. |
-| S089 | Si una respuesta de texto es ambigua, pedir solo la elección faltante con la referencia del caso. | El sistema no deduce una aprobación por palabras sueltas. |
-| S090 | Registrar un acuse con el identificador del mensaje y del caso. | Se puede conciliar una entrega sin almacenar de nuevo la conversación. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S081 | <a name="s081"></a>Antes de dirigir un reporte, verifica destinatario, rol, hotel y finalidad del envío. | Una persona fuera del ámbito queda fuera de la lista y el destino autorizado figura como verificado. | Responsable del canal | Por comprobar |
+| S082 | <a name="s082"></a>Envía al teléfono un resumen breve con acción, corte y enlace privado al detalle del Portal. | Desde la cuenta destinataria se lee el resumen y el enlace exige el acceso correspondiente. | Responsable del informe | Por comprobar |
+| S083 | <a name="s083"></a>Identifica cada entrega por reporte, corte, audiencia y versión antes de enviarla. | En un ensayo de dos ejecuciones a la vez solo una obtiene comprobante de envío equivalente. | Responsable de automatizaciones | Por comprobar |
+| S084 | <a name="s084"></a>Distingue preparado, en cola, enviado, entregado y leído en el seguimiento del reporte. | Un recibo de envío deja pendiente la entrega hasta que llegue su comprobante específico. | Responsable del canal | Por comprobar |
+| S085 | <a name="s085"></a>Si falta un destino verificado de WhatsApp, deja el reporte para el rol adecuado en el Portal. | La persona con ese rol encuentra el informe y el historial de envío refleja el pendiente. | Responsable del informe | Por comprobar |
+| S086 | <a name="s086"></a>Si dos rutinas preparan la misma novedad, usa el comprobante del productor designado. | Al ejecutar ambas para el mismo corte y audiencia se reconoce una sola novedad lista para entregar. | Responsable de automatizaciones | Por comprobar |
+| S087 | <a name="s087"></a>Detén los recordatorios de una decisión cuando se resuelva. | Avanza hasta el siguiente horario de prueba. La decisión cerrada conserva su comprobante y no genera otro aviso. | Responsable de automatizaciones | Por comprobar |
+| S088 | <a name="s088"></a>Respeta la preferencia de canal o de baja al preparar cada salida. | Tras la baja de prueba, el próximo informe queda accesible en la vía autorizada y se excluye del canal dado de baja. | Responsable del canal | Por comprobar |
+| S089 | <a name="s089"></a>Si llega una respuesta ambigua, pide solo la elección que falta y cita la decisión. | Un «está bien» ambiguo mantiene la decisión pendiente hasta recibir una opción inequívoca. | Responsable del caso | Por comprobar |
+| S090 | <a name="s090"></a>Guarda el identificador del mensaje y del caso al recibir un acuse. | Una segunda lectura del mismo acuse permite verificar esa entrega con la misma referencia. | Responsable del canal | Por comprobar |
 
 ### S091–S100 · Portal, conectores y continuidad
 
-| ID | Circunstancia y acción | Criterio de verificación |
-| --- | --- | --- |
-| S091 | Mostrar una sola entrada a cada módulo autorizado en la guía del Portal. | El usuario identifica el destino sin elegir entre herramientas equivalentes. |
-| S092 | Acercar la acción principal al indicador que motivó la revisión. | Se llega al expediente correcto sin buscar manualmente por título. |
-| S093 | Regresar desde el detalle al mismo filtro, fecha y área del tablero. | La persona continúa donde estaba tras revisar una excepción. |
-| S094 | Representar la falta de permiso con una opción de derivación al rol correcto. | La ayuda no requiere que la persona pruebe cuentas ajenas. |
-| S095 | Mostrar la última lectura útil con su hora cuando un conector se interrumpe. | La pantalla distingue el dato anterior y la recuperación pendiente. |
-| S096 | Reutilizar el estado de salud del conector para todos los módulos que lo consumen. | Una sola incidencia de conexión explica las vistas afectadas. |
-| S097 | Parametrizar las equivalencias entre PMS o contabilidad y campos del Portal. | Cambiar de proveedor no obliga a renombrar todas las pantallas. |
-| S098 | Usar una operación de lectura diferente de la ruta que produce efectos. | Actualizar el tablero no vuelve a aprobar, cobrar, publicar ni enviar. |
-| S099 | Al retomar en nube o PC, usar último comprobante y siguiente acción del mismo caso. | El segundo dispositivo no comienza un proyecto paralelo. |
-| S100 | Cerrar una herramienta antigua cuando estén verificados su consumidor sustituto, permisos y recuperación. | Queda un destino cotidiano por función y una referencia histórica recuperable. |
+| ID | Paso de trabajo | Cómo comprobar el resultado | Responsable | Estado |
+| --- | --- | --- | --- | --- |
+| S091 | <a name="s091"></a>En el menú del Portal, ofrece a cada rol una entrada clara por tarea y módulo. | Desde Inicio, una persona del rol encuentra el módulo autorizado y explica qué puede hacer allí. | Responsable del Portal | Prueba parcial · Tours con perfiles de ensayo |
+| S092 | <a name="s092"></a>Junto a cada aviso que exige acción, pon el enlace a la ficha en la que se resuelve. | Abre el aviso en móvil y en PC. Ambos llegan al expediente correcto del mismo hotel. | Responsable del Portal | Por comprobar |
+| S093 | <a name="s093"></a>Conserva fecha, área y filtro al regresar desde una ficha al tablero. | Abre una excepción, vuelve atrás y comprueba que reaparecen los mismos resultados. | Responsable del Portal | Por comprobar |
+| S094 | <a name="s094"></a>Si falta permiso, explica qué rol atiende el trámite y dónde derivarlo. | Una cuenta con acceso limitado identifica a quién acudir sin recibir datos restringidos ni credenciales ajenas. | Responsable de accesos | Por comprobar |
+| S095 | <a name="s095"></a>Si se interrumpe una conexión, muestra de cuándo es la última lectura útil y qué quedó pendiente. | Al abrir un corte antiguo de Kross, se distingue su fecha de la disponibilidad que aún se debe verificar internamente. | Responsable de integraciones | Prueba parcial · fecha del corte interno de Kross |
+| S096 | <a name="s096"></a>Publica el estado de una conexión una sola vez y reutilízalo en los módulos afectados. | Durante una interrupción de prueba, las vistas remiten a la misma incidencia y hora. | Responsable de integraciones | Por comprobar |
+| S097 | <a name="s097"></a>Relaciona los campos del Portal con los de Kross o Alegra en una tabla de equivalencias por proveedor. | Al probar un segundo proveedor, el mismo campo del Portal recibe el valor correcto desde el nuevo origen. | Responsable de integraciones | Por comprobar |
+| S098 | <a name="s098"></a>Separa el botón de consultar de las acciones que aprueban, cobran, publican o envían. | Recarga una vista con permisos de lectura y coteja que los registros de acciones externas sigan iguales. | Responsable del Portal | Por comprobar |
+| S099 | <a name="s099"></a>Al pasar de ChatGPT Work a Codex, al Portal o al PC, abre el mismo caso y retoma el último comprobante. | Desde el segundo entorno autorizado se ve el mismo comprobante, responsable y siguiente paso. | Coordinación | Prueba parcial · relevo en nube |
+| S100 | <a name="s100"></a>Antes de retirar una herramienta, comprueba quién la usa, su sustituto, los permisos y la recuperación. | El equipo completa la tarea por el destino elegido y puede recuperar la referencia histórica al anterior. | Responsable de sistemas | Prueba parcial · retiro operativo de Opera |
 
 ## Interacciones del coordinador horario
 
