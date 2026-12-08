@@ -18,7 +18,7 @@ it("keeps a two-item summary with critical signal, cutoff and explicit partial c
   expect(html).toContain("Revisar relevo");
   expect(html).toContain("Revisar mantenimiento");
   expect(html).not.toContain("Tercer detalle privado");
-  expect(html).toContain("1 señales críticas · por verificar");
+  expect(html).toContain("1 señal crítica · por verificar");
   expect(html).toContain("2 de 3 disponibles");
   expect(html).toContain("Costa Rica");
   expect(html).toContain("Total de la organización no verificado");
@@ -50,4 +50,14 @@ it("labels invoice total without pretending it is an unpaid balance", () => {
   const html=renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={{...projection,items}} />);
   expect(html).toContain("Total de factura (no es saldo pendiente confirmado): USD");
   expect(html).not.toContain("Saldo pendiente: USD");
+});
+
+it("offers only draft choices for the visible cases without submitting a decision", () => {
+  const html = renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={projection} />);
+  expect(html.match(/Preparar mi respuesta/g)).toHaveLength(2);
+  for (const text of ["Pedir evidencia", "Pedir una corrección", "Pedir seguimiento", "Lo que depende de mí"]) {
+    expect(html).toContain(text);
+  }
+  expect(html).not.toContain("<form");
+  expect(html).not.toContain("/api/approvals");
 });

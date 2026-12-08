@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Copy, MessagesSquare, Plus, Trash2 } from "lucide-react";
 import styles from "./portal.module.css";
 const initialTemplates = [
@@ -8,13 +8,53 @@ const initialTemplates = [
   { name: "Solicitud recibida", text: "Gracias por avisarnos. Ya recibimos tu solicitud y vamos a revisarla con el equipo. Te confirmaremos en cuanto tengamos una respuesta." },
   { name: "Después de la estancia", text: "¡Gracias por visitarnos! Esperamos que hayan disfrutado Santa Teresa. Nos encantará conocer cómo estuvo su experiencia y qué podemos mejorar. Un abrazo del equipo Dreamcatcher 🌴" },
 ];
+async function copyPortalDraft(draft: string) {
+  try {
+    await navigator.clipboard.writeText(draft);
+    return "Texto copiado. Revísalo antes de enviarlo.";
+  } catch {
+    return "No se pudo copiar. Selecciona el texto y cópialo manualmente.";
+  }
+}
+
+const caseOptions = {
+  evidence: { label: "Pedir evidencia", text: "Para decidir necesito la evidencia de origen y la fecha de la última comprobación." },
+  clarify: { label: "Pedir una corrección", text: "Revisemos la diferencia con la fuente y dejemos el dato corregido en el mismo expediente." },
+  followup: { label: "Pedir seguimiento", text: "Confirmen quién tiene asignado el caso, el siguiente paso y cuándo se comprobará el resultado." },
+} as const;
+
+export function PortalCaseResponse() {
+  const id = useId();
+  const [selected, setSelected] = useState("");
+  const [draft, setDraft] = useState("");
+  const [feedback, setFeedback] = useState("");
+  return <div className={styles.caseResponse}>
+    <label htmlFor={id}>Preparar mi respuesta<select id={id} value={selected} onChange={event => {
+      const choice = event.target.value;
+      setSelected(choice);
+      setDraft(Object.hasOwn(caseOptions, choice) ? caseOptions[choice as keyof typeof caseOptions].text : "");
+      setFeedback("");
+    }}>
+      <option value="">Elegir una opción</option>
+      {Object.entries(caseOptions).map(([key, option]) => <option key={key} value={key}>{option.label}</option>)}
+    </select></label>
+    {selected ? <>
+      <label>Borrador para el expediente<textarea rows={3} maxLength={3000} value={draft}
+        onChange={event => { setDraft(event.target.value); setFeedback(""); }} /></label>
+      <button type="button" className={styles.utilityButton} disabled={!draft.trim()}
+        onClick={async () => setFeedback(await copyPortalDraft(draft))}><Copy size={15} aria-hidden="true" />Copiar borrador</button>
+      <p role="status">{feedback || "Solo en esta sesión. Confirma el caso y el destinatario en el sistema de origen antes de enviar."}</p>
+    </> : null}
+  </div>;
+}
+
 export function PortalResponseTools({ prefix }: { prefix: string }) {
   const [templates, setTemplates] = useState(initialTemplates);
   const [selected, setSelected] = useState(0);
   const [draft, setDraft] = useState(initialTemplates[0].text);
   const [name, setName] = useState(initialTemplates[0].name);
   const [feedback, setFeedback] = useState("");
-  async function copy() { try { await navigator.clipboard.writeText(draft); setFeedback("Texto copiado. Revísalo antes de enviarlo."); } catch { setFeedback("No se pudo copiar. Selecciona el texto y cópialo manualmente."); } }
+  async function copy() { setFeedback(await copyPortalDraft(draft)); }
   return <section className={styles.responseTools} aria-labelledby={`${prefix}-responses`}>
     <h3 id={`${prefix}-responses`}><MessagesSquare size={18} aria-hidden="true" />Respuestas rápidas</h3>
     <p className={styles.utilityNote}>Adapta, crea o elimina plantillas durante esta sesión. No se guardan datos de huéspedes.</p>

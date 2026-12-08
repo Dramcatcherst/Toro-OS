@@ -73,8 +73,8 @@ export function selectToolCatalogue(items: ToolCatalogueItem[], filters: ToolCat
 }
 
 /** The caller supplies only destinations already permitted and sanitized by the server reader. */
-export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed" }: {
-  items: ToolCatalogueItem[]; idPrefix: string; mode?: ToolCatalogueMode;
+export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", section }: {
+  items: ToolCatalogueItem[]; idPrefix: string; mode?: ToolCatalogueMode; section?: string;
 }) {
   const [filters, dispatch] = useReducer(toolCatalogueReducer, initialToolCatalogueFilters);
   const instance = useId();
@@ -83,9 +83,9 @@ export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed" }: {
   const filtered = Boolean(filters.query.trim() || filters.project !== "Todos" || filters.category !== "Todas" || filters.state !== "Todos");
   return <section className={portalStyles.viewPanel + " " + styles.catalogue} aria-label="Catálogo de herramientas">
     <div className={styles.catalogueIntro}>
-      <p>{mode === "complete" ? "Catálogo interno completo para tu rol." : mode === "reviewed"
+      <p>{section ? `Fichas de ${section} visibles para tu rol.` : mode === "complete" ? "Catálogo interno completo para tu rol." : mode === "reviewed"
         ? "Accesos revisados para tu rol." : "Cobertura parcial: mostramos únicamente los accesos revisados disponibles."}</p>
-      {mode === "complete" && items.some(item => item.kind === "reviewed") ? <p>{items.filter(item => item.kind === "directory").length} fichas del directorio y {items.filter(item => item.kind === "reviewed").length} accesos manuales revisados.</p> : null}
+      {!section && mode === "complete" && items.some(item => item.kind === "reviewed") ? <p>{items.filter(item => item.kind === "directory").length} fichas del directorio y {items.filter(item => item.kind === "reviewed").length} accesos manuales revisados.</p> : null}
       <p>El estado y el ámbito indican el uso previsto; un enlace no confirma sesión, integración ni datos vigentes.</p>
     </div>
     <div className={portalStyles.catalogFilters}>

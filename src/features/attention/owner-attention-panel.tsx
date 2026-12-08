@@ -1,8 +1,7 @@
 import "server-only";
 
 import type { ToroResolvedContext } from "@/features/context/types";
-import { TORO_TIME_ZONE } from "@/lib/reporting-policy";
-import { canViewOwnerAttention, type OwnerAttentionProjection, type OwnerAttentionItem } from "./owner-attention";
+import { canViewOwnerAttention, hasVerifiedOwnerAttentionScope, type OwnerAttentionProjection, type OwnerAttentionItem } from "./owner-attention";
 import styles from "./attention.module.css";
 import { loadOwnerAttentionProjection, ownerAttentionReadEnabled } from "./owner-attention-server";
 import {
@@ -67,15 +66,11 @@ export async function OwnerAttentionPanel({ context }: { context: ToroResolvedCo
     return <Unavailable message="No disponible. No se pudieron comprobar las fuentes." />;
   }
 
-  const report = projection.reportContext;
-  const selection = projection.selection;
-  const coverage = projection.coverage;
-  if (!report || !selection || !coverage || coverage.scope.orgId !== context.orgId ||
-    report.timeZone !== TORO_TIME_ZONE || report.asOf !== projection.generatedAt ||
-    selection.displayedCount !== projection.items.length) {
+  if (!hasVerifiedOwnerAttentionScope(projection, context.orgId)) {
     return <Unavailable message="No disponible. No se pudo comprobar el ámbito de esta consulta." />;
   }
 
+  const { coverage } = projection;
   return (
     <section aria-labelledby="owner-attention-heading" className={styles.panel}>
       <header className="flex flex-wrap items-start justify-between gap-2">

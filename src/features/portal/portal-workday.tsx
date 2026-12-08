@@ -19,7 +19,10 @@ export function resolveWorkday(view: ToroRealMenuView, operations: HotelOperatio
       : "La muestra consultada no contiene tareas abiertas.";
   }
 
-  return { consultations, guideAvailable, taskNote: showOperations ? taskNote : null };
+  const bookingAssist = Boolean(view.menu?.items.some(item => item.capability === "hospitality.quote" && item.state === "BLOCKED") &&
+    view.capabilityAlternatives?.["hospitality.quote"]?.href === "/booking-assist");
+  const hasControls = operations?.state === "ready" || operations?.state === "partial";
+  return { consultations, guideAvailable, bookingAssist, hasControls, taskNote: showOperations ? taskNote : null };
 }
 
 export function PortalWorkday({ workday, openOperations }: {

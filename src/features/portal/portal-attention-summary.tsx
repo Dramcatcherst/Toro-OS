@@ -2,20 +2,25 @@ import Link from "next/link";
 import { ArrowRight, CircleAlert, ExternalLink } from "lucide-react";
 import type { OwnerAttentionProjection } from "@/features/attention/owner-attention";
 import { formatAttentionAmountWithBasis, formatAttentionCut, formatAttentionDate, safeEvidenceHref } from "@/features/attention/owner-attention-presentation";
+import { PortalCaseResponse } from "./portal-response-tools";
 import styles from "./portal.module.css";
 
 export type PortalAttentionState = "disabled" | "unavailable" | "ready";
 const priorities = { critical: "Crítica", high: "Alta", normal: "Normal" } as const;
 
 /** A two-item window over the existing bounded projection. It never marks work complete. */
-export function PortalAttentionSummary({ state, projection }: { state: PortalAttentionState; projection: OwnerAttentionProjection | null }) {
+export function PortalAttentionSummary({ state, projection, canReviewDecisions = false }: { state: PortalAttentionState; projection: OwnerAttentionProjection | null; canReviewDecisions?: boolean }) {
   const ready = state === "ready" && projection !== null;
   return <section className={styles.panel + " " + styles.pendingPanel} aria-labelledby="portal-pending-heading">
-    <div className={styles.panelHeading}><h2 id="portal-pending-heading"><CircleAlert size={20} aria-hidden="true" />Pendiente</h2>
+    <div className={styles.panelHeading}><h2 id="portal-pending-heading"><CircleAlert size={20} aria-hidden="true" />Lo que depende de mí</h2>
       <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Prioridades y finanzas<ArrowRight size={15} aria-hidden="true" /></Link>
     </div>
+    {canReviewDecisions ? <Link href="/my-toro?focus=executive.decisions#focus-heading" prefetch={false} className={styles.textLink}>
+      Abrir decisiones registradas<ArrowRight size={15} aria-hidden="true" />
+    </Link> : null}
     {ready ? <>
-      {projection.critical > 0 ? <p className={styles.criticalNote}>{projection.critical} señales críticas · por verificar</p> : null}
+      <p className={styles.panelBody}>Decide qué revisar como Dirección. Cada caso indica su responsable registrado.</p>
+      {projection.critical > 0 ? <p className={styles.criticalNote}>{projection.critical === 1 ? "1 señal crítica" : `${projection.critical} señales críticas`} · por verificar</p> : null}
       <div className={styles.pendingList}>{projection.items.slice(0, 2).map(item => {
         const href = safeEvidenceHref(item.sourceUrl);
         return <details key={item.dedupeRef} className={styles.pendingItem}>
@@ -28,7 +33,8 @@ export function PortalAttentionSummary({ state, projection }: { state: PortalAtt
             <p>Fuente: {item.sourceSystem}</p>
             <p>Responsable: {item.humanOwner ?? item.ownerAgent ?? "Sin asignación verificada"}</p>
             {item.kind !== "communication" || item.amount !== null ? <p>{formatAttentionAmountWithBasis(item.kind, item.amount, item.currency)}</p> : null}
-            {href ? <a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={styles.textLink}>Abrir origen<ExternalLink size={15} aria-hidden="true" /></a> : null}
+            <PortalCaseResponse />
+            {href ? <a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={styles.textLink}>Abrir origen<ExternalLink size={15} aria-hidden="true" /></a> : <p>Origen sin enlace directo. Consulta los datos disponibles en Prioridades y finanzas.</p>}
           </div>
         </details>;
       })}</div>

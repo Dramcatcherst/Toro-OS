@@ -7,7 +7,7 @@ import { loadHotelDirectory } from "@/features/tools/server";
 import { hasPortalOrganizationContext, resolvePortalModules } from "@/features/portal/model";
 import { PortalWorkspace } from "@/features/portal/portal-workspace";
 import { PortalAttentionSummary, type PortalAttentionState } from "@/features/portal/portal-attention-summary";
-import { canViewOwnerAttention, type OwnerAttentionProjection } from "@/features/attention/owner-attention";
+import { canViewOwnerAttention, hasVerifiedOwnerAttentionScope, type OwnerAttentionProjection } from "@/features/attention/owner-attention";
 import { loadOwnerAttentionProjection, ownerAttentionReadEnabled } from "@/features/attention/owner-attention-server";
 import { PortalConnectionNote, PortalHeader } from "@/features/portal/portal-header";
 import styles from "@/features/portal/portal.module.css";
@@ -51,13 +51,19 @@ async function PortalContent(requestedTab?: string | string[]) {
   const attentionAllowed = canViewOwnerAttention(view.context);
   async function readAttention(): Promise<{ state: PortalAttentionState; projection: OwnerAttentionProjection | null }> {
     if (!attentionAllowed || !ownerAttentionReadEnabled()) return { state: "disabled", projection: null };
-    try { return { state: "ready", projection: await loadOwnerAttentionProjection(view!.context) }; }
+    try {
+      const projection = await loadOwnerAttentionProjection(view!.context);
+      return hasVerifiedOwnerAttentionScope(projection, view!.context.orgId)
+        ? { state: "ready", projection } : { state: "unavailable", projection: null };
+    }
     catch { return { state: "unavailable", projection: null }; }
   }
   const [directory, attention, operations] = await Promise.all([
     hotelAllowed ? loadHotelDirectory({includeApprovedNavigation:true,includeCompleteCatalogue:true,expectedContext:view.context}) : Promise.resolve(null),
     readAttention(), operationsAllowed ? loadHotelOperations(view.context) : Promise.resolve(null),
   ]);
+  const canReviewDecisions = view.focusableCapabilities.includes("executive.decisions") &&
+    view.menu?.items.some(item => item.capability === "executive.decisions" && item.state === "READ_ONLY");
   const directoryAuthorized = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true);
   const operationalLinks = directoryAuthorized ? directory.links : [];
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
@@ -83,7 +89,8 @@ async function PortalContent(requestedTab?: string | string[]) {
         controlCenter={operationsAllowed && operations && operations.state !== "denied" && directory?.state !== "denied"
           ? <HotelControlCenter operations={operations} projects={projects} /> : null}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} /> : null}
-        attention={attentionAllowed && operations?.state !== "denied" && directory?.state !== "denied" ? <PortalAttentionSummary {...attention} /> : null} />
+        financeAvailable={attention.state === "ready"}
+        attention={attentionAllowed && operations?.state !== "denied" && directory?.state !== "denied" ? <PortalAttentionSummary {...attention} canReviewDecisions={canReviewDecisions} /> : null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
         <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
         <p>Mi TORO es tu espacio personal dentro de este mismo Portal. Accesos según tu cuenta.</p>

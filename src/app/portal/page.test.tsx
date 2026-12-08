@@ -273,3 +273,59 @@ it("distinguishes an empty successful project batch from an unavailable source",
   expect(html).toContain("La lectura de tareas no está disponible ahora.");
   expect(html).not.toContain("0 tareas abiertas visibles");
 });
+
+it("only links to the governed decision reader when the focused decision capability is available", async () => {
+  const data = withProjects();
+  data.menu!.items.push({ ...data.menu!.items[0], key: "decisions", index: 2, capability: "executive.decisions", label: "Decisiones" });
+  mocks.menu.mockResolvedValue(data);
+  expect(renderToStaticMarkup(await PortalPage({}))).not.toContain("Abrir decisiones registradas");
+  data.focusableCapabilities.push("executive.decisions");
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain("Abrir decisiones registradas");
+  expect(html).toContain('href="/my-toro?focus=executive.decisions#focus-heading"');
+  expect(html).not.toContain("/api/approvals");
+});
+
+it.each(["different org", "missing coverage", "count", "clock"] as const)("withholds private case details with invalid evidence (%s)", async reason => {
+  const data = view();
+  mocks.menu.mockResolvedValue(data);
+  mocks.attentionEnabled.mockReturnValue(true);
+  const at = "2026-11-01T12:00:00Z";
+  mocks.attention.mockResolvedValue({
+    generatedAt: at, reportContext: { timeZone: "America/Costa_Rica", asOf: reason === "clock" ? "other" : at },
+    coverage: reason === "missing coverage" ? undefined : { scope: { kind: "organization", orgId: reason === "different org" ? "wrong" : data.context.orgId } },
+    selection: { displayedCount: reason === "count" ? 2 : 1 }, items: [{ title: "PRIVATE_CASE_SHOULD_STAY_ON_SERVER" }],
+  });
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain("No se pudieron comprobar las prioridades");
+  expect(html).not.toContain("PRIVATE_CASE_SHOULD_STAY_ON_SERVER");
+  expect(html).not.toContain("Preparar mi respuesta");
+});
+
+it("limits reception guidance to an existing booking handoff without claiming access to management or a booking", async () => {
+  const data = view();
+  data.context.membership!.roles = ["EMPLEADO"];
+  data.menu = { profileId: "reception", selectionReason: "position", hiddenCapabilityCount: 0,
+    items: [{ key: "quote", label: "Cotizar", state: "BLOCKED", emoji: "", index: 1, capability: "hospitality.quote", aliases: [] }] };
+  data.capabilityAlternatives["hospitality.quote"] = { label: "Preparar búsqueda en Kross", href: "/booking-assist", external: false, note: "Kross confirma." };
+  mocks.menu.mockResolvedValue(data);
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain('href="/booking-assist"');
+  expect(html).toContain("Preparar consulta de precios");
+  expect(html).not.toContain("Controles del turno");
+  expect(html).not.toContain("Lo que depende de mí");
+  expect(mocks.attention).not.toHaveBeenCalled();
+  expect(mocks.operations).not.toHaveBeenCalled();
+});
+
+it("keeps finance and operational shortcuts out of the area menu without verified readings", async () => {
+  const data = view();
+  mocks.menu.mockResolvedValue(data);
+  mocks.directory.mockResolvedValue(reviewedDirectory([{ id: "PORTAL-ALEGRA", label: "Alegra", url: "https://app.alegra.com/" }]));
+  mocks.operations.mockResolvedValue(emptyHotelOperations("unavailable"));
+  const html = renderToStaticMarkup(await PortalPage({}));
+  const menu = html.match(/<nav[^>]*aria-label="Áreas disponibles para mi perfil"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+  expect(menu).toContain('href="https://app.alegra.com/"');
+  expect(menu).not.toContain("Finanzas");
+  expect(menu).not.toContain("Controles del turno");
+});

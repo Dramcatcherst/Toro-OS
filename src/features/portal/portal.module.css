@@ -56,7 +56,7 @@
 .emptyNote { color:#cfdeeb; font-size:13px; line-height:1.6; padding:10px 0; }
 .pendingPanel { --section-accent:#9a741c; --toro-focus:#0969a2; color-scheme:light; color:#203c50; background:#f4efdf; border-color:#bdad87; }
 .pendingPanel .textLink { color:#075d8b; }
-.pendingPanel .panelNote, .pendingPanel .emptyNote { color:#455969; }
+.pendingPanel .panelBody, .pendingPanel .panelNote, .pendingPanel .emptyNote { color:#455969; }
 .pendingPanel .criticalNote { color:#873811; }
 .pendingPanel .pendingList { background:#fffcf3; border-color:#c9ba99; }
 .pendingPanel .pendingItem + .pendingItem { border-color:#c9ba99; }
@@ -388,3 +388,14 @@
 }
 
 .planLinks { display:flex; flex-wrap:wrap; gap:4px 20px; }
+
+.areaNav { display:flex; flex-wrap:wrap; gap:4px 6px; margin:4px 0 8px; }
+.areaNav :is(a,button) { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:5px 11px; border:1px solid #64899e; border-radius:6px; background:#183c51; color:#e8f3f8; font-size:13px; font-weight:600; text-decoration:none; cursor:pointer; }
+.areaNav :is(a,button):hover,.areaNav [aria-pressed="true"] { background:#28596d; border-color:#9be3e7; }
+.caseResponse { margin-top:7px; border-top:1px solid #6d8292; padding-top:7px; }
+.caseResponse label { display:grid; gap:3px; margin:5px 0; font-size:13px; font-weight:600; }
+.caseResponse :is(textarea,select) { width:100%; min-height:44px; border:1px solid #698292; border-radius:5px; padding:6px; color:#152b3a; background:#f5fafc; font-weight:400; }
+.caseResponse textarea { resize:vertical; }
+@media(forced-colors:active) { .areaNav :is(a,button),.caseResponse :is(textarea,select) { border:1px solid ButtonText; } }
+
+@media(max-width:600px) { .areaNav { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding:2px; } .areaNav :is(a,button) { flex-shrink:0; } }
