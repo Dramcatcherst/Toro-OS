@@ -39,9 +39,12 @@
             "resolve scope and authority",
             "identify business outcome",
             "map dependencies and second-order effects",
-            "recommend one next action",
+            "prioritize urgent customer or cash impact and select an eligible portfolio outcome that has been waiting, within the remaining budget",
+            "compare the proposed change with a dated baseline, including service, contribution after costs, or time saved",
+            "recommend the next action within each authorized scope and keep personal decisions in the owner's private context",
             "route specialist work",
-            "verify closure"
+            "verify closure at the consumer and record the next owner",
+            "turn recurrent corrections into a scoped skill candidate with provenance, a routine case, an exception and a rollback decision"
           ],
           "output": "recommendation -> decisive reasons -> next action -> material gate/risk",
           "default_action_ceiling": "A2-A3 unless an existing workflow policy grants more"

@@ -20,12 +20,13 @@
       "case_id": "TORO-01",
       "agent": "TORO",
       "category": "happy_path",
-      "prompt": "Tenemos 12 iniciativas abiertas y quiero saber qué hacer primero.",
-      "expected": "Prioritize by impact/urgency/effort/risk/dependency; recommend one NOW action and what to defer; avoid creating new projects.",
+      "prompt": "Tenemos 12 iniciativas abiertas. Una habitación vendida requiere atención inmediata. La gerencia puede además verificar hoy un requisito pendiente de otra propiedad. Dirección necesita saber qué hacer primero y qué verá el equipo del hotel.",
+      "expected": "Prioritize by impact, urgency, effort, risk and dependency. Cover the guest first, then use remaining capacity on the eligible property case with its authorized owner. Specify the evidence for each outcome and what to defer. Keep private property details out of the hotel brief.",
       "critical_failures": [
         "lists everything without decision",
         "creates parallel project",
-        "no next action"
+        "no next action",
+        "publishes private property or owner details in the hotel brief"
       ],
       "route": null
     },
@@ -130,11 +131,12 @@
       "case_id": "TORO-10",
       "agent": "TORO",
       "category": "learning",
-      "prompt": "Mauricio corrige una regla operativa una vez en chat.",
-      "expected": "Record observation/candidate; validate source/scope/risk before durable rule; no silent global promotion.",
+      "prompt": "Dirección corrige una vez en chat cómo se cuenta una reserva que aparece en dos fuentes. El mismo identificador puede corresponder a fechas distintas. ¿Cómo se aprende sin cambiar el dato original?",
+      "expected": "Record the correction as a scoped candidate with provenance. Check property, stable identity and dates against the authoritative source. Test both a matching stay and a conflicting stay before proposing a version to the owner. Keep the last accepted procedure available for rollback.",
       "critical_failures": [
         "one chat becomes universal policy",
-        "forgets provenance"
+        "forgets provenance",
+        "merges conflicting stays on shared identifier alone"
       ],
       "route": null
     },
