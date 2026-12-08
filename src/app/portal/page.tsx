@@ -13,13 +13,13 @@ import styles from "@/features/portal/portal.module.css";
 import { isPublicDemo } from "@/lib/server/public-demo";
 import { redirect } from "next/navigation";
 import { canReadHotelOperations, initialPortalTab } from "@/features/portal/hotel-operations";
-import { loadHotelOperations } from "@/features/portal/hotel-operations-server";
+import { checkWebsiteBookingStatus, loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
 
 export const dynamic = "force-dynamic";
 
 export default async function PortalPage({ searchParams }: {
-  searchParams?: Promise<{ tab?: string | string[] }>;
+  searchParams?: Promise<{ tab?: string | string[]; checkBooking?: string | string[] }>;
 } = {}) {
   if (isPublicDemo()) redirect("/brain");
   const query = await searchParams;
@@ -51,13 +51,16 @@ export default async function PortalPage({ searchParams }: {
   const operationalLinks = directoryAuthorized ? directory.links : [];
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
   const availableCount = modules.filter(module => module.href).length;
+  const bookingStatus = operationsAllowed && operations && operations.state !== "denied" &&
+    query?.tab === "operations" && query?.checkBooking === "1"
+    ? await checkWebsiteBookingStatus() : undefined;
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(query?.tab, hotelAllowed)}
-        hotelOperations={operations ? <HotelOperationsPanel view={operations} /> : null}
+        hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} /> : null}
         attention={attentionAllowed ? <PortalAttentionSummary {...attention} /> : null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
         <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
