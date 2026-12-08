@@ -11,7 +11,7 @@ vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory 
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations }));
 vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo }));
-vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
+vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useRouter: () => ({ refresh: vi.fn() }) }));
 import PortalPage from "./page";
 
 function view(): ToroRealMenuView {
@@ -215,4 +215,61 @@ it("keeps the complete catalogue out of favorites and operational panels", async
   expect(html.match(/data-tool="LINK-001"/g)).toHaveLength(1);
   expect(favorites).toContain('data-tool="LINK-086"');
   expect(favorites).not.toContain("LINK-001");
+});
+
+function withProjects(): ToroRealMenuView {
+  const data = view();
+  data.menu = { profileId: "executive", selectionReason: "role:management", hiddenCapabilityCount: 0,
+    items: [{ index: 1, state: "READ_ONLY", capability: "projects.status", key: "projects", emoji: "", label: "Proyectos", aliases: [] }] };
+  data.focusableCapabilities = ["projects.status"];
+  data.focus = { capability: "projects.status", label: "Proyectos", readAt: "2026-10-11T10:00:00Z", coverage: "4 proyectos en el lote",
+    items: ["Dirección de prueba", "Dinero de prueba", "Mejora sin medir", "Cuarto proyecto de prueba"].map((title, i) => ({
+      title, progress: { percent: [0, 35.5, null, 100][i], needsRevalidation: i === 1 },
+      detail: "DETALLE_PRIVADO_NO_USADO", evidence: { observedAt: "2026-10-07T20:00:00Z", readAt: "2026-10-11T10:00:00Z", reportedSource: "Fuente de ejemplo", source: "Proyectos" },
+    })) };
+  return data;
+}
+
+it("shows the authorized project batch, preserving real zero, historical dates and unknown progress", async () => {
+  mocks.menu.mockResolvedValue(withProjects());
+  mocks.operations.mockResolvedValue(emptyHotelOperations("ready", "ready"));
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(mocks.menu).toHaveBeenCalledExactlyOnceWith("projects.status", expect.any(Function));
+  for (const label of ["Centro del hotel", "Dirección de prueba", "Dinero de prueba", "Cuarto proyecto de prueba",
+    "Avance sin registrar", "Requiere revalidación", "Ver el otro proyecto del lote",
+    "07/10/2026", "11/10/2026", "Fuente de ejemplo", "cartera-operativa-y-100-mejoras-de-dreamcatcher"]) expect(html).toContain(label);
+  expect(html).toMatch(/<progress[^>]+value="0"/);
+  expect(html).not.toContain("DETALLE_PRIVADO_NO_USADO");
+});
+
+it.each(["role", "organization", "operations", "directory", "capability", "focus"] as const)("keeps project records private when %s does not match", async reason => {
+  const data = withProjects();
+  if (reason === "role") data.context.membership!.roles = ["EMPLEADO"];
+  if (reason === "organization") { data.context.orgId = "wrong"; data.context.membership!.orgId = "wrong"; }
+  if (reason === "capability") data.focusableCapabilities = [];
+  if (reason === "focus") data.focus!.capability = "executive.brief";
+  mocks.menu.mockResolvedValue(data);
+  mocks.operations.mockResolvedValue(emptyHotelOperations(reason === "operations" ? "denied" : "ready", "ready"));
+  mocks.directory.mockResolvedValue({ ...reviewedDirectory([]), state: reason === "directory" ? "denied" : "ready" });
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).not.toContain("Dirección de prueba");
+  expect(html).not.toContain("Dinero de prueba");
+  if (["role", "organization", "directory", "operations"].includes(reason)) {
+    expect(html).not.toContain("Centro del hotel");
+    expect(html).not.toContain("cartera-operativa-y-100-mejoras-de-dreamcatcher");
+  }
+});
+
+it("distinguishes an empty successful project batch from an unavailable source", async () => {
+  const data = withProjects();
+  data.focus = null;
+  data.emptyProjectRead = { readAt: "2026-10-11T10:00:00Z", coverage: "Lote vacío" };
+  mocks.menu.mockResolvedValue(data);
+  mocks.operations.mockResolvedValue(emptyHotelOperations("partial"));
+  expect(renderToStaticMarkup(await PortalPage({}))).toContain("La consulta autorizada no devolvió proyectos activos.");
+  data.emptyProjectRead = undefined;
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain("La lectura de proyectos no está disponible ahora.");
+  expect(html).toContain("La lectura de tareas no está disponible ahora.");
+  expect(html).not.toContain("0 tareas abiertas visibles");
 });

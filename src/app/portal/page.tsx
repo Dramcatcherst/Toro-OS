@@ -18,14 +18,17 @@ import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
 import { canReadHotelOperations, initialPortalTab } from "@/features/portal/hotel-operations";
 import { loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
+import { HotelControlCenter } from "@/features/portal/hotel-control-center";
 import { resolveWorkday } from "@/features/portal/portal-workday";
 
 export const dynamic = "force-dynamic";
 
+const generalPlan = "https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md";
+
 async function PortalContent(requestedTab?: string | string[]) {
   if (isPublicDemo()) redirect("/brain");
   let view;
-  try { view = await resolveCurrentToroReadOnlyMenu(); }
+  try { view = await resolveCurrentToroReadOnlyMenu("projects.status", canReadHotelOperations); }
   catch {
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <PortalAccessRecovery retryPath="/portal" />
@@ -60,6 +63,16 @@ async function PortalContent(requestedTab?: string | string[]) {
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
   const availableCount = modules.filter(module => module.href).length;
   const managementScopeVerified = operationsAllowed && (operations?.state === "ready" || operations?.state === "partial") && directory?.state !== "denied";
+  const projectItem = view.menu?.items.find(item => item.capability === "projects.status");
+  let projects;
+  if (managementScopeVerified && projectItem) {
+    projects = null;
+    if (projectItem.state === "READ_ONLY" && view.focusableCapabilities.includes("projects.status") && view.focus?.capability === "projects.status") {
+      projects = view.focus;
+    } else if (view.emptyProjectRead) {
+      projects = { ...view.emptyProjectRead, capability: projectItem.capability, label: projectItem.label, items: [] };
+    }
+  }
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
@@ -67,16 +80,21 @@ async function PortalContent(requestedTab?: string | string[]) {
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(requestedTab, hotelAllowed)}
         workday={resolveWorkday(view, operationsAllowed ? operations : null, Boolean(directoryAuthorized))}
+        controlCenter={operationsAllowed && operations && operations.state !== "denied" && directory?.state !== "denied"
+          ? <HotelControlCenter operations={operations} projects={projects} /> : null}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} /> : null}
-        attention={attentionAllowed ? <PortalAttentionSummary {...attention} /> : null} />
+        attention={attentionAllowed && operations?.state !== "denied" && directory?.state !== "denied" ? <PortalAttentionSummary {...attention} /> : null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
         <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
         <p>Mi TORO es tu espacio personal dentro de este mismo Portal. Accesos según tu cuenta.</p>
-        {managementScopeVerified ? <a className={styles.textLink}
-          href="https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"
-          target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-          Plan General vigente en GitHub<ArrowRight size={15} aria-hidden="true" />
-        </a> : null}
+        {managementScopeVerified ? <nav className={styles.planLinks} aria-label="Planificación de Dirección">
+          <a className={styles.textLink} href={generalPlan} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+            Plan General vigente en GitHub<ArrowRight size={15} aria-hidden="true" />
+          </a>
+          <a className={styles.textLink} href={`${generalPlan}#cartera-operativa-y-100-mejoras-de-dreamcatcher`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+            Cartera y 100 mejoras del hotel<ArrowRight size={15} aria-hidden="true" />
+          </a>
+        </nav> : null}
       </details>
       <PortalConnectionNote />
     </div></main>

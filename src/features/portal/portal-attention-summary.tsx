@@ -12,7 +12,7 @@ export function PortalAttentionSummary({ state, projection }: { state: PortalAtt
   const ready = state === "ready" && projection !== null;
   return <section className={styles.panel + " " + styles.pendingPanel} aria-labelledby="portal-pending-heading">
     <div className={styles.panelHeading}><h2 id="portal-pending-heading"><CircleAlert size={20} aria-hidden="true" />Pendiente</h2>
-      <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Ver todas<ArrowRight size={15} aria-hidden="true" /></Link>
+      <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Prioridades y finanzas<ArrowRight size={15} aria-hidden="true" /></Link>
     </div>
     {ready ? <>
       {projection.critical > 0 ? <p className={styles.criticalNote}>{projection.critical} señales críticas · por verificar</p> : null}

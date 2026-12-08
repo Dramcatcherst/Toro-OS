@@ -15,9 +15,9 @@ import { PortalWorkday, type resolveWorkday } from "./portal-workday";
 import styles from "./portal.module.css";
 type Tab = "home" | "operations" | "money" | "people" | "growth" | "tools" | "reports" | "modules";
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, workday, initialTab }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, controlCenter, workday, initialTab }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
-  hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: "home" | "operations";
+  hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: "home" | "operations";
 }) {
   const [tab, setTab] = useState<Tab>(() => hotelAllowed && initialTab === "operations" ? "operations" : "home");
   const [favorites, setFavorites] = useState(() => [...preferred.filter(key => links.some(link => link.id === key)), ...links.filter(link => !preferred.includes(link.id)).map(link => link.id)].slice(0, 9));
@@ -55,6 +55,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     <PortalAgents />
     <div className={styles.workspaceToolbar}><h1>{tab === "home" ? "Mi jornada" : tabs.find(item => item.key === tab)?.label}</h1><Link href="/my-toro" prefetch={false} className={styles.searchEntry}><Search size={18} aria-hidden="true" /><span>Buscar en Mi espacio</span><ArrowRight size={17} aria-hidden="true" /></Link></div>
     {panel("home", <>
+      {controlCenter}
       <PortalWorkday workday={workday} openOperations={() => openTab("operations")} />
       <div className={styles.homeGrid} data-hotel={hotelAllowed} data-attention={Boolean(attention)}>
         <div className={styles.homeColumn}>{attention}{peoplePanel}</div>

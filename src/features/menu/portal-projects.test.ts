@@ -56,3 +56,18 @@ it("only serializes the evidence fields already approved for the project view", 
   expect(result.items[0].evidence.reportedSource).toBe("No informada");
   expect(result.coverage).toContain("tope 25");
 });
+
+it.each([0, 43.5, 100, -1, 101, Number.NaN, Number.POSITIVE_INFINITY, null])("exposes only measured percentages in range (%s)", value => {
+  const data = slice();
+  data.projects[0].completionPct = value;
+  const focus = portalProjectFocus(data, "Proyectos");
+  expect(focus.readAt).toBe(data.generatedAt);
+  expect(focus.items[0].progress.percent).toBe(value !== null && value >= 0 && value <= 100 ? value : null);
+  expect(focus.items[0].progress.needsRevalidation).toBe(true);
+});
+
+it("withholds the focused capability when this entry point cannot request it", async () => {
+  const view = await resolveCurrentToroReadOnlyMenu("projects.status", () => false);
+  expect(view?.focus).toBeNull();
+  expect(view?.emptyProjectRead).toBeUndefined();
+});
