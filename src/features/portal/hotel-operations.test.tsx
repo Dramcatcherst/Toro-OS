@@ -92,6 +92,11 @@ it("links each of the 23 stays to bilingual pages, its own source record and its
     ["DC-VILLA-VT", "villa-vt", "villa", "TO"],
   ];
   expect(rows).toHaveLength(23);
+  const independent = html.match(/<summary>Alojamiento independiente<\/summary>(.*?)<\/details>/)?.[1];
+  const dreamcatcher = html.match(/<summary>Dreamcatcher Villa<\/summary>(.*?)<\/details>/)?.[1];
+  expect(independent).toContain('data-stay-key="DC-ROOM-0"');
+  expect(dreamcatcher).toContain("incluye las unidades 1 a 6 y la Mini Room");
+  expect(dreamcatcher).not.toContain('data-stay-key="DC-ROOM-0"');
   for (const [key, slug, kind, queueKey] of [...rooms, ...villas]) {
     const row = rows.find(match => match[1] === key)?.[2];
     for (const lang of ["es", "en"]) expect(row).toContain(`/${lang}/stays/${slug}"`);
