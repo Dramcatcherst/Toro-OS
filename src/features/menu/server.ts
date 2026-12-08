@@ -2,6 +2,7 @@ import "server-only";
 
 import toolboxManifest from "../../../data/toro_role_toolbox_v1.json";
 
+import { roomCatalogueLabels, formatTaskRoomMentions } from "@/features/portal/room-label";
 import { resolveToroContext } from "@/features/context/resolver";
 import type { ToroResolvedContext } from "@/features/context/types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -484,11 +485,11 @@ async function loadCapabilityFocus(
     for (const raw of tasksResult.data ?? []) {
       const row = raw as unknown as Record<string, unknown>;
       items.push({
-        title: cleanText(row.task_name) ?? "Tarea crítica",
+        title: formatTaskRoomMentions(cleanText(row.task_name) ?? "Tarea crítica"),
         meta: [
           cleanText(row.status),
           cleanText(row.priority),
-          cleanText(row.area),
+          formatTaskRoomMentions(cleanText(row.area) ?? ""),
         ]
           .filter(Boolean)
           .join(" · "),
@@ -591,15 +592,12 @@ async function loadCapabilityFocus(
 
     const roomItems = (roomsResult.data ?? []).map((raw) => {
       const row = raw as unknown as Record<string, unknown>;
-      const number = cleanNumber(row.room_number);
+      const { title, secondaryCode } = roomCatalogueLabels(row.room_number, cleanText(row.name_es) ?? cleanText(row.name_en));
       const capacity = cleanNumber(row.max_capacity);
       return {
-        title:
-          cleanText(row.name_es) ??
-          cleanText(row.name_en) ??
-          (number === null ? "Habitación" : `Habitación ${number}`),
+        title,
         meta: [
-          number === null ? null : `#${number}`,
+          secondaryCode,
           capacity === null ? null : `hasta ${capacity} personas`,
         ]
           .filter(Boolean)

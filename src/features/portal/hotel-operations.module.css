@@ -11,6 +11,9 @@
 .taskCopy { min-width:0; display:grid; gap:2px; overflow-wrap:anywhere; }
 .taskCopy strong { font-size:13px; font-weight:650; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 .taskCopy small { font-size:12px; color:#40576a; }
+.taskMeta { display:flex; flex-wrap:wrap; column-gap:10px; row-gap:2px; }
+.taskMeta > span { display:inline-flex; max-width:100%; align-items:center; gap:3px; }
+.taskMeta svg { flex:none; }
 .priority { flex-shrink:0; padding:2px 4px; border:1px solid #7a94a5; border-radius:4px; font-size:12px; line-height:1.5; color:#314d60; background:#e1ebf1; }
 .priority[data-priority="critical"],.priority[data-priority="p0"] { color:#793013; background:#ffe4d7; border-color:#a97355; }
 .priority[data-priority="high"],.priority[data-priority="p1"] { color:#6b4a0b; background:#fff0c8; border-color:#ab8e49; }
@@ -22,7 +25,6 @@
 .coverage p { margin:4px 0 8px; }
 .coverage ul { padding-left:18px; }
 .coverage li { margin:5px 0; overflow-wrap:anywhere; }
-.manualLink { min-height:44px; display:inline-flex; align-items:center; gap:6px; color:#075d8b; text-decoration:underline; }
 .panel :is(summary,a):focus-visible { outline:3px solid #0969a2; outline-offset:2px; }
 @media (max-width:359px) { .sourceGrid { gap:6px; } .source { padding:6px; } }
 @media (forced-colors:active) { .source,.tasks,.priority,.tasks li+li,.coverage { border-color:CanvasText; color:CanvasText; background:Canvas; } .panel :is(summary,a):focus-visible { outline-color:Highlight; } }
@@ -37,3 +39,14 @@
 .consultation h3 { font-size:15px; }
 .consultation p { margin:5px 0; }
 .consultation :is(select,textarea,button):focus-visible { outline:3px solid #0969a2; outline-offset:2px; }
+
+.teamNotes { border-top:1px solid #9db5c6; padding-top:8px; }
+.teamNotes h3 { font-size:15px; margin:0; }
+.teamNotes p,.taskNote p { margin:4px 0 8px; font-size:13px; line-height:1.45; }
+.taskNote summary { font-weight:650; cursor:pointer; }
+.taskNote label { display:grid; gap:4px; }
+.taskNote input { width:100%; max-width:34ch; padding:6px; font:inherit; }
+.noteActions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; }
+.noteActions a,.noteActions button { display:inline-flex; align-items:center; gap:4px; min-height:44px; }
+.noteActions a { color:#075d8b; text-decoration:underline; }
+.noteActions button { cursor:pointer; font:inherit; }

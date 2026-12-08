@@ -240,7 +240,7 @@ export function projectObligationAttention(
     currency: row.current_amount_currency,
     ownerAgent: row.owner_agent,
     humanOwner: row.human_owner,
-    sourceSystem: row.source_system ?? "TORO Finance",
+    sourceSystem: row.source_system?.trim() || "Fuente no indicada",
     sourceUrl: row.source_path,
     mailbox: null,
   };

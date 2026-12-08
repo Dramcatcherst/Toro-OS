@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatTaskRoomMentions } from "./room-label";
 import type { ToroResolvedContext } from "@/features/context/types";
 import { canReadHotelDirectory, DIRECTORY_SCOPE } from "@/features/tools/directory";
 
@@ -29,7 +30,7 @@ const healthRow = z.object({ ...scoped, id: z.string().uuid().nullable(), source
 
 export type HotelTask = {
   canonicalRef: string; title: string; status: string; priority: string; area: string;
-  owner: string | null; dueDate: string | null; sourceSystem: string; updatedAt: string;
+  owner: string | null; dueDate: string | null; sourceSystem: string | null; updatedAt: string;
   needsRevalidation: boolean;
 };
 export type HotelKrossHealth = {
@@ -76,9 +77,9 @@ export function projectHotelTasks(input: unknown): HotelOperationsView["tasks"] 
     (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || b.updated_at.localeCompare(a.updated_at) || a.id.localeCompare(b.id));
   return { state: "ready", rowsRead: batch.length, limitReached: parsed.data.length > HOTEL_TASK_READ_LIMIT,
     total: null, items: eligible.slice(0, HOTEL_TASK_DISPLAY_LIMIT).map(row => ({
-      canonicalRef: row.id, title: row.task_name, status: row.status ?? "unknown", priority: row.priority ?? "unknown",
-      area: row.area ?? "Área por verificar", owner: row.assignee_name ?? row.owner_name,
-      dueDate: row.due_date, sourceSystem: row.source_system ?? "TORO", updatedAt: row.updated_at,
+      canonicalRef: row.id, title: formatTaskRoomMentions(row.task_name), status: row.status ?? "unknown", priority: row.priority ?? "unknown",
+      area: formatTaskRoomMentions(row.area ?? "Área por verificar"), owner: row.assignee_name ?? row.owner_name,
+      dueDate: row.due_date, sourceSystem: row.source_system, updatedAt: row.updated_at,
       needsRevalidation: row.needs_revalidation,
     })) };
 }

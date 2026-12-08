@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { ToroResolvedContext } from "@/features/context/types";
+import { formatRoomIdentifier } from "@/features/portal/room-label";
 import { resolveToroContext } from "@/features/context/resolver";
 import { createWorkerSupabaseClient } from "@/lib/supabase/worker";
 
@@ -223,7 +224,7 @@ export async function loadLos50sEventOps(): Promise<Los50sEventOpsView> {
 
     return [{
       ref,
-      roomCode: textOrNull(item.room_code),
+      roomCode: formatRoomIdentifier(item.room_code),
       bedLabel: textOrNull(item.bed_label),
       status: textOrNull(item.assignment_status) ?? "unassigned",
       checkIn: textOrNull(item.check_in),

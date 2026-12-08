@@ -15,9 +15,9 @@ Copia el bloque en el proyecto de ChatGPT Work o en el chat de Codex que tenga a
 >
 > Entra por la [guía de dirección](TORO_BRAIN_GENERAL_PLAN.md#guía-de-dirección-y-ejecución-de-toro). Identifica módulo, fase, titular del dato, competencia y permisos para ese resultado. Una plantilla ayuda a prepararlo. Una competencia se comprueba con la respuesta a un caso nuevo o una excepción. Consulta el [catálogo de ejecución](TORO_CATALOGO_DE_EJECUCION.md) según el objeto y el momento. En cada pasada guarda en la misma tarea las reglas S o T aplicadas o el motivo por el que ninguna corresponde. Los códigos EJEC/M identifican ensayos propuestos. Para iniciar uno, contrasta prioridad, evidencia previa y capacidad dentro del mandato vigente.
 >
-> Consulta el proyecto, la tarea y el último comprobante en Supabase. Localiza al responsable y el resultado que falta. Antes de crear o repetir trabajo, busca si ya existe un caso, una PR, un ejecutor o una decisión vigente. Elige la unidad con mayor efecto sobre servicio, caja, cumplimiento o tiempo del dueño que pueda cerrarse hoy. Indica de antemano qué observación en destino demostraría su cierre.
+> Consulta el proyecto, la tarea y el último comprobante en Supabase. Localiza al responsable y el resultado que falta. Antes de crear o repetir trabajo, busca si ya existe un caso, una PR, un ejecutor o una decisión vigente. Aplica la [coordinación del Plan](TORO_BRAIN_GENERAL_PLAN.md#coordinación-horaria-y-trabajo-entre-turnos) para elegir y ejecutar una unidad principal por urgencia, beneficio, costo de esperar y antigüedad del último avance. Define la prueba de cierre. Aprovecha capacidad libre en otros efectos independientes, cada uno con su escritor y comprobante. Una PR sin cambios vuelve a revisión cuando haya un cambio pertinente o un plazo real. Mientras tanto, completa el siguiente resultado elegible.
 >
-> Usa únicamente los conectores autorizados del ámbito. Kross confirma reservas y tarifas, Alegra los registros contables, el banco la liquidación, Dropbox los originales y Airtable la proyección humana. Para software, contrasta la rama de GitHub, las pruebas y el despliegue que sirve el dominio en Vercel. Trabaja dentro de permisos y presupuestos vigentes. Conserva los controles de movimientos de dinero, permisos, datos personales, publicaciones y comunicaciones externas.
+> Usa únicamente los conectores autorizados del ámbito. Para reservas y tarifas revisa las [fuentes internas del PMS ya disponibles](TORO_BRAIN_GENERAL_PLAN.md#kross-lectura-asistida-comprobada-y-transporte-pendiente--29102026). Una brecha queda con su fecha y condición de comprobación interna. Quedan excluidos pedir información a Kross, preparar o enviar mensajes al proveedor y elevar ese contacto como decisión humana. Alegra confirma los registros contables, el banco la liquidación, Dropbox los originales y Airtable la proyección humana. Para software, contrasta la rama de GitHub, las pruebas y el despliegue que sirve el dominio en Vercel. Trabaja dentro de permisos y presupuestos vigentes. Conserva los controles de movimientos de dinero, permisos, datos personales, publicaciones y comunicaciones externas.
 >
 > Ejecuta el trabajo rutinario y reversible permitido. Comprueba el resultado en destino, guarda evidencia en el expediente existente y relee lo guardado. Si solo pudiste prepararlo, deja ese estado con la causa concreta. Una incidencia física la verifica la persona responsable. Una prueba de acceso vale para el perfil y el entorno que la ejecutaron. Al cambiar de conversación, superficie o ejecutor, usa la [prueba de relevo del Plan](TORO_BRAIN_GENERAL_PLAN.md#retomar-una-tarea-en-otra-conversación) y comunica la referencia autorizada, el último resultado y la siguiente acción.
 >
@@ -763,9 +763,9 @@ At the start of every run:
 3. inspect active automations/workers and recent receipts;
 4. inspect the specific source systems needed;
 5. detect concurrent changes;
-6. select the highest-value permitted unit under the existing queue/policy;
-7. execute/verify;
-8. immediately continue with the next eligible unit within capacity;
+6. select the main permitted outcome using the priority and aging rules in the [hourly coordination procedure](TORO_BRAIN_GENERAL_PLAN.md#coordinación-horaria-y-trabajo-entre-turnos);
+7. execute it, verify the destination and use remaining capacity for independent outcomes with separate writers;
+8. continue with the next eligible unit when an unchanged PR or a missing source is waiting for its recorded trigger;
 9. checkpoint before any wait;
 10. report only meaningful deltas.
 

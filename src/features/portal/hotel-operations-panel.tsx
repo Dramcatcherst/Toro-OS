@@ -1,10 +1,14 @@
-import { ArrowUpRight, ClipboardList } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ClipboardList, MapPin, UserRound } from "lucide-react";
 import { formatAttentionCut, formatAttentionDate } from "@/features/attention/owner-attention-presentation";
 import { HOTEL_MANUAL_CONTINGENCY_URL, type HotelOperationsView } from "./hotel-operations";
 import { summarizeKrossCoverage } from "./hotel-kross-coverage";
 import { HotelTaskConsultation } from "./hotel-task-consultation-control";
+import { HotelTaskNoteControl } from "./hotel-task-note-control";
 import styles from "./portal.module.css";
 import hotel from "./hotel-operations.module.css";
+
+const teamNotesHref = `${HOTEL_MANUAL_CONTINGENCY_URL}/#notas`;
+const newNoteHref = `${HOTEL_MANUAL_CONTINGENCY_URL}/#nueva-nota`;
 
 const labels: Record<string, string> = {
   blocked: "Bloqueada", in_progress: "En curso", planned: "Planificada", pending: "Pendiente",
@@ -32,27 +36,47 @@ export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
     </div>
     {view.readAt ? <p className={hotel.cut}>Consulta: {formatAttentionCut(view.readAt)}. Cada tarea conserva la fecha de su último cambio.</p> : null}
     {view.state === "disabled" ? <p role="status" className={hotel.note}>La lectura canónica no está habilitada en este entorno.</p> : null}
+    <section className={hotel.teamNotes} aria-labelledby="hotel-team-notes-heading">
+      <h3 id="hotel-team-notes-heading">Notas y pendientes del turno</h3>
+      <p>El Control del hotel guarda las notas, el área y el responsable para el equipo autorizado. Su acceso privado es independiente.</p>
+      <div className={hotel.noteActions}>
+        <a href={teamNotesHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Ver notas del equipo <ArrowUpRight size={15} aria-hidden="true" /></a>
+        <a href={newNoteHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Crear nota o pendiente <ArrowUpRight size={15} aria-hidden="true" /></a>
+      </div>
+      <p>Para continuar una tarea de TORO, abre su detalle y usa la referencia existente. El registro del panel y la tarea de TORO se concilian por separado.</p>
+    </section>
     <HotelTaskConsultation available={view.tasks.state === "ready"} readAt={view.readAt}
       tasks={view.tasks.state === "ready" ? view.tasks.items.map(task => ({
         reference: task.canonicalRef, updatedAt: task.updatedAt, title: task.title,
         detail: <>
-          <p>{label(task.status)} · {label(task.priority)} · {task.owner ?? "Responsable por verificar"}</p>
-          <p>Fuente · {task.sourceSystem}. Fecha prevista · {formatAttentionDate(task.dueDate)}.</p>
+          <p>{label(task.status)} · {label(task.priority)} · {task.area} · {task.owner ?? "Responsable por verificar"}</p>
+          <p>Fuente · {task.sourceSystem ?? "No indicada en el registro"}. Fecha prevista · {formatAttentionDate(task.dueDate)}.</p>
           <p><strong>Siguiente comprobación</strong> · {task.needsRevalidation
             ? "Verifica el estado con la fuente antes de dar el caso por resuelto."
             : task.status.toLowerCase() === "blocked" ? "Identifica qué impide continuar y quién puede resolverlo."
             : task.owner ? "Confirma el avance con la persona responsable y revisa la evidencia del resultado."
             : "Confirma quién se hará cargo del siguiente paso."}</p>
+          <HotelTaskNoteControl key={task.canonicalRef} reference={task.canonicalRef} notesHref={teamNotesHref} />
         </>,
       })) : []} />
     {view.tasks.state === "ready" ? <>
       <ol className={hotel.tasks}>{view.tasks.items.map(task => <li key={task.canonicalRef}>
         <details><summary><span className={hotel.priority} data-priority={task.priority.toLowerCase()}>{label(task.priority)}</span>
-          <span className={hotel.taskCopy}><strong>{task.title}</strong><small>{label(task.status)} · {task.area} · {task.owner ?? "Responsable por verificar"}</small></span></summary>
-          <div className={hotel.detail}><p>{task.title}</p><p>Fecha registrada: {formatAttentionDate(task.dueDate)}. Fuente: {task.sourceSystem}.</p>
+          <span className={hotel.taskCopy}>
+            <strong>{task.title}</strong>
+            <small className={hotel.taskMeta}>
+              <span>{label(task.status)}</span>
+              <span><MapPin size={14} aria-hidden="true" /><span className="sr-only">Área: </span>{task.area}</span>
+              <span><UserRound size={14} aria-hidden="true" /><span className="sr-only">Responsable: </span>{task.owner ?? "Responsable por verificar"}</span>
+              {task.dueDate && <span><CalendarDays size={14} aria-hidden="true" /><span className="sr-only">Fecha prevista: </span><time dateTime={task.dueDate}>{formatAttentionDate(task.dueDate)}</time></span>}
+            </small>
+          </span></summary>
+          <div className={hotel.detail}><p>{task.title}</p><p>Fecha registrada: {formatAttentionDate(task.dueDate)}. Fuente: {task.sourceSystem ?? "No indicada en el registro"}.</p>
             <p>Último cambio: {formatAttentionCut(task.updatedAt)}.</p>
             <p>{task.needsRevalidation ? "Requiere revalidación. El estado registrado no confirma la situación física actual." : "Estado registrado en TORO. La consulta no certifica ejecución o inspección física."}</p>
-            <p className={hotel.reference}>Referencia canónica: {task.canonicalRef}</p></div>
+            <p className={hotel.reference}>Referencia canónica: {task.canonicalRef}</p>
+            <HotelTaskNoteControl reference={task.canonicalRef} notesHref={teamNotesHref} />
+          </div>
         </details>
       </li>)}</ol>
       {!view.tasks.items.length ? <p role="status" className={hotel.note}>Sin coincidencias en esta consulta parcial. No confirma que el hotel esté libre de pendientes.</p> : null}
@@ -72,10 +96,6 @@ export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
         {!view.kross.items.length ? <p>No hay fuentes de esta propiedad en la consulta; conexión operativa desconocida.</p> : null}
         {view.kross.limitReached ? <p>Lectura de fuentes limitada; cobertura parcial.</p> : null}
       </> : <p>No se pudo verificar la cobertura Kross de esta propiedad.</p>}
-    </details>
-    <details className={hotel.coverage}><summary>Continuidad manual</summary>
-      <p>El panel auxiliar conserva captura manual e historial. Su acceso privado es independiente; sus registros requieren conciliación con TORO y Kross.</p>
-      <a href={HOTEL_MANUAL_CONTINGENCY_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={hotel.manualLink}>Abrir captura manual<ArrowUpRight size={16} aria-hidden="true" /></a>
     </details>
   </section>;
 }

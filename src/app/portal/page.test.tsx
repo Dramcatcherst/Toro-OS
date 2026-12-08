@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { catalogueItemsFromLinks, projectCompleteCatalogueRows, type ToolLink } from "@/features/tools/directory";
 import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtures.test-utils";
 import type { ToroRealMenuView } from "@/features/menu/server";
-import { emptyHotelOperations } from "@/features/portal/hotel-operations";
+import { emptyHotelOperations, HOTEL_OPERATIONS_SCOPE, projectHotelTasks } from "@/features/portal/hotel-operations";
 
 const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn() }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
@@ -427,4 +427,23 @@ it.each(["management", "staff", "unverified scope"] as const)("opens Plan Genera
     expect(html).not.toContain("Dirección de prueba");
     expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
   }
+});
+
+it.each(["ready", "denied"] as const)("renders a scoped room task only when the directory check is %s", async state => {
+  const context = view();
+  mocks.menu.mockResolvedValue(context);
+  mocks.directory.mockResolvedValue({ ...reviewedDirectory([]), state });
+  const record = {
+    id: "53cfbda1-9b33-4aac-810e-400000000001", org_id: HOTEL_OPERATIONS_SCOPE.orgId, property_id: HOTEL_OPERATIONS_SCOPE.propertyId,
+    task_name: "Comprobar habitación 007", status: "open", priority: "normal", area: "Área de prueba",
+    owner_name: null, assignee_name: "Persona de prueba asignada", due_date: null, source_system: null,
+    updated_at: "2026-12-07T17:00:00Z", needs_revalidation: false,
+  };
+  mocks.operations.mockResolvedValue({ ...emptyHotelOperations("partial"), tasks: projectHotelTasks([record]) });
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "operations" }) }));
+  for (const text of ["Comprobar #7", record.assignee_name, record.area, record.id, "No indicada en el registro"]) {
+    if (state === "ready") expect(html).toContain(text);
+    else expect(html).not.toContain(text);
+  }
+  expect(html).not.toContain(record.task_name);
 });

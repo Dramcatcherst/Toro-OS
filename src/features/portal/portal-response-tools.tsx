@@ -8,10 +8,10 @@ const initialTemplates = [
   { name: "Solicitud recibida", text: "Gracias por avisarnos. Ya recibimos tu solicitud y vamos a revisarla con el equipo. Te confirmaremos en cuanto tengamos una respuesta." },
   { name: "Después de la estancia", text: "¡Gracias por visitarnos! Esperamos que hayan disfrutado Santa Teresa. Nos encantará conocer cómo estuvo su experiencia y qué podemos mejorar. Un abrazo del equipo Dreamcatcher 🌴" },
 ];
-export async function copyPortalDraft(draft: string) {
+export async function copyPortalDraft(draft: string, successMessage = "Texto copiado. Revísalo antes de enviarlo.") {
   try {
     await navigator.clipboard.writeText(draft);
-    return "Texto copiado. Revísalo antes de enviarlo.";
+    return successMessage;
   } catch {
     return "No se pudo copiar. Selecciona el texto y cópialo manualmente.";
   }

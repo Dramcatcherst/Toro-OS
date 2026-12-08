@@ -39,6 +39,14 @@ it("normalizes absent assignments without inventing a responsible person or date
   expect(tasks.state).toBe("ready"); expect(tasks.items[0]).toMatchObject({ owner: null, dueDate: null, status: "unknown", needsRevalidation: true });
   expect(tasks.items[0].updatedAt).toBe("2026-10-22T18:30:26.478Z");
 });
+it.each([null, " "])("keeps task provenance unverified when the source is missing (%s)", source => {
+  const tasks = projectHotelTasks([taskFixture({ source_system: source })]);
+  expect(tasks.items[0].sourceSystem).toBeNull();
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("partial"), tasks }} />);
+  expect(html).toContain("No indicada en el registro");
+  expect(html).not.toContain("Fuente: TORO.");
+  expect(projectHotelTasks([taskFixture({ source_system: "Proveedor de prueba" })]).items[0].sourceSystem).toBe("Proveedor de prueba");
+});
 it.each(["other_property", "null_property", "other_org", "private_field", "duplicate", "impossible_date"])("rejects the affected source for %s", reason => {
   let rows = [taskFixture()];
   if (reason === "other_property") rows = [taskFixture({ property_id: "33333333-3333-4333-8333-333333333333" })];
@@ -81,6 +89,29 @@ it("does not confuse a successful empty read with proof that there is no pending
   expect(renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />)).toBe("");
 });
 
+it("opens the shared notes workflow without exporting the selected case in a URL", () => {
+  const task = taskFixture();
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("partial"),
+    tasks: projectHotelTasks([task]) }} />);
+  const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
+  expect(new Set(links.map(link => link[1]))).toEqual(new Set([
+    "https://dreamcatcher-control-hotel.maufertoro.chatgpt.site/#notas",
+    "https://dreamcatcher-control-hotel.maufertoro.chatgpt.site/#nueva-nota",
+  ]));
+  for (const link of links) {
+    expect(link[0]).toContain('referrerPolicy="no-referrer"');
+    expect(link[0]).toContain('rel="noopener noreferrer"');
+  }
+  expect(html).toContain(`value="${task.id}"`);
+  expect(html).toContain("Anotar el relevo de esta tarea");
+  expect(html).toContain("Copiar referencia");
+  const unavailable = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />);
+  expect(unavailable).toContain("#notas");
+  expect(unavailable).not.toMatch(/Copiar referencia|Anotar el relevo de esta tarea/);
+  const denied = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />);
+  expect(denied).not.toMatch(/#notas|#nueva-nota|Copiar referencia/);
+});
+
 function krossPanel(rows: ReturnType<typeof healthFixture>[]) {
   const view = { ...emptyHotelOperations("partial"), readAt: cut, kross: projectHotelKrossHealth(rows, cut) };
   return renderToStaticMarkup(<HotelOperationsPanel view={view} />);
@@ -116,4 +147,18 @@ it("withholds the ratio when none of the observed cuts is marked as required", (
   for (const html of [references, krossPanel([]), renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />)]) {
     expect(html).not.toContain("Cortes obligatorios vigentes al consultar");
   }
+});
+
+it("shows the source room, assignee and deadline on the task list, preserving reference and ownership", () => {
+  const record = taskFixture({ task_name: "Preparar habitación 007", area: "Hab. 007", assignee_name: "Persona de prueba" });
+  const tasks = projectHotelTasks([record]);
+  expect(tasks.items[0]).toMatchObject({ title: "Preparar #7", area: "#7", canonicalRef: record.id, owner: "Persona de prueba" });
+  expect(record.task_name).toBe("Preparar habitación 007");
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("partial"), tasks }} />);
+  const summary = html.match(/<summary[^>]*>(?:(?!<\/summary>)[\s\S])*?<strong>Preparar #7<\/strong>[\s\S]*?<\/summary>/)?.[0];
+  expect(summary).toContain(">#7<");
+  expect(summary).toContain("Persona de prueba");
+  expect(summary).toContain('dateTime="2026-11-08"');
+  expect(summary).toContain("08/11/2026");
+  expect(summary).not.toContain("Responsable sintético");
 });
