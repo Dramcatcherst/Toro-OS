@@ -35,6 +35,7 @@ it("shows login without private navigation to anonymous visitors", async () => {
   expect(html).toContain("/login?next=/portal");
   expect(html).not.toContain('aria-label="Portal TORO"');
   expect(html).not.toContain("Dreamcatcher");
+  expect(html).not.toContain("Expediente de actualización");
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(mocks.operations).not.toHaveBeenCalled();
 });
@@ -67,6 +68,7 @@ it("keeps the hotel tools out of another authorized organization", async () => {
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(mocks.operations).not.toHaveBeenCalled();
   expect(html).not.toContain('aria-label="Herramientas del hotel"');
+  expect(html).not.toContain("Expediente de actualización");
   expect(html).not.toContain("/my-toro/herramientas#equipo");
 });
 
@@ -114,6 +116,7 @@ it("does not read priorities when disabled or expose them to an auditor", async 
   const html = renderToStaticMarkup(await PortalPage());
   expect(mocks.attention).not.toHaveBeenCalled();
   expect(html).not.toContain('id="portal-pending-heading"');
+  expect(html).not.toContain("Expediente de actualización");
   expect(mocks.operations).toHaveBeenCalledTimes(1);
 });
 
@@ -122,6 +125,9 @@ it("opens the native operations tab through a strict deep link for an authorized
   const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "operations" }) }));
   expect(mocks.operations).toHaveBeenCalledExactlyOnceWith(context.context);
   expect(html).toContain("Operación · Dreamcatcher"); expect(html).toContain("Sin dato actual verificado");
+  expect(html).toContain("Plan General de la web");
+  expect(html).toContain("Expediente de actualización");
+  expect(html).toContain("schema=operations&amp;filter=id%3Aeq%3Afc4946b2-025e-48ec-ba5b-a49d2b1cd2cc");
   const panel = html.match(/<div role="tabpanel"[^>]*id="[^"]*-panel-operations"[^>]*>/)?.[0];
   expect(panel).toBeDefined(); expect(panel).not.toContain("hidden");
 });

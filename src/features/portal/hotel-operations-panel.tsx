@@ -47,6 +47,13 @@ export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
         {view.kross.limitReached ? <p>Lectura de fuentes limitada; cobertura parcial.</p> : null}
       </> : <p>No se pudo verificar la cobertura Kross de esta propiedad.</p>}
     </details>
+    <details className={hotel.coverage}><summary>Web oficial del hotel</summary>
+      <p>Consulta las prioridades en GitHub y el avance registrado en Supabase. Cada fuente requiere su propia sesión.</p>
+      <ul>
+        <li><a href="https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md#web-dreamcatcher--optimización-comercial-continua" className={hotel.manualLink}>Plan General de la web</a></li>
+        <li><a href="https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&amp;filter=id%3Aeq%3Afc4946b2-025e-48ec-ba5b-a49d2b1cd2cc" className={hotel.manualLink}>Expediente de actualización</a></li>
+      </ul>
+    </details>
     <details className={hotel.coverage}><summary>Continuidad manual</summary>
       <p>El panel auxiliar conserva captura manual e historial. Su acceso privado es independiente; sus registros requieren conciliación con TORO y Kross.</p>
       <a href={HOTEL_MANUAL_CONTINGENCY_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={hotel.manualLink}>Abrir captura manual<ArrowUpRight size={16} aria-hidden="true" /></a>
