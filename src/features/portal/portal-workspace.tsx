@@ -37,6 +37,9 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const router = useRouter();
   const search = useSearchParams();
   const query = useSyncExternalStore(subscribeSection, browserQuery, serverQuery);
+  // A server navigation commits the address after the new React tree is prepared.
+  const routeQuery = search?.toString();
+  useEffect(() => { window.dispatchEvent(new Event(sectionEvent)); }, [routeQuery]);
   const requestedTabs = (query === null ? search : new URLSearchParams(query))?.getAll("tab");
   const requested = initialPortalTab(requestedTabs ? (requestedTabs.length === 1 ? requestedTabs[0] : undefined) : serverTab, hotelAllowed, Boolean(mailPanel), experiencesAvailable);
   const [favorites, setFavorites] = useState(() => [...preferred.filter(key => links.some(link => link.id === key)), ...links.filter(link => !preferred.includes(link.id)).map(link => link.id)].slice(0, 9));
@@ -162,7 +165,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
       <div className={styles.homeLayout} data-aside={hasTurnTools}>
         <div className={styles.dailyColumn}>
           <div className={styles.todayActions}>
-            <PortalWorkday workday={workday} taskSummaryVisible={Boolean(controlCenter)} openOperations={() => openTab("operations")} />
+            <PortalWorkday workday={workday} showTours={experiencesAvailable} taskSummaryVisible={Boolean(controlCenter)} openOperations={() => openTab("operations")} />
             {krossFinance && <button type="button" className={styles.financeShortcut} onClick={() => openTab("money")}>
               <Wallet size={20} aria-hidden="true" /><span><strong>Finanzas en Kross</strong><small>Consultar corte y cobertura</small></span><ArrowRight size={16} aria-hidden="true" />
             </button>}

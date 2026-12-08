@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { observeTourCommission } from "./hotel-tour-client";
 import { tourAttempt, forgetTourAttempt } from "./hotel-tour-attempt";
@@ -19,6 +19,10 @@ export function HotelTourCommissionForm({
   const router = useRouter();
   const [result, setResult] = useState<Awaited<ReturnType<typeof observeTourCommission>> | null>(null);
   const [pending, setPending] = useState(false);
+  const receipt = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (result?.state === "recorded") receipt.current?.focus();
+  }, [result]);
   const busy = useRef(false),
     attempt = useRef<{ key: string; id: string } | null>(null);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -61,17 +65,18 @@ export function HotelTourCommissionForm({
   }
   return (
     <section className={styles.request}>
-      <h3>Comisión para revisión de Finanzas</h3>
-      <p>
-        La observación conserva la referencia de la solicitud. Finanzas comprobará la evidencia y el
-        importe.
-      </p>
+      <h3>Anotar una comisión</h3>
+      <p>Finanzas revisará el monto antes de cualquier pago.</p>
       {result?.state === "recorded" ? (
         <div role="status">
-          <p>
-            Observación {result.replayed ? "ya registrada" : "registrada"} · {result.id} · Pendiente de
-            revisión
+          <p ref={receipt} tabIndex={-1}>
+            {result.replayed ? "Esta comisión ya estaba anotada." : "Comisión anotada."} Finanzas
+            revisará el monto.
           </p>
+          <details>
+            <summary>Ver número del apunte</summary>
+            <p>{result.id}</p>
+          </details>
           <button
             type="button"
             onClick={() => {
@@ -80,14 +85,19 @@ export function HotelTourCommissionForm({
               setResult(null);
             }}
           >
-            Preparar otra observación
+            Anotar otra comisión
           </button>
         </div>
       ) : (
         <form onSubmit={submit}>
           <label>
             Solicitud
-            <select aria-label="Solicitud" name="request" defaultValue="" required>
+            <select
+              aria-label="Solicitud"
+              name="request"
+              defaultValue={requests.length === 1 ? requests[0].id : ""}
+              required
+            >
               <option value="" disabled>
                 Selecciona una solicitud
               </option>
@@ -99,29 +109,29 @@ export function HotelTourCommissionForm({
             </select>
           </label>
           <label>
-            Beneficiario
-            <select aria-label="Beneficiario" name="beneficiary" defaultValue="" required>
+            Quién recibe la comisión
+            <select aria-label="Quién recibe la comisión" name="beneficiary" defaultValue="" required>
               <option value="" disabled>
-                Selecciona beneficiario
+                Elige hotel o recepción
               </option>
               <option value="hotel">Hotel</option>
               <option value="reception">Recepción</option>
             </select>
           </label>
           <label>
-            Qué importe conoces
-            <select aria-label="Qué importe conoces" name="kind" defaultValue="commission">
+            Qué monto conoces
+            <select aria-label="Qué monto conoces" name="kind" defaultValue="commission">
               <option value="commission">Comisión declarada</option>
-              <option value="base">Base de cálculo</option>
+              <option value="base">Precio que sirve de base</option>
             </select>
           </label>
           <label>
-            Importe
+            Monto
             <input name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" required />
           </label>
           <label>
-            Moneda ISO
-            <select aria-label="Moneda ISO" name="currency" defaultValue="" required>
+            Moneda
+            <select aria-label="Moneda" name="currency" defaultValue="" required>
               <option value="" disabled>
                 Selecciona moneda
               </option>
@@ -136,15 +146,15 @@ export function HotelTourCommissionForm({
             </label>
           ) : null}
           <button disabled={pending} type="submit">
-            {pending ? "Registrando…" : "Enviar a revisión"}
+            {pending ? "Registrando…" : "Guardar para Finanzas"}
           </button>
           {result ? (
             <p role="status">
               {result.state === "invalid"
-                ? "Verifica los datos y la referencia de evidencia."
+                ? "Revisa el monto, la moneda y el archivo de respaldo."
                 : result.state === "denied"
-                  ? "Esta solicitud o su evidencia quedan fuera del acceso actual."
-                  : "No se pudo comprobar el registro. Reintenta con los mismos datos."}
+                  ? "Tu cuenta no puede usar esta solicitud o su archivo."
+                  : "Vuelve a pulsar Guardar con los mismos datos para comprobar si se guardó."}
             </p>
           ) : null}
         </form>

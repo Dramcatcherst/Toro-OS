@@ -168,7 +168,27 @@ it("el perfil Recepción autorizado puede solicitar y observar comisiones sin ab
   const html = renderToStaticMarkup(
     <HotelCommercePanel management={null} review={{ state: "ready", data: review }} catalogue={null} />,
   );
-  expect(html).toContain("Registrar para revisión");
-  expect(html).toContain("Enviar a revisión");
+  expect(html.indexOf("Tours de tu turno")).toBeLessThan(html.indexOf("Catálogo de experiencias"));
+  expect(html.match(/<option value="00000000-0000-4000-8000-000000000006" selected=""/g)).toHaveLength(
+    2,
+  );
+  const alternative = { ...request, id: "00000000-0000-4000-8000-000000000007" };
+  const multiple = renderToStaticMarkup(
+    <HotelCommercePanel
+      management={null}
+      catalogue={null}
+      review={{
+        state: "ready",
+        data: {
+          ...review,
+          offers: [...review.offers, { id: alternative.id, name: "Otro tour" }],
+          requests: [request, alternative],
+        },
+      }}
+    />,
+  );
+  expect(multiple).not.toMatch(/<option value="00000000-0000-4000-8000-00000000000[67]" selected/);
+  expect(html).toContain("Guardar solicitud");
+  expect(html).toContain("Guardar para Finanzas");
   expect(html).not.toContain("Proveedores de la propiedad");
 });

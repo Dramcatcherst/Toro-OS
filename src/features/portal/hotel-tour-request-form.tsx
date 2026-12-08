@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { tourAttempt, forgetTourAttempt } from "./hotel-tour-attempt";
 import { requestHotelTour } from "./hotel-tour-client";
@@ -18,6 +18,10 @@ export function HotelTourRequestForm({
   const busy = useRef(false);
   const lastAttempt = useRef<{ key: string; id: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  const receipt = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (result?.state === "recorded") receipt.current?.focus();
+  }, [result]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current) return;
@@ -58,26 +62,36 @@ export function HotelTourRequestForm({
   }
   return (
     <section className={styles.request}>
-      <h3>Solicitud interna de tour</h3>
-      <p>El equipo revisará el servicio antes de confirmar con el proveedor.</p>
+      <h3>Pedir un tour</h3>
+      <p>Elige el tour, la fecha y cuántas personas van.</p>
       {result?.state === "recorded" ? (
         <div role="status">
-          <p>
-            {result.replayed ? "Solicitud ya registrada" : "Solicitud registrada"} · {result.requestId}
+          <p ref={receipt} tabIndex={-1}>
+            {result.replayed ? "Esta solicitud ya estaba guardada." : "Solicitud guardada."}
           </p>
           <p>
-            Estado de la solicitud ·{" "}
-            {result.requestStatus === "new" ? "Nueva, por revisar" : result.requestStatus}
+            {result.requestStatus === "new"
+              ? "El equipo revisará el tour con el proveedor."
+              : `Estado actual · ${result.requestStatus}`}
           </p>
+          <details>
+            <summary>Ver número de solicitud</summary>
+            <p>{result.requestId}</p>
+          </details>
           <button type="button" onClick={another}>
-            Preparar otra solicitud
+            Pedir otro tour
           </button>
         </div>
       ) : (
         <form ref={form} onSubmit={submit}>
           <label>
             Experiencia
-            <select aria-label="Experiencia" name="experience" required defaultValue="">
+            <select
+              aria-label="Experiencia"
+              name="experience"
+              required
+              defaultValue={offers.length === 1 ? offers[0].id : ""}
+            >
               <option value="" disabled>
                 Selecciona una experiencia
               </option>
@@ -89,23 +103,23 @@ export function HotelTourRequestForm({
             </select>
           </label>
           <label>
-            Fecha solicitada
+            Fecha del tour
             <input name="date" type="date" required />
           </label>
           <label>
-            Participantes
+            Cuántas personas van
             <input name="guests" type="number" min={1} max={100} step={1} required />
           </label>
           <button disabled={pending} type="submit">
-            {pending ? "Registrando…" : "Registrar para revisión"}
+            {pending ? "Guardando…" : "Guardar solicitud"}
           </button>
           {result ? (
             <p role="status">
               {result.state === "invalid"
-                ? "Revisa la experiencia, fecha y cantidad antes de continuar."
+                ? "Revisa el tour, la fecha y el número de personas."
                 : result.state === "denied"
-                  ? "El perfil actual no tiene acceso a este registro."
-                  : "No se pudo comprobar el registro. Conserva los mismos datos y reintenta para recuperar la solicitud."}
+                  ? "Tu cuenta no puede guardar esta solicitud."
+                  : "No pudimos confirmar si se guardó. Vuelve a pulsar Guardar con los mismos datos."}
             </p>
           ) : null}
         </form>

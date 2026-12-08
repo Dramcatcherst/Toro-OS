@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, ClipboardList, Search } from "lucide-react";
+import { ArrowRight, ClipboardList, Compass, Search } from "lucide-react";
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { HOTEL_OPERATIONS_URL, type HotelOperationsView } from "./hotel-operations";
+import { portalTabPath } from "./portal-tabs";
 import styles from "./portal.module.css";
 
 /** Only the selected labels and read paths cross the client boundary. */
@@ -24,12 +25,13 @@ export function resolveWorkday(view: ToroRealMenuView, operations: HotelOperatio
   return { consultations, guideAvailable, bookingAssist, taskNote: showOperations ? taskNote : null };
 }
 
-export function PortalWorkday({ workday, openOperations, taskSummaryVisible = false }: {
+export function PortalWorkday({ workday, openOperations, taskSummaryVisible = false, showTours = false }: {
   workday: ReturnType<typeof resolveWorkday>;
-  openOperations: () => void; taskSummaryVisible?: boolean;
+  openOperations: () => void; taskSummaryVisible?: boolean; showTours?: boolean;
 }) {
-  const { consultations, guideAvailable, taskNote } = workday;
-  if (taskSummaryVisible && !consultations.length) return null;
+  const { guideAvailable, taskNote } = workday;
+  const consultations = workday.consultations.filter(item => !showTours || item.capability !== "catalog.experiences");
+  if (!showTours && taskSummaryVisible && !consultations.length) return null;
   return <nav className={styles.workday} aria-label="Accesos de la jornada">
     {taskNote && !taskSummaryVisible ? <a className={styles.workdayLink} href={HOTEL_OPERATIONS_URL} onClick={event => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -40,6 +42,9 @@ export function PortalWorkday({ workday, openOperations, taskSummaryVisible = fa
       <span><strong>Revisar el turno</strong><small>{taskNote}</small></span>
       <ArrowRight aria-hidden="true" size={16} />
     </a> : null}
+    {showTours ? <Link className={styles.workdayLink} href={portalTabPath("experiences")} prefetch={false}>
+      <Compass aria-hidden="true" size={20} /><strong>Ver tours</strong><ArrowRight aria-hidden="true" size={16} />
+    </Link> : null}
     {consultations.map(item => <Link key={item.capability} className={styles.workdayLink}
       href={`/my-toro?focus=${encodeURIComponent(item.capability)}#focus-heading`} prefetch={false}>
       <Search aria-hidden="true" size={20} />
@@ -48,7 +53,7 @@ export function PortalWorkday({ workday, openOperations, taskSummaryVisible = fa
         : "Consultar en Mi espacio"}</small></span>
       <ArrowRight aria-hidden="true" size={16} />
     </Link>)}
-    {!consultations.length && !taskNote ? <Link href={guideAvailable ? "/my-toro/herramientas" : "/my-toro"} prefetch={false} className={styles.workdayLink}>
+    {!showTours && !consultations.length && !taskNote ? <Link href={guideAvailable ? "/my-toro/herramientas" : "/my-toro"} prefetch={false} className={styles.workdayLink}>
       <Search aria-hidden="true" size={20} />
       <span><strong>{guideAvailable ? "Abrir la guía del turno" : "Revisar mis accesos"}</strong>
         <small>{guideAvailable ? "Herramientas y contactos disponibles para tu cuenta." : "No hay consultas de turno disponibles para este perfil ahora."}</small></span>

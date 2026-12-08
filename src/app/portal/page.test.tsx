@@ -539,6 +539,7 @@ it("lee las fuentes de comercio solo al abrir Tours por una cuenta autorizada", 
   mocks.menu.mockResolvedValue(session); mocks.directory.mockResolvedValue(reviewedDirectory([]));
   mocks.commerce.mockResolvedValue({state:"unavailable"});
   const home = renderToStaticMarkup(await PortalPage({}));
+  expect(home).toContain("Ver tours"); expect(home).toContain("/portal?tab=experiences");
   expect(home).toContain("Tours y experiencias"); expect(mocks.commerce).not.toHaveBeenCalled();
   const html = renderToStaticMarkup(await PortalPage({searchParams:Promise.resolve({tab:"experiences"})}));
   expect(mocks.commerce).toHaveBeenCalledExactlyOnceWith(session.context);
@@ -550,6 +551,6 @@ it("ignora la pestaña privada solicitada desde otra organización", async () =>
   const session = view(); session.context.orgId="other-hotel"; session.context.membership!.orgId="other-hotel";
   mocks.menu.mockResolvedValue(session);
   const html=renderToStaticMarkup(await PortalPage({searchParams:Promise.resolve({tab:"experiences"})}));
-  expect(mocks.commerce).not.toHaveBeenCalled(); expect(html).not.toContain("Tours y experiencias");
+  expect(mocks.commerce).not.toHaveBeenCalled(); expect(html).not.toContain("Tours y experiencias"); expect(html).not.toContain("Ver tours");
   expect(html).not.toContain("Ventas y comisiones");
 });

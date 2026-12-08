@@ -36,6 +36,73 @@ export function HotelCommercePanel({
       : catalogue?.items.map((item) => ({ name: item.title, category: item.meta }));
   return (
     <section className={styles.view} aria-label="Consulta de tours y experiencias">
+      {current ? (
+        <section className={styles.card}>
+          <h2>Tours de tu turno</h2>
+          {current.offers.length ? (
+            <HotelTourRequestForm actorId={current.actorId} offers={current.offers} />
+          ) : (
+            <p>Ahora no hay tours disponibles para solicitar.</p>
+          )}
+          {current.requests.length ? (
+            <>
+              <CommerceList
+                title="Ver solicitudes"
+                search={current.requests.map((row) =>
+                  [row.id, row.experienceName, row.requestedDate].join(" "),
+                )}
+              >
+                {current.requests.map((row) => (
+                  <li key={row.id}>
+                    <strong>{row.experienceName}</strong>
+                    <span>
+                      {shownDate(row.requestedDate)} · {row.guestCount} participantes ·{" "}
+                      {row.status === "new" ? "Nueva, por revisar" : row.status}
+                    </span>
+                    <small>Solicitud · {row.id}</small>
+                  </li>
+                ))}
+              </CommerceList>
+              <HotelTourCommissionForm
+                actorId={current.actorId}
+                requests={current.requests}
+                archiveAllowed={Boolean(data)}
+              />
+            </>
+          ) : (
+            <p>Aún no ves solicitudes en tu turno.</p>
+          )}
+          {current.observations.length ? (
+            <CommerceList
+              title="Observaciones pendientes"
+              search={current.observations.map((row) => [row.id, row.requestId, row.currency].join(" "))}
+            >
+              {current.observations.map((row) => (
+                <li key={row.id}>
+                  <strong>
+                    {row.beneficiary === "hotel" ? "Hotel" : "Recepción"} ·{" "}
+                    {row.amountKind === "base" ? "Base declarada" : "Comisión declarada"}
+                  </strong>
+                  <span>{sourceAmount(row.amount, row.currency)} · Pendiente de revisión</span>
+                  <small>
+                    Solicitud · {row.requestId} · {shownDate(row.createdAt)}
+                  </small>
+                  <small>Reserva Kross · Sin vínculo confirmado</small>
+                </li>
+              ))}
+            </CommerceList>
+          ) : (
+            <p>Sin observaciones de comisión pendientes en esta lectura.</p>
+          )}
+        </section>
+      ) : review?.state === "unavailable" ? (
+        <section className={styles.card}>
+          <h2>Tours de tu turno</h2>
+          <p role="status">
+            Ahora no podemos cargar tus solicitudes. Vuelve a abrir Tours.
+          </p>
+        </section>
+      ) : null}
       <section className={styles.card}>
         <h2>Catálogo de experiencias</h2>
         <p>
@@ -64,80 +131,13 @@ export function HotelCommercePanel({
                 ))}
               </CommerceList>
             ) : (
-              <p>La consulta devolvió una lista vacía.</p>
+              <p>Aún no hay tours en este catálogo.</p>
             )}
           </>
         ) : (
           <p role="status">El catálogo de este perfil no está disponible en esta consulta.</p>
         )}
       </section>
-      {current ? (
-        <section className={styles.card}>
-          <h2>Solicitudes y seguimiento</h2>
-          {current.offers.length ? (
-            <HotelTourRequestForm actorId={current.actorId} offers={current.offers} />
-          ) : (
-            <p>La consulta no devolvió experiencias habilitadas para solicitar.</p>
-          )}
-          {current.requests.length ? (
-            <>
-              <CommerceList
-                title="Ver solicitudes"
-                search={current.requests.map((row) =>
-                  [row.id, row.experienceName, row.requestedDate].join(" "),
-                )}
-              >
-                {current.requests.map((row) => (
-                  <li key={row.id}>
-                    <strong>{row.experienceName}</strong>
-                    <span>
-                      {shownDate(row.requestedDate)} · {row.guestCount} participantes ·{" "}
-                      {row.status === "new" ? "Nueva, por revisar" : row.status}
-                    </span>
-                    <small>Solicitud · {row.id}</small>
-                  </li>
-                ))}
-              </CommerceList>
-              <HotelTourCommissionForm
-                actorId={current.actorId}
-                requests={current.requests}
-                archiveAllowed={Boolean(data)}
-              />
-            </>
-          ) : (
-            <p>La consulta no devolvió solicitudes accesibles a este perfil.</p>
-          )}
-          {current.observations.length ? (
-            <CommerceList
-              title="Observaciones pendientes"
-              search={current.observations.map((row) => [row.id, row.requestId, row.currency].join(" "))}
-            >
-              {current.observations.map((row) => (
-                <li key={row.id}>
-                  <strong>
-                    {row.beneficiary === "hotel" ? "Hotel" : "Recepción"} ·{" "}
-                    {row.amountKind === "base" ? "Base declarada" : "Comisión declarada"}
-                  </strong>
-                  <span>{sourceAmount(row.amount, row.currency)} · Pendiente de revisión</span>
-                  <small>
-                    Solicitud · {row.requestId} · {shownDate(row.createdAt)}
-                  </small>
-                  <small>Reserva Kross · Sin vínculo confirmado</small>
-                </li>
-              ))}
-            </CommerceList>
-          ) : (
-            <p>Sin observaciones de comisión pendientes en esta lectura.</p>
-          )}
-        </section>
-      ) : review?.state === "unavailable" ? (
-        <section className={styles.card}>
-          <h2>Solicitudes y seguimiento</h2>
-          <p role="status">
-            No se pudieron comprobar las solicitudes ni sus observaciones para este perfil.
-          </p>
-        </section>
-      ) : null}
       {management?.state === "unavailable" ? (
         <section className={styles.card}>
           <h2>Ventas, inventario y proveedores</h2>
