@@ -74,6 +74,28 @@ test('identical duplicate inside input batch is only planned once',()=>{const r=
 test('conflicting duplicate within batch quarantines both revisions',()=>{const r=normalize(invoice(),context),s=normalize(invoice({total:115}),context);const p=planEvidenceImport([r,s],[]);assert.equal(p.insert.length,0);assert.equal(p.conflicts.length,1);});
 test('cross-tenant rows do not collide',()=>{const r=normalize(invoice(),context),s=normalize(invoice(),{...context,orgId:'another-org'});assert.equal(planEvidenceImport([r],[s]).insert.length,1);});
 test('empty input never requests deletions',()=>assert.deepEqual(planEvidenceImport([],[]),{insert:[],unchanged:[],conflicts:[]}));
+test('scans the stored batch once and preserves replay order and duplicate conflicts', () => {
+  const row = id => normalize(invoice({ id }), context);
+  const incoming = ['new-b', 'existing', 'new-a', 'duplicate', 'changed'].map(row);
+  const storedRows = [row('duplicate'), row('unrelated'), row('existing'), row('duplicate'), row('changed')];
+  let storedRowsRead = 0;
+  const existing = new Proxy(storedRows, {
+    get(target, key, receiver) {
+      if (typeof key === 'string' && /^\d+$/.test(key)) storedRowsRead++;
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  const corrected = normalize(invoice({ id: 'changed', status: 'open' }), context);
+  const result = planEvidenceImport([...incoming, incoming[0], corrected], existing);
+  assert.deepEqual(result.insert.map(r => r.metadata.native_id), ['new-b', 'new-a']);
+  assert.deepEqual(result.unchanged.map(r => r.metadata.native_id), ['existing']);
+  assert.deepEqual(result.conflicts, ['duplicate', 'changed'].map(id => ({
+    key: JSON.stringify([context.orgId, 'alegra', row(id).source_key]),
+    reason: 'SOURCE_REVISION_CONFLICT',
+  })));
+  assert.ok(storedRowsRead <= storedRows.length, `read ${storedRowsRead} stored rows`);
+});
+
 test('same numeric ids never imply same service mapping',()=>assert.throws(()=>resolveServiceMapping({sourceSystem:'kross',sourceAccount:'hotel',sourceId:'3'},[]),/SERVICE_MAPPING_NOT_APPROVED/));
 test('unapproved breakfast mapping does not allow posting',()=>assert.throws(()=>resolveServiceMapping({sourceSystem:'kross',sourceAccount:'hotel',sourceId:'3'},[{sourceSystem:'kross',sourceAccount:'hotel',sourceId:'3',targetSystem:'alegra',targetAccount:'book',targetId:'2',status:'candidate'}]),/SERVICE_MAPPING_NOT_APPROVED/));
 test('explicit approved namespaced mapping returns correct target id',()=>{
