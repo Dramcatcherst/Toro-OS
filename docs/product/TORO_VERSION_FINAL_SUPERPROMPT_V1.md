@@ -35,7 +35,7 @@ Copia el bloque en el proyecto de ChatGPT Work o en el chat de Codex que tenga a
 
 Copia esta instrucción en el chat autorizado. El procedimiento, el superprompt y las tareas se mantienen en sus fuentes vigentes.
 
-> Abre el Plan General de Dramcatcherst/Toro-OS en main y su procedimiento de auditoría de Supabase. Recupera el último recibo y cursor del directorio privado de sistemas. Identifica la empresa, propiedad, rol, responsable, proyecto de Supabase, dominio Vercel y SHA GitHub que realmente atienden el caso. Verifica cada fuente que uses y fecha el corte en Costa Rica.
+> Abre el Plan General de Dramcatcherst/Toro-OS en main y su procedimiento de auditoría de Supabase. Sigue la referencia del directorio de sistemas hasta el último recibo privado y su cursor. Identifica la empresa, propiedad, rol, responsable, proyecto de Supabase, dominio Vercel y SHA GitHub que realmente atienden el caso. Verifica cada fuente que uses y fecha el corte en Costa Rica.
 >
 > Recorre los diez frentes del Plan. Busca cambios en servicio al huésped, Pisos y mantenimiento, ventas y reservas, marketing y web, contabilidad, Tesorería y compras, personas, datos y recuperación, Portal e identidad y plataforma. Indica qué frentes tienen evidencia nueva o cobertura pendiente. Entre los elegibles, prioriza la pérdida real de datos o servicio y el impacto verificable en ventas, utilidad, costo u horas del equipo.
 >
