@@ -23,11 +23,12 @@ function ProjectRow({ project }: { project: ToroCapabilityFocusItem }) {
   </li>;
 }
 
-function Projects({ projects }: { projects: ToroCapabilityFocus | null }) {
-  const rows = projects?.items ?? [];
-  return <section className={styles.box} aria-labelledby="hotel-projects-title">
-    <h3 id="hotel-projects-title"><ChartNoAxesCombined size={18} aria-hidden="true" /> Avance de proyectos</h3>
-    {!projects ? <p className={styles.empty}>La lectura de proyectos no está disponible ahora.</p> : <>
+export function PortalProjectProgress({ projects, headingId }: { projects: ToroCapabilityFocus | null; headingId: string }) {
+  const read = projects?.capability === "projects.status" ? projects : null;
+  const rows = read?.items ?? [];
+  return <section className={styles.box} aria-labelledby={headingId}>
+    <h3 id={headingId}><ChartNoAxesCombined size={18} aria-hidden="true" /> Avance de proyectos</h3>
+    {!read ? <p className={styles.empty}>La lectura de proyectos no está disponible ahora.</p> : <>
       {rows.length ? <>
         <p className={styles.caption}>Avance registrado por proyecto</p>
         <ul className={styles.projects}>{rows.slice(0, 3).map((project, index) => <ProjectRow key={index} project={project} />)}</ul>
@@ -35,8 +36,8 @@ function Projects({ projects }: { projects: ToroCapabilityFocus | null }) {
           <ul className={styles.projects}>{rows.slice(3).map((project, index) => <ProjectRow key={index} project={project} />)}</ul>
         </details> : null}
       </> : <p className={styles.empty}>La consulta autorizada no devolvió proyectos activos.</p>}
-      <footer className={styles.source}><p>{projects.coverage}</p>
-        <p>Fuente: proyectos de TORO · Consulta: {formatAttentionCut(projects.readAt)}</p>
+      <footer className={styles.source}><p>{read.coverage}</p>
+        <p>Fuente: proyectos de TORO · Consulta: {formatAttentionCut(read.readAt)}</p>
       </footer>
     </>}
   </section>;
@@ -82,7 +83,7 @@ export function HotelControlCenter({ operations, projects }: {
     </header>
     <div className={styles.columns}>
       <TaskSummary operations={operations} />
-      {projects !== undefined ? <Projects projects={projects} /> : null}
+      {projects !== undefined ? <PortalProjectProgress projects={projects} headingId="hotel-projects-title" /> : null}
     </div>
   </section>;
 }

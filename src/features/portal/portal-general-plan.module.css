@@ -1,0 +1,28 @@
+.plan {
+  min-width: 0;
+  padding: clamp(12px, 1.4vw, 20px);
+  border: 1px solid #557086;
+  border-radius: 10px;
+  background: #173347;
+  color: #eff7fb;
+  overflow-wrap: anywhere;
+}
+.header h2 { font-size: 20px; font-weight: 650; }
+.header p, .guide p, .goals dd { margin-top: 5px; font-size: 14px; line-height: 1.5; }
+.header p, .guide p { color: #dbebf2; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 320px), 1fr)); gap: 10px; align-items: start; }
+.goals { min-width: 0; padding: 12px; border: 1px solid #9bb6c5; border-radius: 8px; background: #e3edf3; color: #203c50; }
+.goals h3, .guide h3 { font-size: 16px; font-weight: 650; }
+.goals dl { margin-top: 7px; }
+.goals dl div { padding: 7px 0; border-top: 1px solid #acc0ce; }
+.goals dt { font-size: 14px; font-weight: 650; }
+.goals dd { margin: 2px 0 0; }
+.guide { margin-top: 10px; }
+.links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.links a { display: inline-flex; min-height: 44px; align-items: center; color: #a6e0ff; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.links a:focus-visible { outline: 3px solid #f5c35e; outline-offset: 2px; }
+@media (forced-colors: active) {
+  .plan, .goals { color: CanvasText; background: Canvas; border-color: CanvasText; }
+  .links a { color: LinkText; }
+  .links a:focus-visible { outline-color: Highlight; }
+}

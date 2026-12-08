@@ -6,9 +6,6 @@ import { PortalCaseResponse } from "./portal-response-tools";
 import styles from "./portal.module.css";
 
 export type PortalAttentionState = "disabled" | "unavailable" | "ready";
-const productDocs = "https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/";
-const generalPlan = productDocs + "TORO_BRAIN_GENERAL_PLAN.md";
-const dailyGuide = productDocs + "TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario";
 const priorities = { critical: "Crítica", high: "Alta", normal: "Normal" } as const;
 
 /** A two-item window over the existing bounded projection. It never marks work complete. */
@@ -23,10 +20,8 @@ export function PortalAttentionSummary({ state, projection, canReviewDecisions =
     </div>
     {direction ? <details className={styles.subtleDisclosure}><summary>Guía y documentos de Dirección</summary>
       <nav className={styles.planLinks} aria-label="Planificación de Dirección">
-        <a className={styles.textLink} href={dailyGuide} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Guía diaria y superprompt</a>
+        <Link className={styles.textLink} href="/portal?tab=plan" prefetch={false}>Abrir Plan General</Link>
         {direction.reportHref ? <a className={styles.textLink} href={direction.reportHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Informe de Dirección</a> : null}
-        <a className={styles.textLink} href={generalPlan} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Plan General vigente en GitHub</a>
-        <a className={styles.textLink} href={generalPlan + "#cartera-operativa-y-100-mejoras-de-dreamcatcher"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Cartera y 100 mejoras del hotel</a>
       </nav>
     </details> : null}
     {canReviewDecisions ? <Link href="/my-toro?focus=executive.decisions#focus-heading" prefetch={false} className={styles.textLink}>
