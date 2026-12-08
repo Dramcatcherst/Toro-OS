@@ -1009,6 +1009,8 @@ En Google Travel, para dos viajeros del 14 al 16 de diciembre, apareció la web 
 
 La matriz del [expediente Kross](https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&filter=id%3Aeq%3A9db84311-e6a9-420d-a4be-e664bc859058) contrasta las mejoras 101–200 con las 100 actuaciones previas de `KROSS-UX-2026-10-14`. Las [capturas anotadas](https://chatgpt.com/library?file_id=libfile_fde3_f-4a2276fe30248191a184ced95c51caa1_9187889a6bbc81919b4a5afd33a8070b&account_id=personal) sustentan los estados observados. El expediente y la tarea de conversión móvil existentes conservan el detalle y la siguiente prueba.
 
+**Fichas y fotografías del motor · 8 de diciembre de 2026.** El respaldo privado en Supabase conserva el texto público en español e inglés y la secuencia de galería de 22 tipologías con enlace directo (20 habitaciones o apartamentos y dos villas). Las galerías sumaron 374 posiciones, que pueden incluir una misma fotografía varias veces. En la habitación 3, la ficha inglesa mostraba la capacidad, las camas y la ausencia de balcón y terraza. La española aún mostraba una nota interna y mencionaba un divisor pendiente de comprobación física. La revisión fue pública. Quedan pendientes la captura de los campos administrativos y la verificación de cualquier edición en Kross. La matriz 101–200 y el índice de propuestas en cinco idiomas orientan tres tareas. Revenue retirará las notas internas, confirmará la unidad y el uso compartido o exclusivo de cada espacio fotografiado y probará la lectura de las fichas desde el móvil.
+
 <!-- END:DREAMCATCHER_WEB_CONTINUOUS_OPTIMIZATION_20261109 -->
 
 <!-- BEGIN:UNIVERSAL_OPTIMIZATION_OPERATING_STANDARD_20261109 -->
