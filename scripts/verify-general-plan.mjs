@@ -7,16 +7,20 @@ import { parseArgs } from "node:util";
 
 const repository = "https://github.com/Dramcatcherst/Toro-OS.git";
 const contract = "toro-context.yaml";
-const options = { "check-tree": { type: "boolean" }, scan: { type: "string", multiple: true }, help: { type: "boolean" } };
+const options = { candidata: { type: "string" }, "check-tree": { type: "boolean" }, scan: { type: "string", multiple: true }, help: { type: "boolean" } };
 const docs = /\.(?:md|markdown|mdx|txt|pdf|docx?|odt|rtf|html?|pages)$/i;
 const markdown = /\.(?:md|markdown|mdx)$/i;
 const possibleName = /(?:plan[\W_]*general|general[\W_]*plan|toro[\W_]*(?:(?:os|brain)[\W_]*)?master[\W_]*plan|master[\W_]*plan[\W_]*(?:de[\W_]*)?toro)/i;
 const genericTitle = /^(?:(?:toro(?: brain| os)? )?(?:general plan|plan general|master plan)|(?:general plan|plan general|master plan)(?: de)? toro(?: brain| os)?)(?: (?:v?\d.*|copia.*|copy.*|version.*|oficial|canonico))?$/;
 const skippedDirectories = new Set([".git", "node_modules", ".next"]);
-const gitEnv = { ...process.env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1", GCM_INTERACTIVE: "Never" };
+const gitEnv = { ...process.env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0", GIT_NO_LAZY_FETCH: "1", GIT_NO_REPLACE_OBJECTS: "1", GCM_INTERACTIVE: "Never" };
+
+function gitResult(cwd, ...args) {
+  return spawnSync("git", args, { cwd, env: gitEnv, timeout: 45_000, maxBuffer: 32 * 1024 * 1024, windowsHide: true });
+}
 
 function git(cwd, ...args) {
-  const result = spawnSync("git", args, { cwd, env: gitEnv, timeout: 45_000, maxBuffer: 32 * 1024 * 1024, windowsHide: true });
+  const result = gitResult(cwd, ...args);
   if (result.status !== 0 || result.error) throw new Error("Git no pudo completar " + args[0]);
   return result.stdout;
 }
@@ -171,6 +175,78 @@ function compare(root) {
   return result;
 }
 
+const companionDocs = [
+  ["catalogo", "docs/product/TORO_CATALOGO_DE_EJECUCION.md"],
+  ["superprompt", "docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md"],
+];
+
+// Document status concerns the committed trees. Untracked edits in the caller's PC are a separate check.
+function treeFile(cwd, sha, name) {
+  const entry = git(cwd, "ls-tree", "-z", sha, "--", name).toString("utf8");
+  if (!entry) return { tipo: "ausente", blob: null };
+  const [mode, type, id] = entry.split("\t", 1)[0].split(" ");
+  if (type !== "blob" || !["100644", "100755"].includes(mode)) return { tipo: "no_regular", blob: null };
+  return { tipo: "regular", blob: id };
+}
+
+function branchDocuments(cwd, base, head) {
+  const plan = governance(blob(cwd, base, contract).bytes).name;
+  const candidateContract = treeFile(cwd, head, contract);
+  const candidatePlan = candidateContract.blob ? governance(blob(cwd, head, contract).bytes).name : null;
+  const ancestor = gitResult(cwd, "merge-base", "--is-ancestor", base, head);
+  if (ancestor.error || ![0, 1].includes(ancestor.status)) throw new Error("No se pudo comprobar la ascendencia");
+  const documentos = [["plan", plan], ...companionDocs].map(([uso, ruta]) => {
+    const principal = treeFile(cwd, base, ruta);
+    if (!principal.blob) throw new Error("Documento rector sin archivo regular en main: " + ruta);
+    const candidate = treeFile(cwd, head, ruta);
+    const item = { uso, ruta, blob_main: principal.blob, blob_candidata: candidate.blob };
+    if (!candidate.blob) return { ...item, estado: candidate.tipo === "ausente" ? "AUSENTE" : "NO_REGULAR" };
+    if (principal.blob === candidate.blob) return { ...item, estado: "IDENTICO" };
+    const diff = git(cwd, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--numstat", base, head, "--", ruta).toString("utf8");
+    const match = /^(\d+)\t(\d+)\t/.exec(diff);
+    if (!match) return { ...item, estado: "CAMBIADO" };
+    const agregadas = Number(match[1]);
+    const retiradas = Number(match[2]);
+    return { ...item, estado: retiradas === 0 && agregadas > 0 ? "SOLO_ADICIONES" : "CAMBIADO", agregadas, retiradas };
+  });
+  const base_incluida = ancestor.status === 0;
+  const identicos = documentos.every(d => d.estado === "IDENTICO");
+  const conservaDocumentos = documentos.every(d => d.estado === "IDENTICO" || (d.uso === "plan" && d.estado === "SOLO_ADICIONES"));
+  let estado = "REVISAR_CANDIDATA";
+  if (base_incluida && candidatePlan === plan && conservaDocumentos) {
+    estado = identicos ? "BASE_Y_DOCUMENTOS_VIGENTES" : "BASE_INCLUIDA_CON_ADICIONES_AL_PLAN";
+  }
+  return { estado, base_incluida, ruta_declarada_candidata: candidatePlan, documentos };
+}
+
+function compareBranch(root, branch) {
+  const candidateRef = "refs/heads/" + branch;
+  git(root, "check-ref-format", candidateRef);
+  const advertised = git(root, "ls-remote", "--exit-code", repository, "refs/heads/main", candidateRef).toString("utf8").trim();
+  const refs = new Map();
+  for (const line of advertised.split(/\r?\n/)) {
+    const [sha, ref] = line.split("\t");
+    refs.set(ref, sha);
+  }
+  const main = refs.get("refs/heads/main");
+  const head = refs.get(candidateRef);
+  const result = { repositorio: repository, rama_candidata: branch, main, head };
+  if (!main || !head) return { ...result, estado: "REFERENCIA_NO_DISPONIBLE" };
+  // Reuse complete local history when possible. Fetch pinned SHAs only into disposable storage.
+  if (git(root, "rev-parse", "--is-shallow-repository").toString().trim() === "false") {
+    try { return { ...result, ...branchDocuments(root, main, head) }; }
+    catch { /* A partial checkout may be missing commits, trees or blobs. */ }
+  }
+  const temporary = mkdtempSync(path.join(tmpdir(), "toro-rama-"));
+  try {
+    git(temporary, "init", "--bare", "--quiet");
+    git(temporary, "fetch", "--no-tags", repository, ...new Set([main, head]));
+    return { ...result, ...branchDocuments(temporary, main, head) };
+  } catch (error) {
+    return { ...result, estado: "VERIFICACION_INCOMPLETA", motivo: error.message };
+  } finally { rmSync(temporary, { recursive: true, force: true }); }
+}
+
 // Windows exposes additional reparse tags (including cloud placeholders) that Node's
 // isSymbolicLink() does not distinguish. Read attributes before entering any directory.
 function windowsScan(root) {
@@ -247,14 +323,20 @@ function scan(directory) {
 function main() {
   const { values } = parseArgs({ options });
   if (values.help) {
-    console.log("npm run plan:verificar [-- --scan DIRECTORIO ...] | -- --check-tree\nCompara el plan de este checkout con main en GitHub. --check-tree valida los documentos tracked sin red. --scan inventaría candidatos solo por nombre en cada raíz indicada, excluyendo .git, node_modules, .next y enlaces. Códigos: 0 verificado (incluye solo CRLF/LF), 1 diferencia/conflicto, 2 verificación incompleta. Un candidato por nombre requiere revisión.");
+    console.log("npm run plan:verificar [-- --scan DIRECTORIO ...] | -- --check-tree | -- --candidata RAMA\n--candidata coteja la rama publicada con main y muestra ascendencia y cambios en los tres documentos de ejecución.\nCompara el plan de este checkout con main en GitHub. --check-tree valida los documentos tracked sin red. --scan inventaría candidatos solo por nombre en cada raíz indicada, excluyendo .git, node_modules, .next y enlaces. Códigos: 0 verificado (incluye solo CRLF/LF), 1 diferencia/conflicto, 2 verificación incompleta. Un candidato por nombre requiere revisión.");
     return;
   }
   const report = {};
   let code = 0;
   try {
     const root = git(process.cwd(), "rev-parse", "--show-toplevel").toString().trim();
-    if (values["check-tree"]) {
+    if (values.candidata !== undefined) {
+      if (values["check-tree"] || values.scan) throw new Error("--candidata se usa como comprobación independiente");
+      report.candidata = compareBranch(root, values.candidata);
+      const state = report.candidata.estado;
+      if (state === "REVISAR_CANDIDATA") code = 1;
+      else if (!["BASE_Y_DOCUMENTOS_VIGENTES", "BASE_INCLUIDA_CON_ADICIONES_AL_PLAN"].includes(state)) code = 2;
+    } else if (values["check-tree"]) {
       report.arbol = tree(root);
       if (report.arbol.conflictos.length) code = 1;
     } else {
