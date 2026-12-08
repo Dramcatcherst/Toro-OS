@@ -13,7 +13,7 @@ import type { PortalModule } from "./model";
 import { PortalCashTools } from "./portal-cash-tools";
 import { PortalResponseTools } from "./portal-response-tools";
 import { PortalKrossWidget } from "./portal-kross-widget";
-import { PortalFinder } from "./portal-finder";
+import { PortalFinder, type MoneyTarget } from "./portal-finder";
 import { PortalWorkday, type resolveWorkday } from "./portal-workday";
 import styles from "./portal.module.css";
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
@@ -52,7 +52,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const visibleCatalogue = currentArea ? areas[currentArea] : catalogueItems;
   const id = useId();
   const controls = useRef<Array<HTMLButtonElement | null>>([]);
-  const pendingFocus = useRef<{ key: Tab; control: boolean } | null>(null);
+  const pendingFocus = useRef<{ key: Tab; control: boolean; target?: MoneyTarget } | null>(null);
   const [dockExpanded, setDockExpanded] = useState(false);
   const dockToggle = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -100,6 +100,11 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     metadata.observe(document.head, { childList: true, subtree: true, characterData: true });
     return () => metadata.disconnect();
   }, [title, preview]);
+  useEffect(() => {
+    if (window.location.hash === "#portal-section-heading" && document.activeElement === document.body) {
+      titleRef.current?.focus();
+    }
+  }, []);
   const motor = hotelAllowed ? links.find(link => link.id === "LINK-002") : undefined;
   const kross = hotelAllowed ? links.find(link => link.id === "LINK-048") : undefined;
   function moduleLinks(...ordinals: number[]) {
@@ -108,7 +113,13 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   }
   const toolsFor = (...sections: string[]) => links.filter(link => sections.includes(getToolPresentation(link).category));
   const favoritesLinks = favorites.flatMap(key => links.filter(link => link.id === key));
-  function focusSection(key: Tab, control: boolean) {
+  function focusSection(key: Tab, control: boolean, target?: MoneyTarget) {
+    const destination = target && document.getElementById(target);
+    if (destination && destination.getClientRects().length) {
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView({ block: "start" });
+      return;
+    }
     const tabButton = controls.current.find(button => button?.dataset.section === key);
     (control ? tabButton : titleRef.current)?.focus({ preventScroll: true });
     titleRef.current?.scrollIntoView({ block: "nearest" });
@@ -117,11 +128,11 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     const pending = pendingFocus.current;
     if (pending?.key !== tab) return;
     pendingFocus.current = null;
-    focusSection(tab, pending.control);
+    focusSection(tab, pending.control, pending.target);
   }, [tab]);
-  function openTab(next: Tab, focusTab = false) {
+  function openTab(next: Tab, focusTab = false, target?: MoneyTarget) {
     if (tab !== next) {
-      pendingFocus.current = { key: next, control: focusTab };
+      pendingFocus.current = { key: next, control: focusTab, target };
       if (next === "experiences" || next === "plan" || tab === "experiences") {
         router.push(portalTabPath(next), { scroll: false });
       } else {
@@ -129,7 +140,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
         window.dispatchEvent(new Event(sectionEvent));
       }
     } else {
-      focusSection(next, focusTab);
+      focusSection(next, focusTab, target);
     }
     setDockExpanded(false);
   }
@@ -188,10 +199,11 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     <div className={styles.workSurface}>
       <div className={styles.workspaceToolbar} data-section={tab}>
         <div className={styles.viewTitle}><span className={styles.titleIcon}><current.Icon size={23} aria-hidden="true" /></span>
-          <h1 ref={titleRef} tabIndex={-1}>{title}</h1>
+          <h1 ref={titleRef} id="portal-section-heading" tabIndex={-1}>{title}</h1>
           {preview && <small className={styles.previewLabel}>Vista previa</small>}</div>
         <PortalFinder sections={tabs} links={hotelAllowed ? links : []} catalogue={hotelAllowed ? catalogueItems : []}
-          openSection={openTab} searchCatalogue={searchCatalogue} />
+          openSection={openTab} searchCatalogue={searchCatalogue} hasKrossFinance={Boolean(krossFinance)}
+          openMoney={target => openTab("money", false, target)} />
       </div>
     {panel("plan", generalPlan)}
     {experiencesAvailable ? panel("experiences", experiences) : null}

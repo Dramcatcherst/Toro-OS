@@ -607,3 +607,8 @@
 .toolScope { color:#40576a; font-size:14px; }
 @media(max-width:600px){ .toolsSection select { font-size:16px; } }
 @media(forced-colors:active){ .toolsUtilities > details[open],.toolsSection select { border-color:ButtonText; color:CanvasText; background:Canvas; } .toolsUtilities :is(select,summary):focus-visible { outline-color:Highlight; } }
+
+.subpageToolbar { flex-wrap:wrap; --tab-ink:#1d5c91; --tab-tint:#dfecfb; }
+.subpageTools { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; }
+.subpageTools a { min-height:44px; display:inline-flex; align-items:center; gap:7px; color:#17597d; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.subpageTools a:last-child { padding:4px 12px; border:1px solid #b7c8d3; border-radius:9px; background:#fff; color:#254358; text-decoration:none; }

@@ -1,13 +1,13 @@
 "use client";
 
-import { useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { compareTaskCut, readTaskCheckpoint, taskHandoff, type TaskCheckpoint } from "./hotel-task-consultation";
 import { copyPortalDraft } from "./portal-response-tools";
 import { formatAttentionCut } from "@/features/attention/owner-attention-presentation";
 import styles from "./hotel-operations.module.css";
 
-type TaskChoice = TaskCheckpoint & { title: string; detail: ReactNode };
+type TaskChoice = TaskCheckpoint & { title: string; detail: ReactNode; returnToRow?: () => void };
 
 function RefreshTaskRead() {
   const router = useRouter();
@@ -31,6 +31,8 @@ export function HotelTaskConsultation({ tasks, available, readAt }: {
   tasks: TaskChoice[]; available: boolean; readAt: string | null;
 }) {
   const taskLabelId = useId();
+  const consultation = useRef<HTMLDetailsElement>(null);
+  const origin = useRef<HTMLSelectElement | HTMLTextAreaElement | null>(null);
   const [selected, setSelected] = useState<TaskCheckpoint | null>(null);
   const [pasted, setPasted] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -47,13 +49,17 @@ export function HotelTaskConsultation({ tasks, available, readAt }: {
       setInvalid(true);
       return;
     }
+    origin.current = event.currentTarget.querySelector("textarea");
     select(checkpoint);
     setPasted("");
   }
-  return <details className={styles.consultation}>
+  return <details ref={consultation} className={styles.consultation}>
     <summary>Consultar y retomar una tarea</summary>
     <label><span id={taskLabelId}>Tarea del turno</span><select aria-labelledby={taskLabelId} value={current?.reference ?? ""} disabled={!available || !tasks.length}
-      onChange={event => select(tasks.find(task => task.reference === event.target.value) ?? null)}>
+      onChange={event => {
+        origin.current = event.currentTarget;
+        select(tasks.find(task => task.reference === event.currentTarget.value) ?? null);
+      }}>
       <option value="">Elige una tarea visible</option>
       {available ? tasks.map(task => <option key={task.reference} value={task.reference}>{task.title}</option>) : null}
     </select></label>
@@ -69,7 +75,14 @@ export function HotelTaskConsultation({ tasks, available, readAt }: {
       <p role="status">{compareTaskCut(current.updatedAt, selected.updatedAt)}</p>
       <RefreshTaskRead />
       <TaskHandoffInstructions key={current.reference + current.updatedAt} checkpoint={current}/>
-
+      <button type="button" onClick={() => {
+        if (current.returnToRow && consultation.current) {
+          consultation.current.open = false;
+          current.returnToRow();
+        } else {
+          origin.current?.focus();
+        }
+      }}>{current.returnToRow ? "Volver a la lista" : "Volver a la consulta"}</button>
     </section> : !available ? <p role="status">No se pudo consultar el lote de tareas.</p>
       : selected ? <p role="status">La referencia no aparece en las tareas abiertas visibles de esta consulta.</p>
       : !tasks.length ? <p role="status">No hay tareas abiertas en el lote consultado.</p> : null}

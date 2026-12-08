@@ -55,7 +55,7 @@ it("shows the guide and only a personal entry point for a restricted profile eve
   const html = renderToStaticMarkup(<PortalGeneralPlan management={false} projects={read} />);
   expect(html).toContain("Guía para tu jornada");
   expect(html).toContain("hilo autorizado");
-  expect(html).toContain('href="/my-toro"');
+  expect(html).toContain('href="/my-toro?portalTab=plan"');
   for (const restricted of ["Proyecto de prueba", "Alegra", "Kross", "github.com", "?tab=operations", "?tab=reports", "Avance de proyectos"]) {
     expect(html).not.toContain(restricted);
   }

@@ -195,7 +195,7 @@ it("keeps available consultations and safe alternatives as separate anchors", as
   mocks.menu.mockResolvedValue(data);
   mocks.directory.mockResolvedValue({ state: "ready", links: [] });
   const html = await render();
-  expect(html).toContain('href="/my-toro?focus=projects"');
+  expect(html).toContain('href="/my-toro?focus=projects#focus-heading"');
   expect(html).not.toMatch(/<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<a\b/);
   expect(html).toContain('aria-label="Buscar una opción de TORO"');
 });
@@ -275,4 +275,22 @@ it("retoma la pestaña solicitada al recuperar la lectura de identidad sin trasl
   const fallback = await render({ portalTab: "https://example.invalid" });
   expect(fallback).toContain('href="/my-toro"');
   expect(fallback).not.toContain("example.invalid");
+});
+
+it("retains the Plan origin across account navigation, the guide, and the canonical search", async () => {
+  vi.stubEnv("VERCEL_ENV", "preview");
+  mocks.menu.mockResolvedValue(view());
+  mocks.directory.mockResolvedValue({state:"ready",links:[]});
+  const html = await render({portalTab:"plan"});
+  expect(html).toContain('href="/portal?tab=plan#portal-section-heading">');
+  expect(html).toContain('href="/portal?tab=plan#portal-finder-input"');
+  expect(html).toContain('href="/my-toro/herramientas?portalTab=plan#guide-catalogue-heading"');
+  const accountMenu = html.match(/<nav aria-label="Portal TORO">([\s\S]*?)<\/nav>/)?.[1];
+  expect(accountMenu).toMatch(/href="\/my-toro\/herramientas\?portalTab=plan"[^>]*>[\s\S]*?Guía del turno<\/a>/);
+  expect(html).toContain("Volver al Plan General");
+  expect(html).toContain("Dreamcatcher Hotel");
+  expect(html).toContain("Vista previa");
+  const fallback = await render({portalTab:"https://sitio.example"});
+  expect(fallback).toContain('href="/portal#portal-finder-input"');
+  expect(fallback).not.toContain("sitio.example");
 });

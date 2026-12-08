@@ -1,6 +1,8 @@
 import { PrivateViewGuard } from "@/features/auth/private-view-guard";
 import Link from "next/link";
 import { loadHotelDirectory } from "@/features/tools/server";
+import { PortalSubpageTools } from "@/features/portal/portal-subpage-tools";
+import { personalPortalPath, requestedPortalTab } from "@/features/portal/portal-tabs";
 import { PortalHeader } from "@/features/portal/portal-header";
 import { PortalToolCatalogue } from "@/features/tools/portal-tool-catalogue";
 import styles from "../my-toro.module.css";
@@ -18,20 +20,20 @@ const shiftSteps = [
   { title: "Cerrar y preparar mañana", text: "Deja cada pendiente con responsable y siguiente paso en el relevo existente.", ids: ["LINK-131"] },
 ];
 
-async function ToolsContent() {
+type Props = { searchParams?: Promise<{ portalTab?: string | string[] }> };
+
+async function ToolsContent({ searchParams }: Props) {
+  const origin = requestedPortalTab((await searchParams)?.portalTab);
+  const mySpace = personalPortalPath(origin);
   const view = await loadHotelDirectory({includeApprovedNavigation:true,includeCompleteCatalogue:true});
   const authorized = view.state === "ready" || (view.state === "unavailable" && view.navigationAuthorized === true);
   const links = authorized ? view.links : [];
   const catalogueItems = authorized ? view.catalogueItems : [];
-  return <>{authorized ? <PortalHeader current="tools" scopeLabel="Dreamcatcher" /> : null}
+  return <>{authorized ? <PortalHeader current="tools" origin={origin} scopeLabel="Dreamcatcher Hotel" /> : null}
     <main id="portal-content" tabIndex={-1} className={styles.screen}>
     <div className={styles.content}>
-      <Link href="/my-toro" className={styles.backLink}>← Mi espacio</Link>
-      <header className={styles.pageHeader}><div>
-        <p className={styles.eyebrow}>Dreamcatcher · Operación</p>
-        <h1>Tu turno, paso a paso</h1>
-        <p className={styles.pageLead}>Abre la herramienta y completa cada tarea en su sistema.</p>
-      </div></header>
+      <PortalSubpageTools guide origin={origin ?? "tools"} authorized={authorized} preview={process.env.VERCEL_ENV === "preview"} />
+      <Link href={mySpace} className={styles.backLink}>← Mi espacio</Link>
       {view.account ? <p className={styles.guideNotice}>✓ Ya entraste con {view.account}</p> : null}
       {view.state !== "ready" ? <section className={styles.panel + " " + styles.paperPanel + " mt-3"}>
         <h2 className="font-semibold">{view.state === "denied" ? "Entra con tu cuenta de trabajo" : view.reason === "connection_pending" ? "Tu acceso está bien. Falta conectar la lista." : "No pudimos cargar las herramientas"}</h2>
@@ -63,6 +65,6 @@ async function ToolsContent() {
   </main></>;
 }
 
-export default async function ToolsPage() {
-  return <PrivateViewGuard>{await ToolsContent()}</PrivateViewGuard>;
+export default async function ToolsPage(props: Props = {}) {
+  return <PrivateViewGuard>{await ToolsContent(props)}</PrivateViewGuard>;
 }

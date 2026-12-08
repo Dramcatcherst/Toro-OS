@@ -72,3 +72,17 @@ it("keeps complete catalogue items out of the shift shortcuts", async () => {
   expect(shift).not.toContain("LINK-001");
   expect(shift).toContain('href="https://dream-team-public.vercel.app/dreamteam/ingresar"');
 });
+
+it("returns to the original tab or to Portal Herramientas for a direct visit", async () => {
+  load.mockResolvedValue({state:"ready",links:[],catalogueItems:[],catalogueMode:"reviewed"});
+  const fromPlan = renderToStaticMarkup(await ToolsPage({searchParams:Promise.resolve({portalTab:"plan"})}));
+  expect(fromPlan).toContain('href="/portal?tab=plan#portal-section-heading"');
+  expect(fromPlan).toContain('href="/portal?tab=plan#portal-finder-input"');
+  expect(fromPlan).toContain('href="/my-toro?portalTab=plan"');
+  const direct = renderToStaticMarkup(await ToolsPage());
+  expect(direct).toContain('href="/portal?tab=tools#portal-finder-input"');
+  expect(direct).toContain("Volver a Herramientas");
+  load.mockResolvedValue({state:"denied",links:[],catalogueItems:[],catalogueMode:"fallback"});
+  const denied = renderToStaticMarkup(await ToolsPage());
+  expect(denied).not.toContain('aria-label="Navegación del Portal"');
+});

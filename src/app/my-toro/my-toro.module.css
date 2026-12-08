@@ -1,10 +1,10 @@
-.screen { min-height:calc(100vh - 108px); background:#0e2433; color:#edf4fb; color-scheme:dark; }
-.content { max-width:1440px; margin:0 auto; padding:12px 16px 24px; }
+.screen { min-height:calc(100dvh - 54px); background:#eef2f5; color:#192f43; color-scheme:light; }
+.content { max-width:100rem; margin:0 auto; padding:16px clamp(12px,2vw,32px) 24px; }
 .layout { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:12px; margin-top:12px; align-items:start; }
 .primary, .sidebar { min-width:0; display:grid; gap:12px; }
-.panel { border:1px solid #557086; border-radius:9px; background:#173347; padding:12px; min-width:0; }
+.panel { color-scheme:dark; color:#edf4fb; border:1px solid #557086; border-radius:9px; background:#173347; padding:12px; min-width:0; }
 .panel h2 { font-size: 17px; font-weight: 650; color: #edf3fb; }
-.content :is(a,button,input,select,summary):focus-visible { outline:3px solid #f5cb76; outline-offset:3px; }
+.content :is(a,button,input,select,summary):focus-visible { outline:3px solid #0969a2; outline-offset:3px; }
 .paperPanel { color-scheme:light; color:#203c50; background:#e3edf3; border-color:#9cb8ca; }
 .paperPanel :is(h2,h3) { color:#203c50; }
 .paperPanel p, .paperPanel .note { color:#40576a; }
@@ -18,11 +18,7 @@
 .paperPanel :is(a,button,input,select,summary):focus-visible { outline-color:#0969a2; }
 .paperPanel a[class*="toolCard"]:focus-visible { outline-color:#0969a2; }
 .paperPanel :global(.text-amber-100), .paperPanel :global(.text-amber-200) { color:#765611; }
-.pageHeader { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
-.pageHeader h1 { font-size:24px; font-weight:650; line-height:1.3; margin-top:4px; }
-.eyebrow { color:#b5d9f1; font-size:12px; font-weight:600; }
-.pageLead { margin-top:4px; color:#c3d0dc; font-size:13px; line-height:1.5; }
-.backLink { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:#b5d9f1; font-size:13px; text-decoration:underline; text-underline-offset:3px; }
+.backLink { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:#17597d; font-size:13px; text-decoration:underline; text-underline-offset:3px; }
 .guideGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
 .guideStep { display:flex; flex-direction:column; scroll-margin-top:12px; }
 .guideStep h2 { font-size:16px; line-height:1.4; }
@@ -32,7 +28,7 @@
 .guideAction:hover { background:#22648c; }
 .guideAction:focus-visible { outline-color:#0969a2; }
 .guideNotice { margin-top:8px; border:1px solid #688a80; border-radius:7px; background:#173e3b; padding:8px 10px; color:#d7efe5; font-size:12px; overflow-wrap:anywhere; }
-.guideDisclosure { margin-top:12px; border:1px solid #557086; border-radius:9px; padding:8px 12px; }
+.guideDisclosure { color-scheme:dark; color:#edf4fb; background:#173347; margin-top:12px; border:1px solid #557086; border-radius:9px; padding:8px 12px; }
 .guideDisclosure summary { min-height:44px; align-content:center; cursor:pointer; font-size:13px; }
 .guideDisclosure p { color:#c3d0dc; font-size:12px; line-height:1.6; margin-top:6px; }
 .accessScreen { min-height:100vh; padding:24px 16px; background:#0e2433; color:#edf4fb; }
@@ -68,15 +64,21 @@
 .menu { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
 .menu a { display:block; min-height:44px; padding:10px; border:1px solid #9aafbd; border-radius:7px; background:#fffef8; color:#203c50; }
 .menu a:hover { background:#dbe9f1; border-color:#668ba2; }
-.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid #344b68; border-radius: 8px; font-size: 12px; color: #c9ddf7; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid #b7c8d3; border-radius: 8px; background:#fff; font-size: 13px; color:#254358; }
+
+.accountPanel { color-scheme:dark; color:#edf4fb; background:#173347; }
+.primary { color:#edf4fb; }
+.primary :is(a,button,input,select,summary):focus-visible, .accountPanel :focus-visible { outline-color:#f5cb76; }
+.primary .paperPanel :focus-visible { outline-color:#0969a2; }
+
 @media (max-width: 1000px) { .layout { grid-template-columns: minmax(0,1fr) 300px; } }
 @media (min-width:1080px) { .guideGrid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:760px) { .content { padding:10px 10px 20px; } .layout { grid-template-columns:minmax(0,1fr); } .panel { padding:10px; } .projectGrid { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:420px) { .fields, .menu { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:360px) { .guideGrid { grid-template-columns:minmax(0,1fr); } }
 @media (forced-colors:active) {
- .screen, .panel, .paperPanel, .project, .accessScreen, .accessBox, .contextBox, .contextChoice, .contextError, .guideNotice, .guideDisclosure, .menu a { background:Canvas; color:CanvasText; border-color:CanvasText; }
+ .screen, .panel, .paperPanel, .project, .accessScreen, .accessBox, .contextBox, .contextChoice, .contextError, .guideNotice, .guideDisclosure, .accountPanel, .menu a { background:Canvas; color:CanvasText; border-color:CanvasText; }
  .content :is(a,button,input,select,summary):focus-visible, .content .project :is(a,button,input,select,summary):focus-visible, .paperPanel a[class*="toolCard"]:focus-visible { outline-color:Highlight; }
  .guideAction { background:Canvas; color:LinkText; border-color:CanvasText; }
  .paperPanel [role="status"], .paperPanel [role="status"] :is(div,a,span) { background:Canvas; color:CanvasText; border-color:CanvasText; }

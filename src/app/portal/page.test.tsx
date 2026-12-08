@@ -289,6 +289,7 @@ it("defers the catalogue cards on Inicio and serves them in the initial HTML of 
   expect(favorites).toContain('data-tool="LINK-086"');
   expect(favorites).not.toContain("LINK-001");
   const tools = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "tools" }) }));
+  expect(tools).toMatch(/<h1[^>]*id="portal-section-heading"[^>]*tabindex="-1"[^>]*>Herramientas<\/h1>/i);
   expect(tools).toMatch(/role="tabpanel"[^>]*data-section="tools" tabIndex="0"/i);
   expect(tools).toContain("244 en el catálogo");
   const areaPicker = tools.match(/Sección del directorio<\/span><select[^>]*>([\s\S]*?)<\/select>/)?.[1];
