@@ -24,12 +24,12 @@ export function PortalAccessRequest({ hasPlanner, sectionPath }: { hasPlanner: b
   const draft = reasons[reason].text.replace("[servicio]", selected);
   return <div className={guide.request}>
     <div className={guide.choices}>
-      <label htmlFor={id + "-reason"}>Qué necesitas<select id={id + "-reason"} value={reason} onChange={e => { setReason(e.target.value as Reason); setFeedback(""); }}>
+      <div><label htmlFor={id + "-reason"}>Qué necesitas</label><select id={id + "-reason"} value={reason} onChange={e => { setReason(e.target.value as Reason); setFeedback(""); }}>
         {Object.entries(reasons).map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}
-      </select></label>
-      <label htmlFor={id + "-service"}>Herramienta<select id={id + "-service"} value={selected} onChange={e => { setService(e.target.value as Service); setFeedback(""); }}>
+      </select></div>
+      <div><label htmlFor={id + "-service"}>Herramienta</label><select id={id + "-service"} value={selected} onChange={e => { setService(e.target.value as Service); setFeedback(""); }}>
         <option>TORO</option>{hasPlanner ? <option>Kross</option> : null}<option value="[herramienta de trabajo]">Otra herramienta</option>
-      </select></label>
+      </select></div>
     </div>
     <label htmlFor={id + "-draft"}>Borrador para tu responsable</label>
     <textarea readOnly id={id + "-draft"} value={draft} rows={3} />
