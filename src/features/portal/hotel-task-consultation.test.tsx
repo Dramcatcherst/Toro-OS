@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { compareTaskCut, readTaskCheckpoint, taskHandoff } from "./hotel-task-consultation";
+import { HotelOperationalDesk } from "./hotel-operational-desk";
 import { HotelTaskConsultation } from "./hotel-task-consultation-control";
 
 const cut = { reference: "11111111-1111-4111-8111-111111111111", updatedAt: "2026-12-07T12:00:00.000Z" };
@@ -34,4 +35,22 @@ it("keeps selected case data out of links and never displays source records on a
   const failed = renderToStaticMarkup(<HotelTaskConsultation available={false} tasks={tasks} readAt={null} />);
   expect(failed).toContain("No se pudo consultar");
   expect(failed).not.toMatch(/Caso visible|Resultado privado|11111111/);
+});
+
+it("puts the list return control in each task disclosure and keeps one task consultation for the desk", () => {
+  const sample = [7, 70].map(room => ({
+    canonicalRef: `11111111-1111-4111-8111-${String(room).padStart(12, "0")}`,
+    title: `Ingreso #${room}`, area: "Recepción", owner: null, priority: "low", status: "planned",
+    dueDate: null, sourceSystem: null, updatedAt: cut.updatedAt, needsRevalidation: false,
+  }));
+  const html = renderToStaticMarkup(<HotelOperationalDesk
+    source={{ state: "ready", items: sample, rowsRead: 2, total: null, limitReached: false }}
+    readAt={cut.updatedAt} notesHref="#notas" newNoteHref="#nueva-nota" />);
+  const rows = html.match(/<li>[\s\S]*?<\/li>/g) ?? [];
+  expect(rows).toHaveLength(2);
+  for (const [index, row] of rows.entries()) {
+    expect(row).toContain(sample[index].title);
+    expect(row).toContain("Volver a la lista");
+  }
+  expect(html.match(/Consultar y retomar una tarea/g)).toHaveLength(1);
 });

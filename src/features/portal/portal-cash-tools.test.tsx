@@ -1,12 +1,45 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { PortalCashTools } from "./portal-cash-tools";
+import * as cashCalculation from "./cash-calculation";
 import {
   CASH_DENOMINATIONS, buildCashSummary, cashBreakdown, calculateCashExpression, cashDraftReducer,
   copyCashSummary, createCashDraft, describeCashDifference, getCashCount, parseExpectedMinor, parseQuantity,
 } from "./cash-calculation";
 
 describe("cash count", () => {
+  it("shows empty denomination inputs without suggesting that zero was entered", () => {
+    const html = renderToStaticMarkup(<PortalCashTools />);
+    const quantities = [...html.matchAll(/<input\b[^>]*aria-label="Cantidad de [^>]*>/g)];
+    expect(quantities).toHaveLength(CASH_DENOMINATIONS.CRC.length + CASH_DENOMINATIONS.USD.length);
+    for (const [input] of quantities) {
+      expect(input).toContain('value=""');
+      expect(input).not.toContain('placeholder="0"');
+    }
+  });
+
+  it("points each counted quantity back to its own input, including the one-dollar bill and coin", () => {
+    const draft = createCashDraft();
+    draft.quantities = { "CRC-coin-50000": "2", "USD-bill-100": "3", "USD-coin-100": "1" };
+    const initial = vi.spyOn(cashCalculation, "createCashDraft").mockReturnValueOnce(draft);
+    let html: string;
+    try {
+      html = renderToStaticMarkup(<PortalCashTools />);
+    } finally {
+      initial.mockRestore();
+    }
+    const inputs = html.match(/<input\b[^>]*>/g) ?? [];
+    const buttons = html.match(/<button\b[^>]*>/g) ?? [];
+    for (const [denomination, quantity] of [["monedas CRC de ₡500", "2"], ["billetes USD de $1", "3"], ["monedas USD de $1", "1"]]) {
+      const input = inputs.find(tag => tag.includes(`aria-label="Cantidad de ${denomination}"`));
+      const target = input?.match(/\bid="([^"]+)"/)?.[1];
+      expect(target).toBeTruthy();
+      const correction = buttons.filter(tag => tag.includes(`aria-controls="${target}"`));
+      expect(correction).toHaveLength(1);
+      expect(correction[0]).toContain(`aria-label="Corregir cantidad de ${denomination}, actual ${quantity}"`);
+    }
+  });
+
   it("shortens whole denomination labels while preserving cents and exact amounts on the receipt", () => {
     const html = renderToStaticMarkup(<PortalCashTools />).replace(/[\u00a0\u202f]/g, " ");
     expect(html).toContain('<span>₡20 000</span>');
@@ -30,6 +63,23 @@ describe("cash count", () => {
     expect(getCashCount("CRC", draft).totalMinor).toBe(4_007_500);
     expect(getCashCount("USD", draft).totalMinor).toBe(332);
     expect(CASH_DENOMINATIONS.CRC.some(item => item.minor === 500)).toBe(false);
+  });
+
+  it("clears or explicitly zeros one corrected coin while keeping the opposite cash and expectation", () => {
+    const draft = createCashDraft();
+    draft.quantities = { "CRC-coin-50000": "2", "USD-bill-2000": "3" };
+    draft.expected = { CRC: "1000", USD: "60" };
+    const usdBefore = getCashCount("USD", draft);
+    expect(getCashCount("CRC", draft)).toMatchObject({ totalMinor: 100_000, differenceMinor: 0 });
+    expect(usdBefore).toMatchObject({ totalMinor: 6_000, differenceMinor: 0 });
+    const cleared = cashDraftReducer(draft, { type: "quantity", id: "CRC-coin-50000", value: "" });
+    const zeroed = cashDraftReducer(cleared, { type: "quantity", id: "CRC-coin-50000", value: "0" });
+    expect(getCashCount("CRC", cleared)).toMatchObject({ hasCount: false, differenceMinor: null });
+    expect(getCashCount("CRC", zeroed)).toMatchObject({ hasCount: true, totalMinor: 0, differenceMinor: -100_000 });
+    for (const corrected of [cleared, zeroed]) {
+      expect(getCashCount("USD", corrected)).toEqual(usdBefore);
+      expect(corrected.expected).toEqual(draft.expected);
+    }
   });
 
   it("distinguishes missing expected amount, exact zero and negative difference", () => {

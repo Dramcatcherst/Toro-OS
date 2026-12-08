@@ -4,6 +4,9 @@
 .breakdown th:nth-child(2), .breakdown td:nth-child(2) { width: 24%; text-align: center; }
 .breakdown th:last-child, .breakdown td:last-child { text-align: end; font-variant-numeric: tabular-nums; }
 .breakdown meter { display: block; width: 100%; height: .625rem; }
+.correctQuantity { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 44px; min-height: 44px; padding: .1rem .2rem; border: 0; border-radius: .25rem; background: transparent; color: #115779; font: inherit; font-variant-numeric: tabular-nums; text-decoration: underline; cursor: pointer; }
+.correctQuantity:hover { background: #e1eef5; }
+.correctQuantity:focus-visible { outline: 3px solid #17628a; outline-offset: 1px; }
 
 .totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-block: .6rem 0; }
 .currencySummary { min-width: 0; padding: .5rem .7rem; border-radius: .5rem; border: 1px solid #a4b8c4; color: #234254; background: #f2f6f9; }

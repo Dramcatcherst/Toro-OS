@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ArrowUpRight, BellRing, CalendarDays, ClipboardList, KeyRound, MapPin, MessageSquareText, Paintbrush, TriangleAlert, UserRound, Wrench, SlidersHorizontal } from "lucide-react";
 import { formatAttentionCut, formatAttentionDate } from "@/features/attention/owner-attention-presentation";
 import { filterHotelDesk, hotelDesks, hotelTaskLabel as label, inHotelDesk, initialDeskFilters, type HotelDesk, type HotelDeskFilters } from "./hotel-desk-filters";
@@ -44,6 +44,14 @@ export function HotelOperationalDesk({ source, readAt, notesHref, newNoteHref }:
   const [savedFilters, setSavedFilters] = useState<Partial<Record<HotelDesk, HotelDeskFilters>>>({});
   const filters = savedFilters[desk] ?? { ...initialDeskFilters, desk };
   const searchInput = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  function focusRow(reference: string) {
+    const summary = document.getElementById(listId + "-" + reference);
+    const row = summary?.parentElement;
+    if (!summary || !(row instanceof HTMLDetailsElement)) return;
+    row.open = false;
+    summary.focus();
+  }
   function setFilters(value: HotelDeskFilters) {
     setSavedFilters(current => ({ ...current, [desk]: value }));
   }
@@ -64,7 +72,7 @@ export function HotelOperationalDesk({ source, readAt, notesHref, newNoteHref }:
   const filterCount = [area !== "", owner !== "", status !== "", filters.revalidate].filter(Boolean).length;
   const activeFilters = filterCount > 0 || filters.query.trim() !== "";
   const teamNotes = <details className={ui.notes} key={desk} open={desk === "Notas y relevo" ? true : undefined}><summary><BellRing size={15} aria-hidden="true"/>Registrar o revisar una nota de equipo</summary>
-      <p>La edición manual y su historial se guardan en el registro del equipo. Su acceso privado es independiente. Para continuar una tarea, copia su referencia desde la ficha.</p>
+      <p>La edición manual y su historial se guardan en el registro del equipo. Su acceso privado es independiente. Abre la tarea y prepara su relevo. El borrador incluye la referencia que identifica la ficha.</p>
       <div><a href={notesHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Revisar una nota <ArrowUpRight size={14} aria-hidden="true"/></a>
         <a href={newNoteHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Registrar un pendiente <ArrowUpRight size={14} aria-hidden="true"/></a></div>
     </details>;
@@ -107,19 +115,23 @@ export function HotelOperationalDesk({ source, readAt, notesHref, newNoteHref }:
     </div>}
     {ready && <p className={ui.foot}><span title="operations.tasks">Registro de tareas</span> · {source.rowsRead === null ? "Filas leídas sin verificar" : source.rowsRead === 1 ? "1 fila leída" : `${source.rowsRead} filas leídas`}{source.limitReached ? " · límite de lectura alcanzado" : ""}. Total del hotel desconocido.</p>}
     {selected.length > 0 && <ol className={ui.rows}>{selected.map(task => <li key={task.canonicalRef}>
-      <details><summary>
+      <details><summary id={listId + "-" + task.canonicalRef}>
         <span className={ui.rank} data-priority={task.priority.toLowerCase()}>{label(task.priority)}</span>
         <span className={ui.task}><strong>{task.title}</strong>
           <small><span>{label(task.status)}</span>{task.needsRevalidation && <span className={ui.revalidate}>Por revalidar</span>}<span><MapPin size={13} aria-hidden="true"/><span className="sr-only">Área: </span>{task.area}</span>
             <span><UserRound size={13} aria-hidden="true"/><span className="sr-only">Responsable: </span>{task.owner ?? "Responsable por verificar"}</span>
             {task.dueDate && <span><CalendarDays size={13} aria-hidden="true"/><span className="sr-only">Fecha prevista: </span><time dateTime={task.dueDate}>{formatAttentionDate(task.dueDate)}</time></span>}
           </small></span>
-      </summary><TaskDetail task={task} notesHref={notesHref}/></details>
+      </summary><TaskDetail task={task} notesHref={notesHref}/>
+        <button type="button" className={ui.returnToList} onClick={() => focusRow(task.canonicalRef)}>Volver a la lista</button>
+      </details>
     </li>)}</ol>}
     {ready && !selected.length && <p className={ui.notice} role="status">{tasks.length ? "No hay coincidencias para esta vista en el lote consultado." : "Sin coincidencias en esta consulta parcial. No confirma que el hotel esté libre de pendientes."}</p>}
     {!ready && <p className={ui.notice} role="status">{source.state === "transport_unavailable" ? "El transporte actual aún no entrega tareas de esta propiedad." : "No se pudieron comprobar las tareas. La ausencia de lectura no significa cero pendientes."}</p>}
     <HotelTaskConsultation available={ready} readAt={readAt} tasks={tasks.map(task => ({
-      reference: task.canonicalRef, updatedAt: task.updatedAt, title: task.title, detail: <TaskDetail task={task} notesHref={notesHref} includeHandoff={false}/>,
+      reference: task.canonicalRef, updatedAt: task.updatedAt, title: task.title,
+      returnToRow: selected.some(row => row.canonicalRef === task.canonicalRef) ? () => focusRow(task.canonicalRef) : undefined,
+      detail: <TaskDetail task={task} notesHref={notesHref} includeHandoff={false}/>,
     }))}/>
     {desk !== "Notas y relevo" && teamNotes}
   </section>;

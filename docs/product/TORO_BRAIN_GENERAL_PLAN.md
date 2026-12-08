@@ -498,6 +498,8 @@ Una vez comprobado el ingreso del candidato, solicita dos acuses con cuentas rea
 
 **Corte del 7 de diciembre de 2026, Costa Rica.** La tarea inmediata es contar efectivo, revisar el turno o abrir una herramienta en el ámbito correcto. El rediseño debe acercar la información necesaria al lugar donde se actúa. Este apartado guía el prototipo siguiente y conserva la separación entre propuesta, comportamiento observado y aceptación en producción.
 
+**Prueba del turno en móvil y escritorio.** Con un perfil habilitado para Operación, buscar `#7`, abrir la tarea, preparar un borrador y volver a la misma fila. Comprobar que conserva búsqueda y foco y que al reabrir la ficha sigue el borrador. Si la referencia consultada está fuera del filtro, el regreso lleva al control de consulta. En Recepción, buscar «conteo manual» y corregir una denominación desde el desglose. Comprobar que el total de la otra moneda se conserva al editar, dejar en blanco o introducir cero. El acceso directo al histórico financiero depende de que la cuenta tenga ese panel disponible.
+
 ### Evidencia y lectura de la pantalla
 
 Se combinaron 20 perspectivas de revisión asistida por IA: cinco revisiones de conjunto y quince segundas lecturas especializadas. La captura suministrada muestra Dinero en Chrome de escritorio. Sus barras de pestañas, favoritos y depuración pertenecen al navegador y se excluyen de las medidas del Portal. La captura permite inspeccionar jerarquía y contexto visible. El recorrido completo de acceso, el comportamiento en un teléfono físico, la opinión de usuarios y las métricas de producción quedan pendientes de prueba.

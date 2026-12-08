@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useId, useReducer, useRef, useState } from "react";
 import {
   CASH_DENOMINATIONS, buildCashSummary, cashBreakdown, calculateCashExpression, cashDraftReducer,
@@ -79,10 +80,10 @@ export function PortalCashTools() {
       const label = formatCashDenomination(item.minor, currency);
       return <label key={item.id} className={`${styles.utilityField} ${cashStyles.denomination}`}>
         <span>{label}</span>
-        <input ref={item === CASH_DENOMINATIONS[currency][0] ? (currency === "CRC" ? crcFirst : usdFirst) : undefined} type="number" inputMode="numeric" min={0} max={9999} step={1}
+        <input id={`${id}-${item.id}`} ref={item === CASH_DENOMINATIONS[currency][0] ? (currency === "CRC" ? crcFirst : usdFirst) : undefined} type="number" inputMode="numeric" min={0} max={9999} step={1}
           aria-label={`Cantidad de ${kind === "bill" ? "billetes" : "monedas"} ${currency} de ${label}`}
           aria-invalid={parseQuantity(raw) === null}
-          aria-describedby={`${id}-${currency}-error`} value={raw === "invalid" ? "" : raw} placeholder="0"
+          aria-describedby={`${id}-${currency}-error`} value={raw === "invalid" ? "" : raw} placeholder="—"
           onInput={event => {
             const input = event.currentTarget;
             dispatch({ type: "quantity", id: item.id, value: input.validity.badInput ? "invalid" : input.value });
@@ -90,6 +91,13 @@ export function PortalCashTools() {
           }} />
       </label>;
     });
+  }
+
+  function focusQuantity(inputId: string) {
+    const input = document.getElementById(inputId);
+    const coins = input?.closest("details");
+    if (coins) coins.open = true;
+    input?.focus();
   }
 
   return <div>
@@ -129,7 +137,14 @@ export function PortalCashTools() {
               <thead><tr><th scope="col">Denominación</th><th scope="col">Cantidad</th><th scope="col">Subtotal</th></tr></thead>
               <tbody>{cashBreakdown(currency, draft).map(item => <tr key={item.id}>
                 <th scope="row">{item.kind === "bill" ? "Billete" : "Moneda"} {formatCashDenomination(item.minor, currency)}</th>
-                <td>{item.quantity}</td>
+                <td>
+                  <button type="button" className={cashStyles.correctQuantity}
+                    aria-controls={`${id}-${item.id}`}
+                    aria-label={`Corregir cantidad de ${item.kind === "bill" ? "billetes" : "monedas"} ${currency} de ${formatCashDenomination(item.minor, currency)}, actual ${item.quantity}`}
+                    title="Corregir cantidad" onClick={() => focusQuantity(`${id}-${item.id}`)}>
+                    {item.quantity}<Pencil size={14} aria-hidden="true" />
+                  </button>
+                </td>
                 <td>{formatCashMoney(item.subtotalMinor, currency)}
                   <meter min={0} max={count.totalMinor!} value={item.subtotalMinor} aria-hidden="true" />
                 </td>
