@@ -8,7 +8,51 @@
 
 ## Objective
 
-### Current checkpoint — optional-field quality integrated, 2026-10-24 UTC
+**Operating direction, 7 December 2026.** Apply the [current PMS mandate and recovery criteria](../product/TORO_BRAIN_GENERAL_PLAN.md#kross-lectura-asistida-comprobada-y-transporte-pendiente--29102026). Use the hotel’s existing authorized session when available, private Dropbox originals, import receipts and the scoped Supabase snapshot registry. Record property, domain, period, effective source date and coverage. The September correspondence and its draft below are historical. Provider requests, follow-up drafts, ticket reactivation and asking the owner to contact Kross are outside this workflow.
+
+### Ensayar una revisión del respaldo en Supabase
+
+Operaciones elige propiedad, período y dominio en el expediente privado. El operador autorizado usa desde la raíz del repositorio `psql -X -v ON_ERROR_STOP=1 -v VERBOSITY=terse`, con su conexión preconfigurada. Para capturar necesita los permisos existentes de lectura del origen y de inserción en la bóveda. Para recuperar, basta el acceso autorizado de lectura a la bóveda y la creación de tablas temporales. Nunca se comparte esa conexión con el Portal. En los ejemplos se sustituyen los marcadores en la sesión privada. El directorio del CSV debe existir y ser accesible solo al operador.
+
+1. **Tomar el corte.** Cargar los identificadores de organización y propiedad verificados. El CSV contiene únicamente claves técnicas de dominio, recuentos, tamaños y huellas. Conservarlo con la fecha y el alcance de esta lectura. Un dominio sin filas o fuera de los campos que extrae el script queda sin cobertura en ese corte.
+
+   ```text
+   \set HISTFILE /dev/null
+   \set org_id '<UUID de organización>'
+   \set property_id '<UUID de propiedad>'
+   \pset format csv
+   \o /ruta/privada/captura.csv
+   \i scripts/kross-recovery-capture.sql
+   \o
+   ```
+
+2. **Sellar exactamente esa lectura.** Para una muestra, elegir en la consulta inferior las claves que figuran en el CSV. Omitir el filtro `WHERE` para sellar el conjunto completo devuelto por esa captura. Una revisión que reutiliza el mismo contenido conserva su SHA. Guardar por separado en el expediente el período observado y el comprobante de cada lectura.
+
+   ```text
+   CREATE TEMP TABLE capture_receipt (source_key text PRIMARY KEY, record_count integer, size_bytes bigint, sha256 text NOT NULL, inserted boolean);
+   \copy capture_receipt FROM '/ruta/privada/captura.csv' WITH (FORMAT csv, HEADER true)
+   SELECT jsonb_agg(jsonb_build_object('source_key',source_key,'sha256',sha256) ORDER BY source_key)::text AS expected_sources FROM capture_receipt WHERE source_key='booking/reservations' HAVING count(*)>0 \gset
+   \i scripts/kross-recovery-seal.sql
+   ```
+
+   Confirmar que `manifest_entries` coincide con las claves seleccionadas y que `manifest_sha256` está presente. Un manifiesto ya almacenado puede devolver `newly_inserted=false`. Para volver a comprobar un corte anterior se introduce la huella consignada en su comprobante.
+
+3. **Inspeccionar y restaurar en aislamiento.** Cargar la huella exacta del manifiesto. Esta consulta muestra solo su índice técnico. El script de verificación reconstruye en una tabla temporal, coteja el contenido y elimina la muestra al concluir la transacción.
+
+   ```text
+   \set manifest_sha256 '<SHA-256 del manifiesto privado>'
+   SELECT e.key, e.kind, e.rows, e.bytes, e.source_as_of
+   FROM private.kross_recovery_objects o
+   CROSS JOIN LATERAL jsonb_to_recordset(convert_from(o.contents,'UTF8')::jsonb->'entries') AS e(key text, kind text, rows integer, bytes bigint, source_as_of timestamptz)
+   WHERE o.property_id=:'property_id'::uuid AND o.source_key='manifest/verified-inputs-v1'
+     AND o.digest_sha256=decode(:'manifest_sha256','hex') AND sha256(o.contents)=o.digest_sha256
+   ORDER BY e.key;
+   \i scripts/kross-recovery-verify.sql
+   ```
+
+4. **Aceptar la prueba.** Confirmar `verified=true`, la propiedad, las claves elegidas y el número esperado de entradas. En el expediente privado guardar la revisión del código, el manifiesto, el corte del origen y los agregados. Ante error, huella ausente o diferencia de identidad, el ensayo queda pendiente de investigación. Para demostrar paridad de negocio, comparar por separado en el ámbito autorizado las claves distintas y faltantes del dominio, las fechas y los totales pertinentes con el origen del mismo período. Comunicar solo cobertura y diferencias agregadas. La verificación de bytes de un original binario acredita su integridad; sus filas y totales se validan con el lector de su formato. Una referencia de Excel o sus filas transformadas no acreditan custodia del archivo original. Los datos de prueba permanecen fuera de las tablas operativas del hotel y de Kross.
+
+### Historical checkpoint — optional-field quality integrated, 2026-10-24 UTC
 
 **Code state:** PR #373 was reviewed and squash-merged into protected `main`
 as commit `0130000975a900cf937b8e7e863cd118984fdb03`. The exact candidate
@@ -33,9 +77,11 @@ historical at the last verified cut: 4,352 rows, two conflicts, zero live rows
 and zero current-safe rows. The paid API remains paused. No PMS, OTA, database,
 reservation, rate, accounting, permission or scheduler write occurred.
 
-**Next exact unit:** obtain written evidence for a supported Kross read method,
-scope, fields, limits and billing; then complete the existing provider-evidence
-packet and run one authorized read-only dry-run. Acceptance still requires
+**Next unit under the current mandate:** choose one existing hotel-held source and
+an explicit period. Verify its scope, permitted use and dated original, then
+use the existing import path for a reconciled read-only sample. If access or
+coverage is insufficient, record the gap and its next internal checkpoint.
+Acceptance of a live transport still requires
 freshness, stable external identity, idempotent replay, reconciliation, RLS
 proof for Reception, unauthorized-read denial, no PMS write and rollback
 evidence. Do not create a second connector or revive PR #315.
@@ -258,7 +304,7 @@ Confirmed from Kross ticket **KB-305650/26**:
 - No live read credential/transport, API documentation or pricing package has yet been evidenced in TORO.
 - A detailed Dreamcatcher follow-up asking for read-only methods, documentation, scopes, legal terms and costs exists as a Gmail draft but has **not been sent**.
 
-Operational next step before TORO can claim "waiting on provider only":
+Historical sequence proposed on 23 September, retired on 7 December:
 - authorized human sends/reopens the prepared Kross follow-up;
 - then TORO monitors for provider/Kross response and validates the returned transport against this acceptance gate.
 
@@ -421,7 +467,7 @@ Latest verified status:
 
 First live read remains **BLOCKED**.
 
-The next external action is still:
+The sequence recorded on 24 September and retired on 7 December was:
 1. authorized human sends/reopens the prepared follow-up;
 2. provider/Kross returns written transport/billing/scope evidence;
 3. TORO populates the transport intake from that evidence;
