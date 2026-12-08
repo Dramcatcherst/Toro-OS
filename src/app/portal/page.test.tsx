@@ -127,7 +127,7 @@ it("opens the native operations tab through a strict deep link for an authorized
   expect(html).toContain("Operación · Dreamcatcher"); expect(html).toContain("Sin dato actual verificado");
   expect(html).toContain("Plan General de la web");
   expect(html).toContain("Expediente de actualización");
-  expect(html).toContain("schema=operations&amp;filter=id%3Aeq%3Afc4946b2-025e-48ec-ba5b-a49d2b1cd2cc");
+  expect(html).toContain("schema=operations&amp;filter=knowledge_key%3Aeq%3Adreamcatcher_web_audit_dcw100_20260922_v2");
   const panel = html.match(/<div role="tabpanel"[^>]*id="[^"]*-panel-operations"[^>]*>/)?.[0];
   expect(panel).toBeDefined(); expect(panel).not.toContain("hidden");
 });

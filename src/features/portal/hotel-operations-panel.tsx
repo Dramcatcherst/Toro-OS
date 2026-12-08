@@ -51,7 +51,7 @@ export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
       <p>Consulta las prioridades en GitHub y el avance registrado en Supabase. Cada fuente requiere su propia sesión.</p>
       <ul>
         <li><a href="https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md#web-dreamcatcher--optimización-comercial-continua" className={hotel.manualLink}>Plan General de la web</a></li>
-        <li><a href="https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&amp;filter=id%3Aeq%3Afc4946b2-025e-48ec-ba5b-a49d2b1cd2cc" className={hotel.manualLink}>Expediente de actualización</a></li>
+        <li><a href="https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&amp;filter=knowledge_key%3Aeq%3Adreamcatcher_web_audit_dcw100_20260922_v2" className={hotel.manualLink}>Expediente de actualización</a></li>
       </ul>
     </details>
     <details className={hotel.coverage}><summary>Continuidad manual</summary>
