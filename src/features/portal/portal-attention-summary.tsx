@@ -1,14 +1,15 @@
+import { createHash } from "node:crypto";
 import Link from "next/link";
-import { ArrowRight, CircleAlert, ExternalLink } from "lucide-react";
+import { ArrowRight, CircleAlert } from "lucide-react";
 import type { OwnerAttentionProjection } from "@/features/attention/owner-attention";
 import { formatAttentionAmountWithBasis, formatAttentionCut, formatAttentionDate, safeEvidenceHref } from "@/features/attention/owner-attention-presentation";
-import { PortalCaseResponse } from "./portal-response-tools";
+import { PortalAttentionList, type AttentionListRow } from "./portal-attention-list";
 import styles from "./portal.module.css";
 
 export type PortalAttentionState = "disabled" | "unavailable" | "ready";
 const priorities = { critical: "Crítica", high: "Alta", normal: "Normal" } as const;
 
-/** A two-item window over the existing bounded projection. It never marks work complete. */
+/** Project only displayable fields across the client boundary, after the server has checked scope. */
 export function PortalAttentionSummary({ state, projection, canReviewDecisions = false, direction }: {
   state: PortalAttentionState; projection: OwnerAttentionProjection | null;
   canReviewDecisions?: boolean; direction?: { reportHref: string | null };
@@ -21,6 +22,20 @@ export function PortalAttentionSummary({ state, projection, canReviewDecisions =
   const datedRefs = new Set(datedInvoices.map(item => item.dedupeRef));
   const prioritiesToShow = items.filter(item => !datedRefs.has(item.dedupeRef));
   const critical = prioritiesToShow.filter(item => item.priority === "critical").length;
+  const rows: AttentionListRow[] = items.map(item => ({
+    id: createHash("sha256").update(item.dedupeRef).digest("hex"),
+    historical: datedRefs.has(item.dedupeRef),
+    title: item.title,
+    kindLabel: { invoice: "Factura", communication: "Comunicación", obligation: "Obligación" }[item.kind],
+    priority: item.state === "unknown" ? "" : item.priority,
+    badge: item.state === "unknown" ? "Verificar" : priorities[item.priority],
+    state: item.state === "unknown" ? "Estado por verificar" : item.state === "payment_reported" ? "Pago reportado" : item.state,
+    date: formatAttentionDate(item.dueDate),
+    owner: item.humanOwner ?? item.ownerAgent ?? "Sin asignación verificada",
+    source: item.sourceSystem,
+    href: safeEvidenceHref(item.sourceUrl),
+    amount: item.kind !== "communication" || item.amount !== null ? formatAttentionAmountWithBasis(item.kind, item.amount, item.currency) : null,
+  }));
   return <section className={styles.panel + " " + styles.pendingPanel} aria-labelledby="portal-pending-heading">
     <div className={styles.panelHeading}><h2 id="portal-pending-heading"><CircleAlert size={20} aria-hidden="true" />Lo que depende de mí</h2>
       <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Prioridades y finanzas<ArrowRight size={15} aria-hidden="true" /></Link>
@@ -36,30 +51,9 @@ export function PortalAttentionSummary({ state, projection, canReviewDecisions =
     </Link> : null}
     {ready ? <>
       {critical > 0 ? <p className={styles.criticalNote}>{critical === 1 ? "1 señal crítica" : `${critical} señales críticas`} · por verificar</p> : null}
-      <div className={styles.pendingList}>{prioritiesToShow.slice(0, 2).map(item => {
-        const href = safeEvidenceHref(item.sourceUrl);
-        return <details key={item.dedupeRef} className={styles.pendingItem}>
-          <summary><span className={styles.priority} data-priority={item.state === "unknown" ? undefined : item.priority}>{item.state === "unknown" ? "Verificar" : priorities[item.priority]}</span>
-            <span className={styles.pendingCopy}><strong>{item.title}</strong><small>{formatAttentionDate(item.dueDate)} · {item.state === "unknown" ? "Estado por verificar" : item.state}</small></span>
-            <ArrowRight size={16} aria-hidden="true" />
-          </summary>
-          <div className={styles.pendingDetail}>
-            <p>{item.title}</p>
-            <p>Fuente: {item.sourceSystem}</p>
-            <p>Responsable: {item.humanOwner ?? item.ownerAgent ?? "Sin asignación verificada"}</p>
-            {item.kind !== "communication" || item.amount !== null ? <p>{formatAttentionAmountWithBasis(item.kind, item.amount, item.currency)}</p> : null}
-            <PortalCaseResponse />
-            {href ? <a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={styles.textLink}>Abrir origen<ExternalLink size={15} aria-hidden="true" /></a> : <p>Origen sin enlace directo. Consulta los datos disponibles en Prioridades y finanzas.</p>}
-          </div>
-        </details>;
-      })}</div>
-      {datedInvoices.length ? <details className={styles.subtleDisclosure}>
-        <summary>Facturas anteriores con pago por verificar · {datedInvoices.length}</summary>
-        <p>La fecha corresponde al documento. Consulta el estado del pago en la revisión financiera.</p>
-        <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Revisar facturas<ArrowRight size={15} aria-hidden="true" /></Link>
-      </details> : null}
+      {rows.length > 0 && <PortalAttentionList rows={rows} />}
       {!projection.items.length ? <p role="status" className={styles.emptyNote}>Sin coincidencias en esta consulta. La cobertura parcial no confirma ausencia de pendientes.</p> : null}
-      <details className={styles.subtleDisclosure}><summary>{Math.min(prioritiesToShow.length, 2)} de {projection.items.length} disponibles · cobertura parcial</summary>
+      <details className={styles.subtleDisclosure}><summary>Corte y cobertura de las fuentes</summary>
         {projection.selection?.truncated ? <p>{projection.selection.matchedInReadBatch} coincidencias en el lote leído; la vista completa también está limitada.</p> : null}
         <p>{formatAttentionCut(projection.generatedAt)}. Total de la organización no verificado.</p>
       </details>

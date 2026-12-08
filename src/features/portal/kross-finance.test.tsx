@@ -28,6 +28,27 @@ describe("Dinero del PMS",()=>{
     for(const signal of ["Alojamiento registrado en el informe","octubre","septiembre","USD","0,00","Sin importe verificado","1 registro pendiente","CRC de origen","2024-09-10"]) expect(html).toContain(signal);
     expect(html).not.toContain("CRC 0");expect(html).not.toContain(actor.userId);
   });
+  it("preserva el valor de reservas y distingue el alcance de los meses pasados", () => {
+    const previous = { ...row, month: "2024-09-01", reservationUsd: 741.89 };
+    const history = projectKrossFinance({ ...data, months: [previous, pay, row] }, actor.userId);
+    const html = renderToStaticMarkup(<KrossFinancePanel view={history}/>);
+    expect(html).toContain("meses distintos");
+    expect(html).toContain("741,89");
+    expect(html).toContain("Ver períodos y alcance de los importes (2)");
+    expect(html.match(/dateTime="2024-09"/g)).toHaveLength(1);
+    expect(html).toContain("Primer y último día con registros");
+    expect(html).toContain("2024-09-20");
+  });
+
+  it("muestra una sola fecha cuando la fuente de pagos cubre un único día", () => {
+    const single = { ...pay, firstDate: "2024-10-02", lastDate: "2024-10-02", month: row.month };
+    const history = projectKrossFinance({ ...data, months: [row, single] }, actor.userId);
+    const html = renderToStaticMarkup(<KrossFinancePanel view={history}/>);
+    expect(html.match(/dateTime="2024-10-02"/g)).toHaveLength(2); // tarjeta y detalle
+    expect(html).not.toContain("meses distintos");
+    expect(html).toContain("Ver períodos y alcance de los importes (1)");
+  });
+
   it.each([
     {...data,actorId:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"},
     {...data,orgId:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}, {...data,propertyId:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"},

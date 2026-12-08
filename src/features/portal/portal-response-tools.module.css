@@ -1,0 +1,5 @@
+.details { border-block-start:1px solid #a8becb; margin-block-start:6px; }
+.details summary { min-height:44px; padding-block:8px; align-content:center; cursor:pointer; font-size:14px; font-weight:650; }
+.details p { font-size:14px; line-height:1.45; margin:4px 0 8px; }
+@media (forced-colors:active) { .details { border-color:CanvasText; } }
+.responses :is(input, select, textarea) { box-sizing:border-box; max-width:100%; }

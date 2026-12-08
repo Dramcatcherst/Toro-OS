@@ -42,8 +42,12 @@ export function HotelTaskConsultation({ tasks, available, readAt }: {
   function resume(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const checkpoint = readTaskCheckpoint(pasted);
+    if (!checkpoint) {
+      setSelected(null);
+      setInvalid(true);
+      return;
+    }
     select(checkpoint);
-    setInvalid(!checkpoint);
     setPasted("");
   }
   return <details className={styles.consultation}>
@@ -53,14 +57,12 @@ export function HotelTaskConsultation({ tasks, available, readAt }: {
       <option value="">Elige una tarea visible</option>
       {available ? tasks.map(task => <option key={task.reference} value={task.reference}>{task.title}</option>) : null}
     </select></label>
-    <details><summary>Retomar con una referencia guardada</summary>
-      <form onSubmit={resume}>
-        <label>Referencia o instrucciones que copiaste<textarea maxLength={1200} rows={2} value={pasted}
-          onChange={event => { setPasted(event.target.value); setInvalid(false); }} /></label>
-        <button type="submit" disabled={!pasted.trim()}>Consultar la misma tarea</button>
-      </form>
-      {invalid ? <p role="status">Pega la línea completa que empieza por TORO-TAREA.</p> : null}
-    </details>
+    <form onSubmit={resume}>
+      <label>Referencia o instrucciones que copiaste<textarea aria-invalid={invalid || undefined} aria-describedby={invalid ? taskLabelId + "-error" : undefined} maxLength={1200} rows={2} value={pasted}
+        onChange={event => { setPasted(event.target.value); setInvalid(false); }} /></label>
+      <button type="submit" disabled={!pasted.trim()}>Consultar la misma tarea</button>
+    </form>
+    {invalid ? <p id={taskLabelId + "-error"} role="status">Pega la línea completa que empieza por TORO-TAREA.</p> : null}
     {current && selected ? <section aria-label="Resultado de la consulta">
       <h3>{current.title}</h3>{current.detail}
       <p>Último cambio registrado · {formatAttentionCut(current.updatedAt)}. Consulta · {formatAttentionCut(readAt ?? undefined)}.</p>

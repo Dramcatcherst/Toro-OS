@@ -20,6 +20,7 @@ export function HotelTourCommissionForm({
   const [result, setResult] = useState<Awaited<ReturnType<typeof observeTourCommission>> | null>(null);
   const [pending, setPending] = useState(false);
   const receipt = useRef<HTMLParagraphElement>(null);
+  const [sent, setSent] = useState("");
   useEffect(() => {
     if (result?.state === "recorded") receipt.current?.focus();
   }, [result]);
@@ -55,7 +56,12 @@ export function HotelTourCommissionForm({
         attemptId: attempt.current.id,
       });
       setResult(recorded);
-      if (recorded.state === "recorded") router.refresh();
+      if (recorded.state === "recorded") {
+        const tour = requests.find(request => request.id === requestId);
+        setSent([tour?.experienceName, beneficiary === "hotel" ? "Hotel" : "Recepción",
+          amountKind === "base" ? "Base declarada" : "Comisión declarada", amount + " " + currency].filter(Boolean).join(" · "));
+        router.refresh();
+      }
     } catch {
       setResult({ state: "unavailable" });
     } finally {
@@ -73,6 +79,7 @@ export function HotelTourCommissionForm({
             {result.replayed ? "Esta comisión ya estaba anotada." : "Comisión anotada."} Finanzas
             revisará el monto.
           </p>
+          <p>{sent}</p>
           <details>
             <summary>Ver número del apunte</summary>
             <p>{result.id}</p>
@@ -89,7 +96,8 @@ export function HotelTourCommissionForm({
           </button>
         </div>
       ) : (
-        <form onSubmit={submit}>
+        <form onSubmit={submit} aria-busy={pending}>
+          <fieldset className={styles.fields} disabled={pending} aria-label="Datos del apunte">
           <label>
             Solicitud
             <select
@@ -127,7 +135,7 @@ export function HotelTourCommissionForm({
           </label>
           <label>
             Monto
-            <input name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" required />
+            <input name="amount" type="number" inputMode="decimal" min="0.01" max="9999999999.99" step="0.01" required />
           </label>
           <label>
             Moneda
@@ -148,6 +156,7 @@ export function HotelTourCommissionForm({
           <button disabled={pending} type="submit">
             {pending ? "Registrando…" : "Guardar para Finanzas"}
           </button>
+          </fieldset>
           {result ? (
             <p role="status">
               {result.state === "invalid"

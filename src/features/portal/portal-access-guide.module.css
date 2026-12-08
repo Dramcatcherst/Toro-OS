@@ -8,6 +8,7 @@
 .content a { text-decoration: underline; overflow-wrap: anywhere; }
 .request textarea, .choices select { width: 100%; border: 1px solid currentColor; border-radius: .35rem; padding: .45rem; background-color: Canvas; color: CanvasText; }
 .request textarea { resize: vertical; }
+.request :is(textarea, select) { box-sizing:border-box; }
 .choices { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
 .request label { display: grid; gap: .2rem; font-size: .875rem; }
 .choices select, .actions button, .actions a, .provider a { min-height: 44px; }
@@ -17,3 +18,7 @@
 @media (min-width: 60rem) {
   .content { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem; }
 }
+.shareSection { min-width:0; }
+.shareSection button { display:flex; align-items:center; gap:8px; width:100%; min-height:44px; text-align:start; cursor:pointer; }
+.shareSection label, .shareSection [role="status"]:not(:empty) { display:block; margin:5px 0; font-size:13px; line-height:1.4; }
+.shareSection input { display:block; box-sizing:border-box; width:100%; min-width:0; margin-top:3px; min-height:44px; border:1px solid currentColor; padding:5px; color:CanvasText; background:Canvas; }

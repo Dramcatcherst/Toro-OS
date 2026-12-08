@@ -49,7 +49,7 @@ export function HotelCommercePanel({
               <CommerceList
                 title="Ver solicitudes"
                 search={current.requests.map((row) =>
-                  [row.id, row.experienceName, row.requestedDate].join(" "),
+                  [row.id, row.experienceName, row.requestedDate, shownDate(row.requestedDate), row.status === "new" ? "Nueva por revisar" : row.status].join(" "),
                 )}
               >
                 {current.requests.map((row) => (
@@ -75,7 +75,12 @@ export function HotelCommercePanel({
           {current.observations.length ? (
             <CommerceList
               title="Observaciones pendientes"
-              search={current.observations.map((row) => [row.id, row.requestId, row.currency].join(" "))}
+              search={current.observations.map((row) => [
+                row.requestId, row.currency, row.amount,
+                row.beneficiary === "hotel" ? "hotel" : "recepción",
+                row.amountKind === "base" ? "base declarada" : "comisión declarada",
+                shownDate(row.createdAt),
+              ].join(" "))}
             >
               {current.observations.map((row) => (
                 <li key={row.id}>
@@ -181,6 +186,7 @@ export function HotelCommercePanel({
                       item.locationName,
                       item.supplierDeclaredName,
                       item.supplierName,
+                      item.countConfirmed && item.quantity !== null && item.lastCountedAt ? "existencia contada " + item.quantity : "pendiente de conteo",
                     ].join(" "),
                   )}
                 >
@@ -217,7 +223,7 @@ export function HotelCommercePanel({
                 </p>
                 <CommerceList
                   title="Ver proveedores"
-                  search={data.suppliers.rows.map((supplier) => supplier.name)}
+                  search={data.suppliers.rows.map((supplier) => [supplier.name, supplier.verifiedStatus ?? "por verificar", shownDate(supplier.updatedAt)].join(" "))}
                 >
                   {data.suppliers.rows.map((supplier) => (
                     <li key={supplier.id}>

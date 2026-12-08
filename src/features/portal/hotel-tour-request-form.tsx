@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { tourAttempt, forgetTourAttempt } from "./hotel-tour-attempt";
+import { createToroReportingContext } from "@/lib/reporting-policy";
+import { formatAttentionDate } from "@/features/attention/owner-attention-presentation";
 import { requestHotelTour } from "./hotel-tour-client";
 import styles from "./hotel-commerce.module.css";
 
@@ -19,6 +21,17 @@ export function HotelTourRequestForm({
   const lastAttempt = useRef<{ key: string; id: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const receipt = useRef<HTMLParagraphElement>(null);
+  const dateInput = useRef<HTMLInputElement>(null);
+  const [sent, setSent] = useState("");
+  function chooseDate(tomorrow: boolean) {
+    const input = dateInput.current;
+    if (!input) return;
+    const day = createToroReportingContext(new Date()).reportingDate;
+    const date = new Date(day + "T00:00:00Z");
+    if (tomorrow) date.setUTCDate(date.getUTCDate() + 1);
+    input.value = date.toISOString().slice(0, 10);
+    input.focus();
+  }
   useEffect(() => {
     if (result?.state === "recorded") receipt.current?.focus();
   }, [result]);
@@ -46,7 +59,11 @@ export function HotelTourRequestForm({
         attemptId: attempt.id,
       });
       setResult(receipt);
-      if (receipt.state === "recorded") router.refresh();
+      if (receipt.state === "recorded") {
+        const tour = offers.find(offer => offer.id === experienceId);
+        setSent([tour?.name, formatAttentionDate(requestedDate), guestCount + (guestCount === 1 ? " persona" : " personas")].filter(Boolean).join(" · "));
+        router.refresh();
+      }
     } catch {
       setResult({ state: "unavailable" });
     } finally {
@@ -74,6 +91,7 @@ export function HotelTourRequestForm({
               ? "El equipo revisará el tour con el proveedor."
               : `Estado actual · ${result.requestStatus}`}
           </p>
+          <p>{sent}</p>
           <details>
             <summary>Ver número de solicitud</summary>
             <p>{result.requestId}</p>
@@ -83,7 +101,8 @@ export function HotelTourRequestForm({
           </button>
         </div>
       ) : (
-        <form ref={form} onSubmit={submit}>
+        <form ref={form} onSubmit={submit} aria-busy={pending}>
+          <fieldset className={styles.fields} disabled={pending} aria-label="Datos de la solicitud">
           <label>
             Experiencia
             <select
@@ -102,17 +121,24 @@ export function HotelTourRequestForm({
               ))}
             </select>
           </label>
-          <label>
-            Fecha del tour
-            <input name="date" type="date" required />
-          </label>
+          <div>
+            <label>
+              Fecha del tour
+              <input name="date" type="date" ref={dateInput} required />
+            </label>
+            <div className={styles.dateChoices} role="group" aria-label="Elegir fecha en Costa Rica">
+              <button type="button" onClick={() => chooseDate(false)}>Hoy</button>
+              <button type="button" onClick={() => chooseDate(true)}>Mañana</button>
+            </div>
+          </div>
           <label>
             Cuántas personas van
-            <input name="guests" type="number" min={1} max={100} step={1} required />
+            <input name="guests" type="number" inputMode="numeric" min={1} max={100} step={1} required />
           </label>
           <button disabled={pending} type="submit">
             {pending ? "Guardando…" : "Guardar solicitud"}
           </button>
+          </fieldset>
           {result ? (
             <p role="status">
               {result.state === "invalid"

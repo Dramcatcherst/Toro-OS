@@ -24,3 +24,22 @@ describe("registered hotel tasks in the native workspace", () => {
     expect(filterHotelDesk([], initialDeskFilters)).toEqual([]);
   });
 });
+
+it("matches a specific room, across title and area, without confusing #7 with #70 or a code suffix", () => {
+  const nearby = { ...base, canonicalRef: "test-70", title: "Ingreso #70" };
+  const suffixed = { ...base, canonicalRef: "test-7a", title: "Ingreso #7A" };
+  const inArea = { ...base, canonicalRef: "test-lav", title: "Reposición de toallas", area: "Aseo #7" };
+  const sample = [nearby, suffixed, base, inArea];
+  for (const query of ["habitación 07", "room 7", "#07", "7"]) {
+    expect(filterHotelDesk(sample, { ...initialDeskFilters, query })).toEqual([base, inArea]);
+  }
+  expect(filterHotelDesk(sample, { ...initialDeskFilters, query: "#7 recepcion alta" })).toEqual([base]);
+  expect(filterHotelDesk(sample, { ...initialDeskFilters, query: "equipo reposicion" })).toEqual([inArea]);
+});
+
+it("intersects the Spanish displayed status with the owner and the current desk", () => {
+  expect(filterHotelDesk(rows, { ...initialDeskFilters, status: "Bloqueada" })).toEqual([rows[4]]);
+  expect(filterHotelDesk(rows, { ...initialDeskFilters, desk: "Recepción", status: "Bloqueada" })).toEqual([]);
+  const pending = [{ ...base, status: "todo" }, { ...base, canonicalRef: "test-b", status: "pending" }];
+  expect(filterHotelDesk(pending, { ...initialDeskFilters, status: "Pendiente" })).toEqual(pending);
+});

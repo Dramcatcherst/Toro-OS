@@ -16,6 +16,7 @@ export function LoginForm({ dreamTeamAccess = false, nextPath }: { dreamTeamAcce
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
   const inFlight = useRef(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -56,7 +57,7 @@ export function LoginForm({ dreamTeamAccess = false, nextPath }: { dreamTeamAcce
       setPassword("");
       router.refresh();
     } catch {
-      setError("No pudimos iniciar sesión. Revisa la configuración e inténtalo de nuevo.");
+      setError("No pudimos completar la conexión. Conservamos lo que escribiste para que puedas volver a intentar.");
     } finally {
       inFlight.current = false;
       setSubmitting(false);
@@ -68,7 +69,9 @@ export function LoginForm({ dreamTeamAccess = false, nextPath }: { dreamTeamAcce
       <label className="block space-y-1">
         <span className="text-sm font-medium">{dreamTeamAccess ? "Usuario o correo de DreamTeam" : "Correo"}</span>
         <input
+          name="username"
           autoComplete="username"
+          enterKeyHint="next"
           autoCapitalize="none"
           spellCheck={false}
           placeholder={dreamTeamAccess ? "Tu usuario habitual" : "tu-correo@ejemplo.com"}
@@ -85,7 +88,13 @@ export function LoginForm({ dreamTeamAccess = false, nextPath }: { dreamTeamAcce
         <span className="text-sm font-medium">Contraseña</span>
         <span className="relative block">
         <input
+          name="password"
           autoComplete="current-password"
+          enterKeyHint="go"
+          aria-describedby={capsLock ? "toro-caps-hint" : undefined}
+          onKeyDown={event => setCapsLock(event.getModifierState("CapsLock"))}
+          onKeyUp={event => setCapsLock(event.getModifierState("CapsLock"))}
+          onBlur={() => setCapsLock(false)}
           className="min-h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-12 text-slate-950 caret-slate-950 outline-none focus:border-sky-500"
           onChange={(event) => setPassword(event.target.value)}
           required
@@ -102,6 +111,7 @@ export function LoginForm({ dreamTeamAccess = false, nextPath }: { dreamTeamAcce
         </button>
         </span>
       </label>
+      {capsLock && <p id="toro-caps-hint" role="status" className="text-sm">Bloq Mayús está activado.</p>}
       {error ? <p className="text-sm text-amber-300" role="alert">{error}</p> : null}
       <button
         className="min-h-11 w-full rounded-lg bg-slate-950 px-4 font-semibold text-white disabled:opacity-50"
@@ -113,7 +123,7 @@ export function LoginForm({ dreamTeamAccess = false, nextPath }: { dreamTeamAcce
       <details className="rounded-lg border border-slate-600 px-3 text-sm">
         <summary className="flex min-h-11 cursor-pointer items-center font-medium">Ayuda de acceso</summary>
         <p className="mb-2">{dreamTeamAccess ? "Mismo usuario y contraseña. La sesión de este sitio se abre por separado." : "Usa tu correo de trabajo."}</p>
-        <a className="inline-flex min-h-11 items-center underline" href="https://dream-team-public.vercel.app/dreamteam/ingresar" target="_blank" rel="noopener noreferrer">Abrir DreamTeam ↗</a>
+        {dreamTeamAccess && <a className="inline-flex min-h-11 items-center underline" href="https://dream-team-public.vercel.app/dreamteam/ingresar" target="_blank" rel="noopener noreferrer">Abrir DreamTeam ↗</a>}
       </details>
     </form>
   );

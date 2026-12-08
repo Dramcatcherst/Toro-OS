@@ -11,7 +11,6 @@ import {
   ArrowRight,
   LockKeyhole,
   LogIn,
-  UserRound,
 } from "lucide-react";
 
 import { MyToroCommandBar } from "@/features/menu/my-toro-command-bar";
@@ -59,12 +58,13 @@ async function MyToroContent({
     typeof params.focus === "string" ? params.focus : null;
   const destinationTab = requestedPortalTab(params.portalTab);
   const selectionAction = destinationTab ? `${CONTEXT_SELECTION_ENDPOINT}?portalTab=${destinationTab}` : CONTEXT_SELECTION_ENDPOINT;
+  const selectorPath = destinationTab ? `/my-toro?portalTab=${destinationTab}` : "/my-toro";
   const contextError = params.context === "invalid";
   let view;
   try { view = await resolveCurrentToroReadOnlyMenu(requestedFocus); }
   catch {
     return <main className={styles.accessScreen}><div className={styles.accessBox}>
-      <PortalAccessRecovery retryPath="/my-toro" />
+      <PortalAccessRecovery retryPath={destinationTab ? portalTabPath(destinationTab) : "/my-toro"} />
     </div></main>;
   }
 
@@ -85,7 +85,7 @@ async function MyToroContent({
             href={destinationTab ? `/login?next=${encodeURIComponent(portalTabPath(destinationTab))}` : "/login?next=/my-toro"}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950"
           >
-            <LogIn className="h-4 w-4" /> Iniciar sesión
+            <LogIn className="h-4 w-4" aria-hidden="true" /> Entrar al Portal
           </Link>
           <PortalSignOut className={styles.personalLink} />
         </div>
@@ -101,22 +101,17 @@ async function MyToroContent({
     return (
       <main className={styles.accessScreen}>
         <div className={styles.accessBox}>
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-cyan-100">
-            <UserRound className="h-4 w-4" /> Contexto
-          </div>
-          <h1 className="text-3xl font-black text-white">
-            {view.preferredDisplayName}, necesito saber en qué contexto quieres entrar.
-          </h1>
-          <p className="mt-3 text-sm leading-6 text-slate-400">
-            Tu cuenta tiene más de un contexto autorizado. TORO no elegirá uno automáticamente porque eso podría mezclar permisos o información.
+          <h1>Elige una organización</h1>
+          <p id="organization-choice-help" className="mt-2 text-sm leading-6">
+            {destinationTab ? "Al elegir, volverás a la sección del Portal que abriste." : "Al elegir, se abrirá Mi espacio con los permisos de esa organización."}
           </p>
           {portalDeployment && contextError ? (
             <p role="alert" className={styles.contextError}>
-              No pude abrir ese contexto. Tu sesión sigue protegida; elige una opción autorizada.
+              No se pudo abrir la organización seleccionada.
             </p>
           ) : null}
           {portalDeployment && organizations.state === "ready" ? (
-            <div className={styles.contextChoices} role="group" aria-label="Organizaciones disponibles">
+            <div className={styles.contextChoices} role="group" aria-label="Organizaciones disponibles" aria-describedby="organization-choice-help">
               {organizations.choices.map((organization) => (
                 <form key={organization.id} action={selectionAction} method="post">
                   <input type="hidden" name="intent" value="select" />
@@ -133,15 +128,15 @@ async function MyToroContent({
             <div className={styles.contextBox} role="status">
               {portalDeployment ? <>
                 <strong>{view.context.availableOrgIds.length} organizaciones autorizadas.</strong>{" "}
-                No pude cargar sus nombres ahora y no seleccioné ninguna. Recarga la página para volver a intentar.
+                Sus nombres no están disponibles ahora.
               </> : <>
                 Organizaciones disponibles: <strong>{view.context.availableOrgIds.length}</strong>
               </>}
             </div>
           )}
-          {portalDeployment ? <p className={styles.contextNote}>
-            TORO volverá a validar tu membresía antes de mostrar información del contexto elegido.
-          </p> : null}
+          {portalDeployment && organizations.state === "unavailable" ? (
+            <a className={styles.retrySelection} href={selectorPath}>Volver a cargar las organizaciones</a>
+          ) : null}
           <PortalSignOut className={styles.personalLink} />
         </div>
       </main>

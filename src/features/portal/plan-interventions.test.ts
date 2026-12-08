@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseInterventions, matchingInterventions, interventionHandoff } from "./plan-interventions";
+import { parseInterventions, matchingInterventions, interventionHandoff, interventionReference } from "./plan-interventions";
 import { readPlanInterventions } from "./plan-interventions-server";
 
 const header =
@@ -51,6 +52,25 @@ describe("matriz de ejecución del Plan", () => {
     ])
       expect(draft).toContain(field);
     expect(draft).not.toContain("<a");
+  });
+  it("relaciona las 50 fichas con sus dos fuentes y conserva los frentes del catálogo oficial", () => {
+    const doc = (file: string) => readFileSync(new URL("../../../docs/product/" + file, import.meta.url), "utf8");
+    const catalog = doc("TORO_CATALOGO_DE_EJECUCION.md");
+    const plan = doc("TORO_BRAIN_GENERAL_PLAN.md");
+    const rows = parseInterventions(catalog)!;
+    expect(rows).toHaveLength(50);
+    expect(new Set(rows.map(row => row.area)).size).toBe(10);
+    expect(matchingInterventions(rows, "tesoreria compras").filter(row => row.area === "Tesorería y compras")).toHaveLength(5);
+    for (const row of rows) {
+      expect(row.area).toBeTruthy();
+      for (const field of [row.improvement, row.simplification]) {
+        const ref = interventionReference(field)!;
+        const target = ref.code.startsWith("H") ? plan : catalog;
+        expect(target).toContain('name="' + ref.href.split("#")[1] + '"');
+      }
+    }
+    expect(interventionReference("Un destino sin referencia")).toBeNull();
+    expect(interventionReference("S017?target=otro")).toBeNull();
   });
   it.each([
     source.replace(exampleRow(47), ""),

@@ -19,3 +19,16 @@
 .request button { align-self:end; font-weight:650; color:white; background:#184d64; }
 .request :is(select,input,button):focus-visible { outline:3px solid #297494; }
 .more { min-height:44px; margin-top:.4rem; padding:.35rem .6rem; border:1px solid #71899b; border-radius:4px; color:#144c68; font-weight:650; }
+
+.filter, .pageControls { display:flex; align-items:end; flex-wrap:wrap; gap:.5rem; }
+.filter label { min-width:min(12rem, 100%); flex:1; }
+.filter input, .filter button, .pageControls button { min-height:44px; }
+.filter button, .pageControls button { padding:.35rem .6rem; border:1px solid #71899b; border-radius:.3rem; background:white; color:#144c68; font-weight:600; }
+.pageControls { margin-block:.25rem; }
+.pageControls button[aria-disabled="true"] { color:#526473; border-color:#bac5cd; cursor:default; }
+.list [role="status"]:empty { margin:0; }
+.list button:focus-visible { outline:3px solid #286988; outline-offset:2px; }
+.request form { display:block; }
+.request .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:.45rem; min-width:0; align-items:start; }
+.dateChoices { display:flex; gap:.35rem; flex-wrap:wrap; }
+.dateChoices button { margin-top:.25rem; color:#144c68; border-color:#a3b6c3; background:white; }

@@ -51,6 +51,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const visibleCatalogue = currentArea ? areas[currentArea] : catalogueItems;
   const id = useId();
   const controls = useRef<Array<HTMLButtonElement | null>>([]);
+  const pendingFocus = useRef<{ key: Tab; control: boolean } | null>(null);
   const [dockExpanded, setDockExpanded] = useState(false);
   const dockToggle = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -90,25 +91,34 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   }
   const toolsFor = (...sections: string[]) => links.filter(link => sections.includes(getToolPresentation(link).category));
   const favoritesLinks = favorites.flatMap(key => links.filter(link => link.id === key));
+  function focusSection(key: Tab, control: boolean) {
+    const tabButton = controls.current.find(button => button?.dataset.section === key);
+    (control ? tabButton : titleRef.current)?.focus({ preventScroll: true });
+    titleRef.current?.scrollIntoView({ block: "nearest" });
+  }
+  useEffect(() => {
+    const pending = pendingFocus.current;
+    if (pending?.key !== tab) return;
+    pendingFocus.current = null;
+    focusSection(tab, pending.control);
+  }, [tab]);
   function openTab(next: Tab, focusTab = false) {
     if (next === "tools") {
       setCatalogueArea(null);
       setCatalogueQuery("");
     }
     if (tab !== next) {
+      pendingFocus.current = { key: next, control: focusTab };
       if (next === "experiences" || next === "plan" || tab === "experiences") {
         router.push(portalTabPath(next), { scroll: false });
       } else {
         window.history.pushState(null, "", portalTabPath(next));
         window.dispatchEvent(new Event(sectionEvent));
       }
+    } else {
+      focusSection(next, focusTab);
     }
     setDockExpanded(false);
-    requestAnimationFrame(() => {
-      if (focusTab) controls.current[tabs.findIndex(item => item.key === next)]?.focus({ preventScroll: true });
-      else titleRef.current?.focus({ preventScroll: true });
-      titleRef.current?.scrollIntoView({ block: "nearest" });
-    });
   }
   function searchCatalogue(query: string) {
     openTab("tools");
@@ -119,10 +129,16 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     openTab("tools");
     setCatalogueArea(area);
   }
-  function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const next = ["ArrowDown", "ArrowRight"].includes(event.key) ? (index + 1) % tabs.length : ["ArrowUp", "ArrowLeft"].includes(event.key) ? (index - 1 + tabs.length) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
-    if (next === null) return;
-    event.preventDefault(); openTab(tabs[next].key, true);
+  function navigateTabs(event: KeyboardEvent<HTMLButtonElement>) {
+    if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(event.key) ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const visible = controls.current.filter((button): button is HTMLButtonElement => Boolean(button?.getClientRects().length));
+    const index = visible.indexOf(event.currentTarget);
+    if (index < 0) return;
+    event.preventDefault();
+    const step = ["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1;
+    const next = event.key === "Home" ? 0 : event.key === "End" ? visible.length - 1 : (index + step + visible.length) % visible.length;
+    visible[next].focus();
   }
   function panel(key: Tab, content: ReactNode) { return <div role="tabpanel" id={`${id}-panel-${key}`} aria-labelledby={`${id}-tab-${key}`} data-section={key} hidden={tab !== key} tabIndex={0} className={styles.tabPanel}>{content}</div>; }
   const areaLinks = <PortalAreas links={hotelAllowed ? links : []} finance={financeAvailable && attention ? modules.find(module => module.ordinal === 2) : undefined}
@@ -139,8 +155,9 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
         {tabs.map((item, index) => <button key={item.key} ref={element => { controls.current[index] = element; }}
           type="button" role="tab" id={`${id}-tab-${item.key}`} data-section={item.key}
           data-dock={dockTabs.indexOf(item.key) + 1} aria-selected={tab === item.key}
-          aria-controls={`${id}-panel-${item.key}`} aria-label={item.label} tabIndex={tab === item.key || dockExpanded ? 0 : -1}
-          onClick={() => openTab(item.key, true)} onKeyDown={event => navigateTabs(event, index)}>
+          aria-controls={`${id}-panel-${item.key}`} aria-label={item.label}
+          aria-description={item.key === "money" && krossFinance ? "Histórico de Kross y conteo manual de caja" : undefined} tabIndex={tab === item.key || dockExpanded ? 0 : -1}
+          onClick={() => openTab(item.key, true)} onKeyDown={navigateTabs}>
           <item.Icon size={18} aria-hidden="true" /><span className={styles.tabLabel}>{item.label}</span><span className={styles.dockLabel}>{item.short}</span>
         </button>)}
       </div>
@@ -164,12 +181,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     {panel("home", <>
       <div className={styles.homeLayout} data-aside={hasTurnTools}>
         <div className={styles.dailyColumn}>
-          <div className={styles.todayActions}>
-            <PortalWorkday workday={workday} showTours={experiencesAvailable} taskSummaryVisible={Boolean(controlCenter)} openOperations={() => openTab("operations")} />
-            {krossFinance && <button type="button" className={styles.financeShortcut} onClick={() => openTab("money")}>
-              <Wallet size={20} aria-hidden="true" /><span><strong>Finanzas en Kross</strong><small>Consultar corte y cobertura</small></span><ArrowRight size={16} aria-hidden="true" />
-            </button>}
-          </div>
+          <PortalWorkday workday={workday} showTours={experiencesAvailable} taskSummaryVisible={Boolean(controlCenter)} openOperations={() => openTab("operations")} />
           {controlCenter}
           {attention}
         </div>

@@ -34,43 +34,74 @@ export function PortalFinder({ sections, links, catalogue, openSection, searchCa
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
   const term = normalize(query);
-  const matches = sections.filter(section => normalize(section.label + " " + section.keywords).includes(term));
-  const tools = links.filter(link => {
+  const words = term.split(/\s+/);
+  const containsWords = (value: string) => {
+    const text = normalize(value);
+    return words.every(word => text.includes(word));
+  };
+  const matches = term ? sections.filter(section => containsWords(section.label + " " + section.keywords)) : [];
+  const tools = term ? links.filter(link => {
     const item = getToolPresentation(link);
-    return link.url && normalize([item.name, item.title, item.category, link.label, ...item.keywords].join(" ")).includes(term);
-  });
+    return link.url && containsWords([item.name, item.title, item.category, link.label, ...item.keywords].join(" "));
+  }) : [];
   const open = focused && Boolean(term);
+  const [expandedQuery, setExpandedQuery] = useState("");
+  const visibleTools = expandedQuery === term ? tools : tools.slice(0, 8);
   const catalogueHits = open && catalogue.length ? selectToolCatalogue(catalogue, { ...initialToolCatalogueFilters, query }).filteredTotal : 0;
 
   return <div className={styles.finder} onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
   }} onKeyDown={event => {
-    if (event.key === "Escape") { event.stopPropagation(); setQuery(""); input.current?.focus(); }
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      event.stopPropagation();
+      setQuery("");
+      input.current?.focus();
+      return;
+    }
+    if (!open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const fromInput = event.target === input.current;
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) || (fromInput && ["Home", "End"].includes(event.key))) return;
+    const options = Array.from(list.current?.querySelectorAll<HTMLElement>("button,a") ?? []);
+    if (!options.length) return;
+    const index = options.indexOf(event.target as HTMLElement);
+    if (!fromInput && index < 0) return;
+    event.preventDefault();
+    if (event.key === "ArrowUp" && index === 0) { input.current?.focus(); return; }
+    const last = options.length - 1;
+    const next = event.key === "Home" ? 0 : event.key === "End" ? last
+      : event.key === "ArrowDown" ? Math.min(index + 1, last) : fromInput ? last : index - 1;
+    options[next].focus();
   }}>
     <form role="search" aria-label="Búsqueda del Portal" onSubmit={event => {
       event.preventDefault();
-      list.current?.querySelector<HTMLElement>("button,a")?.focus();
+      list.current?.querySelector<HTMLElement>("button,a")?.click();
     }}>
       <Search size={17} aria-hidden="true" />
       <input ref={input} type="search" aria-label="Buscar secciones y herramientas" placeholder="Buscar en TORO…"
         value={query} aria-controls={open ? resultId : undefined} onFocus={() => setFocused(true)}
-        onChange={event => setQuery(event.target.value)} onKeyDown={event => {
-          if (open && event.key === "ArrowDown") { event.preventDefault(); list.current?.querySelector<HTMLElement>("button,a")?.focus(); }
-        }} />
+        onChange={event => { setQuery(event.target.value); setExpandedQuery(""); }} />
       {!query && <kbd aria-hidden="true">⌘ / Ctrl K</kbd>}
       {query && <button type="button" aria-label="Borrar búsqueda" onClick={() => { setQuery(""); input.current?.focus(); }}><X size={16} aria-hidden="true" /></button>}
     </form>
-    {open && <div className={styles.finderResults} id={resultId} ref={list} aria-label="Resultados de búsqueda">
+    {open && <div className={styles.finderResults} id={resultId} ref={list} role="region" aria-label="Resultados de búsqueda">
+      {matches.length > 0 && <h2>Secciones</h2>}
       {matches.map(section => <button type="button" key={section.key} onClick={() => { setQuery(""); openSection(section.key); }}>
-        <span>{section.label}<small>Sección del Portal</small></span><ArrowRight size={16} aria-hidden="true" />
+        <span>{section.label}</span><ArrowRight size={16} aria-hidden="true" />
       </button>)}
-      {tools.slice(0, 8).map(link => {
+      {tools.length > 0 && <h2>Accesos directos</h2>}
+      {visibleTools.map(link => {
         const item = getToolPresentation(link);
         const external = link.url.startsWith("https://");
-        return <a key={link.id} href={link.url} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
-          <span>{item.name}<small>{item.title}{external ? " · abre otra pestaña" : ""}</small></span><ArrowUpRight size={16} aria-hidden="true" />
+        return <a key={link.id} href={link.url} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} referrerPolicy={external ? "no-referrer" : undefined}>
+          <span>{item.name}{item.title !== item.name && <small>{item.title}</small>}{external && <span className={styles.srOnly}> · abre otra pestaña</span>}</span>
+          {external ? <ArrowUpRight size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
         </a>;
       })}
+      {visibleTools.length < tools.length && <button type="button" onClick={() => {
+        setExpandedQuery(term);
+        requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>("a")[visibleTools.length]?.focus());
+      }}>Ver {tools.length - visibleTools.length} accesos más</button>}
       {catalogueHits > 0 && <button type="button" onClick={() => { setQuery(""); searchCatalogue(query); }}>
         <span>{catalogueHits === 1 ? "Ver una ficha en el catálogo" : `Ver ${catalogueHits} fichas en el catálogo`}<small>Conservar el filtro «{query}»</small></span>
         <ArrowRight size={16} aria-hidden="true" /></button>}

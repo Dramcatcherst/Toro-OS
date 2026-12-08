@@ -127,6 +127,25 @@ describe("tool catalogue selection", () => {
     expect(selectToolCatalogue(reviewed, filters({ query: "/point-of-sale" })).filteredLinks).toEqual([]);
   });
 
+  it("finds words in separate fields and in either order, preserving exact URL boundaries", () => {
+    const items = completeCatalogue();
+    for (const query of ["Analytics conversión", "conversion  ANALYTICS", "Laguna   conversión"]) {
+      expect(ids(selectToolCatalogue(items, filters({ query })).filteredLinks)).toEqual(["LINK-001"]);
+    }
+    expect(selectToolCatalogue(items, filters({ query: "Laguna private-url-fragment" })).filteredLinks).toHaveLength(0);
+  });
+
+  it("narrows the permitted set to cards with a destination and restores pending records on reset", () => {
+    const items = completeCatalogue();
+    const expanded = toolCatalogueReducer(initialToolCatalogueFilters, { type: "more" });
+    const withLink = toolCatalogueReducer(expanded, { type: "withDestination", value: true });
+    expect(withLink.visibleCount).toBe(TOOL_CATALOGUE_BATCH_SIZE);
+    const selection = selectToolCatalogue(items, withLink);
+    expect(selection.filteredLinks).toHaveLength(items.filter(item => item.url).length);
+    expect(ids(selection.filteredLinks)).not.toContain("LINK-243");
+    expect(ids(selectToolCatalogue(items, toolCatalogueReducer(withLink, { type: "reset" })).filteredLinks)).toContain("LINK-243");
+  });
+
   it("returns batches of 48, grows one batch at a time and resets the batch on a filter", () => {
     const complete = completeCatalogue();
     const first = selectToolCatalogue(complete, filters());

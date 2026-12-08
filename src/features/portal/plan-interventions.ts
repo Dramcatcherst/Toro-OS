@@ -11,6 +11,7 @@ export type PlanIntervention = {
   owner: string;
   trigger: string;
   evidence: string;
+  area?: string;
 };
 export type InterventionCatalog = { revision: string; rows: PlanIntervention[] };
 
@@ -31,8 +32,12 @@ export function parseInterventions(markdown: string): PlanIntervention[] | null 
     "| ID | Prioridad | Mejora | Simplificación | Estándar | Responsable | Cuándo aplicarlo | Cómo comprobarlo |";
   if (!section) return null;
   let knownTable = false;
+  let area: string | undefined;
   const rows: PlanIntervention[] = [];
   for (const line of section.split(/\r?\n/)) {
+    if (line.startsWith("### ")) {
+      area = line.match(/^### (.{1,100}?) · IP\d{2}–IP\d{2}\s*$/)?.[1];
+    }
     if (!line.startsWith("|")) {
       knownTable = false;
       continue;
@@ -58,7 +63,7 @@ export function parseInterventions(markdown: string): PlanIntervention[] | null 
     )
       return null;
     const improvement = anchored[2];
-    rows.push({ id, priority, improvement, simplification, standard, owner, trigger, evidence });
+    rows.push({ id, priority, improvement, simplification, standard, owner, trigger, evidence, area });
   }
   rows.sort((a, b) => a.id.localeCompare(b.id));
   if (rows.length !== 50 || !rows.every((row, i) => row.id === "IP" + String(i + 1).padStart(2, "0")))
@@ -76,6 +81,17 @@ export function matchingInterventions(rows: PlanIntervention[], query: string) {
     const content = normalize(Object.values(row).join(" "));
     return terms.every((word) => content.includes(word));
   });
+}
+
+// References in the official matrix are terminal H, EJEC/M and S identifiers.
+// Keep destinations within the two canonical documents.
+export function interventionReference(text: string) {
+  const code = text.match(/(?:^|\s)(H\d{2,3}|EJEC\/M\d{3}|S\d{3})$/)?.[1];
+  if (!code) return null;
+  const href = code.startsWith("H")
+    ? catalog.replace("TORO_CATALOGO_DE_EJECUCION.md", "TORO_BRAIN_GENERAL_PLAN.md") + "#" + code.toLowerCase()
+    : catalog + "#" + code.toLowerCase().replace("/", "-");
+  return { code, href };
 }
 
 export function interventionHandoff(row: PlanIntervention, revision: string) {

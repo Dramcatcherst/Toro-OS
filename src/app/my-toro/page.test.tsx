@@ -57,6 +57,7 @@ it("does not query or expose the hotel directory without a session", async () =>
   const html = await render();
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(html).toContain("/login?next=/my-toro");
+  expect(html).toContain("Entrar al Portal");
   expect(html).not.toContain("Herramientas del hotel");
 });
 
@@ -106,13 +107,14 @@ it("renders every authorized organization as an explicit accessible choice", asy
   expect(html).toContain("Dreamcatcher Hotel &amp; Villas");
   expect(html).toContain("Mauricio Fernández Toro — Personal");
   expect(html).toContain('role="group" aria-label="Organizaciones disponibles"');
-  expect(html).toContain("en qué contexto quieres entrar");
+  expect(html).toContain("Elige una organización");
   expect(html.match(/action="\/api\/brain\/context\/selection"/g)).toHaveLength(2);
   expect(html.match(/method="post"/g)).toHaveLength(3);
   expect(html.match(/name="intent" value="select"/g)).toHaveLength(2);
   expect(html.match(/name="organizationId"/g)).toHaveLength(2);
   expect(html.match(/type="submit"/g)).toHaveLength(3);
-  expect(html).toContain("volverá a validar tu membresía");
+  expect(html).toContain('aria-describedby="organization-choice-help"');
+  expect(html).toContain("se abrirá Mi espacio con los permisos de esa organización");
   expect(mocks.directory).not.toHaveBeenCalled();
 });
 
@@ -126,7 +128,7 @@ it("shows a safe retry instead of a partial organization selector", async () => 
 
   const html = await render({ context: "invalid" });
 
-  expect(html).toContain("No pude abrir ese contexto");
+  expect(html).toContain("No se pudo abrir la organización seleccionada");
   expect(html).toContain("2 organizaciones autorizadas");
   expect(html).not.toContain('name="organizationId"');
   expect(html).toContain('action="/api/auth/logout"');
@@ -245,4 +247,32 @@ it("keeps a requested section on the organization choice form", async () => {
   expect(mocks.directory).not.toHaveBeenCalled();
   const original = await render({ portalTab: ["plan", "reports"] });
   expect(original).toContain('action="/api/brain/context/selection"');
+});
+
+it("conserva una sección permitida al reintentar el selector y elimina la señal de error anterior", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  const data = view();
+  data.state = "context_choice_required";
+  mocks.menu.mockResolvedValue(data);
+  for (const tab of ["money", "experiences"]) {
+    const html = await render({ portalTab: tab, context: "invalid" });
+    expect(html).toContain(`href="/my-toro?portalTab=${tab}"`);
+    expect(html).toContain("Volver a cargar las organizaciones");
+    expect(html).toContain("volverás a la sección del Portal que abriste");
+    expect(html).not.toContain('name="organizationId"');
+  }
+  const denied = await render({ portalTab: ["money", "operations"] });
+  expect(denied).toContain('href="/my-toro"');
+  expect(denied).not.toContain("portalTab=");
+});
+
+it("retoma la pestaña solicitada al recuperar la lectura de identidad sin trasladar datos ni destinos libres", async () => {
+  mocks.menu.mockRejectedValue(new Error("diagnóstico interno"));
+  const html = await render({ portalTab: "money" });
+  expect(html).toContain('href="/portal?tab=money"');
+  expect(html).toContain('href="/login?next=%2Fportal%3Ftab%3Dmoney"');
+  expect(html).not.toContain("diagnóstico interno");
+  const fallback = await render({ portalTab: "https://example.invalid" });
+  expect(fallback).toContain('href="/my-toro"');
+  expect(fallback).not.toContain("example.invalid");
 });

@@ -8,6 +8,7 @@ async function post<T>(kind: string, data: unknown): Promise<T> {
     method: "POST",
     credentials: "same-origin",
     cache: "no-store",
+    signal: AbortSignal.timeout(25_000),
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ kind, data }),
   });
@@ -21,6 +22,7 @@ export const readTourHistoryPage: typeof readHistory = async ({ actorId, revisio
   const response = await fetch(tourApiPath + "?" + params.toString(), {
     credentials: "same-origin",
     cache: "no-store",
+    signal: AbortSignal.timeout(25_000),
   });
   return response.json();
 };

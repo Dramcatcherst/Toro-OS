@@ -97,9 +97,13 @@ async function PortalContent(requestedTab?: string | string[]) {
   const hotelScope = consistentScope && view.context.orgId === DIRECTORY_SCOPE.orgId;
   const reviewEligible = hotelScope && canAttemptTourReview(view.context);
   const readExperiences = requestedTab === "experiences" && hotelScope;
-  const [commerce, review] = await Promise.all([
+  const planManagement = managementScopeVerified && attentionAllowed;
+  const [commerce, review, ownerReport, krossFinance, interventions] = await Promise.all([
     readExperiences && operationsAllowed ? readHotelCommerce(view.context) : null,
     readExperiences && reviewEligible ? readTourReview(view.context) : null,
+    managementScopeVerified ? readOwnerReport(view.context) : null,
+    consistentScope && canRequestHotelKrossFinance(view.context) ? readHotelKrossFinance(view.context) : null,
+    requestedTab === "plan" && planManagement ? readPlanInterventions() : undefined,
   ]);
   const reception = Boolean(view.context.membership?.employeeId) &&
     view.context.membership?.workArea?.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase() === "recepcion";
@@ -111,15 +115,9 @@ async function PortalContent(requestedTab?: string | string[]) {
   const canOpenGmail = consistentScope && operationalLinks.some(link => link.id === PORTAL_GMAIL_LINK.id && link.url === PORTAL_GMAIL_LINK.url);
   const mailSummary = consistentScope && attention.state === "ready" ? attention.projection?.mailSummary ?? null : null;
   const mailPanel = canOpenGmail || mailSummary ? <PortalMailPanel summary={mailSummary} canOpenGmail={canOpenGmail} /> : null;
-  const [ownerReport, krossFinance] = await Promise.all([
-    managementScopeVerified ? readOwnerReport(view.context) : null,
-    consistentScope && canRequestHotelKrossFinance(view.context) ? readHotelKrossFinance(view.context) : null,
-  ]);
   const scopeLabel = hotelAllowed || krossFinance?.state === "ready" ? "Dreamcatcher Hotel" : "Organización activa";
   const reportOperations = scopedOperations?.state === "disabled" ? null : scopedOperations;
   const direction = managementScopeVerified ? { reportHref: ownerReport?.reportHref ?? null } : undefined;
-  const planManagement = Boolean(direction) && attentionAllowed;
-  const interventions = requestedTab === "plan" && planManagement ? await readPlanInterventions() : undefined;
   const projectItem = view.menu?.items.find(item => item.capability === "projects.status");
   let projects;
   if (managementScopeVerified && projectItem) {

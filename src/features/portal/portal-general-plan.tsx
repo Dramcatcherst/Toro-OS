@@ -24,6 +24,10 @@ export function PortalGeneralPlan({ management, projects, interventions }: {
   projects?: ToroCapabilityFocus | null;
   interventions?: InterventionCatalog | null;
 }) {
+  const commit = process.env.VERCEL_GIT_COMMIT_SHA;
+  const matrixRef = commit && /^[a-f0-9]{40}$/i.test(commit)
+    ? commit
+    : process.env.VERCEL_ENV === "preview" ? null : "main";
   return <section className={styles.plan} aria-labelledby="portal-plan-heading">
     <header className={styles.header}>
       <h2 id="portal-plan-heading">{management ? "Dirección y avance" : "Guía para tu jornada"}</h2>
@@ -44,13 +48,18 @@ export function PortalGeneralPlan({ management, projects, interventions }: {
     </section>
     {management ? <>
       <PlanInterventionPicker catalog={interventions} />
-      <nav className={styles.links} aria-label="Documentos vigentes del Plan">
+      <details className={styles.resources}>
+        <summary>Documentos y auditorías del Plan</summary>
+        <nav className={styles.links} aria-label="Documentos vigentes del Plan">
         <a href={plan} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Plan General vigente en GitHub</a>
         <a href={plan + "#resultados-del-hotel-y-criterios-de-servicio"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Objetivos y criterios de servicio</a>
         <a href={docs + "TORO_CATALOGO_DE_EJECUCION.md#reglas-de-simplificación"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">100 formas de trabajar con menos pasos (S001–S100)</a>
         <a href={plan + "#cartera-operativa-y-100-mejoras-de-dreamcatcher"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">100 mejoras del hotel (H01–H100)</a>
+        {matrixRef && <a href={`https://github.com/Dramcatcherst/Toro-OS/blob/${matrixRef}/docs/evidence/TORO_PORTAL_MEJORAS_Y_SIMPLIFICACIONES_2026-12-08.tsv`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">500 mejoras y simplificaciones del Portal</a>}
+        <a href={plan + "#diseño-del-turno-atención-al-huésped-y-cinco-años-de-evolución"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Diseño del turno y estudio de 500 mejoras</a>
         <a href={docs + "TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario"} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Guía diaria y superprompt</a>
-      </nav>
+        </nav>
+      </details>
       <nav className={styles.links} aria-label="Resultados del Plan">
         <Link href="/portal?tab=reports" prefetch={false}>Ver resultados y fechas en Reportes</Link>
       </nav>

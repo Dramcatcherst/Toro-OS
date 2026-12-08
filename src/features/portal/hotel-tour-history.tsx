@@ -77,7 +77,9 @@ export function HistoricalTourCommissions({
         <CommerceList
           title="Ver movimientos observados"
           search={rows.map((row) =>
-            [row.service, row.provider, row.reservationReference, row.sourceRow, dateLabel(row)].join(
+            [row.service, row.provider, row.reservationReference, row.sourceRow, dateLabel(row),
+              row.currency, row.serviceDate, row.saleAmount, row.commissionAmount,
+              row.cashOrReceiptEvidence ? "evidencia referenciada" : "sin vincular"].join(
               " ",
             ),
           )}

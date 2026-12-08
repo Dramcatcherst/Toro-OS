@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { REVIEWED_HOTEL_LINKS, type ToolLink } from "@/features/tools/directory";
 import { PortalAccessGuide } from "./portal-access-guide";
+import { cleanSectionPath } from "./portal-access-section-link";
 
 const [planner, booking] = REVIEWED_HOTEL_LINKS.map(([id, label, url]) => ({ id, label, url }));
 const render = (links: ToolLink[]) => renderToStaticMarkup(<PortalAccessGuide links={links} />);
@@ -39,4 +40,14 @@ describe("Portal access guide", () => {
     expect(html).toContain("credencial de servicio");
     expect(html).toContain('referrerPolicy="no-referrer"');
   });
+});
+
+it("copies only the permitted page or allowlisted active tab, independent of browser queries and fragments", () => {
+  expect(cleanSectionPath("overview", "money")).toBe("/portal?tab=money");
+  expect(cleanSectionPath("overview", "tours-and-guests")).toBe("/portal");
+  expect(cleanSectionPath("overview", "money&code=sample#private")).toBe("/portal");
+  expect(cleanSectionPath("overview", undefined)).toBe("/portal");
+  expect(cleanSectionPath("my-toro", "plan")).toBe("/my-toro");
+  expect(cleanSectionPath("tools")).toBe("/my-toro/herramientas");
+  expect(cleanSectionPath("brain")).toBe("/brain");
 });

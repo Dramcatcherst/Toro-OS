@@ -6,7 +6,7 @@ import { portalTabPath } from "./portal-tabs";
 import styles from "./portal.module.css";
 
 /** Only the selected labels and read paths cross the client boundary. */
-export function resolveWorkday(view: ToroRealMenuView, operations: HotelOperationsView | null, guideAvailable: boolean) {
+export function resolveWorkday(view: Pick<ToroRealMenuView, "menu" | "focusableCapabilities" | "capabilityAlternatives">, operations: HotelOperationsView | null, guideAvailable: boolean) {
   const showOperations = operations !== null && operations.state !== "denied";
   const consultations = (view.menu?.items ?? [])
     .filter(item => item.state === "READ_ONLY" && view.focusableCapabilities.includes(item.capability))
@@ -15,8 +15,10 @@ export function resolveWorkday(view: ToroRealMenuView, operations: HotelOperatio
 
   let taskNote = "La consulta de tareas no está disponible ahora.";
   if (operations?.tasks.state === "ready") {
-    taskNote = operations.tasks.items.length
-      ? "Revisa responsable, estado y último cambio de las tareas visibles."
+    const visible = operations.tasks.items;
+    const revalidate = visible.filter(task => task.needsRevalidation).length;
+    taskNote = visible.length
+      ? `${visible.length} ${visible.length === 1 ? "tarea visible" : "tareas visibles"} en la muestra${revalidate ? ` · ${revalidate} por revalidar` : ""}.`
       : "La muestra consultada no contiene tareas abiertas.";
   }
 

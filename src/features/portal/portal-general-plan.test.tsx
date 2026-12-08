@@ -99,3 +99,18 @@ it.each([true,false])("coloca tres pasos y una acción de perfil antes de los do
     expect(html).toContain(evidence);
   if (management) expect(html.indexOf("Qué hago ahora")).toBeLessThan(html.indexOf("Documentos vigentes del Plan"));
 });
+
+it.each([
+  ["preview", "a9".repeat(20), "a9".repeat(20)],
+  ["preview", "feature/malformada", null],
+  ["preview", "", null],
+  ["production", "", "main"],
+] as const)("enlaza la matriz de Dirección a la revisión correcta (%s, %s)", (env, sha, expected) => {
+  vi.stubEnv("VERCEL_ENV", env);
+  vi.stubEnv("VERCEL_GIT_COMMIT_SHA", sha);
+  const file = "/docs/evidence/TORO_PORTAL_MEJORAS_Y_SIMPLIFICACIONES_2026-12-08.tsv";
+  const html = renderToStaticMarkup(<PortalGeneralPlan management />);
+  if (expected) expect(html.split('href="https://github.com/Dramcatcherst/Toro-OS/blob/' + expected + file + '"')).toHaveLength(2);
+  else expect(html).not.toContain(file);
+  expect(renderToStaticMarkup(<PortalGeneralPlan management={false} />)).not.toContain(file);
+});

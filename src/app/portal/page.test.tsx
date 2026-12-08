@@ -557,3 +557,18 @@ it("ignora la pestaña privada solicitada desde otra organización", async () =>
   expect(mocks.commerce).not.toHaveBeenCalled(); expect(html).not.toContain("Tours y experiencias"); expect(html).not.toContain("Ver tours");
   expect(html).not.toContain("Ventas y comisiones");
 });
+
+it("starts independently authorized finance and tour reads without waiting for the tour reader", async () => {
+  mocks.menu.mockResolvedValue(view());
+  let finish!: (value: { state: "unavailable" }) => void;
+  mocks.commerce.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  const render = PortalPage({ searchParams: Promise.resolve({ tab: "experiences" }) });
+  try {
+    await vi.waitFor(() => expect(mocks.commerce).toHaveBeenCalledOnce());
+    expect(mocks.krossFinance).toHaveBeenCalledOnce();
+    expect(mocks.interventions).not.toHaveBeenCalled();
+  } finally {
+    finish?.({ state: "unavailable" });
+    await render;
+  }
+});

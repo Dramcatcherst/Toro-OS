@@ -53,18 +53,21 @@ export function parseExpectedMinor(raw: string): { value: number | null; error: 
 
 export function getCashCount(currency: CashCurrency, draft: CashDraft) {
   let totalMinor = 0;
+  let hasCount = false;
   for (const item of CASH_DENOMINATIONS[currency]) {
-    const quantity = parseQuantity(draft.quantities[item.id] ?? "");
+    const raw = draft.quantities[item.id] ?? "";
+    if (raw !== "") hasCount = true;
+    const quantity = parseQuantity(raw);
     if (quantity === null) {
-      return { totalMinor: null, expectedMinor: null, differenceMinor: null, error: "Usa cantidades enteras entre 0 y 9999." };
+      return { hasCount, totalMinor: null, expectedMinor: null, differenceMinor: null, error: "Usa cantidades enteras entre 0 y 9999." };
     }
     totalMinor += item.minor * quantity;
   }
   const expected = parseExpectedMinor(draft.expected[currency]);
   return {
-    totalMinor,
+    hasCount, totalMinor,
     expectedMinor: expected.value,
-    differenceMinor: expected.error || expected.value === null ? null : totalMinor - expected.value,
+    differenceMinor: !hasCount || expected.error || expected.value === null ? null : totalMinor - expected.value,
     error: expected.error,
   };
 }
@@ -77,18 +80,42 @@ export function formatCashMoney(minor: number, currency: CashCurrency): string {
   return moneyFormats[currency].format(minor / 100);
 }
 
-export function buildCashSummary(draft: CashDraft): string | null {
+export function describeCashDifference(minor: number | null, currency: CashCurrency): string {
+  if (minor === null) return "Sin calcular";
+  if (minor === 0) return "Cuadra";
+  return `${minor < 0 ? "Faltan" : "Sobran"} ${formatCashMoney(Math.abs(minor), currency)}`;
+}
+
+export function cashBreakdown(currency: CashCurrency, draft: CashDraft) {
+  return CASH_DENOMINATIONS[currency].flatMap(item => {
+    const quantity = parseQuantity(draft.quantities[item.id] ?? "");
+    return quantity ? [{ ...item, quantity, subtotalMinor: quantity * item.minor }] : [];
+  });
+}
+
+const cashPreparedAt = new Intl.DateTimeFormat("es-CR", {
+  dateStyle: "long", timeStyle: "short", timeZone: "America/Costa_Rica", hourCycle: "h23",
+});
+
+export function buildCashSummary(draft: CashDraft, options: { preparedAt?: Date; includeDenominations?: boolean } = {}): string | null {
   const lines = ["Conteo de efectivo · borrador local"];
+  if (options.preparedAt) lines.push(`Preparado el ${cashPreparedAt.format(options.preparedAt)} (Costa Rica).`);
+  let counted = false;
   for (const currency of ["CRC", "USD"] as const) {
     const count = getCashCount(currency, draft);
     if (count.totalMinor === null || count.error) return null;
-    lines.push(`${currency}: contado ${formatCashMoney(count.totalMinor, currency)} · esperado ${count.expectedMinor === null ? "sin indicar" : formatCashMoney(count.expectedMinor, currency)} · diferencia ${count.differenceMinor === null ? "sin calcular" : formatCashMoney(count.differenceMinor, currency)}`);
-    const breakdown = CASH_DENOMINATIONS[currency].flatMap(item => {
-      const quantity = parseQuantity(draft.quantities[item.id] ?? "");
-      return quantity ? [`${item.kind === "bill" ? "billete" : "moneda"} ${formatCashMoney(item.minor, currency)} × ${quantity}`] : [];
-    });
+    if (!count.hasCount) {
+      lines.push(`${currency}: sin contar`);
+      continue;
+    }
+    counted = true;
+    lines.push(`${currency}: contado ${formatCashMoney(count.totalMinor, currency)} · esperado ${count.expectedMinor === null ? "sin indicar" : formatCashMoney(count.expectedMinor, currency)} · diferencia ${describeCashDifference(count.differenceMinor, currency)}`);
+    if (options.includeDenominations === false) continue;
+    const breakdown = cashBreakdown(currency, draft).map(item =>
+      `${item.kind === "bill" ? "billete" : "moneda"} ${formatCashMoney(item.minor, currency)} × ${item.quantity}`);
     if (breakdown.length) lines.push(breakdown.join(" · "));
   }
+  if (!counted) return null;
   lines.push("CRC y USD sin conversión. No se guardó ni se registró un cierre, pago o movimiento contable.");
   return lines.join("\n");
 }

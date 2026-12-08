@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 import { Copy, MessagesSquare, Plus, Trash2 } from "lucide-react";
 import styles from "./portal.module.css";
+import communication from "./portal-response-tools.module.css";
 const initialTemplates = [
   { name: "Nueva consulta", text: "¡Hola! Gracias por escribir a Dreamcatcher 😊 Para ayudarte con una cotización, cuéntanos las fechas de entrada y salida, cuántos adultos y niños viajan y cuántas habitaciones necesitan." },
   { name: "Preparar llegada", text: "¡Hola! Estamos preparando tu llegada a Dreamcatcher 😊 ¿Nos confirmas a qué hora calculas llegar? Revisaremos los detalles de tu reserva y te compartiremos la información para tu check-in." },
@@ -48,19 +49,72 @@ export function PortalCaseResponse() {
   </div>;
 }
 
+const contactSources = {
+  guest: { label: "Huésped", source: "Abre la reserva y su conversación más reciente. Comprueba que el contacto corresponde al huésped y que ese canal está autorizado para la estancia." },
+  staff: { label: "Equipo", source: "Comprueba la organización, el área y el canal de trabajo en la ficha activa de la persona." },
+  supplier: { label: "Proveedor", source: "Verifica la empresa y la persona responsable en la ficha del proveedor o en el expediente de la compra." },
+} as const;
+
 export function PortalResponseTools({ prefix }: { prefix: string }) {
   const [templates, setTemplates] = useState(initialTemplates);
   const [selected, setSelected] = useState(0);
-  const [draft, setDraft] = useState(initialTemplates[0].text);
-  const [name, setName] = useState(initialTemplates[0].name);
+  const [contact, setContact] = useState<keyof typeof contactSources>("guest");
   const [feedback, setFeedback] = useState("");
-  async function copy() { setFeedback(await copyPortalDraft(draft)); }
-  return <section className={styles.responseTools} aria-labelledby={`${prefix}-responses`}>
+  const { name, text } = templates[selected];
+
+  function editTemplate(field: "name" | "text", value: string) {
+    setTemplates(current => current.map((entry, index) => index === selected ? { ...entry, [field]: value } : entry));
+    setFeedback("");
+  }
+
+  function createTemplate() {
+    setTemplates(current => [...current, { name: "Nueva respuesta", text: "" }]);
+    setSelected(templates.length);
+    setFeedback("Nueva respuesta en esta vista.");
+  }
+
+  function removeTemplate() {
+    setTemplates(current => current.filter((_, index) => index !== selected));
+    setSelected(Math.max(0, selected - 1));
+    setFeedback("Plantilla eliminada de esta vista.");
+  }
+
+  return <section className={styles.responseTools + " " + communication.responses} aria-labelledby={`${prefix}-responses`}>
     <h3 id={`${prefix}-responses`}><MessagesSquare size={18} aria-hidden="true" />Respuestas rápidas</h3>
-    <p className={styles.utilityNote}>Adapta, crea o elimina plantillas durante esta sesión. No se guardan datos de huéspedes.</p>
-    <div className={styles.responseControls}><label className={styles.utilityField}>Plantilla<select value={selected} onChange={event => { const index = Number(event.target.value); setSelected(index); setDraft(templates[index].text); setName(templates[index].name); setFeedback(""); }}>{templates.map((item, index) => <option key={index} value={index}>{item.name}</option>)}</select></label><label className={styles.utilityField}>Nombre<input value={name} maxLength={80} onChange={event => setName(event.target.value)} /></label></div>
-    <label className={styles.utilityField} htmlFor={`${prefix}-draft`}>Mensaje<textarea id={`${prefix}-draft`} rows={5} maxLength={5000} value={draft} onChange={event => { setDraft(event.target.value); setFeedback(""); }} /></label>
-    <div className={styles.utilityActions}><button type="button" className={styles.utilityButton} disabled={!draft.trim()} onClick={copy}><Copy size={16} aria-hidden="true" />Copiar</button><button type="button" className={styles.utilityButton} disabled={!name.trim() || !draft.trim()} onClick={() => { setTemplates(current => current.map((item, index) => index === selected ? { name: name.trim(), text: draft } : item)); setFeedback("Plantilla actualizada para esta sesión."); }}>Actualizar</button><button type="button" className={styles.utilityButton} disabled={templates.length >= 20} onClick={() => { setTemplates(current => [...current, { name: "Nueva respuesta", text: "" }]); setSelected(templates.length); setName("Nueva respuesta"); setDraft(""); setFeedback(""); }}><Plus size={16} aria-hidden="true" />Nueva</button><button type="button" className={styles.utilityButton} disabled={templates.length <= 1} onClick={() => { const next = templates.filter((_, index) => index !== selected); setTemplates(next); setSelected(0); setName(next[0].name); setDraft(next[0].text); setFeedback("Plantilla eliminada de esta sesión."); }}><Trash2 size={16} aria-hidden="true" />Eliminar</button><a className={styles.utilityButton} href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer">Abrir WhatsApp ↗</a><a className={styles.utilityButton} href="https://translate.google.com/" target="_blank" rel="noopener noreferrer">Traductor ↗</a></div>
-    <p role="status" className={styles.utilityNote}>{feedback || "El envío y la traducción se completan en la herramienta correspondiente."}</p>
+    <label className={styles.utilityField}>Plantilla
+      <select value={selected} onChange={event => { setSelected(Number(event.target.value)); setFeedback(""); }}>
+        {templates.map((item, index) => <option key={index} value={index}>{item.name.trim() || "Sin nombre"}</option>)}
+      </select>
+    </label>
+    <label className={styles.utilityField} htmlFor={`${prefix}-draft`}>Mensaje
+      <textarea id={`${prefix}-draft`} rows={3} maxLength={5000} value={text} onChange={event => editTemplate("text", event.target.value)} />
+    </label>
+    <p className={styles.utilityNote}>Las ediciones duran mientras esta vista está abierta.</p>
+    <div className={styles.utilityActions}>
+      <button type="button" className={styles.utilityButton} disabled={!text.trim()}
+        onClick={async () => setFeedback(await copyPortalDraft(text))}><Copy size={16} aria-hidden="true" />Copiar mensaje</button>
+      <a className={styles.utilityButton} href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">WhatsApp Web ↗</a>
+      <a className={styles.utilityButton} href="https://translate.google.com/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Traductor ↗</a>
+    </div>
+    <p role="status" className={styles.utilityNote}>{feedback}</p>
+    <details className={communication.details}><summary>Comprobar destinatario</summary>
+      <label className={styles.utilityField}>Tipo de contacto
+        <select value={contact} onChange={event => setContact(event.target.value as keyof typeof contactSources)}>
+          {Object.entries(contactSources).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
+        </select>
+      </label>
+      <p>{contactSources[contact].source}</p>
+      <p>En el teléfono, copia el mensaje y abre el chat verificado en tu aplicación. En el computador puedes usar WhatsApp Web.</p>
+      <p>Ante un homónimo, una baja o una ficha sin verificar, conserva el borrador hasta confirmar el destino.</p>
+    </details>
+    <details className={communication.details}><summary>Gestionar plantillas</summary>
+      <label className={styles.utilityField}>Nombre de la plantilla
+        <input value={name} maxLength={80} onChange={event => editTemplate("name", event.target.value)} />
+      </label>
+      <div className={styles.utilityActions}>
+        <button type="button" className={styles.utilityButton} disabled={templates.length >= 20} onClick={createTemplate}><Plus size={16} aria-hidden="true" />Nueva</button>
+        <button type="button" className={styles.utilityButton} disabled={templates.length <= 1} onClick={removeTemplate}><Trash2 size={16} aria-hidden="true" />Eliminar plantilla</button>
+      </div>
+    </details>
   </section>;
 }
