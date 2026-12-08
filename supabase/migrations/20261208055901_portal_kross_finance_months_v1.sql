@@ -1,19 +1,46 @@
 -- Review and validate on a disposable branch before applying. No base-table grants.
 BEGIN;
--- Underlying properties rows are limited to HR/ADMIN. This security-barrier
--- view discloses only the admitted fixed scope, including to eligible GERENCIA,
--- without granting any new access to properties, user_sessions or financial rows.
+-- Only an admitted organizational account may see this hotel's monthly aggregate.
+-- Canonical inactive membership vetoes a legacy role. Staff assignments take
+-- precedence; the single-property fallback stops as soon as another property exists.
 CREATE VIEW private.toro_portal_kross_finance_scope_v1 WITH (security_barrier = true) AS
-  SELECT o.id AS org, p.id AS hotel FROM public.organizations o JOIN public.properties p ON p.org_id=o.id
-  WHERE current_user='authenticated' AND auth.uid() IS NOT NULL
-    AND o.id='595801ce-2895-4d91-81ae-e8d1d5cc8593' AND o.status='active' AND o.deleted_at IS NULL
-    AND p.id='7ac9e46e-3b56-44d6-96f9-9d0b63bc943b' AND p.status='active' AND p.deleted_at IS NULL
-    AND coalesce(auth.jwt()#>>'{app_metadata,force_password_change}','false')='false'
-    AND private.has_org_role(o.id,ARRAY['ADMIN','GERENCIA']::text[]) IS TRUE
-    AND EXISTS (SELECT 1 FROM public.user_sessions s WHERE s.user_id=auth.uid() AND s.session_id=private.current_session_id()
-      AND s.revoked_at IS NULL AND s.absolute_expires_at>statement_timestamp()
-      AND s.last_seen_at>=statement_timestamp()-interval '30 minutes');
-REVOKE ALL ON private.toro_portal_kross_finance_scope_v1 FROM PUBLIC, anon, service_role;
+WITH person AS MATERIALIZED (
+  SELECT auth.uid() AS actor, '595801ce-2895-4d91-81ae-e8d1d5cc8593'::uuid AS org
+), staff AS MATERIALIZED (
+  SELECT e.id, e.property_id, (e.deleted_at IS NULL AND e.status='active'
+    AND e.employment_status='active'
+    AND (e.hire_date IS NULL OR e.hire_date <= (statement_timestamp() AT TIME ZONE 'America/Costa_Rica')::date)
+    AND (e.termination_date IS NULL OR e.termination_date > (statement_timestamp() AT TIME ZONE 'America/Costa_Rica')::date)) IS TRUE AS working
+  FROM public.employees e JOIN person ON e.org_id=person.org AND e.user_id=person.actor
+)
+SELECT o.id AS org, p.id AS hotel FROM person
+  JOIN public.organizations o ON o.id=person.org
+  JOIN public.properties p ON p.org_id=o.id
+WHERE current_user='authenticated' AND person.actor IS NOT NULL
+  AND o.status='active' AND o.deleted_at IS NULL
+  AND p.id='7ac9e46e-3b56-44d6-96f9-9d0b63bc943b' AND p.status='active' AND p.deleted_at IS NULL
+  AND coalesce(auth.jwt()#>>'{app_metadata,force_password_change}','false')='false'
+  AND coalesce(auth.jwt()->>'is_anonymous','false')='false'
+  AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id=person.actor AND u.deleted_at IS NULL
+    AND u.is_anonymous IS NOT TRUE AND (u.banned_until IS NULL OR u.banned_until<=statement_timestamp())
+    AND coalesce(u.raw_app_meta_data->>'force_password_change','false')='false')
+  -- The Portal resolver currently uses these seven internal role codes as active
+  -- organization membership evidence. Reception is a position represented by EMPLEADO.
+  AND private.has_org_role(o.id, ARRAY['ADMIN','GERENCIA','RRHH','CONTABILIDAD','JEFE_DEPARTAMENTO','AUDITOR','EMPLEADO']::text[]) IS TRUE
+  AND NOT EXISTS (
+    SELECT 1 FROM identity.organization_memberships m WHERE m.org_id=o.id AND m.user_id=person.actor
+      AND (m.status IS DISTINCT FROM 'active' OR m.offboarded_at IS NOT NULL
+        OR (m.primary_employee_id IS NOT NULL AND NOT EXISTS (
+          SELECT 1 FROM staff e WHERE e.id=m.primary_employee_id AND e.working)))
+  )
+  AND NOT EXISTS (SELECT 1 FROM staff e WHERE e.working AND e.property_id IS NOT NULL AND e.property_id<>p.id)
+  AND (EXISTS (SELECT 1 FROM staff e WHERE e.working AND e.property_id=p.id)
+    OR (NOT EXISTS (SELECT 1 FROM public.properties other WHERE other.org_id=o.id AND other.id<>p.id)
+      AND (NOT EXISTS (SELECT 1 FROM staff) OR EXISTS (SELECT 1 FROM staff e WHERE e.working AND e.property_id IS NULL))))
+  AND EXISTS (SELECT 1 FROM public.user_sessions s WHERE s.user_id=person.actor AND s.session_id=private.current_session_id()
+    AND s.revoked_at IS NULL AND s.absolute_expires_at>statement_timestamp()
+    AND s.last_seen_at>=statement_timestamp()-interval '30 minutes');
+REVOKE ALL ON private.toro_portal_kross_finance_scope_v1 FROM PUBLIC, anon, authenticated, service_role;
 GRANT SELECT ON private.toro_portal_kross_finance_scope_v1 TO authenticated;
 
 -- The private aggregate view uses the installing owner's existing access. Its output
@@ -62,7 +89,7 @@ UNION ALL
 SELECT 'payments', month, records, imported, first_date, last_date, null, null,
        CASE WHEN coherent AND uncertain=0 THEN round(registered,2) END, uncertain
 FROM payments;
-REVOKE ALL ON private.toro_portal_kross_finance_months_v1 FROM PUBLIC, anon, service_role;
+REVOKE ALL ON private.toro_portal_kross_finance_months_v1 FROM PUBLIC, anon, authenticated, service_role;
 GRANT SELECT ON private.toro_portal_kross_finance_months_v1 TO authenticated;
 
 CREATE FUNCTION public.toro_portal_kross_finance_months_v1(p_org_id uuid)
@@ -81,6 +108,6 @@ BEGIN
     FROM private.toro_portal_kross_finance_months_v1 m;
   RETURN result;
 END $fn$;
-REVOKE ALL ON FUNCTION public.toro_portal_kross_finance_months_v1(uuid) FROM PUBLIC, anon, service_role;
+REVOKE ALL ON FUNCTION public.toro_portal_kross_finance_months_v1(uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.toro_portal_kross_finance_months_v1(uuid) TO authenticated;
 COMMIT;

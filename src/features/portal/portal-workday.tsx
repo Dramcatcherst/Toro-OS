@@ -21,17 +21,17 @@ export function resolveWorkday(view: ToroRealMenuView, operations: HotelOperatio
 
   const bookingAssist = Boolean(view.menu?.items.some(item => item.capability === "hospitality.quote" && item.state === "BLOCKED") &&
     view.capabilityAlternatives?.["hospitality.quote"]?.href === "/booking-assist");
-  const hasControls = operations?.state === "ready" || operations?.state === "partial";
-  return { consultations, guideAvailable, bookingAssist, hasControls, taskNote: showOperations ? taskNote : null };
+  return { consultations, guideAvailable, bookingAssist, taskNote: showOperations ? taskNote : null };
 }
 
-export function PortalWorkday({ workday, openOperations }: {
+export function PortalWorkday({ workday, openOperations, taskSummaryVisible = false }: {
   workday: ReturnType<typeof resolveWorkday>;
-  openOperations: () => void;
+  openOperations: () => void; taskSummaryVisible?: boolean;
 }) {
   const { consultations, guideAvailable, taskNote } = workday;
+  if (taskSummaryVisible && !consultations.length) return null;
   return <nav className={styles.workday} aria-label="Accesos de la jornada">
-    {taskNote ? <a className={styles.workdayLink} href={HOTEL_OPERATIONS_URL} onClick={event => {
+    {taskNote && !taskSummaryVisible ? <a className={styles.workdayLink} href={HOTEL_OPERATIONS_URL} onClick={event => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       openOperations();

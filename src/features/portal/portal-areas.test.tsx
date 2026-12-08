@@ -16,13 +16,13 @@ it("separates advertising from social and marketing with only sanitized director
   expect(areas.Social.map(item => item.id)).toEqual(["LINK-009"]);
   expect(areas.Publicidad.map(item => item.id)).toEqual(["LINK-010"]);
   expect(areas.Marketing.map(item => item.id)).toEqual(["LINK-011"]);
-  const html = renderToStaticMarkup(<PortalAreas links={[]} bookingAssist={false} controls={false} areas={areas} openArea={() => {}} openOperations={() => {}} />);
+  const html = renderToStaticMarkup(<PortalAreas links={[]} bookingAssist={false} areas={areas} openArea={() => {}} />);
   expect(html).toContain("Publicidad");
   expect(html).not.toContain(template.url!);
   expect(html).not.toContain("Instagram");
 });
 
 it("omits every destination in an empty scope", () => {
-  expect(renderToStaticMarkup(<PortalAreas links={[]} bookingAssist={false} controls={false}
-    areas={directoryByArea(catalogueItemsFromLinks([]))} openArea={() => {}} openOperations={() => {}} />)).toBe("");
+  expect(renderToStaticMarkup(<PortalAreas links={[]} bookingAssist={false}
+    areas={directoryByArea(catalogueItemsFromLinks([]))} openArea={() => {}} />)).toBe("");
 });

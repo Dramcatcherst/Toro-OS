@@ -12,7 +12,7 @@ import { PortalWorkspace } from "@/features/portal/portal-workspace";
 import { PortalAttentionSummary, type PortalAttentionState } from "@/features/portal/portal-attention-summary";
 import { canViewOwnerAttention, hasVerifiedOwnerAttentionScope, type OwnerAttentionProjection } from "@/features/attention/owner-attention";
 import { loadOwnerAttentionProjection, ownerAttentionReadEnabled } from "@/features/attention/owner-attention-server";
-import { PortalConnectionNote, PortalHeader } from "@/features/portal/portal-header";
+import { PortalHeader } from "@/features/portal/portal-header";
 import styles from "@/features/portal/portal.module.css";
 import { LoginPanel } from "@/features/auth/login-panel";
 import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
@@ -28,6 +28,7 @@ import { HotelControlCenter } from "@/features/portal/hotel-control-center";
 import { PortalMailPanel } from "@/features/portal/portal-mail-panel";
 import { PORTAL_GMAIL_LINK } from "@/features/tools/portal-navigation";
 import { OwnerReportPanel } from "@/features/portal/owner-report-panel";
+import { canRequestHotelKrossFinance } from "@/features/portal/kross-finance";
 import { readHotelKrossFinance } from "@/features/portal/kross-finance-server";
 import { KrossFinancePanel } from "@/features/portal/kross-finance-panel";
 import { readOwnerReport } from "@/features/portal/owner-report-server";
@@ -63,7 +64,6 @@ async function PortalContent(requestedTab?: string | string[]) {
   const modules = resolvePortalModules(view);
   const hotelAllowed = canReadHotelDirectory(view.context);
   const operationsAllowed = canReadHotelOperations(view.context);
-  const scopeLabel = hotelAllowed ? "Dreamcatcher Hotel" : "Organización activa";
   const attentionAllowed = canViewOwnerAttention(view.context);
   async function readAttention(): Promise<{ state: PortalAttentionState; projection: OwnerAttentionProjection | null }> {
     if (!attentionAllowed || !ownerAttentionReadEnabled()) return { state: "disabled", projection: null };
@@ -83,7 +83,6 @@ async function PortalContent(requestedTab?: string | string[]) {
   const directoryAuthorized = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true);
   const operationalLinks = directoryAuthorized ? directory.links : [];
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
-  const availableCount = modules.filter(module => module.href).length;
   const scopedOperations = operationsAllowed && operations?.state !== "denied" && directory?.state !== "denied" ? operations : null;
   const managementScopeVerified = scopedOperations?.state === "ready" || scopedOperations?.state === "partial";
   const consistentScope = operations?.state !== "denied" && directory?.state !== "denied";
@@ -92,8 +91,10 @@ async function PortalContent(requestedTab?: string | string[]) {
   const mailPanel = canOpenGmail || mailSummary ? <PortalMailPanel summary={mailSummary} canOpenGmail={canOpenGmail} /> : null;
   const [ownerReport, krossFinance] = await Promise.all([
     managementScopeVerified ? readOwnerReport(view.context) : null,
-    managementScopeVerified && consistentScope && attentionAllowed ? readHotelKrossFinance(view.context) : null,
+    consistentScope && canRequestHotelKrossFinance(view.context) ? readHotelKrossFinance(view.context) : null,
   ]);
+  const scopeLabel = hotelAllowed || krossFinance?.state === "ready" ? "Dreamcatcher Hotel" : "Organización activa";
+  const reportOperations = scopedOperations?.state === "disabled" ? null : scopedOperations;
   const direction = managementScopeVerified ? { reportHref: ownerReport?.reportHref ?? null } : undefined;
   const projectItem = view.menu?.items.find(item => item.capability === "projects.status");
   let projects;
@@ -113,18 +114,14 @@ async function PortalContent(requestedTab?: string | string[]) {
         initialTab={initialPortalTab(requestedTab, hotelAllowed, Boolean(mailPanel))} mailPanel={mailPanel}
         generalPlan={<PortalGeneralPlan management={Boolean(direction) && attentionAllowed} projects={projects} />}
         accessGuide={<PortalAccessGuide links={consistentScope ? operationalLinks : []} />}
-        reports={<><HotelOperationsReport operations={scopedOperations} /><OwnerReportPanel report={ownerReport} /></>}
+        reports={reportOperations || ownerReport ? <><HotelOperationsReport operations={reportOperations} /><OwnerReportPanel report={ownerReport} /></> : null}
         workday={resolveWorkday(view, scopedOperations, Boolean(directoryAuthorized))}
         controlCenter={scopedOperations ? <HotelControlCenter operations={scopedOperations} projects={projects} /> : null}
         hotelOperations={scopedOperations ? <HotelOperationsPanel view={scopedOperations} /> : null}
         krossFinance={krossFinance ? <KrossFinancePanel view={krossFinance} /> : null}
         financeAvailable={consistentScope && attention.state === "ready"}
         attention={attentionAllowed && consistentScope ? <PortalAttentionSummary {...attention} canReviewDecisions={canReviewDecisions} direction={direction} /> : null} />
-      <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
-        <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
-        <p>Mi TORO es tu espacio personal dentro de este mismo Portal. Accesos según tu cuenta.</p>
-      </details>
-      <footer className={styles.portalFooter}><PortalConnectionNote /><PortalEdition /></footer>
+      <footer className={styles.portalFooter}><PortalEdition /></footer>
     </div></main>
   </>;
 }

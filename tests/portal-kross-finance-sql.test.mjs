@@ -6,7 +6,8 @@ const runtime = process.env.TORO_SQL_TEST_PGLITE_MODULE;
 if (!runtime?.startsWith("file:")) throw new Error("Set TORO_SQL_TEST_PGLITE_MODULE to the local PGlite runner");
 const { PGlite } = await import(runtime);
 const db = new PGlite();
-const source = name => readFileSync(new URL("../supabase/drafts/20261208_portal_kross_finance_months_v1" + name + ".sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261208055901_portal_kross_finance_months_v1.sql", import.meta.url), "utf8");
+const rollback = readFileSync(new URL("../supabase/drafts/20261208_portal_kross_finance_months_v1_rollback.sql", import.meta.url), "utf8");
 const org = "595801ce-2895-4d91-81ae-e8d1d5cc8593", hotel = "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b";
 const user = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", other = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 async function actor(role = "authenticated", id = user) {
@@ -22,7 +23,11 @@ async function payment(key, amount, status, date="2024-09-18") {
 }
 before(async () => {
   await db.exec(`create role authenticated; create role anon; create role service_role;
-   create schema auth; create schema private; create schema finance;
+   create schema auth; create schema private; create schema finance; create schema identity;
+   create table auth.users(id uuid primary key,deleted_at timestamptz,banned_until timestamptz,is_anonymous boolean,raw_app_meta_data jsonb default '{}');
+   create table identity.organization_memberships(org_id uuid,user_id uuid,status text,offboarded_at timestamptz,primary_employee_id uuid);
+   create table public.employees(id uuid default gen_random_uuid(),org_id uuid,user_id uuid,property_id uuid,status text default 'active',
+     employment_status text default 'active',hire_date date,termination_date date,deleted_at timestamptz);
    create table public.organizations(id uuid primary key,status text,deleted_at timestamptz);
    create table public.properties(id uuid primary key,org_id uuid,status text,deleted_at timestamptz);
    create table public.user_sessions(user_id uuid,session_id uuid,revoked_at timestamptz,absolute_expires_at timestamptz,last_seen_at timestamptz);
@@ -38,10 +43,15 @@ before(async () => {
    create policy canonical_hr_read on public.properties for select to authenticated using (private.has_org_role(org_id,array['ADMIN','RRHH']::text[]));
    alter table finance.pms_payments enable row level security; alter table finance.kross_room_channel_monthly enable row level security;
    grant usage on schema private,auth,finance to authenticated; grant select on public.organizations,public.properties,public.user_sessions to authenticated;`);
-  await db.exec(source(""));
+  // A managed environment can grant table writes and grant options by default.
+  // The migration must replace these defaults with its own SELECT-only ACL.
+  await db.exec("alter default privileges in schema private grant all privileges on tables to authenticated with grant option");
+  await db.exec("alter default privileges in schema public grant execute on functions to authenticated with grant option");
+  await db.exec(migration);
 });
 beforeEach(async () => {
-  await db.exec("reset role;truncate public.organizations,public.properties,public.user_sessions,private.test_membership,finance.pms_payments,finance.kross_room_channel_monthly");
+  await db.exec("reset role;truncate auth.users,identity.organization_memberships,public.employees,public.organizations,public.properties,public.user_sessions,private.test_membership,finance.pms_payments,finance.kross_room_channel_monthly");
+  await db.query("insert into auth.users(id) values ($1),($2)",[user,other]);
   await db.query("insert into public.organizations values ($1,'active',null),($2,'active',null)",[org,other]);
   await db.query("insert into public.properties values ($1,$2,'active',null)",[hotel,org]);
   await db.query("insert into public.user_sessions values($1,private.current_session_id(),null,now()+interval '12 hours',now())",[user]);
@@ -71,6 +81,17 @@ test("missing, duplicate, subtotal and fingerprint amounts remain unknown; separ
   assert.equal(months.find(r=>r.month==="2024-12-01").lodgingUsd,null);
   assert.equal(months.find(r=>r.source==="payments").paymentsUsd,null);assert.equal(months.find(r=>r.source==="payments").uncertain,1);
 });
+test("default ACLs cannot leave authenticated writes or permission to delegate the financial reader",async()=>{
+  await actor();
+  for(const name of ["private.toro_portal_kross_finance_months_v1","private.toro_portal_kross_finance_scope_v1"]) {
+    assert.equal((await db.query("select has_table_privilege(current_user,$1,'select') as ok",[name])).rows[0].ok,true);
+    for(const permission of ["SELECT WITH GRANT OPTION","INSERT","UPDATE","DELETE","TRUNCATE","REFERENCES","TRIGGER"]) {
+      assert.equal((await db.query("select has_table_privilege(current_user,$1,$2) as ok",[name,permission])).rows[0].ok,false);
+    }
+  }
+  const func="public.toro_portal_kross_finance_months_v1(uuid)";
+  assert.equal((await db.query("select has_function_privilege(current_user,$1,'EXECUTE WITH GRANT OPTION') as ok",[func])).rows[0].ok,false);
+});
 test("an incomplete, overlapping or mixed-origin month withholds the sum while preserving the observation",async()=>{
   await production("A",16,21,"a");await production("B",20,28,"b");
   for(const change of ["source_file='different'", "source_record_id=null", "source_base_id=null","source_system='other'"]){
@@ -84,14 +105,17 @@ test("wrong hotel, role, actor, inactive organization, anonymous, and service ro
   await production("private",123,150,"id");await actor();await assert.rejects(result(other),{code:"42501"});
   await actor("authenticated",other);await assert.rejects(result(),{code:"42501"});
   assert.equal((await db.query("select * from private.toro_portal_kross_finance_months_v1")).rows.length,0);
-  await db.exec("reset role;update private.test_membership set role='AUDITOR'");await actor();await assert.rejects(result(),{code:"42501"});
+  await db.exec("reset role;update private.test_membership set role='GUEST'");await actor();await assert.rejects(result(),{code:"42501"});
   await db.exec("reset role;update private.test_membership set role='ADMIN';update public.organizations set status='inactive'");await actor();
   await assert.rejects(result(),{code:"42501"});
   for (const role of ["anon","service_role"]) {await actor(role);await assert.rejects(result(),{code:"42501"});}
 });
 test("admitted session and active property are required from both SQL entry points without extending the session",async()=>{
   await production("private",10,12,"id");
-  for(const change of ["update public.properties set status='inactive'", "update public.user_sessions set revoked_at=now()",
+  for(const change of [
+    "update auth.users set is_anonymous=true", "update auth.users set deleted_at=now()", "update auth.users set banned_until=now()+interval '1 day'",
+    "update auth.users set raw_app_meta_data=jsonb_build_object('force_password_change',true)",
+    "update public.properties set status='inactive'", "update public.user_sessions set revoked_at=now()",
     "update public.user_sessions set last_seen_at=now()-interval '31 minutes'", "update public.user_sessions set absolute_expires_at=now()-interval '1 minute'"]) {
     await db.exec("reset role;begin;"+change);await actor();await assert.rejects(result(),{code:"42501"});
     await db.exec("rollback");await db.exec("reset role;begin;"+change);await actor();
@@ -100,10 +124,59 @@ test("admitted session and active property are required from both SQL entry poin
   await actor();await db.exec("select set_config('test.force','true',false)");
   await assert.rejects(result(),{code:"42501"});assert.equal((await db.query("select * from private.toro_portal_kross_finance_months_v1")).rows.length,0);
 });
+test("all active Portal roles including reception get the same historical projection for the single hotel",async()=>{
+  await production("A",12,15,"a");
+  for (const code of ["ADMIN","GERENCIA","EMPLEADO","RRHH","CONTABILIDAD","JEFE_DEPARTAMENTO","AUDITOR"]) {
+    await db.exec("reset role");await db.query("update private.test_membership set role=$1",[code]);await actor();
+    assert.equal((await result()).months[0].lodgingUsd,12);
+    assert.equal((await db.query("select has_table_privilege(current_user,'finance.kross_room_channel_monthly','select') as ok")).rows[0].ok,false);
+  }
+  await db.exec("reset role");
+  await db.query("insert into public.employees(org_id,user_id,property_id) values ($1,$2,null)",[org,user]);
+  await db.query("insert into identity.organization_memberships select org_id,user_id,'active',null,id from public.employees where user_id=$1",[user]);
+  await actor();assert.equal((await result()).months[0].lodgingUsd,12);await assert.rejects(result(other),{code:"42501"});
+});
+test("a suspended or expired relationship, former employee or mismatched canonical employee never revives through a legacy role",async()=>{
+  await db.query("insert into public.employees(org_id,user_id,property_id) values($1,$2,$3)",[org,user,hotel]);
+  await db.query("insert into identity.organization_memberships select org_id,user_id,'active',null,id from public.employees where user_id=$1",[user]);
+  for (const change of [
+    "update identity.organization_memberships set status='invited'", "update identity.organization_memberships set status='suspended'",
+    "update identity.organization_memberships set status='offboarded'", "update identity.organization_memberships set offboarded_at=now()",
+    "update identity.organization_memberships set primary_employee_id=gen_random_uuid()", "update public.employees set status='inactive'",
+    "update public.employees set employment_status='terminated'", "update public.employees set termination_date=current_date-2",
+    "update public.employees set hire_date=current_date+2", "update public.employees set deleted_at=now()"
+  ]) {
+    await db.exec("reset role;begin;"+change);await actor();
+    assert.equal((await db.query("select * from private.toro_portal_kross_finance_scope_v1")).rows.length,0);
+    await assert.rejects(result(),{code:"42501"}); await db.exec("rollback");
+  }
+});
+test("two properties require a current unambiguous hotel assignment; other and historical bindings cannot qualify",async()=>{
+  const second="dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+  await db.query("insert into public.properties values ($1,$2,'active',null)",[second,org]);
+  await production("same hotel",10,10,"a");await production("other hotel",900,900,"b",second);await actor();
+  await assert.rejects(result(),{code:"42501"});await db.exec("reset role");
+  await db.query("insert into public.employees(org_id,user_id,property_id) values ($1,$2,$3)",[org,user,second]);await actor();
+  await assert.rejects(result(),{code:"42501"});await db.exec("reset role");
+  await db.query("update public.employees set property_id=$1",[hotel]);await actor();assert.equal((await result()).months[0].lodgingUsd,10);
+  await db.exec("reset role");await db.query("insert into public.employees(org_id,user_id,property_id) values($1,$2,$3)",[org,user,second]);await actor();
+  await assert.rejects(result(),{code:"42501"});await db.exec("reset role;update public.employees set deleted_at=now()");await actor();
+  await assert.rejects(result(),{code:"42501"});await db.exec("reset role;truncate public.employees");await db.query("update public.properties set status='inactive' where id=$1",[second]);await actor();
+  await assert.rejects(result(),{code:"42501"});
+});
+test("an authentic guest or an unverifiable prior employee cannot inherit single-property access",async()=>{
+  await db.exec("update private.test_membership set role='GUEST'");await actor();await assert.rejects(result(),{code:"42501"});
+  await db.exec("reset role;update private.test_membership set role='EMPLEADO'");
+  await db.query("insert into public.employees(org_id,user_id,property_id,termination_date) values($1,$2,null,current_date-1)",[org,user]);
+  await actor();await assert.rejects(result(),{code:"42501"});
+});
 test("absent data gives zero observations, cutoff is bounded to 24 actual months per source, rollback is independent",async()=>{
   await actor();assert.deepEqual((await result()).months,[]);await db.exec("reset role");
   await db.query(`insert into finance.kross_room_channel_monthly
     select $1,$2,d,'id-'||d,'room','channel','Airtable',d,1,2 from generate_series(date '2020-01-01',date '2022-06-01',interval '1 month') d`,[org,hotel]);
   await actor();const {months}=await result();assert.equal(months.length,24);assert.equal(months[0].month,"2022-06-01");assert.equal(months.at(-1).month,"2020-07-01");
-  await db.exec("reset role");await db.exec(source("_rollback"));assert.equal((await db.query("select to_regclass('private.toro_portal_kross_finance_months_v1') as r")).rows[0].r,null);await db.exec(source(""));
+  await db.exec("reset role");
+  await db.exec(rollback);
+  assert.equal((await db.query("select to_regclass('private.toro_portal_kross_finance_months_v1') as r")).rows[0].r,null);
+  await db.exec(migration);
 });

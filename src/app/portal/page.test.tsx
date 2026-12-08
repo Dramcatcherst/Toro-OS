@@ -64,7 +64,8 @@ it.each(["denied", "unavailable"])("does not expose supplied directory rows when
     catalogueMode: state === "denied" ? "reviewed" : "fallback" });
   const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).not.toContain("https://private.example/");
-  expect(html).toContain("La lista completa no está disponible ahora");
+  expect(html).toContain("Cobertura parcial");
+  expect(html).not.toContain('id="portal-favorites-heading"');
   expect(html).not.toContain("Selecciona tus favoritos abajo.");
   expect(html).not.toContain("Personalizar ·");
 });
@@ -107,7 +108,7 @@ it.each(["choice", "inactive"])("hides modules for %s context", async reason => 
 it("presents the canonical structure without rendering fabricated links for pending modules", async () => {
   mocks.menu.mockResolvedValue(view());
   const html = renderToStaticMarkup(await PortalPage({}));
-  expect(html).toContain("Mi TORO es tu espacio personal dentro de este mismo Portal");
+  expect(html).toContain('href="/my-toro#mi-cuenta"');
   expect(html).toContain('aria-current="page"');
   expect(new Set(html.match(/MÓDULO \d\d/g)).size).toBe(12);
   expect(html).toContain("MÓDULO 11");
@@ -139,7 +140,7 @@ it("offers the working plan only in hotel management and preserves an unavailabl
   partial.kross.state = "ready";
   mocks.operations.mockResolvedValue(partial);
   const html = renderToStaticMarkup(await PortalPage({}));
-  expect(html).toContain("La consulta de tareas no está disponible ahora");
+  expect(html).toContain("La lectura de tareas no está disponible ahora");
   expect(html).toContain('href="/portal?tab=operations"');
   expect(html.match(/href="[^"]*TORO_BRAIN_GENERAL_PLAN\.md"/g)).toEqual([
     'href="https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"',
@@ -159,8 +160,8 @@ it("identifies a ready empty task sample without treating it as a failed read", 
   const operations = emptyHotelOperations("ready", "ready");
   mocks.operations.mockResolvedValue(operations);
   const html = renderToStaticMarkup(await PortalPage({}));
-  expect(html).toContain("La muestra consultada no contiene tareas abiertas.");
-  expect(html).not.toContain("La consulta de tareas no está disponible ahora.");
+  expect(html).toContain("La consulta no devolvió tareas abiertas en este lote.");
+  expect(html).not.toContain("La lectura de tareas no está disponible ahora.");
 });
 
 it("offers only the profile's focusable consultations on the home panel", async () => {
@@ -208,6 +209,31 @@ it("names favorite and catalog references separately", async () => {
   expect(new Set(ids).size).toBe(ids.length);
   expect(html).toContain('aria-labelledby="favorite-LINK-086"');
   expect(html).toMatch(/aria-labelledby="catalog-[^"]*LINK-086"/);
+});
+
+it("keeps a single queue shortcut in Inicio and a single response editor across views", async () => {
+  mocks.menu.mockResolvedValue(view());
+  mocks.directory.mockResolvedValue(reviewedDirectory([{ id: "LINK-048", label: "Kross", url: "https://example.invalid/planner" }]));
+  mocks.operations.mockResolvedValue(emptyHotelOperations("ready", "ready"));
+  const html = renderToStaticMarkup(await PortalPage({}));
+  const home = html.split('<div role="tabpanel"').find(part => /^[^>]*data-section="home"/.test(part)) ?? "";
+  expect(home).toContain("Ver pendientes");
+  expect(home.match(/href="\/portal\?tab=operations"/g)).toHaveLength(1);
+  expect(home).not.toContain("Acceso y cobertura");
+  expect(html).not.toContain("Especialistas TORO");
+  expect(html.match(/>Respuestas rápidas</g)).toHaveLength(1);
+  expect(html).toContain("módulos en preparación");
+});
+
+it("keeps sections with no applicable action out of navigation while preserving the twelve-module map", async () => {
+  const data = view();
+  data.context.orgId = "another-org"; data.context.membership!.orgId = "another-org";
+  data.context.membership!.roles = ["EMPLEADO"];
+  mocks.menu.mockResolvedValue(data);
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).not.toMatch(/role="tab"[^>]*aria-label="(?:Personas|Mercadeo|Reportes)"/);
+  expect(html).toMatch(/role="tab"[^>]*aria-label="Herramientas"/);
+  expect(html).toContain("MÓDULO 06"); expect(html).toContain("MÓDULO 07");
 });
 
 it("keeps the complete catalogue out of favorites and operational panels", async () => {
@@ -455,7 +481,7 @@ it.each(["ready", "denied"] as const)("renders a scoped room task only when the 
   expect(html).not.toContain(record.task_name);
 });
 
-it("loads the Kross financial reader only after verifying the hotel and management session", async () => {
+it("withholds the Kross financial reader when a scoped source detects an identity mismatch", async () => {
   const session = view();
   mocks.menu.mockResolvedValue(session);
   mocks.directory.mockResolvedValue(reviewedDirectory([]));
@@ -469,8 +495,39 @@ it("loads the Kross financial reader only after verifying the hotel and manageme
   mocks.directory.mockResolvedValue({ state: "denied" });
   await PortalPage({});
   expect(mocks.krossFinance).not.toHaveBeenCalled();
-  if (session.context.membership) session.context.membership.roles = ["EMPLEADO"];
-  mocks.directory.mockResolvedValue(reviewedDirectory([]));
-  await PortalPage({});
-  expect(mocks.krossFinance).not.toHaveBeenCalled();
 });
+
+it("serves the hotel aggregate on Dinero to Reception without granting management access", async () => {
+  const receptionist = view();
+  receptionist.context.membership!.roles = ["EMPLEADO"];
+  mocks.menu.mockResolvedValue(receptionist);
+  mocks.krossFinance.mockResolvedValue({ state: "ready", months: [] });
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "money" }) }));
+  expect(mocks.krossFinance).toHaveBeenCalledExactlyOnceWith(receptionist.context);
+  expect(html).toContain("Dinero registrado en Kross");
+  expect(html).toContain("Dreamcatcher Hotel");
+  expect(mocks.operations).not.toHaveBeenCalled();
+  expect(mocks.attention).not.toHaveBeenCalled();
+  expect(mocks.directory).not.toHaveBeenCalled();
+  expect(html).not.toContain("Informe de Dirección");
+  expect(html).not.toContain("hotel-operations-heading");
+});
+
+it.each(["another organization", "suspended membership", "personal scope", "property denied"])(
+  "does not present Kross summaries for %s", async (condition) => {
+    const session = view();
+    session.context.membership!.roles = ["EMPLEADO"];
+    if (condition === "another organization") {
+      session.context.orgId = "30000000-0000-4000-8000-000000000003";
+      session.context.membership!.orgId = session.context.orgId;
+    } else if (condition === "suspended membership") session.context.membership!.status = "suspended";
+    else if (condition === "personal scope") session.context.mode = "personal";
+    mocks.menu.mockResolvedValue(session);
+    mocks.krossFinance.mockResolvedValue(condition === "property denied" ? null : { state: "ready", months: [] });
+    const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "money" }) }));
+    if (condition !== "property denied") expect(mocks.krossFinance).not.toHaveBeenCalled();
+    else expect(mocks.krossFinance).toHaveBeenCalledOnce();
+    expect(html).not.toContain("Dinero registrado en Kross");
+    expect(html).not.toContain("kross-finance-title");
+  },
+);

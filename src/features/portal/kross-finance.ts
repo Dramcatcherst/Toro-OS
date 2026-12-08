@@ -1,5 +1,14 @@
 import { z } from "zod";
+import type { ToroResolvedContext } from "@/features/context/types";
 import { HOTEL_OPERATIONS_SCOPE } from "./hotel-operations";
+
+/** Qualifies the current work account to request the aggregate. SQL verifies the hotel assignment. */
+export function canRequestHotelKrossFinance(context: ToroResolvedContext | null): context is ToroResolvedContext {
+  return Boolean(context?.userId.trim() && context.mode === "organization" && !context.requiresContextChoice &&
+    context.canUseOrganizationData && context.allowedDataScopes.includes("work_org") &&
+    context.orgId === HOTEL_OPERATIONS_SCOPE.orgId && context.membership?.orgId === context.orgId &&
+    context.membership.status === "active" && context.membership.roles.length > 0);
+}
 
 const day = z.iso.date();
 const instant = z.iso.datetime({ offset: true });

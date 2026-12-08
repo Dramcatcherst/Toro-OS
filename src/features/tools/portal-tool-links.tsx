@@ -43,6 +43,7 @@ export function getToolPresentation(link: PresentableTool): PortalToolPresentati
 export function PortalToolLinks({ links, compact = false, wide = false, favorites = false, idPrefix = "tool", ariaLabel }: {
   links: PresentableTool[]; compact?: boolean; wide?: boolean; favorites?: boolean; idPrefix?: string; ariaLabel?: string;
 }) {
+  if (!links.length) return null;
   return <nav aria-label={ariaLabel ?? (favorites ? "Favoritos del hotel" : "Herramientas del hotel")} className={favorites ? styles.favoritesGrid : wide ? styles.toolsWide : compact ? styles.toolsCompact : styles.toolsGrid}>
     {links.map(link => {
       const brand = getToolPresentation(link);

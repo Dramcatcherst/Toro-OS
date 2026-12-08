@@ -3,7 +3,7 @@ import { describe, expect, it, vi, afterEach } from "vitest";
 import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import { HOTEL_OPERATIONS_SCOPE as scope } from "./hotel-operations";
 import { KrossFinancePanel } from "./kross-finance-panel";
-import { projectKrossFinance } from "./kross-finance";
+import { canRequestHotelKrossFinance, projectKrossFinance } from "./kross-finance";
 import { readHotelKrossFinance } from "./kross-finance-server";
 
 const mocks = vi.hoisted(() => ({ client: vi.fn(), rpc: vi.fn(), context: vi.fn(), capability: vi.fn() }));
@@ -45,9 +45,24 @@ describe("Dinero del PMS",()=>{
     mocks.rpc.mockResolvedValueOnce({error:{code:"42501"},data:null});expect(await readHotelKrossFinance(actor)).toBeNull();
     expect(renderToStaticMarkup(<KrossFinancePanel view={null}/>)).toBe("");
   });
+  it.each(["EMPLEADO","ADMIN","GERENCIA","AUDITOR","RRHH","CONTABILIDAD","JEFE_DEPARTAMENTO"] as const)(
+    "concede a %s los mismos agregados con la cuenta de trabajo activa",async role=>{
+      setup();const member={...actor,membership:{...actor.membership!,roles:[role],workArea:"Recepción"}};
+      mocks.context.mockResolvedValue(member);
+      expect(canRequestHotelKrossFinance(member)).toBe(true);
+      expect((await readHotelKrossFinance(member))?.state).toBe("ready");
+    });
+  it("el alcance de trabajo y la organización elegida siguen siendo obligatorios",async()=>{
+    setup();
+    const blocked=[{...actor,mode:"personal" as const},{...actor,requiresContextChoice:true},
+      {...actor,canUseOrganizationData:false},{...actor,allowedDataScopes:[]},{...actor,orgId:"other"},
+      {...actor,membership:null},{...actor,membership:{...actor.membership!,roles:[]}}];
+    for(const bad of blocked){expect(canRequestHotelKrossFinance(bad)).toBe(false);expect(await readHotelKrossFinance(bad)).toBeNull();}
+    expect(mocks.client).not.toHaveBeenCalled();
+  });
   it("respeta perfil de despliegue y pertenencia al hotel antes y después de la lectura",async()=>{
     setup();mocks.capability.mockReturnValueOnce(false);expect(await readHotelKrossFinance(actor)).toBeNull();
-    const restricted={...actor,membership:{...actor.membership!,roles:["AUDITOR" as const]}};
+    const restricted={...actor,membership:{...actor.membership!,status:"suspended" as const}};
     expect(await readHotelKrossFinance(restricted)).toBeNull();expect(mocks.rpc).not.toHaveBeenCalled();
     mocks.context.mockResolvedValue(restricted);expect(await readHotelKrossFinance(actor)).toBeNull();
   });
