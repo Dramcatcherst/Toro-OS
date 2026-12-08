@@ -4,6 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { ArrowRight, MessageCircle, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { personalPortalPath, type PortalTab } from "@/features/portal/portal-tabs";
 import { resolveToroMenuIntent } from "./resolver";
 import type { ToroCapabilitySafeAlternative } from "./server";
 import type { ToroResolvedMenu } from "./types";
@@ -12,16 +13,19 @@ export function MyToroCommandBar({
   menu,
   focusableCapabilities,
   currentFocus,
+  portalTab,
   availableSubmenus,
   capabilityAlternatives,
 }: {
   menu: ToroResolvedMenu;
   focusableCapabilities: string[];
   currentFocus?: string | null;
+  portalTab?: PortalTab;
   availableSubmenus: Record<string, ToroResolvedMenu>;
   capabilityAlternatives: Record<string, ToroCapabilitySafeAlternative>;
 }) {
   const router = useRouter();
+  const rootPath = personalPortalPath(portalTab);
   const [input, setInput] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [safeAlternative, setSafeAlternative] =
@@ -42,7 +46,7 @@ export function MyToroCommandBar({
     .slice(0, currentFocus || activeSubmenuKey ? 2 : 3);
 
   function navigateToCapability(capability: string) {
-    router.push(`/my-toro?focus=${encodeURIComponent(capability)}#focus-heading`);
+    router.push(personalPortalPath(portalTab, { focus: capability }) + "#focus-heading");
   }
 
   function handleValue(raw: string) {
@@ -79,7 +83,7 @@ export function MyToroCommandBar({
       setFeedback(null);
       setSafeAlternative(null);
       setActiveSubmenuKey(null);
-      router.push("/my-toro");
+      router.push(rootPath);
       return;
     }
 
@@ -89,7 +93,7 @@ export function MyToroCommandBar({
       if (activeSubmenuKey) {
         setActiveSubmenuKey(null);
       } else {
-        router.push("/my-toro");
+        router.push(rootPath);
       }
       return;
     }

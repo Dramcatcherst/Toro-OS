@@ -40,6 +40,7 @@ export function PortalFinder({ sections, links, catalogue, openSection, searchCa
   const list = useRef<HTMLDivElement>(null);
   const resultId = useId();
   useEffect(() => {
+    if (window.location.hash === "#portal-finder-input") input.current?.focus();
     function shortcut(event: globalThis.KeyboardEvent) {
       if (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey) && !event.altKey) {
         event.preventDefault();
@@ -104,7 +105,7 @@ export function PortalFinder({ sections, links, catalogue, openSection, searchCa
       list.current?.querySelector<HTMLElement>("button,a")?.click();
     }}>
       <Search size={17} aria-hidden="true" />
-      <input ref={input} type="search" aria-label="Buscar secciones y herramientas" placeholder="Buscar en TORO…"
+      <input ref={input} id="portal-finder-input" type="search" aria-label="Buscar secciones y herramientas" placeholder="Buscar en TORO…"
         value={query} aria-controls={open ? resultId : undefined} onFocus={() => setFocused(true)}
         onChange={event => { setQuery(event.target.value); setExpandedQuery(""); }} />
       {!query && <kbd aria-hidden="true">⌘ / Ctrl K</kbd>}

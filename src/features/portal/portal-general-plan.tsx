@@ -43,7 +43,7 @@ export function PortalGeneralPlan({ management, projects, interventions }: {
       </ol>
       <nav className={styles.links} aria-label="Siguiente paso del Plan">
         {management ? <Link href="/portal?tab=operations" prefetch={false}>Elegir una tarea en Operación</Link>
-          : <Link href="/my-toro" prefetch={false}>Abrir mi espacio de trabajo</Link>}
+          : <Link href="/my-toro?portalTab=plan" prefetch={false}>Abrir mi espacio de trabajo</Link>}
       </nav>
     </section>
     {management ? <>

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { MyToroCommandBar } from "@/features/menu/my-toro-command-bar";
+import { PortalSubpageTools } from "@/features/portal/portal-subpage-tools";
 import { PortalHeader } from "@/features/portal/portal-header";
 import { hasPortalOrganizationContext } from "@/features/portal/model";
 import { resolveCurrentToroReadOnlyMenu } from "@/features/menu/server";
@@ -23,7 +24,7 @@ import styles from "./my-toro.module.css";
 import { PortalToolLinks } from "@/features/tools/portal-tool-links";
 import { isPortalDeployment } from "@/lib/server/public-demo";
 
-import { portalTabPath, requestedPortalTab } from "@/features/portal/portal-tabs";
+import { personalPortalPath, portalTabPath, requestedPortalTab } from "@/features/portal/portal-tabs";
 
 export const metadata = { title: "Mi espacio" };
 
@@ -58,7 +59,7 @@ async function MyToroContent({
     typeof params.focus === "string" ? params.focus : null;
   const destinationTab = requestedPortalTab(params.portalTab);
   const selectionAction = destinationTab ? `${CONTEXT_SELECTION_ENDPOINT}?portalTab=${destinationTab}` : CONTEXT_SELECTION_ENDPOINT;
-  const selectorPath = destinationTab ? `/my-toro?portalTab=${destinationTab}` : "/my-toro";
+  const selectorPath = personalPortalPath(destinationTab);
   const contextError = params.context === "invalid";
   let view;
   try { view = await resolveCurrentToroReadOnlyMenu(requestedFocus); }
@@ -163,21 +164,14 @@ async function MyToroContent({
 
   return (
     <>
-    {hasPortalOrganizationContext(view.context) ? <PortalHeader current="my-toro" includeTools={hotelAllowed} scopeLabel={hotelAllowed ? "Dreamcatcher" : "Organización activa"} /> : null}
+    {hasPortalOrganizationContext(view.context) ? <PortalHeader current="my-toro" origin={destinationTab} includeTools={hotelAllowed} scopeLabel={hotelAllowed ? "Dreamcatcher Hotel" : "Organización activa"} /> : null}
     <main id="portal-content" tabIndex={-1} className={styles.screen}>
       <div className={styles.content}>
-        <header className={styles.pageHeader}>
-          <div>
-            <p className={styles.eyebrow}>Portal TORO · Mi espacio</p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Mi espacio</h1>
-            <p className={styles.pageLead}>Prioridades, consultas y accesos de tu cuenta.</p>
-          </div>
-          <a href="#mi-cuenta" className={actionClass + " border border-slate-700 text-slate-200"}>Mi cuenta ↓</a>
-        </header>
-
+        <PortalSubpageTools origin={destinationTab} authorized={hasPortalOrganizationContext(view.context)} preview={process.env.VERCEL_ENV === "preview"} />
         <nav aria-label="Accesos de Mi espacio" className={styles.jump}>
+          <a href="#mi-cuenta">Mi cuenta</a>
           {available.length || alternatives.length || submenuParents.length ? <a href="#available-heading">Buscar y proyectos</a> : null}
-          {canViewOwnerAttention(view.context) ? <a href="#owner-attention-heading">Hoy y Finance</a> : null}
+          {canViewOwnerAttention(view.context) ? <a href="#owner-attention-heading">Hoy y finanzas</a> : null}
           {hotelAllowed ? <a href="#hotel-heading">Equipo y herramientas</a> : null}
         </nav>
         <div className={styles.layout}>
@@ -185,7 +179,7 @@ async function MyToroContent({
         {available.length || alternatives.length || submenuParents.length ? <section aria-labelledby="available-heading" className={styles.panel + " " + styles.paperPanel}>
           <h2 id="available-heading" tabIndex={-1} className="text-lg font-bold">Buscar y consultas</h2>
           <div className={styles.menu}>
-            {available.map(item => <Link key={item.key} href={`/my-toro?focus=${encodeURIComponent(item.capability)}`}
+            {available.map(item => <Link key={item.key} href={personalPortalPath(destinationTab, { focus: item.capability }) + "#focus-heading"}
               className="rounded-2xl border border-slate-700 p-4 hover:border-cyan-300/50 focus-visible:outline-2 focus-visible:outline-cyan-200">
               <span className="font-semibold">{item.label} →</span>
               <p className="mt-1 text-xs leading-5 text-slate-300">Consultar información disponible para tu cuenta.</p>
@@ -199,7 +193,7 @@ async function MyToroContent({
               </a>;
             })}
           </div>
-          {menu ? <MyToroCommandBar menu={menu} focusableCapabilities={view.focusableCapabilities}
+          {menu ? <MyToroCommandBar portalTab={destinationTab} menu={menu} focusableCapabilities={view.focusableCapabilities}
             currentFocus={view.focus?.capability ?? null} availableSubmenus={view.availableSubmenus}
             capabilityAlternatives={view.capabilityAlternatives} /> : null}
         </section> : null}
@@ -207,7 +201,7 @@ async function MyToroContent({
         {view.focus ? <section aria-labelledby="focus-heading" className={styles.panel}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><p className="text-xs text-cyan-200">Consulta</p><h2 id="focus-heading" tabIndex={-1} className="mt-1 text-xl font-bold">{view.focus.label}</h2></div>
-            <Link href="/my-toro#available-heading" prefetch={false} className={actionClass + " border border-slate-700"}>Volver al menú</Link>
+            <Link href={selectorPath + "#available-heading"} prefetch={false} className={actionClass + " border border-slate-700"}>Volver al menú</Link>
           </div>
           {view.focus.coverage ? <p role="status" className="mt-3 text-sm text-slate-300">{view.focus.coverage}</p> : null}
           {view.focus.items.length ? <div className={styles.projectGrid}>
@@ -243,7 +237,7 @@ async function MyToroContent({
               <h2 id="hotel-heading" className="text-xl font-semibold">Equipo y herramientas</h2>
               <p className="mt-1 text-sm text-slate-300">Accesos revisados para tu contexto.</p>
             </div>
-            <Link href="/my-toro/herramientas#guide-catalogue-heading" className={actionClass + " border border-[#5d7fa9] bg-[#25486f] text-slate-100 hover:bg-[#305784]"}>Todos mis accesos <ArrowRight className="h-4 w-4" /></Link>
+            <Link href={personalPortalPath(destinationTab, { guide: true }) + "#guide-catalogue-heading"} className={actionClass + " border border-[#5d7fa9] bg-[#25486f] text-slate-100 hover:bg-[#305784]"}>Todos mis accesos <ArrowRight className="h-4 w-4" /></Link>
           </div>
           {hotelLinks.length ? <>
             <PortalToolLinks links={hotelLinks.slice(0, 6)} compact />
@@ -262,7 +256,7 @@ async function MyToroContent({
             {pending.length ? <ul className="mt-3 flex flex-wrap gap-2">{pending.map(item => <li key={item.key} className="rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300">{item.label} · pendiente</li>)}</ul> : null}
             {!menu ? <p className="mt-3 text-sm text-amber-100">Todavía no hay opciones asignadas a tu perfil de trabajo.</p> : null}
           </details>
-          <details id="mi-cuenta" className="scroll-mt-4 rounded-2xl border border-slate-700 bg-slate-900/30 p-4">
+          <details id="mi-cuenta" className={styles.accountPanel + " scroll-mt-4 rounded-2xl border border-slate-700 p-4"}>
             <summary className="min-h-11 cursor-pointer content-center font-semibold">Mi cuenta y ayuda para entrar</summary>
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
               <div><dt className="text-slate-400">Entraste con</dt><dd className="mt-1 break-all text-white">{view.context.email ?? view.preferredDisplayName}</dd></div>

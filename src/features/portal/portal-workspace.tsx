@@ -100,6 +100,11 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     metadata.observe(document.head, { childList: true, subtree: true, characterData: true });
     return () => metadata.disconnect();
   }, [title, preview]);
+  useEffect(() => {
+    if (window.location.hash === "#portal-section-heading" && document.activeElement === document.body) {
+      titleRef.current?.focus();
+    }
+  }, []);
   const motor = hotelAllowed ? links.find(link => link.id === "LINK-002") : undefined;
   const kross = hotelAllowed ? links.find(link => link.id === "LINK-048") : undefined;
   function moduleLinks(...ordinals: number[]) {
@@ -194,7 +199,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     <div className={styles.workSurface}>
       <div className={styles.workspaceToolbar} data-section={tab}>
         <div className={styles.viewTitle}><span className={styles.titleIcon}><current.Icon size={23} aria-hidden="true" /></span>
-          <h1 ref={titleRef} tabIndex={-1}>{title}</h1>
+          <h1 ref={titleRef} id="portal-section-heading" tabIndex={-1}>{title}</h1>
           {preview && <small className={styles.previewLabel}>Vista previa</small>}</div>
         <PortalFinder sections={tabs} links={hotelAllowed ? links : []} catalogue={hotelAllowed ? catalogueItems : []}
           openSection={openTab} searchCatalogue={searchCatalogue} hasKrossFinance={Boolean(krossFinance)}
