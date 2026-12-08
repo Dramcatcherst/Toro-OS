@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import type { OwnerAttentionItem } from "@/features/attention/owner-attention";
@@ -9,6 +13,7 @@ import {
   ownerAttentionSignal,
   prepareAlertDelivery,
   prepareToroMailAlertDelivery,
+  validateAlertDeliveryReceipt,
   validateToroMailAlertDeliveryReceipt,
   roomBindingRole,
   type WhatsAppGroupBinding,
@@ -438,18 +443,89 @@ describe("TORO Mail to OpenClaw alert routing", () => {
       attemptedAt: "2026-10-16T14:00:00Z",
       deliveredAt: null,
       readbackAt: null,
-    });
+    }, undefined, Date.parse("2026-10-16T14:00:03Z"));
     expect(accepted).toEqual({ valid: true, deliveryVerified: false, errors: [] });
 
+    const attempt = { ...decision.candidate!, attemptedAt: "2026-10-16T14:00:00Z", providerMessageHash: "b".repeat(64) };
     const delivered = validateToroMailAlertDeliveryReceipt(decision, {
       receiptId: "receipt-2",
+      providerMessageHash: attempt.providerMessageHash,
       dedupeKey: decision.candidate!.dedupeKey,
       destinationBindingId: "binding-reception",
       providerStatus: "delivered",
       attemptedAt: "2026-10-16T14:00:00Z",
       deliveredAt: "2026-10-16T14:00:01Z",
       readbackAt: "2026-10-16T14:00:02Z",
-    });
+    }, attempt, Date.parse("2026-10-16T14:00:03Z"));
     expect(delivered).toEqual({ valid: true, deliveryVerified: true, errors: [] });
+    const observed = { receiptId: "receipt-observed", dedupeKey: attempt.dedupeKey, destinationBindingId: "binding-reception",
+      providerStatus: "delivered" as const, attemptedAt: attempt.attemptedAt, deliveredAt: attempt.attemptedAt,
+      readbackAt: attempt.attemptedAt, providerMessageHash: attempt.providerMessageHash };
+    for (const otherAttempt of [undefined, { ...attempt, dedupeKey: "unrelated" }, { ...attempt, destinationBindingId: "another-room" }]) {
+      expect(validateToroMailAlertDeliveryReceipt(decision, observed, otherAttempt, Date.parse("2026-10-16T14:00:03Z")))
+        .toMatchObject({ valid: false, deliveryVerified: false });
+    }
+  });
+});
+
+describe("WhatsApp provider delivery readback", () => {
+  const attempt = { status: "ready", dedupeKey: "fixture-case", destinationBindingId: "fixture-room",
+    providerMessageHash: "e".repeat(64), attemptedAt: "2026-12-02T23:59:59.123456Z" };
+  const receipt = { receiptId: "fixture-readback", dedupeKey: attempt.dedupeKey, destinationBindingId: attempt.destinationBindingId,
+    providerStatus: "delivered", attemptedAt: "2026-12-02T17:59:59.123456-06:00", deliveredAt: "2026-12-02T23:59:59.123457Z",
+    readbackAt: "2026-12-03T00:00:00.000000Z", providerMessageHash: attempt.providerMessageHash };
+  const observed = Date.parse("2026-12-03T00:00:01Z");
+  it("accepts the same attempt through offsets and a change of business date", () => {
+    expect(validateAlertDeliveryReceipt(attempt, receipt, observed)).toEqual({ valid: true, deliveryVerified: true, errors: [] });
+  });
+  it.each([
+    ["wrong submission", { attemptedAt: "2026-12-02T23:59:59.123455Z" }],
+    ["wrong provider message", { providerMessageHash: "a".repeat(64) }],
+    ["missing provider reference", { providerMessageHash: null }],
+    ["foreign destination", { destinationBindingId: "other" }],
+    ["another work unit", { dedupeKey: "other" }],
+    ["missing receipt id", { receiptId: 12 }],
+    ["unrecognized status", { providerStatus: "queued" }],
+    ["impossible date", { deliveredAt: "2026-11-31T00:00:00Z" }],
+    ["missing offset", { deliveredAt: "2026-12-02T23:59:59" }],
+    ["delivery before attempt by a microsecond", { deliveredAt: "2026-12-02T23:59:59.123455Z" }],
+    ["readback before delivery by a microsecond", { readbackAt: "2026-12-02T23:59:59.123456Z" }],
+    ["future readback", { readbackAt: "2026-12-03T00:00:02Z" }],
+    ["legacy local timestamp without readback", { readbackAt: null }],
+    ["status conflicts with delivery time", { providerStatus: "failed" }],
+  ])("rejects %s", (_, patch) => {
+    expect(validateAlertDeliveryReceipt(attempt, { ...receipt, ...patch }, observed)).toMatchObject({ valid: false, deliveryVerified: false });
+  });
+  it.each(["failed", "accepted"])("records %s without certifying delivery", (providerStatus) => {
+    const result = validateAlertDeliveryReceipt(attempt, { ...receipt, providerStatus, deliveredAt: null }, observed);
+    expect(result).toEqual({ valid: true, deliveryVerified: false, errors: [] });
+  });
+  it("uses distinct operator exit codes and keeps identifiers out of the transcript", () => {
+    const directory = mkdtempSync(join(tmpdir(), "toro-alert-receipt-"));
+    try {
+      const original = join(directory, "attempt.json");
+      const readback = join(directory, "observed.json");
+      const at = "2020-01-01T00:00:00Z";
+      writeFileSync(original, JSON.stringify({ ...attempt, attemptedAt: at }));
+      for (const [status, code] of [["delivered", 0], ["accepted", 2], ["failed", 2], ["unexpected", 1]] as const) {
+        writeFileSync(readback, JSON.stringify({ ...receipt, attemptedAt: at, readbackAt: at,
+          providerStatus: status, deliveredAt: status === "delivered" ? at : null }));
+        const run = spawnSync(process.execPath, ["scripts/comms/verify-alert-receipt.mjs", original, readback], { encoding: "utf8" });
+        expect(run.status).toBe(code);
+        expect(JSON.parse(run.stdout).deliveryVerified).toBe(code === 0);
+        for (const privateValue of [directory, receipt.receiptId, attempt.dedupeKey, attempt.destinationBindingId, attempt.providerMessageHash]) {
+          expect(run.stdout + run.stderr).not.toContain(privateValue);
+        }
+      }
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+  it("rejects an unready origin, an uncorrelated legacy receipt and malformed observations", () => {
+    for (const [a, r] of [[null, receipt], [{ ...attempt, status: "blocked" }, receipt], [{ ...attempt, providerMessageHash: null }, receipt],
+      [{ ...attempt, attemptedAt: null }, receipt], [attempt, null]]) {
+      expect(validateAlertDeliveryReceipt(a, r, observed)).toMatchObject({ valid: false, deliveryVerified: false });
+    }
+    expect(validateAlertDeliveryReceipt(attempt, receipt, NaN).valid).toBe(false);
   });
 });
