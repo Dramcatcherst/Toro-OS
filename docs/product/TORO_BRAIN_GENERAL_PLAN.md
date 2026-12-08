@@ -1026,6 +1026,16 @@ Referencias subordinadas: [TORO Mail](TORO_MAIL_V1.md), [bindings de comunicaci�
 <!-- BEGIN:DREAMCATCHER_WEB_CONTINUOUS_OPTIMIZATION_20261109 -->
 ## Web Dreamcatcher — optimización comercial continua
 
+### Revisión móvil de TORO Flow y entrega a Kross · 8 de diciembre de 2026
+
+La [PR web #154](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/pull/154) reúne los cinco capítulos de portada, fichas y buscador ES/EN. Web conserva el inventario de 74 páginas y 46 fichas, con 44 salidas directas y dos recorridos de consulta para Villa Makaiza. El despliegue de revisión vigente es [la vista previa protegida](https://dreamcatcher-website-vnext-media-p0-2wcqyaocg.vercel.app/es), commit `1198e16fa072a54abbe08dc9bb6e0b13ac54f494`.
+
+En el Loft #0 las fotos de la galería móvil empiezan a descargarse al acercarse a ella. La portada y las imágenes de la galería se conservan, incluidas las de navegación sin JavaScript. En tres visitas por versión a 390 × 844, con caché de visitante fría, red y CPU limitadas, el LCP mediano pasó de 2,176 a 1,872 s y la transferencia de 376,5 a 314,2 KiB. El CLS fue cero en las seis visitas. El aviso de consentimiento fue el elemento LCP observado. Las fichas con reserva directa incluyen ayuda por WhatsApp en su idioma con la unidad seleccionada.
+
+**Aceptación de reservas.** En Chrome conectado, para el Loft #0 en inglés, dos adultos y la noche del 11 al 12 de mayo de 2027, Kross mostró US$80 de habitación, US$90,40 con IVA, US$120,40 con desayuno y de nuevo US$90,40 al quitarlo. En Chrome de nube, la elección de esa tarifa se detuvo en el paso 1. Recepción y Sistemas conservan el seguimiento abierto hasta verificar modelo, navegador, moneda y llegada a Servicios en el teléfono físico o documentar el aviso exacto. La decisión de publicación corresponde a Dirección después de la revisión móvil. Revenue mide reservas netas del motor y adicionales efectivamente cobrados tras una eventual publicación.
+
+El [seguimiento operativo existente](https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&filter=id%3Aeq%3Afc4946b2-025e-48ec-ba5b-a49d2b1cd2cc) conserva el recibo `DC-WEB-FLOW-PREVIEW-20261208-R1` y esta revisión. El historial del rediseño inicial está en la [PR de planificación #437](https://github.com/Dramcatcherst/Toro-OS/pull/437).
+
 ### Identidad de Dreamcatcher y orden de los alojamientos
 
 **Dirección vigente de Mauricio Fernández Toro, 7 de diciembre de 2026.** Dreamcatcher Hotel & Villas toma su paleta de los espacios del hotel y de Santa Teresa. La arena travertino, en varias tonalidades, da continuidad a los fondos. El negro noche sostiene la variante oscura preferida; la variante de día usa arena clara. El dorado se reserva para detalles, el verde evoca la naturaleza, el azul recoge los tonos de piscina, cielo y mar, y el naranja del logotipo remite al atardecer. Ambas variantes deben evocar el sueño con fotografía fiel y una presentación distintiva, profesional y legible. La marca corporativa del Portal se rige por su propio contrato TORO.
