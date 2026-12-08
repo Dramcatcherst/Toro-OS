@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { initialPortalTab, portalTabPath, type PortalTab as Tab } from "./portal-tabs";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowRight, LayoutGrid, Search, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home, Mail, FolderOpen } from "lucide-react";
+import { ArrowRight, LayoutGrid, Search, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home, Mail, FolderOpen, Map } from "lucide-react";
 import { PortalToolLinks, getToolPresentation } from "@/features/tools/portal-tool-links";
 import type { ToolCatalogueItem, ToolCatalogueMode, ToolLink } from "@/features/tools/directory";
 import { PortalToolCatalogue } from "@/features/tools/portal-tool-catalogue";
@@ -17,9 +17,9 @@ import { PortalAgents } from "./portal-header";
 import { PortalWorkday, type resolveWorkday } from "./portal-workday";
 import styles from "./portal.module.css";
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, hotelOperations, controlCenter, workday, initialTab: serverTab, mailPanel, reports }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, hotelOperations, controlCenter, workday, initialTab: serverTab, mailPanel, reports, generalPlan, accessGuide }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
-  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: Tab; mailPanel?: ReactNode; reports?: ReactNode;
+  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: Tab; mailPanel?: ReactNode; reports?: ReactNode; generalPlan?: ReactNode; accessGuide?: ReactNode;
 }) {
   const search = useSearchParams();
   const requestedTabs = search?.getAll("tab");
@@ -33,6 +33,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const controls = useRef<Array<HTMLButtonElement | null>>([]);
   const tabs = [
     { key: "home" as Tab, label: "Inicio", Icon: Home },
+    { key: "plan" as Tab, label: "Plan General", Icon: Map },
     ...(hotelAllowed ? [{ key: "operations" as Tab, label: "Operación", Icon: BedDouble }] : []),
     { key: "money" as Tab, label: "Dinero", Icon: Wallet },
     { key: "people" as Tab, label: "Personas", Icon: Users },
@@ -73,6 +74,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     <div role="tablist" aria-label="Vistas del Portal" className={styles.workspaceTabs}>{tabs.map((item, index) => <button key={item.key} ref={element => { controls.current[index] = element; }} type="button" role="tab" id={`${id}-tab-${item.key}`} aria-selected={tab === item.key} aria-controls={`${id}-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1} onClick={() => openTab(item.key)} onKeyDown={event => navigateTabs(event, index)}><item.Icon size={17} aria-hidden="true" />{item.label}</button>)}</div>
     <PortalAgents />
     <div className={styles.workspaceToolbar}><h1>{tab === "home" ? "Mi jornada" : tabs.find(item => item.key === tab)?.label}</h1><Link href="/my-toro" prefetch={false} className={styles.searchEntry}><Search size={18} aria-hidden="true" /><span>Buscar en Mi espacio</span><ArrowRight size={17} aria-hidden="true" /></Link></div>
+    {panel("plan", generalPlan)}
     {panel("home", <>
       <PortalAreas links={hotelAllowed ? links : []} finance={financeAvailable && attention ? modules.find(module => module.ordinal === 2) : undefined}
         bookingAssist={workday.bookingAssist} controls={Boolean(controlCenter) && workday.hasControls} areas={areas} openArea={openArea}
@@ -96,7 +98,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     {panel("money", <><div className={styles.sectionHeading}><h2>Dinero y cierre de caja</h2><span>Conteo manual · CRC + USD</span></div><PortalCashTools /><div className={styles.grid}>{modulesFor(2).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div>{hotelAllowed ? <PortalToolLinks links={toolsFor("Dinero").concat(links.filter(link => link.id === "PORTAL-POS"))} wide idPrefix="money" /> : null}<p className={styles.panelNote}>Ingresos, gastos, bancos y comprobantes: consulta el sistema contable. Este conteo no registra movimientos ni confirma pagos.</p></>)}
     {panel("people", <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>{hotelAllowed ? "Personas y DreamTeam" : "Personas"}</h2><span>Accesos por perfil</span></div><div className={styles.grid}>{modulesFor(6).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div>{hotelAllowed ? <PortalToolLinks links={toolsFor("Equipo").concat(links.filter(link => link.id === "LINK-056"))} wide idPrefix="people" /> : null}<p className={styles.panelNote}>{hotelAllowed ? "DreamTeam conserva sus horarios, asistencia y planillas. La sesión compartida entre sitios requiere completar la integración de identidad." : "Las consultas de equipo se habilitan según tu cuenta y organización."}</p></section>)}
     {panel("growth", <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>Mercadeo y comunicación</h2><span>Respuestas listas para adaptar</span></div>{hotelAllowed ? <><PortalToolLinks links={toolsFor("Mercadeo")} wide idPrefix="marketing-tools" /><PortalResponseTools prefix="marketing" /></> : <p className={styles.panelNote}>Las herramientas de comunicación se habilitan según el contexto de tu cuenta.</p>}<div className={styles.grid}>{modulesFor(3, 4, 7).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div></section>)}
-    {panel("tools", <section className={styles.panel + " " + styles.viewPanel} aria-labelledby="portal-tools-heading"><div className={styles.sectionHeading}><h2 id="portal-tools-heading">Catálogo de herramientas</h2><span>{catalogueItems.length} fichas visibles</span></div>{hotelAllowed ? <>{commercialAreas.some(area => areas[area].length > 0) ? <nav className={styles.areaNav} aria-label="Secciones del directorio">
+    {panel("tools", <section className={styles.panel + " " + styles.viewPanel} aria-labelledby="portal-tools-heading"><div className={styles.sectionHeading}><h2 id="portal-tools-heading">Catálogo de herramientas</h2><span>{catalogueItems.length} fichas visibles</span></div>{accessGuide}{hotelAllowed ? <>{commercialAreas.some(area => areas[area].length > 0) ? <nav className={styles.areaNav} aria-label="Secciones del directorio">
         <button type="button" aria-pressed={!currentArea} onClick={() => setCatalogueArea(null)}>Todas las fichas</button>
         {commercialAreas.filter(area => areas[area].length > 0).map(area => <button key={area} type="button"
           aria-pressed={currentArea === area} onClick={() => setCatalogueArea(area)}>{area}</button>)}

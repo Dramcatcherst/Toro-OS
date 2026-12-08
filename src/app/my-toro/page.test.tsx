@@ -21,7 +21,7 @@ function view(): ToroRealMenuView {
     sourceReadiness: null, profileSummary: [], capabilityNotes: {}, capabilityAlternatives: {},
     focusableCapabilities: [], availableSubmenus: {}, focus: null, state: "resolved" };
 }
-const render = async (searchParams: { focus?: string; context?: string } = {}) =>
+const render = async (searchParams: { focus?: string; context?: string; portalTab?: string | string[] } = {}) =>
   renderToStaticMarkup(await MyToroPage({ searchParams: Promise.resolve(searchParams) }));
 beforeEach(() => {
   vi.resetAllMocks();
@@ -231,4 +231,18 @@ it("offers the complete reviewed catalogue without treating email as an access g
   expect(html.includes('href="https://app.alegra.com/"')).toBe(true);
   expect(html.includes("Directorio parcial")).toBe(true);
   expect(html.includes('href="/my-toro/herramientas#guide-catalogue-heading"')).toBe(true);
+});
+
+it("keeps a requested section on the organization choice form", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  const data = view();
+  data.state = "context_choice_required";
+  data.context.requiresContextChoice = true;
+  mocks.menu.mockResolvedValue(data);
+  mocks.organizationChoices.mockResolvedValue({ state: "ready", choices: [{ id: "00000000-0000-4000-8000-0000000000aa", name: "Hotel de prueba" }] });
+  const html = await render({ portalTab: "plan" });
+  expect(html).toContain('action="/api/brain/context/selection?portalTab=plan"');
+  expect(mocks.directory).not.toHaveBeenCalled();
+  const original = await render({ portalTab: ["plan", "reports"] });
+  expect(original).toContain('action="/api/brain/context/selection"');
 });

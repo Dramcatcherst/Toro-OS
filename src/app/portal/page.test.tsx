@@ -393,3 +393,14 @@ it("offers only the directory-authorized Gmail navigation when the scoped reader
   expect(html).toContain("Los seguimientos de TORO no están disponibles");
   expect(html).not.toContain("0 seguimientos abiertos");
 });
+
+it("carries the requested plan through organization choice without reading business data", async () => {
+  const data = view();
+  data.state = "context_choice_required";
+  mocks.menu.mockResolvedValue(data);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({tab:"plan"}) }));
+  expect(html).toContain('href="/my-toro?portalTab=plan"');
+  expect(html).toContain("Elegir organización");
+  expect(mocks.operations).not.toHaveBeenCalled();
+  expect(mocks.directory).not.toHaveBeenCalled();
+});

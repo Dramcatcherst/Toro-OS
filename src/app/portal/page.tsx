@@ -40,11 +40,14 @@ async function PortalContent(requestedTab?: string | string[]) {
     </div></main>;
   }
   if (!view || view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
+    const chooseOrganization = view?.state === "context_choice_required";
+    const signInHref = requestedPath === "/portal" ? "/login?next=/portal" : `/login?next=${encodeURIComponent(requestedPath)}`;
+    const contextHref = chooseOrganization ? `/my-toro?portalTab=${initialPortalTab(requestedTab, true, true)}` : "/my-toro";
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <p className={styles.eyebrow}>TORO · OPERATION SYSTEM</p><h1 className={styles.accessHeading}>Tu espacio de trabajo</h1>
       <p className={styles.contextNote}>{view ? "Revisa tu contexto autorizado en Mi espacio para abrir el Portal." : "Inicia sesión con tu cuenta de trabajo para acceder al Portal."}</p>
-      <Link className={styles.personalLink + " mt-6"} href={view ? "/my-toro" : requestedPath === "/portal" ? "/login?next=/portal" : `/login?next=${encodeURIComponent(requestedPath)}`} prefetch={false}>
-        {view ? "Ir a Mi espacio" : "Iniciar sesión"}<ArrowRight size={16} aria-hidden="true" />
+      <Link className={styles.personalLink + " mt-6"} href={view ? contextHref : signInHref} prefetch={false}>
+        {chooseOrganization ? "Elegir organización" : view ? "Ir a Mi espacio" : "Iniciar sesión"}<ArrowRight size={16} aria-hidden="true" />
       </Link>
       {view ? <PortalSignOut className={styles.textLink} /> : null}
     </div></main>;

@@ -24,6 +24,8 @@ import styles from "./my-toro.module.css";
 import { PortalToolLinks } from "@/features/tools/portal-tool-links";
 import { isPortalDeployment } from "@/lib/server/public-demo";
 
+import { portalTabPath, requestedPortalTab } from "@/features/portal/portal-tabs";
+
 const CONTEXT_SELECTION_ENDPOINT = "/api/brain/context/selection";
 
 const profileLabels: Record<string, string> = {
@@ -47,11 +49,14 @@ async function MyToroContent({
   searchParams: Promise<{
     focus?: string | string[];
     context?: string | string[];
+    portalTab?: string | string[];
   }>;
 }) {
   const params = await searchParams;
   const requestedFocus =
     typeof params.focus === "string" ? params.focus : null;
+  const destinationTab = requestedPortalTab(params.portalTab);
+  const selectionAction = destinationTab ? `${CONTEXT_SELECTION_ENDPOINT}?portalTab=${destinationTab}` : CONTEXT_SELECTION_ENDPOINT;
   const contextError = params.context === "invalid";
   let view;
   try { view = await resolveCurrentToroReadOnlyMenu(requestedFocus); }
@@ -75,7 +80,7 @@ async function MyToroContent({
             {isPortalDeployment() ? "Usa tu usuario o correo de DreamTeam." : "Usa tu correo de trabajo."}
           </p>
           <Link
-            href="/login?next=/my-toro"
+            href={destinationTab ? `/login?next=${encodeURIComponent(portalTabPath(destinationTab))}` : "/login?next=/my-toro"}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950"
           >
             <LogIn className="h-4 w-4" /> Iniciar sesión
@@ -111,7 +116,7 @@ async function MyToroContent({
           {portalDeployment && organizations.state === "ready" ? (
             <div className={styles.contextChoices} role="group" aria-label="Organizaciones disponibles">
               {organizations.choices.map((organization) => (
-                <form key={organization.id} action={CONTEXT_SELECTION_ENDPOINT} method="post">
+                <form key={organization.id} action={selectionAction} method="post">
                   <input type="hidden" name="intent" value="select" />
                   <input type="hidden" name="organizationId" value={organization.id} />
                   <button type="submit" className={styles.contextChoice}>

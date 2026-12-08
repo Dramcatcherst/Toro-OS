@@ -16,8 +16,9 @@ function request(
   body = `intent=select&organizationId=${ORG_ID}`,
   headers: Record<string, string> = {},
   method = "POST",
+  query = "",
 ) {
-  return new Request(`${ORIGIN}/api/brain/context/selection`, {
+  return new Request(`${ORIGIN}/api/brain/context/selection${query}`, {
     method,
     headers: {
       origin: ORIGIN,
@@ -193,4 +194,24 @@ it.each(["deadline","abort"])("settles a stalled form read on %s without resolvi
   const response=await pending;
   expect(response.status).toBe(413);expect(mocks.resolveContext).not.toHaveBeenCalled();expect(cancel).toHaveBeenCalled();
   vi.useRealTimers();
+});
+
+it.each([
+  ["?portalTab=plan", "/portal?tab=plan"],
+  ["?portalTab=reports", "/portal?tab=reports"],
+  ["?portalTab=home", "/portal"],
+  ["?portalTab=plan&portalTab=reports", "/my-toro"],
+  ["?portalTab=unknown", "/my-toro"],
+])("returns to a recognized Portal section only after confirming membership (%s)", async (query, path) => {
+  mocks.resolveContext.mockResolvedValue(resolvedContext());
+  const response = await POST(request(undefined, {}, "POST", query));
+  expect(response.headers.get("location")).toBe(ORIGIN + path);
+  expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.value).toBe(USER_ID + ":" + ORG_ID);
+});
+
+it("keeps the requested Plan for a retry without selecting an unavailable organization", async () => {
+  mocks.resolveContext.mockResolvedValue(null);
+  const response = await POST(request(undefined, {}, "POST", "?portalTab=plan"));
+  expect(response.headers.get("location")).toBe(ORIGIN + "/my-toro?context=invalid&portalTab=plan");
+  expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
 });

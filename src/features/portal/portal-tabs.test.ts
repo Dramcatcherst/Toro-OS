@@ -3,7 +3,7 @@ import { initialPortalTab, portalTabPath } from "./portal-tabs";
 
 describe("destinos del Portal", () => {
   it("conserva las secciones comunes e impide una lectura de correo u operación sin acceso", () => {
-    for (const tab of ["home", "money", "people", "growth", "reports", "tools", "modules"]) {
+    for (const tab of ["home", "plan", "money", "people", "growth", "reports", "tools", "modules"]) {
       expect(initialPortalTab(tab, false, false)).toBe(tab);
     }
     expect(initialPortalTab("mail", true, false)).toBe("home");
