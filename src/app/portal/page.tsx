@@ -20,7 +20,7 @@ import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { redirect } from "next/navigation";
 import { PortalSignOut } from "@/features/auth/portal-sign-out";
 import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
-import { initialPortalTab, portalTabPath } from "@/features/portal/portal-tabs";
+import { initialPortalTab, portalTabPath, requestedPortalTab } from "@/features/portal/portal-tabs";
 import { canReadHotelOperations } from "@/features/portal/hotel-operations";
 import { loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { readHotelCommerce } from "@/features/portal/hotel-commerce-server";
@@ -39,17 +39,37 @@ import { KrossFinancePanel } from "@/features/portal/kross-finance-panel";
 import { readOwnerReport } from "@/features/portal/owner-report-server";
 import { resolveWorkday } from "@/features/portal/portal-workday";
 
-export const metadata = { title: "Portal de trabajo" };
+export function generateMetadata() {
+  return { title: process.env.VERCEL_ENV === "preview" ? "Vista previa · Portal de trabajo" : "Portal de trabajo" };
+}
 
 export const dynamic = "force-dynamic";
 
+function UnavailableSection() {
+  return <main id="portal-content" className={styles.page} tabIndex={-1}>
+    <div className={styles.content}>
+      <section className={styles.panel} aria-labelledby="section-unavailable-heading">
+        <h1 id="section-unavailable-heading" className={styles.accessHeading}>Esta sección no está disponible</h1>
+        <p>Vuelve a Inicio para ver las opciones de tu cuenta, o revisa tu organización en Mi espacio.</p>
+        <div className={styles.utilityActions}>
+          <Link href="/portal" prefetch={false} className={styles.personalLink}>Volver al inicio</Link>
+          <Link href="/my-toro#mi-cuenta" prefetch={false} className={styles.textLink}>Revisar mi cuenta</Link>
+        </div>
+      </section>
+    </div>
+  </main>;
+}
+
 async function PortalContent(requestedTab?: string | string[]) {
   if (isPublicDemo()) redirect("/brain");
-  const requestedPath = portalTabPath(initialPortalTab(requestedTab, true, true, true));
+  const knownTab = requestedPortalTab(requestedTab);
+  const destinationTab = knownTab ?? "home";
+  const unknownSection = requestedTab !== undefined && !knownTab;
+  const requestedPath = portalTabPath(destinationTab);
   let view;
   try { view = requestedTab === "experiences"
     ? await resolveCurrentToroReadOnlyMenu("catalog.experiences", context => hasPortalOrganizationContext(context) && context.orgId === DIRECTORY_SCOPE.orgId)
-    : await resolveCurrentToroReadOnlyMenu("projects.status", canReadHotelOperations); }
+    : await resolveCurrentToroReadOnlyMenu(unknownSection ? null : "projects.status", canReadHotelOperations); }
   catch {
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <PortalAccessRecovery retryPath={requestedPath} />
@@ -58,7 +78,8 @@ async function PortalContent(requestedTab?: string | string[]) {
   if (!view) return <LoginPanel dreamTeamAccess={isPortalDeployment()} nextPath={requestedPath} />;
   if (view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
     const chooseOrganization = view.state === "context_choice_required";
-    const contextHref = chooseOrganization ? `/my-toro?portalTab=${initialPortalTab(requestedTab, true, true, true)}` : "/my-toro";
+    const contextHref = chooseOrganization ? `/my-toro?portalTab=${destinationTab}` : "/my-toro";
+    if (chooseOrganization && isPortalDeployment()) redirect(contextHref);
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <p className={styles.eyebrow}>TORO · OPERATION SYSTEM</p><h1 className={styles.accessHeading}>Tu espacio de trabajo</h1>
       <p className={styles.contextNote}>Revisa tu contexto autorizado en Mi espacio para abrir el Portal.</p>
@@ -68,6 +89,7 @@ async function PortalContent(requestedTab?: string | string[]) {
       <PortalSignOut className={styles.textLink} />
     </div></main>;
   }
+  if (unknownSection) return <UnavailableSection />;
   const modules = resolvePortalModules(view);
   const hotelAllowed = canReadHotelDirectory(view.context);
   const operationsAllowed = canReadHotelOperations(view.context);
@@ -110,11 +132,13 @@ async function PortalContent(requestedTab?: string | string[]) {
   const experiencesAvailable = hotelScope && commerce?.state !== "denied" &&
     (operationsAllowed || Boolean(catalogItem?.state === "READ_ONLY") ||
      review?.state === "ready" || (reviewEligible && reception && review?.state !== "denied"));
+  if (requestedTab === "experiences" && !experiencesAvailable) return <UnavailableSection />;
   const scopedCatalog = experiencesAvailable && catalogItem?.state === "READ_ONLY" &&
     view.focusableCapabilities.includes("catalog.experiences") && view.focus?.capability === "catalog.experiences" ? view.focus : null;
   const canOpenGmail = consistentScope && operationalLinks.some(link => link.id === PORTAL_GMAIL_LINK.id && link.url === PORTAL_GMAIL_LINK.url);
   const mailSummary = consistentScope && attention.state === "ready" ? attention.projection?.mailSummary ?? null : null;
   const mailPanel = canOpenGmail || mailSummary ? <PortalMailPanel summary={mailSummary} canOpenGmail={canOpenGmail} /> : null;
+  const preview = process.env.VERCEL_ENV === "preview";
   const scopeLabel = hotelAllowed || krossFinance?.state === "ready" ? "Dreamcatcher Hotel" : "Organización activa";
   const reportOperations = scopedOperations?.state === "disabled" ? null : scopedOperations;
   const direction = managementScopeVerified ? { reportHref: ownerReport?.reportHref ?? null } : undefined;
@@ -132,7 +156,7 @@ async function PortalContent(requestedTab?: string | string[]) {
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
-        catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
+        catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed} preview={preview}
         experiencesAvailable={experiencesAvailable}
         experiences={requestedTab === "experiences" && experiencesAvailable
           ? <HotelCommercePanel management={commerce} review={review} catalogue={scopedCatalog} /> : null}
@@ -146,7 +170,10 @@ async function PortalContent(requestedTab?: string | string[]) {
         krossFinance={krossFinance ? <KrossFinancePanel view={krossFinance} /> : null}
         financeAvailable={consistentScope && attention.state === "ready"}
         attention={attentionAllowed && consistentScope ? <PortalAttentionSummary {...attention} canReviewDecisions={canReviewDecisions} direction={direction} /> : null} />
-      <footer className={styles.portalFooter}><PortalEdition /></footer>
+      <footer className={styles.portalFooter}>
+        <PortalEdition />
+        {preview && hotelScope && canRequestHotelKrossFinance(view.context) && <a href="https://toro.dreamcatcherhotel.com/portal" referrerPolicy="no-referrer">Abrir el Portal publicado del hotel</a>}
+      </footer>
     </div></main>
   </>;
 }

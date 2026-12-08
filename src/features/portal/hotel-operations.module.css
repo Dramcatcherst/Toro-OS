@@ -45,7 +45,14 @@
 .teamNotes p,.taskNote p { margin:4px 0 8px; font-size:13px; line-height:1.45; }
 .taskNote summary { font-weight:650; cursor:pointer; }
 .taskNote label { display:grid; gap:4px; }
-.taskNote input { width:100%; max-width:34ch; padding:6px; font:inherit; }
+.taskNote :is(input,textarea) { width:100%; min-width:0; min-height:44px; box-sizing:border-box; padding:6px 8px; border:1px solid #728b9d; border-radius:4px; font:inherit; color:#203c50; background:#fff; }
+.taskNote .nextShift { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr)); gap:6px 10px; margin:6px 0; }
+.taskNote label { min-width:0; }
+.taskNote .noteActions label { flex:1 1 34ch; max-width:38ch; }
+.taskNote textarea { resize:vertical; }
+.taskNote textarea:focus-visible { outline:3px solid #0969a2; outline-offset:2px; }
+.taskNote button:disabled { opacity:.65; cursor:default; }
+.taskNote p[role=status]:empty { display:none; }
 .noteActions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; }
 .noteActions a,.noteActions button { display:inline-flex; align-items:center; gap:4px; min-height:44px; }
 .noteActions a { color:#075d8b; text-decoration:underline; }

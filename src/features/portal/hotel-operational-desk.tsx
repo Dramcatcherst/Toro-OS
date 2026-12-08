@@ -33,7 +33,7 @@ function TaskDetail({ task, notesHref, includeHandoff = true }: { task: HotelTas
       : task.owner ? "Confirma con el responsable la ejecución y su evidencia." : "Verifica quién atenderá el siguiente paso."}</p>
     <p className={ui.ref}>Referencia canónica: {task.canonicalRef}</p>
     {includeHandoff && <TaskHandoffInstructions key={task.canonicalRef + task.updatedAt} checkpoint={{ reference: task.canonicalRef, updatedAt: task.updatedAt }}/>}
-    <HotelTaskNoteControl reference={task.canonicalRef} notesHref={notesHref} />
+    <HotelTaskNoteControl key={task.canonicalRef + task.updatedAt} reference={task.canonicalRef} updatedAt={task.updatedAt} notesHref={notesHref} />
   </div>;
 }
 

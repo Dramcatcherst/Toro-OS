@@ -543,6 +543,7 @@
 
 .portalFooter { display: flex; align-items: baseline; justify-content: space-between; gap: .45rem 1rem; flex-wrap: wrap; color: #455e70; }
 .portalFooter small { font-size: .78rem; }
+.previewLabel { color: #5c4714; background: #fff1c7; border-radius: .3rem; padding: .15rem .35rem; white-space: nowrap; font-size: .75rem; line-height: 1.2; }
 .workspaceNav { border-color:#284558; background:#142d40; }
 .workspaceTabs button { color:#e2edf4; }
 .workspaceTabs button svg { color:var(--tab-tint); }

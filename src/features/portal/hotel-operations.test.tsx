@@ -105,11 +105,15 @@ it("opens the shared notes workflow without exporting the selected case in a URL
   expect(html).toContain(`value="${task.id}"`);
   expect(html).toContain("Anotar el relevo de esta tarea");
   expect(html).toContain("Copiar referencia");
+  expect(html).toContain("Quién continúa (persona o área)");
+  expect(html).toContain("Siguiente paso");
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>Copiar relevo<\/button>/);
+  expect(html).not.toContain("Borrador del relevo");
   const unavailable = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />);
   expect(unavailable).toContain("#notas");
   expect(unavailable).not.toMatch(/Copiar referencia|Anotar el relevo de esta tarea/);
   const denied = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />);
-  expect(denied).not.toMatch(/#notas|#nueva-nota|Copiar referencia/);
+  expect(denied).not.toMatch(/#notas|#nueva-nota|Copiar referencia|Copiar relevo|Quién continúa/);
 });
 
 function krossPanel(rows: ReturnType<typeof healthFixture>[]) {

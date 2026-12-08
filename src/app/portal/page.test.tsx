@@ -5,7 +5,7 @@ import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtu
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { emptyHotelOperations, HOTEL_OPERATIONS_SCOPE, projectHotelTasks } from "@/features/portal/hotel-operations";
 
-const mocks = vi.hoisted(() => ({ interventions: vi.fn(), menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), krossFinance: vi.fn(), commerce: vi.fn(), review: vi.fn() }));
+const mocks = vi.hoisted(() => ({ interventions: vi.fn(), menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), portalDeployment: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), krossFinance: vi.fn(), commerce: vi.fn(), review: vi.fn() }));
 vi.mock("@/features/portal/plan-interventions-server", () => ({ readPlanInterventions: mocks.interventions }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
@@ -14,9 +14,9 @@ vi.mock("@/features/portal/kross-finance-server", () => ({ readHotelKrossFinance
 vi.mock("@/features/portal/hotel-commerce-server", () => ({ readHotelCommerce: mocks.commerce }));
 vi.mock("@/features/portal/hotel-tour-review-server", () => ({ readTourReview: mocks.review }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations }));
-vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: () => true }));
+vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: () => null, useRouter: () => ({ refresh: vi.fn() }) }));
-import PortalPage from "./page";
+import PortalPage, { generateMetadata } from "./page";
 
 function view(): ToroRealMenuView {
   return { context: authorizedContext(), preferredDisplayName: "QA", menu: null,
@@ -26,7 +26,7 @@ function view(): ToroRealMenuView {
 function reviewedDirectory(links: ToolLink[]) {
   return { state: "ready", links, catalogueItems: catalogueItemsFromLinks(links), catalogueMode: "reviewed" } as const;
 }
-beforeEach(() => { vi.resetAllMocks(); mocks.attentionEnabled.mockReturnValue(false); mocks.operations.mockResolvedValue(emptyHotelOperations("disabled")); });
+beforeEach(() => { vi.resetAllMocks(); mocks.portalDeployment.mockReturnValue(true); mocks.attentionEnabled.mockReturnValue(false); mocks.operations.mockResolvedValue(emptyHotelOperations("disabled")); });
 it("keeps the public demo from resolving any private navigation", async () => {
   mocks.publicDemo.mockReturnValue(true);
   mocks.redirect.mockImplementation(() => { throw new Error("redirect:/brain"); });
@@ -97,15 +97,16 @@ it("incorporates reviewed tools into the same Portal without nested controls", a
   expect(html).not.toMatch(/<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<a[\s>]/);
   expect(mocks.directory).toHaveBeenCalledExactlyOnceWith({includeApprovedNavigation:true,includeCompleteCatalogue:true,expectedContext:expect.objectContaining({userId:expect.any(String),orgId:expect.any(String)})});
 });
-it.each(["choice", "inactive"])("hides modules for %s context", async reason => {
+it("hides modules and keeps account recovery for an inactive membership", async () => {
   const data = view();
-  if (reason === "choice") data.state = "context_choice_required";
-  else data.context.membership!.status = "offboarded";
+  data.context.membership!.status = "offboarded";
   mocks.menu.mockResolvedValue(data);
   const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).not.toContain("MÓDULO 00");
   expect(html).not.toContain('aria-label="Portal TORO"');
   expect(html).toContain('action="/api/auth/logout"');
+  expect(html).toContain('href="/my-toro"');
+  expect(mocks.redirect).not.toHaveBeenCalled();
   expect(html).not.toContain('type="password"');
 });
 it("presents the canonical structure without rendering fabricated links for pending modules", async () => {
@@ -431,15 +432,42 @@ it("offers only the directory-authorized Gmail navigation when the scoped reader
   expect(html).not.toContain("0 seguimientos abiertos");
 });
 
-it("carries the requested plan through organization choice without reading business data", async () => {
+it.each([
+  { tab: "plan", destination: "plan" },
+  { tab: "operations", destination: "operations" },
+  { tab: "experiences", destination: "experiences" },
+  { tab: "money", destination: "money" },
+  { tab: undefined, destination: "home" },
+  { tab: ["plan", "reports"], destination: "home" },
+  { tab: "https://example.invalid/", destination: "home" },
+])("takes a multi-hotel user directly to the hotel selector for $tab", async ({ tab, destination }) => {
   const data = view();
   data.state = "context_choice_required";
+  data.context.orgId = null;
+  data.context.membership = null;
+  data.context.requiresContextChoice = true;
+  data.context.canUseOrganizationData = false;
+  data.context.availableOrgIds = ["00000000-0000-4000-8000-0000000000aa", "00000000-0000-4000-8000-0000000000bb"];
   mocks.menu.mockResolvedValue(data);
-  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({tab:"plan"}) }));
-  expect(html).toContain('href="/my-toro?portalTab=plan"');
-  expect(html).toContain("Elegir organización");
-  expect(mocks.operations).not.toHaveBeenCalled();
+  mocks.redirect.mockImplementation((path: string) => { throw new Error(`redirect:${path}`); });
+  await expect(PortalPage({ searchParams: Promise.resolve({ tab }) }))
+    .rejects.toThrow(`redirect:/my-toro?portalTab=${destination}`);
+  expect(mocks.redirect).toHaveBeenCalledExactlyOnceWith(`/my-toro?portalTab=${destination}`);
   expect(mocks.directory).not.toHaveBeenCalled();
+  expect(mocks.operations).not.toHaveBeenCalled();
+  expect(mocks.interventions).not.toHaveBeenCalled();
+  expect(mocks.commerce).not.toHaveBeenCalled();
+  expect(mocks.krossFinance).not.toHaveBeenCalled();
+});
+
+it("keeps the existing link when the deployment does not support interactive hotel selection", async () => {
+  const data = view();
+  data.state = "context_choice_required";
+  mocks.portalDeployment.mockReturnValue(false);
+  mocks.menu.mockResolvedValue(data);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "plan" }) }));
+  expect(html).toContain('href="/my-toro?portalTab=plan"');
+  expect(mocks.redirect).not.toHaveBeenCalled();
 });
 
 it.each(["management", "staff", "unverified scope"] as const)("opens Plan General using the verified scope for %s", async profile => {
@@ -571,4 +599,87 @@ it("starts independently authorized finance and tour reads without waiting for t
     finish?.({ state: "unavailable" });
     await render;
   }
+});
+
+it.each(["preview", "production"])("identifies %s when opening or comparing Portal versions from Chrome", async environment => {
+  vi.stubEnv("VERCEL_ENV", environment);
+  try {
+    const session = view();
+    session.context.membership!.roles = ["EMPLEADO"];
+    mocks.menu.mockResolvedValue(session);
+    mocks.krossFinance.mockResolvedValue({ state: "ready", months: [] });
+    const preview = environment === "preview";
+    const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "money" }) }));
+    expect(generateMetadata().title.includes("Vista previa")).toBe(preview);
+    expect(html.includes(">Vista previa</small>")).toBe(preview);
+    expect(html.includes('href="https://toro.dreamcatcherhotel.com/portal"')).toBe(preview);
+    session.context.orgId = "another-org";
+    session.context.membership!.orgId = "another-org";
+    const other = renderToStaticMarkup(await PortalPage({}));
+    expect(other).not.toContain("Abrir el Portal publicado del hotel");
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it("muestra una salida explícita cuando la fuente deniega Tours después de ofrecerlo en Inicio", async () => {
+  const session = view();
+  mocks.menu.mockResolvedValue(session);
+  mocks.directory.mockResolvedValue(reviewedDirectory([]));
+  const home = renderToStaticMarkup(await PortalPage({}));
+  expect(home).toContain("Ver tours");
+  expect(mocks.commerce).not.toHaveBeenCalled();
+
+  mocks.commerce.mockResolvedValue({ state: "denied" });
+  // A competing source may have finished for a session whose scope changed.
+  mocks.review.mockResolvedValue({ state: "ready", data: {
+    offers: [{ id: "offer", name: "Oferta privada de prueba" }], requests: [], observations: [],
+  } });
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "experiences" }) }));
+  expect(html).toContain("Esta sección no está disponible");
+  expect(html).toContain('href="/portal"');
+  expect(html).toContain('href="/my-toro#mi-cuenta"');
+  expect(html).not.toContain("Oferta privada de prueba");
+  expect(html).not.toContain("Catálogo de experiencias");
+  expect(html).not.toContain("Mi jornada");
+});
+
+it.each([
+  { reason: "otra organización", tab: "experiences" },
+  { reason: "perfil sin permiso", tab: "experiences" },
+  { reason: "repetida", tab: ["experiences", "experiences"] },
+  { reason: "desconocida", tab: "unknown-tab" },
+])("ofrece recuperación sin leer ni describir Tours para una entrada $reason", async ({ reason, tab }) => {
+  const session = view();
+  if (reason === "otra organización") {
+    session.context.orgId = "other-hotel";
+    session.context.membership!.orgId = "other-hotel";
+  }
+  if (reason === "perfil sin permiso") session.context.membership!.roles = ["AUDITOR"];
+  mocks.menu.mockResolvedValue(session);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab }) }));
+  expect(html).toContain("Esta sección no está disponible");
+  expect(html).toContain("Volver al inicio");
+  expect(html).not.toContain("Catálogo de experiencias");
+  expect(html).not.toContain("Ver tours");
+  expect(mocks.commerce).not.toHaveBeenCalled();
+  expect(mocks.review).not.toHaveBeenCalled();
+});
+
+it("mantiene el expediente de Recepción cuando su propia fuente confirma el permiso", async () => {
+  const session = view();
+  session.context.membership!.roles = ["EMPLEADO"];
+  session.context.membership!.employeeId = "empleado-de-prueba";
+  session.context.membership!.workArea = "Recepción";
+  mocks.menu.mockResolvedValue(session);
+  mocks.directory.mockResolvedValue(reviewedDirectory([]));
+  mocks.review.mockResolvedValue({ state: "ready", data: {
+    actorId:session.context.userId, orgId:session.context.orgId, propertyId:"propiedad-de-prueba",
+    offers:[{id:"oferta-de-prueba",name:"Actividad de recepción ficticia"}], requests:[], observations:[],
+  } });
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "experiences" }) }));
+  expect(mocks.commerce).not.toHaveBeenCalled();
+  expect(mocks.review).toHaveBeenCalledExactlyOnceWith(session.context);
+  expect(html).toContain("Actividad de recepción ficticia");
+  expect(html).not.toContain("Esta sección no está disponible");
 });

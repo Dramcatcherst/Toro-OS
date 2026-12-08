@@ -30,9 +30,9 @@ function subscribeSection(change: () => void) {
 const browserQuery = () => window.location.search;
 const serverQuery = () => null;
 
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, krossFinance, hotelOperations, controlCenter, workday, initialTab: serverTab, mailPanel, reports, generalPlan, accessGuide, experiencesAvailable = false, experiences }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, krossFinance, hotelOperations, controlCenter, workday, initialTab: serverTab, preview = false, mailPanel, reports, generalPlan, accessGuide, experiencesAvailable = false, experiences }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
-  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; krossFinance?: ReactNode; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: Tab; mailPanel?: ReactNode; reports?: ReactNode; generalPlan?: ReactNode; accessGuide?: ReactNode; experiencesAvailable?: boolean; experiences?: ReactNode;
+  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; krossFinance?: ReactNode; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: Tab; preview?: boolean; mailPanel?: ReactNode; reports?: ReactNode; generalPlan?: ReactNode; accessGuide?: ReactNode; experiencesAvailable?: boolean; experiences?: ReactNode;
 }) {
   const router = useRouter();
   const search = useSearchParams();
@@ -82,7 +82,19 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const dockTabs = [...dockPrimary, dockPrimary.includes(tab) ? "tools" : tab];
   const current = tabs.find(item => item.key === tab) ?? tabs[0];
   const title = tab === "home" ? "Mi jornada" : current.label;
-  useEffect(() => { document.title = title + " | TORO"; }, [title]);
+  useEffect(() => {
+    const prefix = preview ? "Vista previa · " : "";
+    const sectionTitle = prefix + title + " | TORO";
+    document.title = sectionTitle;
+    // On a direct visit, Next can stream the route title after hydration.
+    const metadata = new MutationObserver(() => {
+      if (window.location.pathname === "/portal" && document.title === prefix + "Portal de trabajo | TORO") {
+        document.title = sectionTitle;
+      }
+    });
+    metadata.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => metadata.disconnect();
+  }, [title, preview]);
   const motor = hotelAllowed ? links.find(link => link.id === "LINK-002") : undefined;
   const kross = hotelAllowed ? links.find(link => link.id === "LINK-048") : undefined;
   function moduleLinks(...ordinals: number[]) {
@@ -172,7 +184,8 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     <div className={styles.workSurface}>
       <div className={styles.workspaceToolbar} data-section={tab}>
         <div className={styles.viewTitle}><span className={styles.titleIcon}><current.Icon size={23} aria-hidden="true" /></span>
-          <h1 ref={titleRef} tabIndex={-1}>{title}</h1></div>
+          <h1 ref={titleRef} tabIndex={-1}>{title}</h1>
+          {preview && <small className={styles.previewLabel}>Vista previa</small>}</div>
         <PortalFinder sections={tabs} links={hotelAllowed ? links : []} catalogue={hotelAllowed ? catalogueItems : []}
           openSection={openTab} searchCatalogue={searchCatalogue} />
       </div>
