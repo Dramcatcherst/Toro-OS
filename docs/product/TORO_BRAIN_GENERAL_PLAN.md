@@ -2506,6 +2506,28 @@ Current observed coverage on 2026-09-28:
 - Google Drive connector currently represents Mauricio's personal Google account, not the hotel Workspace tenant;
 - therefore complete Workspace/email coverage is **NOT YET VERIFIED**.
 
+#### Manejo del correo histórico y seguimiento operativo
+
+**Alcance y autoridad.** El inventario privado de TORO Mail identifica las diez direcciones objetivo y su propietario. Para cada una, el administrador acredita buzón físico, alias, grupo, delegación o reenvío con el proveedor que administra la ruta. Se conserva el destinatario original de @atrapasuenos.net y la copia observada. El destino comercial preferido es admin@dreamcatcherhotel.com. El responsable puede sumar cobertura solo entre buzones físicos distintos, con la misma unidad de medida y un alcance conocido. La correspondencia personal o de terceros queda dentro del ámbito de su titular.
+
+**Revisión del histórico.** Quien ejecute TORO Mail reanuda el último cursor por cuenta y carpeta, resta los intervalos ya cubiertos y procesa las ventanas pendientes por orden de riesgo. Incluye enviados, archivados, Spam y Papelera dentro de la retención y el acceso acreditados. Por ventana conserva filtro, zona horaria, límites, cursor terminal o pendiente y manifiesto individual de IDs. Deduplica el mismo ID del proveedor dentro del mismo buzón. Las etiquetas superpuestas, los hilos con varios mensajes y las copias reenviadas conservan su identidad. Un error, una página pendiente o una carpeta inaccesible dejan abierta la cobertura correspondiente.
+
+Al cambiar de fuente, usar un pequeño solape, comprobar la fecha interna del proveedor y excluir del avance cada ID ya acreditado. Las anomalías de paginación o de retención se documentan por carpeta. Para decidir si se leyó lo necesario, indicar qué decisión puede tomar el responsable con lo extraído y qué evidencia aún falta.
+
+| Qué llega | Qué extraer cuando conste en el mensaje | Responsable y evidencia para cerrar |
+|---|---|---|
+| Consulta comercial, grupo o reserva | Canal y referencia, fechas, noches, ocupación, petición concreta, plazo comunicado y primera respuesta. Una consulta puede existir antes que la reserva. | Reservas coteja en el canal de origen y en Kross si corresponde. La primera respuesta lleva su referencia. Una cotización, confirmación o cancelación requiere además el resultado en su sistema. |
+| Incidencia de huésped o pago durante la estancia | Referencia de conversación o reserva, servicio o decisión pendiente, urgencia, turno responsable y próximo contacto. | Recepción contrasta WeSpeak, PMS o plataforma de origen. En el relevo conserva referencia, responsable y plazo hasta que conste la atención. |
+| Factura, nota de crédito, recibo o aviso bancario | Emisor y destinatario, fecha, referencia, monto y moneda cuando sean necesarios y visibles con autorización. Anotar qué dato o documento falta. | Finanzas recibe el candidato en su control existente. Banco acredita movimiento, pasarela el cobro y Alegra el asiento fiscal que corresponda. La ingestión del correo por sí sola deja esa conciliación pendiente. |
+| Seguridad, acceso, caída o despliegue | Servicio, cuenta afectada, fecha y referencia del evento. Relacionar avisos reiterados por incidente y contrastar su vigencia. | Sistemas o el titular comprueba la consola oficial. Elevar un incidente histórico requiere evidencia de impacto vigente. Excluir claves, códigos y enlaces de acceso del registro. |
+| Personal, terceros, promociones o clase desconocida | Ámbito, propósito y trámite pendiente. Separar pedido, renovación o recibo de una promoción. Si falta contexto, indicar el dato que impide decidir. | El titular valida la decisión o autoriza el lote exacto de organización. Mantener la información personal fuera de las colas del hotel. |
+
+**Prueba de extracción.** Por mensaje, registrar en el control privado la cuenta, ID y carpeta del proveedor, fecha, origen, destinatario, Message-ID, Delivered-To y autenticación observada cuando estén disponibles. Por caso, conservar el dato extraído con su referencia, el campo faltante, el responsable, la próxima acción y su fecha cuando exista. Empezar por metadatos y abrir únicamente el mensaje o adjunto necesario y autorizado para resolver un campo concreto. Si los metadatos bastan, registrar la razón. Separar enumerado, clasificado, lectura requerida/completada, PROCESSED en TORO, atención en destino y original recuperable. Contrastar banderas incompatibles con su evidencia antes de dar por completa la extracción.
+
+**Operación y permisos.** «Urgente» requiere impacto vigente, «Hoy» una decisión del turno con responsable y «Seguimiento» una dependencia y fecha de revisión. Las etiquetas de área orientan la asignación. La automatización detecta y clasifica novedades desde su cursor; el responsable resuelve y acredita en el sistema que corresponda. Enviar, redactar en el proveedor, cambiar carpetas, etiquetas, filtros, permisos o retención requiere el alcance autorizado. Para cada cambio conservar estado previo, autorización, resultado del proveedor y verificación posterior. Cada autorización puntual se consume en la acción aprobada.
+
+**Medición y custodia.** Informar por buzón y ventana los IDs únicos enumerados por el proveedor, revisados, con extracción suficiente, pendientes y con cierre acreditado. El porcentaje global requiere denominadores comparables, cuenta, carpetas, retención y cursores agotados. Para acreditar respaldo, custodia verifica, en un destino autorizado, la recuperación de un original y sus adjuntos contra el manifiesto correspondiente. El alcance recuperable queda limitado al ensayo y a los objetos cubiertos. Las muestras, IDs individuales, asuntos de huéspedes y decisiones privadas permanecen en el checkpoint o expediente autorizado. [Contrato de TORO Mail](TORO_MAIL_V1.md)
+
 ---
 
 # 7. Tool architecture
@@ -5517,6 +5539,8 @@ Se integra con todos los módulos según el resultado, con Dinero para restricci
 La entrega exige que el siguiente paso, dependencia y resultado sean claros, y que una pausa o relevo no pierda contexto. Se mide trabajo terminado útil, bloqueos resueltos y tiempo desde intención hasta uso.
 
 ### Módulo 11 Sistemas
+
+Para TORO Mail, Sistemas verifica por separado acceso del propietario, ruta de entrega, ejecución con credenciales propias, continuidad del cursor tras error y recuperación de originales. Una entrega a Inbox se acredita con un mensaje comercial pertinente, su origen, destinatario y carpeta. Ante una diferencia entre proveedor, censo y archivo, conserva el manifiesto del intervalo, identifica el punto de fallo y deriva la corrección al escritor autorizado. Recepción y Finanzas conservan la autoridad sobre el resultado de negocio. [Criterios de revisión y cierre del correo](#manejo-del-correo-histórico-y-seguimiento-operativo)
 
 Sistemas muestra las herramientas y conectores de los que depende el negocio: propósito, propietario, alcance, autoridad, salud, permisos, costo, última comprobación y recuperación. La vista técnica pertenece a administradores; el resto ve únicamente los estados y acciones que necesita.
 
