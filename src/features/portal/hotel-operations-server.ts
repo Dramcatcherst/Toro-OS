@@ -6,7 +6,34 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { internalCapabilityEnabled } from "@/lib/server/public-demo";
 import { portalReadRpcSelected, readPortalBrainRpc } from "@/lib/server/portal-read-rpc";
 import { canReadHotelOperations, emptyHotelOperations, HOTEL_OPERATIONS_SCOPE, HOTEL_TASK_READ_LIMIT,
-  HOTEL_KROSS_HEALTH_LIMIT, projectHotelKrossHealth, projectHotelTasks, type HotelOperationsView } from "./hotel-operations";
+  HOTEL_KROSS_HEALTH_LIMIT, projectHotelKrossHealth, projectHotelTasks, type HotelOperationsView, type WebsiteBookingStatus } from "./hotel-operations";
+import { z } from "zod";
+
+const bookingStatusSchema = z.object({
+  status: z.literal("ok"),
+  publicHandoff: z.enum(["available", "unavailable"]),
+  availabilityRead: z.enum(["available", "unavailable"]),
+});
+
+/** The hotel's public endpoint reports capabilities, independently of the guest's availability search. */
+export async function checkWebsiteBookingStatus(): Promise<WebsiteBookingStatus> {
+  const checkedAt = new Date().toISOString();
+  try {
+    const response = await fetch("https://dreamcatcherhotel.com/api/booking/status", {
+      headers: { Accept: "application/json" }, credentials: "omit", redirect: "error",
+      cache: "no-store", signal: AbortSignal.timeout(3000),
+    });
+    if (response.ok) {
+      const parsed = bookingStatusSchema.safeParse(await response.json());
+      if (parsed.success) return { checkedAt, verified: true,
+        handoffAvailable: parsed.data.publicHandoff === "available",
+        availabilityRead: parsed.data.availabilityRead === "available" };
+    }
+  } catch {
+    // Timeouts and invalid responses leave the latest state unknown.
+  }
+  return { checkedAt, verified: false };
+}
 
 const taskFields = "id,org_id,property_id,task_name,status,priority,area,owner_name,assignee_name,due_date,source_system,updated_at,needs_revalidation";
 const healthFields = "id,org_id,property_id,source_name,snapshot_kind,source_as_of,observed_at,live_required,freshness_status,safe_for_current_state";

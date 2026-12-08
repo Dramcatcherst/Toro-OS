@@ -37,6 +37,9 @@ export type HotelKrossHealth = {
   freshness: "fresh" | "stale" | "unknown"; sourceAgeMinutes: number | null;
 };
 export type HotelSourceState = "ready" | "unavailable" | "transport_unavailable";
+export type WebsiteBookingStatus =
+  | { checkedAt: string; verified: true; handoffAvailable: boolean; availabilityRead: boolean }
+  | { checkedAt: string; verified: false };
 export type HotelOperationsView = {
   state: "ready" | "partial" | "unavailable" | "denied" | "disabled";
   readAt: string | null;
