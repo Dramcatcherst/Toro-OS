@@ -1,0 +1,18 @@
+.stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.stages > div { padding: 8px 10px; border: 1px solid #a3bdcd; border-radius: 6px; background: #f7fafc; }
+.stages dt { font-size: 13px; font-weight: 650; }
+.stages dd { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 0; }
+.stages strong { color: #174862; font-size: 20px; line-height: 1.3; }
+.stages span { color: #40576a; font-size: 12px; line-height: 1.45; }
+.navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 7px; }
+.navigation a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #075d8b; font-size: 13px; font-weight: 650; }
+@media (forced-colors: active) {
+  .stages > div { border-color: CanvasText; background: Canvas; }
+  .stages :is(strong, span) { color: CanvasText; }
+  .navigation a { color: LinkText; }
+}

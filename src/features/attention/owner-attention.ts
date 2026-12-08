@@ -1,3 +1,4 @@
+import type { PortalMailSummary } from "@/features/comms/portal-mail-summary";
 import type { ToroResolvedContext } from "@/features/context/types";
 import { TORO_TIME_ZONE, type ToroReportingContext } from "@/lib/reporting-policy";
 
@@ -53,6 +54,7 @@ export type OwnerAttentionProjection = {
   normal: number;
   items: OwnerAttentionItem[];
   /** Additive fields: absent on older producers; absence never means complete. */
+  mailSummary?: PortalMailSummary;
   reportContext?: ToroReportingContext;
   selection?: OwnerAttentionSelection;
   coverage?: OwnerAttentionCoverage;

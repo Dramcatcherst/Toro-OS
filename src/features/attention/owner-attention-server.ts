@@ -3,6 +3,7 @@ import { internalCapabilityEnabled } from "@/lib/server/public-demo";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { summarizePortalMail } from "@/features/comms/portal-mail-summary";
 import type { ToroResolvedContext } from "@/features/context/types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createToroReportingContext } from "@/lib/reporting-policy";
@@ -17,10 +18,14 @@ import {
   type OwnerAttentionProjection,
 } from "./owner-attention";
 
+const FOLLOWUPS_READ_LIMIT = 100;
+
 export type OwnerAttentionReadInput = {
   /** Existing internal date-only override; not exposed by HTTP or MCP. */
   today?: string;
   limit?: number;
+  /** Portal-only opt-in. HTTP and MCP callers keep their existing response. */
+  includeMailSummary?: boolean;
   /** Internal request instant; never read from untrusted tool arguments. */
   asOf?: Date;
 };
@@ -68,7 +73,7 @@ export async function loadOwnerAttentionProjectionWithClient(
       .eq("org_id", context.orgId)
       .eq("active", true)
       .order("followup_key", { ascending: true })
-      .limit(100),
+      .limit(FOLLOWUPS_READ_LIMIT),
     supabase
       .schema("operations")
       .from("obligations")
@@ -105,8 +110,9 @@ export async function loadOwnerAttentionProjectionWithClient(
     throw new Error("Owner Attention source unavailable.");
   }
 
+  const followups = followupsResult.data as CommunicationFollowupRow[];
   const projection = buildOwnerAttentionProjection({
-    followups: followupsResult.data as CommunicationFollowupRow[],
+    followups,
     obligations: obligationsResult.data as ObligationRow[],
     invoices: invoicesResult.data as InvoiceRow[],
     today: reportContext.reportingDate,
@@ -116,6 +122,9 @@ export async function loadOwnerAttentionProjectionWithClient(
 
   return {
     ...projection,
+    ...(input.includeMailSummary && context.allowedDataScopes.includes("work_org") ? {
+      mailSummary: summarizePortalMail(followups, reportContext.asOf, FOLLOWUPS_READ_LIMIT),
+    } : {}),
     reportContext,
     coverage: {
       contractVersion: "owner-attention-coverage-v1",
@@ -124,8 +133,8 @@ export async function loadOwnerAttentionProjectionWithClient(
         {
           source: "operations.communication_followups",
           rowsRead: followupsResult.data.length,
-          limit: 100,
-          limitReached: followupsResult.data.length >= 100,
+          limit: FOLLOWUPS_READ_LIMIT,
+          limitReached: followupsResult.data.length >= FOLLOWUPS_READ_LIMIT,
           completeness: "unverified",
         },
         {
