@@ -29,16 +29,25 @@ export function parseInterventions(markdown: string): PlanIntervention[] | null 
   const section = markdown.split(/^## Intervenciones prioritarias del hotel\s*$/m)[1]?.split(/^## /m)[0];
   const header =
     "| ID | Prioridad | Mejora | Simplificación | Estándar | Responsable | Cuándo aplicarlo | Cómo comprobarlo |";
-  if (!section || !section.includes(header)) return null;
+  if (!section) return null;
+  let knownTable = false;
   const rows: PlanIntervention[] = [];
   for (const line of section.split(/\r?\n/)) {
-    if (!line.startsWith("|")) continue;
+    if (!line.startsWith("|")) {
+      knownTable = false;
+      continue;
+    }
+    if (line.startsWith("| ID |")) {
+      knownTable = line.trim() === header;
+      continue;
+    }
     const cells = line
       .slice(1, line.lastIndexOf("|"))
       .split(/(?<!\\)\|/)
       .map((value) => plainCell(value.replace(/\\\|/g, "|")));
     const [id, priority, sourceImprovement, simplification, standard, owner, trigger, evidence] = cells;
     if (!/^IP\d{2}$/.test(id)) continue;
+    if (!knownTable) return null;
     const anchored = sourceImprovement?.match(/^<a (?:id|name)="(ip\d{2})"><\/a>\s*(.+)$/);
     if (
       !anchored ||

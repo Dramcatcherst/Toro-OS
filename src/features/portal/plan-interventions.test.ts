@@ -57,6 +57,13 @@ describe("matriz de ejecución del Plan", () => {
     source.replace(exampleRow(50), exampleRow(49)),
     source.replace('name="ip50"', 'name="ip42"'),
     source.replaceAll("Cuándo aplicarlo", "Momento nuevo"),
+    source.replace(
+      exampleRow(26),
+      "\n" +
+        header.replace("Responsable | Cuándo aplicarlo", "Cuándo aplicarlo | Responsable") +
+        "\n" +
+        exampleRow(26),
+    ),
   ])("rechaza una matriz incompleta o incompatible", (input) =>
     expect(parseInterventions(input)).toBeNull(),
   );
