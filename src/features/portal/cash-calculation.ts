@@ -72,12 +72,20 @@ export function getCashCount(currency: CashCurrency, draft: CashDraft) {
   };
 }
 
-const moneyFormats = {
-  CRC: new Intl.NumberFormat("es-CR", { style: "currency", currency: "CRC", currencyDisplay: "narrowSymbol", minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-  USD: new Intl.NumberFormat("es-CR", { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol", minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-};
+function currencyFormatter(currency: CashCurrency, fractionDigits: 0 | 2) {
+  return new Intl.NumberFormat("es-CR", { style: "currency", currency, currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits });
+}
+
+const moneyFormats = { CRC: currencyFormatter("CRC", 2), USD: currencyFormatter("USD", 2) };
+const wholeDenominationFormats = { CRC: currencyFormatter("CRC", 0), USD: currencyFormatter("USD", 0) };
 export function formatCashMoney(minor: number, currency: CashCurrency): string {
   return moneyFormats[currency].format(minor / 100);
+}
+
+export function formatCashDenomination(minor: number, currency: CashCurrency): string {
+  const formats = minor % 100 === 0 ? wholeDenominationFormats : moneyFormats;
+  return formats[currency].format(minor / 100);
 }
 
 export function describeCashDifference(minor: number | null, currency: CashCurrency): string {

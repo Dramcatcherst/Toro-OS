@@ -71,3 +71,23 @@ En dos compilaciones locales de Next.js se compararon la revisión `e2e40bbd` y 
 La búsqueda alcanzó una herramienta fuera de las primeras 12 sin ampliar la lista. El enlace directo entregó esas 12 desde el HTML inicial. Al pulsar «Mostrar más» con el teclado, el foco pasó a la primera ficha nueva. El listado llegó a las 250 en cinco ampliaciones. Al volver a Caja se conservaron ₡60.000 y USD 200 en el ensayo. La cabecera distingue el total del rol, la cantidad del área elegida y las fichas mostradas. En móvil queda por comprobar una disposición que permita ver tres fichas completas con la barra inferior y la banda de vista previa visibles.
 
 En Chromium se abrieron dos pestañas y se cambió realmente entre ellas. Con dos relojes y cinco minutos simulados en segundo plano, las activaciones bajaron de diez a cero y los cambios registrados en el documento bajaron de cinco a cero. Al regresar tras medianoche ambos relojes mostraron 00:03 CR de inmediato y avanzaron a 00:04 CR al empezar el minuto. Se verificaron UX072 y UX074 en la matriz. La prueba de reloj no midió el consumo de batería.
+
+## Qué se puede hacer en el turno con menos pasos
+
+Se comparó la revisión `30ab54bc` con la candidata de esta ronda. Los ensayos usaron el mismo navegador, tamaño, perfil y conjunto de datos sintéticos para cada comparación. La guía de accesos y la banda que identifica la vista previa permanecieron disponibles.
+
+| Pantalla de la vista previa | Fichas completas antes | Fichas completas después | Posición de la primera ficha |
+| --- | ---: | ---: | ---: |
+| 320 × 740 | 0 | 2 | De 623 a 493 px |
+| 390 × 844 | 2 | 4 | De 587 a 408 px |
+| 1366 × 768 | 9 | 12 | De 476 a 345 px |
+
+En Herramientas, la búsqueda recorre el directorio autorizado del perfil. «Limpiar filtros» conserva el texto. «Borrar búsqueda» conserva la selección de proveedor y categoría. Cambiar de área respeta la consulta que la persona editó y los filtros disponibles allí. Si se pide «Solo fichas con enlace» en un área sin destinos activos, se muestran cero fichas hasta cambiar el filtro. Al abrir la guía con teclado, la persona sigue en el mismo catálogo. Estos ensayos miden las fichas enteras que caben entre la cabecera y el menú inferior, sin desplazarse.
+
+En **Operación**, la cobertura aparece junto al principio de la lista. Con 201 tareas elegibles de ensayo se presentaron 12 de un lote de 200. La fila adicional sirvió para detectar el límite. Con 200 exactas no hubo aviso de truncamiento. El total del hotel quedó desconocido en ambos casos. Se comprobaron la lectura directa y la lectura por RPC usando respuestas locales controladas.
+
+En **Caja**, las 23 denominaciones ocupan 54 caracteres menos. El billete de ₡20 000 se lee sin decimales redundantes, y las monedas de USD 0,10 y USD 0,25 conservan sus centavos. Un billete de ₡20 000 y una moneda de USD 0,25 dieron ₡20 000,00 y USD 0,25 en el resumen y su copia. El importe de una moneda nunca se sumó al de la otra.
+
+En **Mercadeo → Respuestas rápidas**, «Proponer una hora» prepara un texto con el horario pendiente. «Completar hora» selecciona el marcador para editarlo. La vista previa conserva el texto que se copiará y el acceso a WhatsApp se habilita cuando ya se completaron los campos. Se probó el pegado de dos párrafos con tildes, colones y dólares, incluyendo dos apariciones del mismo campo. El destino de la prueba fue un campo local del navegador.
+
+La matriz registra los resultados individuales de UX014, UX133, UX150, UX156 y UX157. Las mediciones con cuentas sintéticas documentan la presentación y el flujo del candidato. La aceptación con las cuentas de Dirección y Recepción sigue ligada al despliegue que se vaya a publicar.

@@ -47,6 +47,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const [catalogueSearchId, setCatalogueSearchId] = useState(0);
   const [catalogueArea, setCatalogueArea] = useState<CommercialArea | null>(null);
   const areas = directoryByArea(hotelAllowed ? catalogueItems : []);
+  const catalogueAreas = commercialAreas.filter(area => areas[area].length > 0);
   const currentArea = catalogueArea && areas[catalogueArea].length ? catalogueArea : null;
   const visibleCatalogue = currentArea ? areas[currentArea] : catalogueItems;
   const id = useId();
@@ -142,6 +143,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     openTab("tools");
     setCatalogueQuery("");
     setCatalogueArea(area);
+    setCatalogueSearchId(previous => previous + 1);
   }
   function navigateTabs(event: KeyboardEvent<HTMLButtonElement>) {
     if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(event.key) ||
@@ -236,12 +238,28 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
       {hotelAllowed && <><PortalToolLinks links={toolsFor("Mercadeo")} wide idPrefix="marketing-tools" /><PortalResponseTools prefix="marketing" /></>}
       {moduleLinks(3, 4, 7)}
     </section>) : null}
-    {panel("tools", catalogueVisited && <section className={styles.panel + " " + styles.viewPanel} aria-labelledby="portal-tools-heading"><div className={styles.sectionHeading}><h2 id="portal-tools-heading">Catálogo de herramientas</h2><span>{catalogueItems.length} en el catálogo de tu rol</span></div>{accessGuide}{hotelAllowed ? <>
-{commercialAreas.some(area => areas[area].length > 0) ? <nav className={styles.areaNav} aria-label="Secciones del directorio">
-        <button type="button" aria-pressed={!currentArea} onClick={() => setCatalogueArea(null)}>Todas las fichas</button>
-        {commercialAreas.filter(area => areas[area].length > 0).map(area => <button key={area} type="button"
-          aria-pressed={currentArea === area} onClick={() => setCatalogueArea(area)}>{area}</button>)}
-      </nav> : null}<PortalToolCatalogue key={`${currentArea ?? "all"}-${catalogueSearchId}-${catalogueQuery}`} initialQuery={catalogueQuery} items={visibleCatalogue} idPrefix="catalog" mode={catalogueMode} section={currentArea ?? undefined} /><div className={styles.toolsFooter}><Link href="/my-toro/herramientas" prefetch={false} className={styles.guideLink}>Directorio y guía del turno<ArrowRight size={17} aria-hidden="true" /></Link></div></> : <p className={styles.panelNote}>Los accesos del hotel no corresponden al contexto de esta cuenta.</p>}</section>)}
+    {panel("tools", catalogueVisited && <div className={styles.toolsDesk}>
+      <h2 className={styles.srOnly}>Catálogo de herramientas</h2>
+      <div className={styles.toolsUtilities}>
+        {catalogueAreas.length > 0 && <label className={styles.toolsSection}>
+          <span className={styles.srOnly}>Sección del directorio</span>
+          <select value={currentArea ?? ""} onChange={event => {
+            const area = catalogueAreas.find(area => area === event.target.value) ?? null;
+            setCatalogueArea(area);
+          }}>
+            <option value="">Todo el catálogo</option>
+            {catalogueAreas.map(area => <option key={area} value={area}>{area} ({areas[area].length})</option>)}
+          </select>
+        </label>}
+        {accessGuide}
+      </div>
+      {hotelAllowed ? <>
+        <PortalToolCatalogue key={catalogueSearchId}
+          initialQuery={catalogueQuery} items={visibleCatalogue} idPrefix="catalog" mode={catalogueMode} section={currentArea ?? undefined} />
+        <div className={styles.toolsFooter}><Link href="/my-toro/herramientas" prefetch={false} className={styles.guideLink}>
+          Directorio y guía del turno<ArrowRight size={17} aria-hidden="true" /></Link></div>
+      </> : <p className={styles.toolScope}>Los accesos del hotel no corresponden al contexto de esta cuenta.</p>}
+    </div>)}
     {mailPanel ? panel("mail", mailPanel) : null}
     {hasReports ? panel("reports", <section className={styles.panel + " " + styles.viewPanel}>{reports}
       {documents ? <a className={styles.workdayLink} href={documents.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><FolderOpen size={20} aria-hidden="true" /><span><strong>Consultar documentos de respaldo</strong><small>Archivos originales del hotel en Dropbox · abre otra pestaña</small></span><ArrowRight size={16} aria-hidden="true" /></a> : null}

@@ -184,13 +184,45 @@ describe("tool catalogue selection", () => {
     expect(html).not.toContain("Mostrar 48 más");
   });
 
-  it("recovers the catalogue after an empty result through reset", () => {
-    const categoryState = toolCatalogueReducer(initialToolCatalogueFilters, { type: "category", value: "Otros" });
-    const queryState = toolCatalogueReducer(categoryState, { type: "query", value: "unmatched synthetic term" });
-    expect(selectToolCatalogue(reviewed, queryState).filteredLinks).toEqual([]);
-    const reset = toolCatalogueReducer(queryState, { type: "reset" });
-    expect(reset).toEqual(initialToolCatalogueFilters);
-    expect(selectToolCatalogue(reviewed, reset).filteredLinks).toHaveLength(reviewed.length);
+  it("clears all filters in one action while preserving the exact query and first batch", () => {
+    const items = completeCatalogue();
+    const word = "  Métricas  ";
+    const active = filters({ provider: "Google Analytics", category: "Otros", project: "Dreamcatcher Marketing",
+      state: "activo", withDestination: true, query: word, visibleCount: 60 });
+    expect(selectToolCatalogue(items, active).filteredTotal).toBe(0);
+    const cleared = toolCatalogueReducer(active, { type: "reset" });
+    expect(cleared).toEqual(filters({ query: word }));
+    expect(ids(selectToolCatalogue(items, cleared).visibleLinks)).toEqual(["LINK-001"]);
+    const filteredOnly = toolCatalogueReducer(active, { type: "query", value: "" });
+    expect(filteredOnly).toEqual({ ...active, query: "", visibleCount: 12 });
+  });
+
+  it("preserves the edited word and compatible refinements across allowed sections", () => {
+    const items = completeCatalogue();
+    const selected = filters({ query: "Nueva búsqueda", project: "Dreamcatcher Marketing", category: "Otra",
+      provider: "Google Analytics", state: "inexistente", withDestination: true, visibleCount: 60 });
+    const moved = toolCatalogueReducer(selected, { type: "scope", items: [items[0]] });
+    expect(moved).toEqual(filters({ query: "Nueva búsqueda", project: "Dreamcatcher Marketing",
+      provider: "Google Analytics", withDestination: true }));
+    const onlyPending = [{ ...items[0], url: null }];
+    const linkedOnly = toolCatalogueReducer(moved, { type: "scope", items: onlyPending });
+    expect(linkedOnly.withDestination).toBe(true);
+    expect(selectToolCatalogue(onlyPending, { ...linkedOnly, query: "" }).visibleLinks).toHaveLength(0);
+    expect(toolCatalogueReducer(moved, { type: "scope", items: [] })).toEqual(filters({ query: "Nueva búsqueda", withDestination: true }));
+  });
+
+  it("filters by the recorded provider within the supplied section and keeps reviewed links distinct", () => {
+    const complete = completeCatalogue();
+    const items = [complete[0], ...reviewed];
+    expect(selectToolCatalogue(items, filters()).providers).toEqual(["Google Analytics"]);
+    const match = selectToolCatalogue(items, filters({ provider: "Google Analytics", category: "Analítica", query: "Conversión" }));
+    expect(ids(match.visibleLinks)).toEqual(["LINK-001"]);
+    expect(selectToolCatalogue(reviewed, filters()).providers).toEqual([]);
+    const html = renderToStaticMarkup(<PortalToolCatalogue items={reviewed} mode="fallback" initialQuery="Soporte" idPrefix="reviewed" />);
+    expect(html).toContain('aria-label="Borrar búsqueda"');
+    expect(html).not.toContain("Limpiar filtros");
+    expect(html).not.toContain("<span>Proveedor</span>");
+    expect(html).toContain("Cobertura parcial");
   });
 });
 

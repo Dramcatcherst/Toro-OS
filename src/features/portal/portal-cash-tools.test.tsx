@@ -7,6 +7,23 @@ import {
 } from "./cash-calculation";
 
 describe("cash count", () => {
+  it("shortens whole denomination labels while preserving cents and exact amounts on the receipt", () => {
+    const html = renderToStaticMarkup(<PortalCashTools />).replace(/[\u00a0\u202f]/g, " ");
+    expect(html).toContain('<span>₡20 000</span>');
+    expect(html).toContain('aria-label="Cantidad de billetes CRC de ₡20 000"');
+    expect(html).toContain('aria-label="Cantidad de billetes USD de $1"');
+    expect(html).toContain('aria-label="Cantidad de monedas USD de $1"');
+    expect(html).toContain('aria-label="Cantidad de monedas USD de $0,25"');
+    expect(html).toContain('aria-label="Cantidad de monedas USD de $0,10"');
+    const draft = createCashDraft();
+    draft.quantities = { "CRC-bill-2000000": "1", "USD-coin-25": "1" };
+    const receipt = buildCashSummary(draft)?.replace(/[\u00a0\u202f]/g, " ");
+    expect(receipt).toContain("CRC: contado ₡20 000,00");
+    expect(receipt).toContain("billete ₡20 000,00 × 1");
+    expect(receipt).toContain("USD: contado $0,25");
+    expect(receipt).toContain("moneda $0,25 × 1");
+  });
+
   it("counts notes and coins exactly and keeps currencies independent", () => {
     const draft = createCashDraft();
     draft.quantities = { "CRC-bill-2000000": "2", "CRC-coin-2500": "3", "USD-bill-100": "2", "USD-coin-100": "1", "USD-coin-10": "3", "USD-coin-1": "2" };

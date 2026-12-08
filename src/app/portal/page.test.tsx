@@ -260,7 +260,14 @@ it("defers the catalogue cards on Inicio and serves them in the initial HTML of 
   expect(favorites).not.toContain("LINK-001");
   const tools = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "tools" }) }));
   expect(tools).toMatch(/role="tabpanel"[^>]*data-section="tools" tabIndex="0"/i);
-  expect(tools).toContain("244 en el catálogo de tu rol");
+  expect(tools).toContain("244 en el catálogo");
+  const areaPicker = tools.match(/Sección del directorio<\/span><select[^>]*>([\s\S]*?)<\/select>/)?.[1];
+  expect(areaPicker).toContain("Todo el catálogo");
+  expect(areaPicker).toMatch(/>Marketing \(\d+\)<\/option>/);
+  expect(areaPicker).not.toContain("Publicidad");
+  expect(tools.match(/244 en el catálogo/g)).toHaveLength(1);
+  expect(tools).toContain("Accesos, permisos y navegador");
+  expect(tools).toContain("Directorio y guía del turno");
   expect(tools.match(/data-tool="LINK-001"/g)).toHaveLength(1);
 });
 

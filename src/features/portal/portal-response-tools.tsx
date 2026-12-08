@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Copy, MessagesSquare, Plus, Trash2 } from "lucide-react";
 import styles from "./portal.module.css";
 import communication from "./portal-response-tools.module.css";
@@ -8,6 +8,7 @@ const initialTemplates = [
   { name: "Preparar llegada", text: "¡Hola! Estamos preparando tu llegada a Dreamcatcher 😊 ¿Nos confirmas a qué hora calculas llegar? Revisaremos los detalles de tu reserva y te compartiremos la información para tu check-in." },
   { name: "Solicitud recibida", text: "Gracias por avisarnos. Ya recibimos tu solicitud y vamos a revisarla con el equipo. Te confirmaremos en cuanto tengamos una respuesta." },
   { name: "Después de la estancia", text: "¡Gracias por visitarnos! Esperamos que hayan disfrutado Santa Teresa. Nos encantará conocer cómo estuvo su experiencia y qué podemos mejorar. Un abrazo del equipo Dreamcatcher 🌴" },
+  { name: "Proponer una hora", text: "¡Hola! ¿Te funciona el horario de {hora}? Quedamos atentos a tu confirmación." },
 ];
 export async function copyPortalDraft(draft: string, successMessage = "Texto copiado. Revísalo antes de enviarlo.") {
   try {
@@ -55,12 +56,30 @@ const contactSources = {
   supplier: { label: "Proveedor", source: "Verifica la empresa y la persona responsable en la ficha del proveedor o en el expediente de la compra." },
 } as const;
 
+/** Locate editable fields by their exact offsets in the plain-text message. */
+export function pendingMessageFields(text: string) {
+  return Array.from(text.matchAll(/\{\{([\p{L}][\p{L}\p{M}\p{N}_ -]*)\}\}|\{([\p{L}][\p{L}\p{M}\p{N}_ -]*)\}/gu), match => ({
+    name: (match[1] ?? match[2]).trim(),
+    start: match.index,
+    end: match.index + match[0].length,
+  }));
+}
+
 export function PortalResponseTools({ prefix }: { prefix: string }) {
   const [templates, setTemplates] = useState(initialTemplates);
   const [selected, setSelected] = useState(0);
   const [contact, setContact] = useState<keyof typeof contactSources>("guest");
   const [feedback, setFeedback] = useState("");
+  const editor = useRef<HTMLTextAreaElement>(null);
   const { name, text } = templates[selected];
+  const fields = pendingMessageFields(text);
+  const nextField = fields[0];
+
+  function focusNextField() {
+    if (!nextField || !editor.current) return;
+    editor.current.focus();
+    editor.current.setSelectionRange(nextField.start, nextField.end);
+  }
 
   function editTemplate(field: "name" | "text", value: string) {
     setTemplates(current => current.map((entry, index) => index === selected ? { ...entry, [field]: value } : entry));
@@ -87,13 +106,20 @@ export function PortalResponseTools({ prefix }: { prefix: string }) {
       </select>
     </label>
     <label className={styles.utilityField} htmlFor={`${prefix}-draft`}>Mensaje
-      <textarea id={`${prefix}-draft`} rows={3} maxLength={5000} value={text} onChange={event => editTemplate("text", event.target.value)} />
+      <textarea ref={editor} id={`${prefix}-draft`} aria-describedby={nextField ? `${prefix}-pending` : undefined} rows={3} maxLength={5000} value={text} onChange={event => editTemplate("text", event.target.value)} />
     </label>
-    <p className={styles.utilityNote}>Las ediciones duran mientras esta vista está abierta.</p>
+    {nextField && <div className={communication.pending}>
+      <span id={`${prefix}-pending`} role="status">{fields.length === 1 ? "Falta completar un campo" : `Faltan ${fields.length} campos`} antes de compartir.</span>
+      <button type="button" className={styles.utilityButton} onClick={focusNextField}>Completar {nextField.name}</button>
+    </div>}
+    {text.trim() && <details className={communication.details}><summary>Vista previa del mensaje</summary>
+      <p className={communication.preview} dir="auto">{text}</p>
+    </details>}
     <div className={styles.utilityActions}>
-      <button type="button" className={styles.utilityButton} disabled={!text.trim()}
+      <button type="button" className={styles.utilityButton} disabled={!text.trim() || Boolean(nextField)}
         onClick={async () => setFeedback(await copyPortalDraft(text))}><Copy size={16} aria-hidden="true" />Copiar mensaje</button>
-      <a className={styles.utilityButton} href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">WhatsApp Web ↗</a>
+      {nextField ? <button type="button" className={styles.utilityButton} disabled>WhatsApp Web ↗</button>
+        : <a className={styles.utilityButton} href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">WhatsApp Web ↗</a>}
       <a className={styles.utilityButton} href="https://translate.google.com/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Traductor ↗</a>
     </div>
     <p role="status" className={styles.utilityNote}>{feedback}</p>
@@ -108,6 +134,7 @@ export function PortalResponseTools({ prefix }: { prefix: string }) {
       <p>Ante un homónimo, una baja o una ficha sin verificar, conserva el borrador hasta confirmar el destino.</p>
     </details>
     <details className={communication.details}><summary>Gestionar plantillas</summary>
+      <p>Las ediciones duran mientras esta vista está abierta. Usa campos como <code>{"{hora}"}</code> para completarlos antes de copiar el mensaje.</p>
       <label className={styles.utilityField}>Nombre de la plantilla
         <input value={name} maxLength={80} onChange={event => editTemplate("name", event.target.value)} />
       </label>

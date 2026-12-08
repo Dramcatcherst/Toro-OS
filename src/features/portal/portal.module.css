@@ -593,3 +593,17 @@
   .finderResults h2 { color:CanvasText; }
   .finderResults :is(a,button):focus-visible { outline-color:Highlight; }
 }
+
+.toolsDesk { min-width:0; }
+.toolsUtilities { display:flex; align-items:start; flex-wrap:wrap; gap:4px 10px; color:#294456; }
+.toolsUtilities:not(:empty) { margin-bottom:6px; }
+.toolsSection { flex:0 1 auto; min-width:0; }
+.toolsSection select,.toolsUtilities > details > summary { box-sizing:border-box; min-height:44px; font:inherit; font-size:13px; font-weight:600; line-height:1.25; cursor:pointer; }
+.toolsSection select { max-width:100%; padding:4px 6px; border:1px solid #8a9eab; border-radius:6px; color:#203c50; background:#fff; }
+.toolsUtilities > details { flex:1 1 9rem; min-width:0; margin:0; border:none; }
+.toolsUtilities > details > summary { width:fit-content; max-width:100%; padding:6px 4px; align-content:center; }
+.toolsUtilities > details[open] { flex-basis:100%; background:#fff; border:1px solid #b9c9d4; border-radius:8px; padding:0 10px; }
+.toolsUtilities :is(select,summary):focus-visible { outline:3px solid #0969a2; outline-offset:1px; }
+.toolScope { color:#40576a; font-size:14px; }
+@media(max-width:600px){ .toolsSection select { font-size:16px; } }
+@media(forced-colors:active){ .toolsUtilities > details[open],.toolsSection select { border-color:ButtonText; color:CanvasText; background:Canvas; } .toolsUtilities :is(select,summary):focus-visible { outline-color:Highlight; } }

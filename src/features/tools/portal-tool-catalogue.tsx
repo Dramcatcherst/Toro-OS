@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useReducer, useRef } from "react";
-import { RotateCcw, Search } from "lucide-react";
+import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { RotateCcw, Search, X } from "lucide-react";
 import type { ToolCatalogueItem, ToolCatalogueMode } from "./directory";
 import { getToolPresentation, PortalToolLinks } from "./portal-tool-links";
 import portalStyles from "@/features/portal/portal.module.css";
@@ -9,19 +9,30 @@ import styles from "./portal-tool-catalogue.module.css";
 
 export const TOOL_CATALOGUE_INITIAL_SIZE = 12;
 export const TOOL_CATALOGUE_BATCH_SIZE = 48;
-export type ToolCatalogueFilters = { query: string; project: string; category: string; state: string; withDestination: boolean; visibleCount: number };
+export type ToolCatalogueFilters = { query: string; project: string; category: string; provider: string; state: string; withDestination: boolean; visibleCount: number };
 export type ToolCatalogueAction =
-  | { type: "query" | "project" | "category" | "state"; value: string }
+  | { type: "query" | "project" | "category" | "provider" | "state"; value: string }
   | { type: "withDestination"; value: boolean }
+  | { type: "scope"; items: ToolCatalogueItem[] }
   | { type: "reset" }
   | { type: "more" };
 
 export const initialToolCatalogueFilters: ToolCatalogueFilters = {
-  query: "", project: "Todos", category: "Todas", state: "Todos", withDestination: false, visibleCount: TOOL_CATALOGUE_INITIAL_SIZE,
+  query: "", project: "Todos", category: "Todas", provider: "", state: "Todos", withDestination: false, visibleCount: TOOL_CATALOGUE_INITIAL_SIZE,
 };
 
 export function toolCatalogueReducer(state: ToolCatalogueFilters, action: ToolCatalogueAction): ToolCatalogueFilters {
-  if (action.type === "reset") return initialToolCatalogueFilters;
+  if (action.type === "reset") return { ...initialToolCatalogueFilters, query: state.query };
+  if (action.type === "scope") {
+    const next = { ...initialToolCatalogueFilters, query: state.query, withDestination: state.withDestination };
+    for (const field of ["project", "category", "provider", "state"] as const) {
+      if (state[field] === initialToolCatalogueFilters[field]) continue;
+      const available = action.items.some(item => field === "provider"
+        ? item.kind === "directory" && item.provider === state.provider : valueFor(item, field) === state[field]);
+      if (available) next[field] = state[field];
+    }
+    return next;
+  }
   if (action.type === "more") return { ...state, visibleCount: state.visibleCount + TOOL_CATALOGUE_BATCH_SIZE };
   return { ...state, [action.type]: action.value, visibleCount: TOOL_CATALOGUE_INITIAL_SIZE };
 }
@@ -53,6 +64,7 @@ export function selectToolCatalogue(items: ToolCatalogueItem[], filters: ToolCat
     return (!filters.withDestination || Boolean(item.url)) &&
       (filters.project === "Todos" || valueFor(item, "project") === filters.project) &&
       (filters.category === "Todas" || valueFor(item, "category") === filters.category) &&
+      (!filters.provider || (item.kind === "directory" && item.provider === filters.provider)) &&
       (filters.state === "Todos" || valueFor(item, "state") === filters.state) && words.every(word => text.includes(word));
   }).sort((a, b) => priorityRank(a) - priorityRank(b) ||
     valueFor(a, "project").localeCompare(valueFor(b, "project"), "es") ||
@@ -61,6 +73,7 @@ export function selectToolCatalogue(items: ToolCatalogueItem[], filters: ToolCat
   const visibleLinks = filteredLinks.slice(0, filters.visibleCount);
   const projects = optionList(items, "project", "Todos", filters.project);
   const categories = optionList(items, "category", "Todas", filters.category);
+  const providers = [...new Set(items.flatMap(item => item.kind === "directory" ? [item.provider] : []))].sort((a, b) => a.localeCompare(b, "es"));
   const states = optionList(items, "state", "Todos", filters.state);
   // Group only adjacent items: collecting a project across priority bands would
   // move its routine items ahead of another project's critical work.
@@ -71,7 +84,7 @@ export function selectToolCatalogue(items: ToolCatalogueItem[], filters: ToolCat
     if (previous?.project === project) previous.links.push(item);
     else groups.push({ project, links: [item] });
   }
-  return { filteredLinks, visibleLinks, groups, projects, categories, states, total: items.length,
+  return { filteredLinks, visibleLinks, groups, projects, categories, providers, states, total: items.length,
     filteredTotal: filteredLinks.length, hasMore: visibleLinks.length < filteredLinks.length };
 }
 
@@ -80,6 +93,11 @@ export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", sectio
   items: ToolCatalogueItem[]; idPrefix: string; mode?: ToolCatalogueMode; section?: string; initialQuery?: string;
 }) {
   const [filters, dispatch] = useReducer(toolCatalogueReducer, { ...initialToolCatalogueFilters, query: initialQuery });
+  const [previousSection, setPreviousSection] = useState(section);
+  if (previousSection !== section) {
+    setPreviousSection(section);
+    dispatch({ type: "scope", items });
+  }
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const firstNew = useRef<number | null>(null);
@@ -92,7 +110,7 @@ export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", sectio
     entries?.[firstNew.current]?.focus();
     firstNew.current = null;
   }, [selection.visibleLinks.length]);
-  const advancedCount = [filters.project !== "Todos", filters.category !== "Todas", filters.state !== "Todos", filters.withDestination].filter(Boolean).length;
+  const advancedCount = [filters.project !== "Todos", filters.category !== "Todas", Boolean(filters.provider), filters.state !== "Todos", filters.withDestination].filter(Boolean).length;
   const filtered = Boolean(filters.query.trim() || advancedCount);
   const scope = mode === "complete"
     ? (section ? "Fichas del directorio visibles para tu rol." : "Catálogo interno completo para tu rol.") : mode === "reviewed"
@@ -104,10 +122,16 @@ export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", sectio
       <p>Cada servicio comprueba tu sesión al abrirlo.</p>
     </div>
     <div className={styles.toolbar}>
-      <label className={portalStyles.catalogSearch}><Search size={18} aria-hidden="true" />
-        <span className={portalStyles.srOnly}>Buscar por nombre, uso, proveedor, proyecto o sección</span>
-        <input ref={search} type="search" value={filters.query} onChange={event => dispatch({ type: "query", value: event.target.value })} placeholder="Buscar herramienta o tarea…" />
-      </label>
+      <div className={styles.searchField}>
+        <label className={portalStyles.catalogSearch}><Search size={18} aria-hidden="true" />
+          <span className={portalStyles.srOnly}>Buscar por nombre, uso, proveedor, proyecto o sección</span>
+          <input ref={search} type="search" value={filters.query} onChange={event => dispatch({ type: "query", value: event.target.value })} placeholder="Buscar herramienta o tarea…" />
+        </label>
+        {filters.query.length > 0 && <button type="button" aria-label="Borrar búsqueda" title="Borrar búsqueda" onClick={() => {
+          dispatch({ type: "query", value: "" });
+          search.current?.focus();
+        }}><X size={17} aria-hidden="true" /></button>}
+      </div>
       <details className={styles.filters}>
         <summary>Filtros{advancedCount ? ` · ${advancedCount} activos` : ""}</summary>
         <div className={styles.selectGrid}>
@@ -117,6 +141,10 @@ export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", sectio
         <label className={portalStyles.categorySelect}><span>Categoría</span><select value={filters.category} onChange={event => dispatch({ type: "category", value: event.target.value })}>
           {selection.categories.map(category => <option key={category} value={category}>{category}</option>)}
         </select></label>
+        {selection.providers.length > 0 && <label className={portalStyles.categorySelect}><span>Proveedor</span><select value={filters.provider} onChange={event => dispatch({ type: "provider", value: event.target.value })}>
+          <option value="">Todos</option>
+          {selection.providers.map(provider => <option key={provider} value={provider}>{provider}</option>)}
+        </select></label>}
         <label className={portalStyles.categorySelect}><span>Estado</span><select value={filters.state} onChange={event => dispatch({ type: "state", value: event.target.value })}>
           {selection.states.map(state => <option key={state} value={state}>{state}</option>)}
         </select></label>
@@ -127,7 +155,7 @@ export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", sectio
     </div>
     <div className={styles.feedbackRow}>
       <p role="status" aria-live="polite" className={portalStyles.panelNote}>{selection.visibleLinks.length} {selection.visibleLinks.length === 1 ? "visible" : "visibles"}{filtered ? ` · ${selection.filteredTotal} ${selection.filteredTotal === 1 ? "coincidencia" : "coincidencias"}` : ""} · {selection.total} en {section ? "esta sección" : "el catálogo"}</p>
-      {filtered ? <button type="button" className={portalStyles.utilityButton} onClick={() => {
+      {advancedCount > 0 ? <button type="button" className={portalStyles.utilityButton} onClick={() => {
         dispatch({ type: "reset" });
         search.current?.focus();
       }}><RotateCcw size={15} aria-hidden="true" />Limpiar filtros</button> : null}
@@ -137,7 +165,7 @@ export function PortalToolCatalogue({ items, idPrefix, mode = "reviewed", sectio
         <div className={styles.groupHeading}><h3 id={catalogueId + "-project-" + index}>{group.project}</h3><span>{group.links.length} {group.links.length === 1 ? "mostrada" : "mostradas"}</span></div>
         <PortalToolLinks links={group.links} catalogue idPrefix={catalogueId + "-group-" + index} ariaLabel={"Herramientas · " + group.project} />
       </section>)}</div>
-      : <p className={portalStyles.emptyNote}>{selection.total ? "Sin coincidencias. Cambia la búsqueda o limpia los filtros." : "No hay destinos disponibles en esta consulta."}</p>}
+      : <p className={portalStyles.emptyNote}>{!selection.total ? "No hay destinos disponibles en esta consulta." : advancedCount ? "Sin coincidencias. Cambia la búsqueda o limpia los filtros." : "Sin coincidencias. Cambia o borra la búsqueda."}</p>}
     {selection.hasMore ? <div className={styles.moreRow}><button type="button" className={portalStyles.utilityButton} onClick={() => {
       firstNew.current = selection.visibleLinks.length;
       dispatch({ type: "more" });

@@ -2,8 +2,13 @@
 .catalogueIntro { display:flex; flex-wrap:wrap; gap:0 .5em; color:#40576a; font-size:12px; line-height:1.5; }
 .catalogueIntro p { margin:0; }
 .toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:4px 8px; margin:6px 0 0; }
-.toolbar > label { min-width:0; }
-.toolbar:has(> details[open]) > label, .filters[open] { grid-column:1 / -1; }
+.searchField { display:flex; min-width:0; position:relative; }
+.searchField label { min-width:0; }
+.searchField:has(button) input { padding-inline-end:44px; }
+.searchField input::-webkit-search-cancel-button { display:none; }
+.searchField button { position:absolute; inset-inline-end:1px; inset-block:1px; min-width:44px; display:grid; place-items:center; cursor:pointer; color:#38566b; border:0; border-radius:5px; background:transparent; }
+.searchField button:focus-visible { outline:3px solid #0969a2; outline-offset:-3px; }
+.toolbar:has(> details[open]) .searchField, .filters[open] { grid-column:1 / -1; }
 .filters { min-width:0; }
 .filters summary { width:fit-content; min-height:44px; align-content:center; padding:4px 8px; cursor:pointer; font-size:14px; font-weight:650; }
 .filters summary:focus-visible, .toolCard:focus-visible { outline:3px solid #0969a2; outline-offset:2px; }
@@ -39,5 +44,5 @@ a.toolCard:hover { background:#eaf4fa; border-color:#648899; }
   .catalogueIntro, .group, .toolCard, .toolVisual, .toolCopy :is(strong,small), .toolMetadata, .toolBrand, .toolPending { color:CanvasText; background:Canvas; border-color:CanvasText; }
   .groupHeading h3, .groupHeading > span { color:CanvasText; }
   a.toolCard, a.toolCard strong, a.toolCard .toolArrow { color:LinkText; }
-  .filters summary:focus-visible, .toolCard:focus-visible { outline-color:Highlight; }
+  .filters summary:focus-visible, .searchField button:focus-visible, .toolCard:focus-visible { outline-color:Highlight; }
 }

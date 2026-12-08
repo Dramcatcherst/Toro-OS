@@ -33,7 +33,7 @@ function TaskDetail({ task, notesHref, includeHandoff = true }: { task: HotelTas
       : task.owner ? "Confirma con el responsable la ejecución y su evidencia." : "Verifica quién atenderá el siguiente paso."}</p>
     <p className={ui.ref}>Referencia canónica: {task.canonicalRef}</p>
     {includeHandoff && <TaskHandoffInstructions key={task.canonicalRef + task.updatedAt} checkpoint={{ reference: task.canonicalRef, updatedAt: task.updatedAt }}/>}
-    <HotelTaskNoteControl key={task.canonicalRef + task.updatedAt} reference={task.canonicalRef} updatedAt={task.updatedAt} notesHref={notesHref} />
+    <HotelTaskNoteControl key={"note-" + task.canonicalRef + task.updatedAt} reference={task.canonicalRef} updatedAt={task.updatedAt} notesHref={notesHref} />
   </div>;
 }
 
@@ -76,7 +76,9 @@ export function HotelOperationalDesk({ source, readAt, notesHref, newNoteHref }:
       </button>;
     })}</nav>
     <header className={ui.boardHeader}><h3>{filters.desk === "Turno" ? "Pendientes del turno" : filters.desk}</h3>
-      {ready && <span role="status">{selected.length} de {deskTasks.length} en esta vista</span>}
+      {ready && <span role="status">{selected.length === deskTasks.length
+        ? selected.length === 1 ? "1 tarea visible" : `${selected.length} tareas visibles`
+        : `${selected.length} de ${deskTasks.length} ${deskTasks.length === 1 ? "tarea" : "tareas"} en esta vista`}</span>}
     </header>
     <p className={ui.context}>{deskScope[filters.desk]}</p>
     {desk === "Notas y relevo" && teamNotes}
@@ -103,6 +105,7 @@ export function HotelOperationalDesk({ source, readAt, notesHref, newNoteHref }:
       </details>
       {activeFilters && <button type="button" className={ui.clear} onClick={clearFilters}>Limpiar filtros</button>}
     </div>}
+    {ready && <p className={ui.foot}><span title="operations.tasks">Registro de tareas</span> · {source.rowsRead === null ? "Filas leídas sin verificar" : source.rowsRead === 1 ? "1 fila leída" : `${source.rowsRead} filas leídas`}{source.limitReached ? " · límite de lectura alcanzado" : ""}. Total del hotel desconocido.</p>}
     {selected.length > 0 && <ol className={ui.rows}>{selected.map(task => <li key={task.canonicalRef}>
       <details><summary>
         <span className={ui.rank} data-priority={task.priority.toLowerCase()}>{label(task.priority)}</span>
@@ -113,10 +116,8 @@ export function HotelOperationalDesk({ source, readAt, notesHref, newNoteHref }:
           </small></span>
       </summary><TaskDetail task={task} notesHref={notesHref}/></details>
     </li>)}</ol>}
-    {ready ? <>
-      {!selected.length && <p className={ui.notice} role="status">{tasks.length ? "No hay coincidencias para esta vista en el lote consultado." : "Sin coincidencias en esta consulta parcial. No confirma que el hotel esté libre de pendientes."}</p>}
-      <p className={ui.foot}>operations.tasks · {source.rowsRead} filas leídas{source.limitReached ? " · límite alcanzado" : ""}. Muestra parcial de tareas abiertas.</p>
-    </> : <p className={ui.notice} role="status">{source.state === "transport_unavailable" ? "El transporte actual aún no entrega tareas de esta propiedad." : "No se pudieron comprobar las tareas. La ausencia de lectura no significa cero pendientes."}</p>}
+    {ready && !selected.length && <p className={ui.notice} role="status">{tasks.length ? "No hay coincidencias para esta vista en el lote consultado." : "Sin coincidencias en esta consulta parcial. No confirma que el hotel esté libre de pendientes."}</p>}
+    {!ready && <p className={ui.notice} role="status">{source.state === "transport_unavailable" ? "El transporte actual aún no entrega tareas de esta propiedad." : "No se pudieron comprobar las tareas. La ausencia de lectura no significa cero pendientes."}</p>}
     <HotelTaskConsultation available={ready} readAt={readAt} tasks={tasks.map(task => ({
       reference: task.canonicalRef, updatedAt: task.updatedAt, title: task.title, detail: <TaskDetail task={task} notesHref={notesHref} includeHandoff={false}/>,
     }))}/>

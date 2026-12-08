@@ -3,3 +3,7 @@
 .details p { font-size:14px; line-height:1.45; margin:4px 0 8px; }
 @media (forced-colors:active) { .details { border-color:CanvasText; } }
 .responses :is(input, select, textarea) { box-sizing:border-box; max-width:100%; }
+.pending { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-block:6px; }
+.pending span { font-size:14px; font-weight:600; }
+.pending button { max-width:100%; overflow-wrap:anywhere; }
+.preview { white-space:pre-wrap; overflow-wrap:anywhere; unicode-bidi:plaintext; }

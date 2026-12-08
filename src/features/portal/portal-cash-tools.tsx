@@ -3,7 +3,7 @@
 import { useId, useReducer, useRef, useState } from "react";
 import {
   CASH_DENOMINATIONS, buildCashSummary, cashBreakdown, calculateCashExpression, cashDraftReducer,
-  copyCashSummary, createCashDraft, describeCashDifference, formatCashMoney, getCashCount, parseQuantity,
+  copyCashSummary, createCashDraft, describeCashDifference, formatCashDenomination, formatCashMoney, getCashCount, parseQuantity,
   type CalculatorOperation, type CashCurrency,
 } from "./cash-calculation";
 import styles from "./portal.module.css";
@@ -76,7 +76,7 @@ export function PortalCashTools() {
   function denominationInputs(currency: CashCurrency, kind: "bill" | "coin") {
     return CASH_DENOMINATIONS[currency].filter(item => item.kind === kind).map(item => {
       const raw = draft.quantities[item.id] ?? "";
-      const label = formatCashMoney(item.minor, currency);
+      const label = formatCashDenomination(item.minor, currency);
       return <label key={item.id} className={`${styles.utilityField} ${cashStyles.denomination}`}>
         <span>{label}</span>
         <input ref={item === CASH_DENOMINATIONS[currency][0] ? (currency === "CRC" ? crcFirst : usdFirst) : undefined} type="number" inputMode="numeric" min={0} max={9999} step={1}
@@ -128,7 +128,7 @@ export function PortalCashTools() {
             <table aria-label={`Efectivo contado en ${currency}`}>
               <thead><tr><th scope="col">Denominación</th><th scope="col">Cantidad</th><th scope="col">Subtotal</th></tr></thead>
               <tbody>{cashBreakdown(currency, draft).map(item => <tr key={item.id}>
-                <th scope="row">{item.kind === "bill" ? "Billete" : "Moneda"} {formatCashMoney(item.minor, currency)}</th>
+                <th scope="row">{item.kind === "bill" ? "Billete" : "Moneda"} {formatCashDenomination(item.minor, currency)}</th>
                 <td>{item.quantity}</td>
                 <td>{formatCashMoney(item.subtotalMinor, currency)}
                   <meter min={0} max={count.totalMinor!} value={item.subtotalMinor} aria-hidden="true" />
