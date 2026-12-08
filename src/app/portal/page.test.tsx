@@ -26,22 +26,24 @@ beforeEach(() => { vi.resetAllMocks(); mocks.attentionEnabled.mockReturnValue(fa
 it("keeps the public demo from resolving any private navigation", async () => {
   mocks.publicDemo.mockReturnValue(true);
   mocks.redirect.mockImplementation(() => { throw new Error("redirect:/brain"); });
-  await expect(PortalPage()).rejects.toThrow("redirect:/brain");
+  await expect(PortalPage({})).rejects.toThrow("redirect:/brain");
   expect(mocks.menu).not.toHaveBeenCalled();
 });
 it("shows login without private navigation to anonymous visitors", async () => {
   mocks.menu.mockResolvedValue(null);
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).toContain("/login?next=/portal");
   expect(html).not.toContain('aria-label="Portal TORO"');
   expect(html).not.toContain("Dreamcatcher");
+  expect(html).not.toContain("Accesos de la jornada");
+  expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(mocks.operations).not.toHaveBeenCalled();
 });
 
 it("recovers safely from a thrown identity lookup without querying private tools", async () => {
   mocks.menu.mockRejectedValue(new Error("PRIVATE_AUTH_DIAGNOSTIC"));
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).toContain("No pudimos verificar tu acceso ahora");
   expect(html).toContain('href="/portal"');
   expect(html).toContain('action="/api/auth/logout"');
@@ -55,26 +57,29 @@ it.each(["denied", "unavailable"])("does not expose supplied directory rows when
   const links = [{ id: "LINK-086", label: "Private", url: "https://private.example/" }];
   mocks.directory.mockResolvedValue({ state, links, catalogueItems: catalogueItemsFromLinks(links),
     catalogueMode: state === "denied" ? "reviewed" : "fallback" });
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).not.toContain("https://private.example/");
   expect(html).toContain("La lista completa no está disponible ahora");
+  expect(html).not.toContain("Selecciona tus favoritos abajo.");
+  expect(html).not.toContain("Personalizar ·");
 });
 
 it("keeps the hotel tools out of another authorized organization", async () => {
   const data = view(); data.context.orgId = "another-org"; data.context.membership!.orgId = "another-org";
   mocks.menu.mockResolvedValue(data);
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(mocks.operations).not.toHaveBeenCalled();
   expect(html).not.toContain('aria-label="Herramientas del hotel"');
   expect(html).not.toContain("/my-toro/herramientas#equipo");
+  expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
 });
 
 it("incorporates reviewed tools into the same Portal without nested controls", async () => {
   mocks.menu.mockResolvedValue(view());
   const links = [{ id: "LINK-086", label: "Team", url: "https://dream-team-public.vercel.app/dreamteam/ingresar" }];
   mocks.directory.mockResolvedValue(reviewedDirectory(links));
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).toContain('aria-label="Herramientas del hotel"');
   expect(html).toContain("Mi espacio");
   expect(html).toContain("Equipo · sesión propia");
@@ -87,14 +92,14 @@ it.each(["choice", "inactive"])("hides modules for %s context", async reason => 
   if (reason === "choice") data.state = "context_choice_required";
   else data.context.membership!.status = "offboarded";
   mocks.menu.mockResolvedValue(data);
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).not.toContain("MÓDULO 00");
   expect(html).not.toContain('aria-label="Portal TORO"');
   expect(html).toContain('action="/api/auth/logout"');
 });
 it("presents the canonical structure without rendering fabricated links for pending modules", async () => {
   mocks.menu.mockResolvedValue(view());
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).toContain("Mi TORO es tu espacio personal dentro de este mismo Portal");
   expect(html).toContain('aria-current="page"');
   expect(new Set(html.match(/MÓDULO \d\d/g)).size).toBe(12);
@@ -106,15 +111,66 @@ it("presents the canonical structure without rendering fabricated links for pend
 
 it("does not read priorities when disabled or expose them to an auditor", async () => {
   mocks.menu.mockResolvedValue(view());
-  await PortalPage();
+  await PortalPage({});
   expect(mocks.attention).not.toHaveBeenCalled();
   mocks.attentionEnabled.mockReturnValue(true);
   const data = view(); data.context.membership!.roles = ["AUDITOR"];
   mocks.menu.mockResolvedValue(data);
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   expect(mocks.attention).not.toHaveBeenCalled();
   expect(html).not.toContain('id="portal-pending-heading"');
+  expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
+  expect(html).not.toContain("Revisar el turno");
   expect(mocks.operations).toHaveBeenCalledTimes(1);
+});
+
+it("offers the working plan only in hotel management and preserves an unavailable task read", async () => {
+  const data = view();
+  data.context.membership!.roles = ["GERENCIA"];
+  mocks.menu.mockResolvedValue(data);
+  const partial = emptyHotelOperations("partial");
+  partial.kross.state = "ready";
+  mocks.operations.mockResolvedValue(partial);
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain("La consulta de tareas no está disponible ahora");
+  expect(html).toContain('href="/portal?tab=operations"');
+  expect(html.match(/href="[^"]*TORO_BRAIN_GENERAL_PLAN\.md"/g)).toEqual([
+    'href="https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"',
+  ]);
+});
+
+it.each(["denied", "disabled", "unavailable"] as const)("withholds the management plan when scope evidence is %s", async state => {
+  mocks.menu.mockResolvedValue(view());
+  mocks.operations.mockResolvedValue(emptyHotelOperations(state));
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
+  if (state === "denied") expect(html).not.toContain("Revisar el turno");
+});
+
+it("identifies a ready empty task sample without treating it as a failed read", async () => {
+  mocks.menu.mockResolvedValue(view());
+  const operations = emptyHotelOperations("ready", "ready");
+  mocks.operations.mockResolvedValue(operations);
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain("La muestra consultada no contiene tareas abiertas.");
+  expect(html).not.toContain("La consulta de tareas no está disponible ahora.");
+});
+
+it("offers only the profile's focusable consultations on the home panel", async () => {
+  const data = view();
+  data.context.membership!.roles = ["EMPLEADO"];
+  const base = { key: "priorities", emoji: "", aliases: [], state: "READ_ONLY" as const };
+  data.menu = { profileId: "maintenance", selectionReason: "position_code:maintenance", hiddenCapabilityCount: 0, items: [
+    { ...base, index: 1, capability: "maintenance.priorities", label: "Prioridades" },
+    { ...base, index: 2, capability: "finance.cash", label: "Importe privado sintético" },
+  ] };
+  data.focusableCapabilities = ["maintenance.priorities"];
+  mocks.menu.mockResolvedValue(data);
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain('href="/my-toro?focus=maintenance.priorities#focus-heading"');
+  expect(html).not.toContain("Importe privado sintético");
+  expect(html).not.toContain("TORO_BRAIN_GENERAL_PLAN.md");
+  expect(mocks.operations).not.toHaveBeenCalled();
 });
 
 it("opens the native operations tab through a strict deep link for an authorized hotel context", async () => {
@@ -130,7 +186,7 @@ it("sanitizes priority read failures instead of presenting zero pending tasks", 
   mocks.menu.mockResolvedValue(view());
   mocks.attentionEnabled.mockReturnValue(true);
   mocks.attention.mockRejectedValue(new Error("private diagnostic"));
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).toContain("No se pudieron comprobar las prioridades");
   expect(html).not.toContain("private diagnostic");
   expect(html).not.toContain("0 pendientes");
@@ -140,7 +196,7 @@ it("names favorite and catalog references separately", async () => {
   mocks.menu.mockResolvedValue(view());
   const links = [{ id: "LINK-086", label: "Team", url: "https://dream-team-public.vercel.app/dreamteam/ingresar" }];
   mocks.directory.mockResolvedValue(reviewedDirectory(links));
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   expect(new Set(ids).size).toBe(ids.length);
   expect(html).toContain('aria-labelledby="favorite-LINK-086"');
@@ -153,7 +209,7 @@ it("keeps the complete catalogue out of favorites and operational panels", async
   const catalogueItems = projectCompleteCatalogueRows(authorizedContext(), completeCatalogueRows());
   expect(catalogueItems).toHaveLength(244);
   mocks.directory.mockResolvedValue({ state: "ready", links, catalogueItems, catalogueMode: "complete" });
-  const html = renderToStaticMarkup(await PortalPage());
+  const html = renderToStaticMarkup(await PortalPage({}));
   const favorites = html.match(/<section[^>]*aria-labelledby="portal-favorites-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
   expect(html).toContain("244 fichas visibles");
   expect(html.match(/data-tool="LINK-001"/g)).toHaveLength(1);

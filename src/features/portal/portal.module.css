@@ -325,7 +325,15 @@
 .headerMenu nav :is(a,button) { display:flex; align-items:center; justify-content:flex-start; gap:8px; min-height:44px; padding:6px 9px; color:#d8edff; font-size:13px; text-decoration:none; }
 .headerMenu nav :is(a,button):hover { background:#24495e; border-radius:5px; }
 .header :is(summary,button):focus-visible { outline:3px solid var(--toro-focus); outline-offset:3px; }
-.workspaceToolbar .searchEntry { width:100%; }
+.workspaceToolbar { flex-wrap:wrap; }
+.workspaceToolbar .searchEntry { width:min(100%, 23rem); }
+.workday { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap:8px; margin:8px 0 14px; }
+.workdayLink { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; min-height:54px; padding:10px 14px; border:1px solid #50738c; border-radius:8px; background:#17374d; color:#e7f4ff; text-decoration:none; }
+.workdayLink:hover { background:#224b66; border-color:#8bd7ff; }
+.workdayLink > svg { color:#92d7ff; }
+.workdayLink span { display:grid; gap:3px; }
+.workdayLink strong { font-size:15px; line-height:1.35; }
+.workdayLink small { font-size:12px; line-height:1.45; color:#cbdfed; }
 .content > .agentRail { padding:2px 0 6px; }
 .pendingCopy strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 .homeColumn .peoplePanel { grid-column:auto; grid-row:auto; }

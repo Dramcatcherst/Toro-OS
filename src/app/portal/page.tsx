@@ -18,6 +18,7 @@ import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
 import { canReadHotelOperations, initialPortalTab } from "@/features/portal/hotel-operations";
 import { loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
+import { resolveWorkday } from "@/features/portal/portal-workday";
 
 export const dynamic = "force-dynamic";
 
@@ -58,17 +59,24 @@ async function PortalContent(requestedTab?: string | string[]) {
   const operationalLinks = directoryAuthorized ? directory.links : [];
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
   const availableCount = modules.filter(module => module.href).length;
+  const managementScopeVerified = operationsAllowed && (operations?.state === "ready" || operations?.state === "partial") && directory?.state !== "denied";
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(requestedTab, hotelAllowed)}
+        workday={resolveWorkday(view, operationsAllowed ? operations : null, Boolean(directoryAuthorized))}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} /> : null}
         attention={attentionAllowed ? <PortalAttentionSummary {...attention} /> : null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
         <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
         <p>Mi TORO es tu espacio personal dentro de este mismo Portal. Accesos según tu cuenta.</p>
+        {managementScopeVerified ? <a className={styles.textLink}
+          href="https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"
+          target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+          Plan General vigente en GitHub<ArrowRight size={15} aria-hidden="true" />
+        </a> : null}
       </details>
       <PortalConnectionNote />
     </div></main>
@@ -77,7 +85,7 @@ async function PortalContent(requestedTab?: string | string[]) {
 
 export default async function PortalPage({ searchParams }: {
   searchParams?: Promise<{ tab?: string | string[] }>;
-} = {}) {
+}) {
   const query = await searchParams;
   return <PrivateViewGuard>{await PortalContent(query?.tab)}</PrivateViewGuard>;
 }
