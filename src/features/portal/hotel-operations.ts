@@ -99,6 +99,4 @@ export function projectHotelKrossHealth(input: unknown, readAt: string): HotelOp
     }) };
 }
 
-export function initialPortalTab(value: string | string[] | undefined, hotelAllowed: boolean): "home" | "operations" {
-  return hotelAllowed && value === "operations" ? "operations" : "home";
-}
+export { initialPortalTab } from "./portal-tabs";

@@ -11,7 +11,7 @@ vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory 
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations }));
 vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo }));
-vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: () => null, useRouter: () => ({ refresh: vi.fn() }) }));
 import PortalPage from "./page";
 
 function view(): ToroRealMenuView {
@@ -342,4 +342,25 @@ it("groups the daily guide and plan with management decisions while the private 
   expect(html).not.toContain("Informe de Dirección");
   mocks.operations.mockResolvedValue(emptyHotelOperations("denied"));
   expect(renderToStaticMarkup(await PortalPage({}))).not.toContain("TORO_VERSION_FINAL_SUPERPROMPT_V1.md");
+});
+
+it("opens the report tab on first render and serves the authorized Dropbox destination alongside reports", async () => {
+  mocks.menu.mockResolvedValue(view());
+  const documentLink = { id: "LINK-131", label: "Documentos", url: "https://www.dropbox.com/home/Fixture" };
+  mocks.directory.mockResolvedValue(reviewedDirectory([documentLink]));
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "reports" }) }));
+  const panel = html.match(/<div role="tabpanel"[^>]*id="[^"]*-panel-reports"[^>]*>/)?.[0];
+  expect(panel).toBeDefined();
+  expect(panel).not.toContain("hidden");
+  expect(html).toContain("Consultar documentos de respaldo");
+  expect(html).not.toContain('aria-controls="undefined"');
+});
+
+it("restores only a recognized section when the report link requires a sign in", async () => {
+  mocks.menu.mockResolvedValue(null);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({tab:"reports"}) }));
+  expect(html).toContain("/login?next=%2Fportal%3Ftab%3Dreports");
+  expect(html).not.toContain("Consultar documentos de respaldo");
+  const repeated = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({tab:["reports","mail"]}) }));
+  expect(repeated).toContain('href="/login?next=/portal"');
 });

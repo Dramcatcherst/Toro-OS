@@ -15,7 +15,8 @@ import { isPublicDemo } from "@/lib/server/public-demo";
 import { redirect } from "next/navigation";
 import { PortalSignOut } from "@/features/auth/portal-sign-out";
 import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
-import { canReadHotelOperations, initialPortalTab } from "@/features/portal/hotel-operations";
+import { initialPortalTab, portalTabPath } from "@/features/portal/portal-tabs";
+import { canReadHotelOperations } from "@/features/portal/hotel-operations";
 import { loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
 import { HotelControlCenter } from "@/features/portal/hotel-control-center";
@@ -26,18 +27,19 @@ export const dynamic = "force-dynamic";
 
 async function PortalContent(requestedTab?: string | string[]) {
   if (isPublicDemo()) redirect("/brain");
+  const requestedPath = portalTabPath(initialPortalTab(requestedTab, true, true));
   let view;
   try { view = await resolveCurrentToroReadOnlyMenu("projects.status", canReadHotelOperations); }
   catch {
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
-      <PortalAccessRecovery retryPath="/portal" />
+      <PortalAccessRecovery retryPath={requestedPath} />
     </div></main>;
   }
   if (!view || view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <p className={styles.eyebrow}>TORO · OPERATION SYSTEM</p><h1 className={styles.accessHeading}>Tu espacio de trabajo</h1>
       <p className={styles.contextNote}>{view ? "Revisa tu contexto autorizado en Mi espacio para abrir el Portal." : "Inicia sesión con tu cuenta de trabajo para acceder al Portal."}</p>
-      <Link className={styles.personalLink + " mt-6"} href={view ? "/my-toro" : "/login?next=/portal"} prefetch={false}>
+      <Link className={styles.personalLink + " mt-6"} href={view ? "/my-toro" : requestedPath === "/portal" ? "/login?next=/portal" : `/login?next=${encodeURIComponent(requestedPath)}`} prefetch={false}>
         {view ? "Ir a Mi espacio" : "Iniciar sesión"}<ArrowRight size={16} aria-hidden="true" />
       </Link>
       {view ? <PortalSignOut className={styles.textLink} /> : null}
@@ -67,7 +69,8 @@ async function PortalContent(requestedTab?: string | string[]) {
   const operationalLinks = directoryAuthorized ? directory.links : [];
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
   const availableCount = modules.filter(module => module.href).length;
-  const managementScopeVerified = operationsAllowed && (operations?.state === "ready" || operations?.state === "partial") && directory?.state !== "denied";
+  const scopedOperations = operationsAllowed && operations?.state !== "denied" && directory?.state !== "denied" ? operations : null;
+  const managementScopeVerified = scopedOperations?.state === "ready" || scopedOperations?.state === "partial";
   const direction = managementScopeVerified ? { reportHref: await readOwnerReportHref(view.context) } : undefined;
   const projectItem = view.menu?.items.find(item => item.capability === "projects.status");
   let projects;
@@ -85,10 +88,9 @@ async function PortalContent(requestedTab?: string | string[]) {
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(requestedTab, hotelAllowed)}
-        workday={resolveWorkday(view, operationsAllowed ? operations : null, Boolean(directoryAuthorized))}
-        controlCenter={operationsAllowed && operations && operations.state !== "denied" && directory?.state !== "denied"
-          ? <HotelControlCenter operations={operations} projects={projects} /> : null}
-        hotelOperations={operations ? <HotelOperationsPanel view={operations} /> : null}
+        workday={resolveWorkday(view, scopedOperations, Boolean(directoryAuthorized))}
+        controlCenter={scopedOperations ? <HotelControlCenter operations={scopedOperations} projects={projects} /> : null}
+        hotelOperations={scopedOperations ? <HotelOperationsPanel view={scopedOperations} /> : null}
         financeAvailable={attention.state === "ready"}
         attention={attentionAllowed && operations?.state !== "denied" && directory?.state !== "denied" ? <PortalAttentionSummary {...attention} canReviewDecisions={canReviewDecisions} direction={direction} /> : null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>

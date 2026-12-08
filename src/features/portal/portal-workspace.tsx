@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { initialPortalTab, portalTabPath, type PortalTab as Tab } from "./portal-tabs";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowRight, LayoutGrid, Search, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home } from "lucide-react";
+import { ArrowRight, LayoutGrid, Search, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home, Mail, FolderOpen } from "lucide-react";
 import { PortalToolLinks, getToolPresentation } from "@/features/tools/portal-tool-links";
 import type { ToolCatalogueItem, ToolCatalogueMode, ToolLink } from "@/features/tools/directory";
 import { PortalToolCatalogue } from "@/features/tools/portal-tool-catalogue";
@@ -14,13 +16,14 @@ import { PortalKrossWidget } from "./portal-kross-widget";
 import { PortalAgents } from "./portal-header";
 import { PortalWorkday, type resolveWorkday } from "./portal-workday";
 import styles from "./portal.module.css";
-type Tab = "home" | "operations" | "money" | "people" | "growth" | "tools" | "reports" | "modules";
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, hotelOperations, controlCenter, workday, initialTab }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, hotelOperations, controlCenter, workday, initialTab: serverTab, mailPanel, ownerReport }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
-  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: "home" | "operations";
+  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: Tab; mailPanel?: ReactNode; ownerReport?: ReactNode;
 }) {
-  const [tab, setTab] = useState<Tab>(() => hotelAllowed && initialTab === "operations" ? "operations" : "home");
+  const search = useSearchParams();
+  const requestedTabs = search?.getAll("tab");
+  const tab = initialPortalTab(requestedTabs ? (requestedTabs.length === 1 ? requestedTabs[0] : undefined) : serverTab, hotelAllowed, Boolean(mailPanel));
   const [favorites, setFavorites] = useState(() => [...preferred.filter(key => links.some(link => link.id === key)), ...links.filter(link => !preferred.includes(link.id)).map(link => link.id)].slice(0, 9));
   const [catalogueArea, setCatalogueArea] = useState<CommercialArea | null>(null);
   const areas = directoryByArea(hotelAllowed ? catalogueItems : []);
@@ -36,8 +39,10 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     { key: "growth" as Tab, label: "Mercadeo", Icon: Megaphone },
     { key: "tools" as Tab, label: "Herramientas", Icon: Wrench },
     { key: "reports" as Tab, label: "Reportes", Icon: ChartNoAxesCombined },
+    ...(mailPanel ? [{ key: "mail" as Tab, label: "Correo", Icon: Mail }] : []),
     { key: "modules" as Tab, label: "Más", Icon: LayoutGrid },
   ];
+  const documents = hotelAllowed ? links.find(link => link.id === "LINK-131") : undefined;
   const motor = links.find(link => link.id === "LINK-002");
   const people = modules.find(module => module.ordinal === 6 && module.href);
   const modulesFor = (...ordinals: number[]) => modules.filter(module => ordinals.includes(module.ordinal));
@@ -45,7 +50,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const favoritesLinks = favorites.flatMap(key => links.filter(link => link.id === key));
   function openTab(next: Tab) {
     if (next === "tools") setCatalogueArea(null);
-    setTab(next);
+    if (tab !== next) window.history.pushState(null, "", portalTabPath(next));
     controls.current[tabs.findIndex(item => item.key === next)]?.focus();
   }
   function openArea(area: CommercialArea) {
@@ -55,7 +60,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const next = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
     if (next === null) return;
-    event.preventDefault(); setTab(tabs[next].key); controls.current[next]?.focus();
+    event.preventDefault(); openTab(tabs[next].key);
   }
   function panel(key: Tab, content: ReactNode) { return <div role="tabpanel" id={`${id}-panel-${key}`} aria-labelledby={`${id}-tab-${key}`} hidden={tab !== key} tabIndex={0} className={styles.tabPanel}>{content}</div>; }
   const peoplePanel = <section className={styles.panel + " " + styles.peoplePanel} aria-labelledby="portal-people-heading">
@@ -64,7 +69,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     <details className={styles.subtleDisclosure}><summary>Acceso y cobertura</summary><p>{people?.note ?? "Selecciona Personas para consultar tu cobertura."}</p></details>
   </section>;
   return <>
-    <div role="tablist" aria-label="Vistas del Portal" className={styles.workspaceTabs}>{tabs.map((item, index) => <button key={item.key} ref={element => { controls.current[index] = element; }} type="button" role="tab" id={`${id}-tab-${item.key}`} aria-selected={tab === item.key} aria-controls={`${id}-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1} onClick={() => setTab(item.key)} onKeyDown={event => navigateTabs(event, index)}><item.Icon size={17} aria-hidden="true" />{item.label}</button>)}</div>
+    <div role="tablist" aria-label="Vistas del Portal" className={styles.workspaceTabs}>{tabs.map((item, index) => <button key={item.key} ref={element => { controls.current[index] = element; }} type="button" role="tab" id={`${id}-tab-${item.key}`} aria-selected={tab === item.key} aria-controls={`${id}-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1} onClick={() => openTab(item.key)} onKeyDown={event => navigateTabs(event, index)}><item.Icon size={17} aria-hidden="true" />{item.label}</button>)}</div>
     <PortalAgents />
     <div className={styles.workspaceToolbar}><h1>{tab === "home" ? "Mi jornada" : tabs.find(item => item.key === tab)?.label}</h1><Link href="/my-toro" prefetch={false} className={styles.searchEntry}><Search size={18} aria-hidden="true" /><span>Buscar en Mi espacio</span><ArrowRight size={17} aria-hidden="true" /></Link></div>
     {panel("home", <>
@@ -95,7 +100,10 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
         {commercialAreas.filter(area => areas[area].length > 0).map(area => <button key={area} type="button"
           aria-pressed={currentArea === area} onClick={() => setCatalogueArea(area)}>{area}</button>)}
       </nav> : null}<PortalToolCatalogue key={currentArea ?? "all"} items={visibleCatalogue} idPrefix="catalog" mode={catalogueMode} section={currentArea ?? undefined} /><div className={styles.toolsFooter}><Link href="/my-toro/herramientas" prefetch={false} className={styles.guideLink}>Directorio y guía del turno<ArrowRight size={17} aria-hidden="true" /></Link></div></> : <p className={styles.panelNote}>Los accesos del hotel no corresponden al contexto de esta cuenta.</p>}{hotelAllowed ? <PortalResponseTools prefix="tools" /> : null}</section>)}
-    {panel("reports", <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>Reportes y seguimiento</h2><span>Cobertura indicada en cada consulta</span></div><div className={styles.grid}>{modulesFor(1, 2, 5, 6, 10, 11).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>{hotelAllowed ? "Los reportes de Kross, Alegra y DreamTeam conservan su fuente oficial. La sincronización de reservas, aseo, mantenimiento y finanzas sigue pendiente." : "Cada consulta indica las fuentes y cobertura disponibles para tu cuenta."}</p></section>)}
+    {mailPanel ? panel("mail", mailPanel) : null}
+    {panel("reports", <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>Reportes y seguimiento</h2><span>Cobertura indicada en cada consulta</span></div>{ownerReport}
+      {documents ? <a className={styles.workdayLink} href={documents.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><FolderOpen size={20} aria-hidden="true" /><span><strong>Consultar documentos de respaldo</strong><small>Archivos originales del hotel en Dropbox · abre otra pestaña</small></span><ArrowRight size={16} aria-hidden="true" /></a> : null}
+      <div className={styles.grid}>{modulesFor(1, 2, 5, 6, 10, 11).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>{hotelAllowed ? "Los reportes de Kross, Alegra y DreamTeam conservan su fuente oficial. La sincronización de reservas, aseo, mantenimiento y finanzas sigue pendiente." : "Cada consulta indica las fuentes y cobertura disponibles para tu cuenta."}</p></section>)}
     {panel("modules", <section aria-labelledby="portal-modules-heading"><div className={styles.sectionHeading}><h2 id="portal-modules-heading">Cerebro y módulos</h2><span>Plan General · 00–11</span></div><p className={styles.sectionNote}>Abre una consulta o guía disponible. Cada vista informa su cobertura.</p><div className={styles.grid}>{modules.map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div></section>)}
   </>;
 }
