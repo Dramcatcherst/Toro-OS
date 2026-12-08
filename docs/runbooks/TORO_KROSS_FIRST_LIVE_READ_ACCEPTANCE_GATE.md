@@ -8,7 +8,9 @@
 
 ## Objective
 
-### Current checkpoint — optional-field quality integrated, 2026-10-24 UTC
+**Operating direction, 7 December 2026.** Apply the [current PMS mandate and recovery criteria](../product/TORO_BRAIN_GENERAL_PLAN.md#kross-lectura-asistida-comprobada-y-transporte-pendiente--29102026). Use the hotel’s existing authorized session when available, private Dropbox originals, import receipts and the scoped Supabase snapshot registry. Record property, domain, period, effective source date and coverage. The September correspondence and its draft below are historical. Provider requests, follow-up drafts, ticket reactivation and asking the owner to contact Kross are outside this workflow.
+
+### Historical checkpoint — optional-field quality integrated, 2026-10-24 UTC
 
 **Code state:** PR #373 was reviewed and squash-merged into protected `main`
 as commit `0130000975a900cf937b8e7e863cd118984fdb03`. The exact candidate
@@ -33,9 +35,11 @@ historical at the last verified cut: 4,352 rows, two conflicts, zero live rows
 and zero current-safe rows. The paid API remains paused. No PMS, OTA, database,
 reservation, rate, accounting, permission or scheduler write occurred.
 
-**Next exact unit:** obtain written evidence for a supported Kross read method,
-scope, fields, limits and billing; then complete the existing provider-evidence
-packet and run one authorized read-only dry-run. Acceptance still requires
+**Next unit under the current mandate:** choose one existing hotel-held source and
+an explicit period. Verify its scope, permitted use and dated original, then
+use the existing import path for a reconciled read-only sample. If access or
+coverage is insufficient, record the gap and its next internal checkpoint.
+Acceptance of a live transport still requires
 freshness, stable external identity, idempotent replay, reconciliation, RLS
 proof for Reception, unauthorized-read denial, no PMS write and rollback
 evidence. Do not create a second connector or revive PR #315.
@@ -258,7 +262,7 @@ Confirmed from Kross ticket **KB-305650/26**:
 - No live read credential/transport, API documentation or pricing package has yet been evidenced in TORO.
 - A detailed Dreamcatcher follow-up asking for read-only methods, documentation, scopes, legal terms and costs exists as a Gmail draft but has **not been sent**.
 
-Operational next step before TORO can claim "waiting on provider only":
+Historical sequence proposed on 23 September, retired on 7 December:
 - authorized human sends/reopens the prepared Kross follow-up;
 - then TORO monitors for provider/Kross response and validates the returned transport against this acceptance gate.
 
@@ -421,7 +425,7 @@ Latest verified status:
 
 First live read remains **BLOCKED**.
 
-The next external action is still:
+The sequence recorded on 24 September and retired on 7 December was:
 1. authorized human sends/reopens the prepared follow-up;
 2. provider/Kross returns written transport/billing/scope evidence;
 3. TORO populates the transport intake from that evidence;
