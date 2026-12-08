@@ -5,6 +5,44 @@ import { normalizeAlegraInvoiceEvidence as normalize, planEvidenceImport, resolv
 const context = { orgId:'test-org', sourceAccountKey:'approved-account', expectedCostCenterId:'1', observedAt:'2026-10-15T23:00:00Z', accountBindingVerified:true };
 function invoice(change={}) { return { id:'001',date:'2026-10-13',status:'closed',subtotal:100,tax:13,total:113,totalPaid:113,balance:0,currency:{code:'USD',exchangeRate:'500.00000000'},costCenter:{id:'1'},client:{id:'751',name:'Huesped',email:'private@example.invalid'},numberTemplate:{fullNumber:'001',isElectronic:false},paymentMethod:'CARD',items:[{id:'1',quantity:1,price:100}],payments:[{id:'payment-1'}],...change }; }
 test('preserves document identity, native cents and direction without ledger writes',()=>{const r=normalize(invoice(),context);assert.equal(r.document_number,'001');assert.equal(r.amount,'113.00');assert.equal(r.currency,'USD');assert.equal(r.document_type,'alegra_invoice_source_observation');assert.equal(r.metadata.write_to_alegra,false);});
+
+test('preserves distinct textual native keys and replays invoice/payment links unchanged', () => {
+  const keys = ['007', '7', '9007199254740992', '9007199254740993', 'FAC-01'];
+  const rows = keys.map(id => normalize(invoice({
+    id,
+    numberTemplate: {fullNumber: id},
+    client: {id},
+    payments: [{id}, {id: 5}],
+    items: [{id}],
+  }), context));
+  const restored = JSON.parse(JSON.stringify(rows));
+  const inserted = planEvidenceImport(restored, []);
+  assert.equal(inserted.insert.length, keys.length);
+  assert.equal(new Set(restored.map(row => row.source_key)).size, keys.length);
+  for (const [index, row] of inserted.insert.entries()) {
+    assert.equal(row.document_number, keys[index]);
+    assert.equal(row.metadata.client_native_id, keys[index]);
+    assert.deepEqual(row.metadata.payment_native_ids, [keys[index], '5'].sort());
+    assert.deepEqual(row.metadata.item_native_ids, [keys[index]]);
+  }
+  const replay = planEvidenceImport(restored, rows);
+  assert.equal(replay.unchanged.length, keys.length);
+  assert.deepEqual(replay.insert, []);
+  assert.deepEqual(replay.conflicts, []);
+});
+
+test('rejects imprecise native keys before an optional identifier can be dropped or replaced', () => {
+  const unsafe = Number('9007199254740993');
+  for (const change of [
+    {id: unsafe},
+    {numberTemplate: {fullNumber: unsafe}},
+    {client: {id: unsafe}},
+    {payments: [{id: '007'}, {id: unsafe}]},
+    {items: [{id: unsafe}]},
+  ]) {
+    assert.throws(() => normalize(invoice(change), context), /INVALID_SOURCE_ID/);
+  }
+});
 test('does not assume USD or base currency when absent',()=>{const r=normalize(invoice({currency:undefined}),context);assert.equal(r.currency,null);assert.ok(r.metadata.issues.includes('CURRENCY_UNRESOLVED'));});
 test('null monetary value is not zero',()=>assert.throws(()=>normalize(invoice({total:null}),context),/INVALID_MONEY/));
 test('empty monetary value is not zero',()=>assert.throws(()=>normalize(invoice({total:''}),context),/INVALID_MONEY/));

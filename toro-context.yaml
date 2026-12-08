@@ -23,6 +23,66 @@ operating_configuration:
     section_marker: UNIVERSAL_OPTIMIZATION_OPERATING_STANDARD_20261109
     status: adopted_governance_runtime_controls_require_receipts
     registration_does_not_prove_coverage_savings_or_activation: true
+  cloud_autonomy:
+    directive_date: "2026-11-11"
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: CLOUD_AUTONOMY_OWNER_DIRECTIVE_20261111
+    status: owner_approved_target_runtime_acceptance_pending
+    routine_execution_requires_owner_computer: false
+    policy_is_not_runtime_proof: true
+    reuse_existing_control_plane_tasks_workers_and_schedules: true
+    management_target: aws_systems_manager_plus_scoped_toro_connector
+    management_connector_connected: false
+    host_enrollment_verified: false
+    arbitrary_shell_exposed: false
+    independent_failure_signal_required: true
+    backup_restore_and_pc_disconnected_acceptance_required: true
+    local_consumer_retirement_requires_per_workflow_parity: true
+    historical_runs_do_not_prove_current_autonomy: true
+    initial_authentication_mfa_or_provider_relink_may_require_human: true
+    new_infrastructure_permissions_spend_or_sends_activated_here: false
+    source_connector_parity:
+      directive_date: "2026-11-13"
+      general_plan_marker: CLOUD_SOURCE_CONNECTOR_PARITY_20261113
+      canonical_checkpoint: toro_master_execution_contract_v1.cloud_autonomy_owner_directive_20261111.source_connector_parity_20261113
+      state: audited_cloud_access_not_verified
+      chatgpt_plugin_availability_is_cloud_runtime_access: false
+      all_authorized_bases_and_connectors_require_per_resource_proof: true
+      known_airtable_bases_present_in_current_account: 8
+      visible_airtable_bases_metadata_only: 14
+      extra_bases_require_scope_and_source_classification: true
+      production_and_main_revision_equality_verified: false
+      exact_config_version_and_hash_ack_required: true
+      bounded_positive_and_wrong_scope_negative_read_required: true
+      pc_disconnected_and_recovery_receipts_required: true
+      current_access_blockers:
+        - aws_management_executor_not_authenticated
+        - vercel_environment_and_connector_metadata_forbidden
+      runtime_access_or_permission_changes_applied_here: false
+      owner_whatsapp_expansion:
+        directive_date: "2026-11-25"
+        directive_timezone: Asia/Tokyo
+        status: owner_direction_recorded_execution_plan_review_pending
+        general_plan_section: CLOUD_SOURCE_CONNECTOR_PARITY_20261113
+        design_contract: docs/product/TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md
+        execution_plan: docs/superpowers/plans/2026-09-23-toro-whatsapp-openclaw-same-brain.md
+        capability_scope: all_owner_authorized_personal_business_property_and_project_scopes
+        first_operational_outcome: reception_current_read_case_owner_ack_evidence_and_followup
+        reception_is_first_delivery_not_product_boundary: true
+        repeated_confirmation_for_already_authorized_routine_steps_required: false
+        per_action_identity_scope_policy_and_source_checks_required: true
+        routine_full_chain_requires_owner_pc_or_browser: false
+        third_party_profile_detail_and_enrollment: later_existing_governed_lane
+        isolation_and_unknown_sender_denial_deferred: false
+        independent_units_may_progress_in_parallel: true
+        maximum_active_executive_priorities: 3
+        source_timestamp_coverage_and_degraded_status_required: true
+        native_cloud_source_access_preferred: true
+        chatgpt_codex_toro_directions_need_separate_acceptance: true
+        chat_history_or_plugin_credentials_inherited_by_gateway: false
+        provider_ai_auth_cost_and_retention_review_required: true
+        new_monetary_budget_or_subscription_approved_here: false
+        runtime_activation_or_permission_expansion_applied_here: false
   deployment_contract: docs/product/TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md
   channel_contract: docs/product/TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md
   topology: existing_cloud_runtime_plus_local_development_and_recovery
@@ -154,6 +214,9 @@ general_plan_governance:
     toro_executive_control: TORO operating/execution module; TORO OS is a technical legacy alias only
     business_truth_bible: Dreamcatcher Data & Integrations module; not the global Bible
   canonical_general_plan: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+  canonical_repository: Dramcatcherst/Toro-OS
+  canonical_ref: refs/heads/main
+  daily_execution_prompt: docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario
   canonical_name: TORO General Plan
   aliases:
     - Plan General
@@ -250,6 +313,7 @@ canonical_product_specs:
   people_integration: docs/product/TORO_PEOPLE_DREAMTEAM_INTEGRATION.md
   people_code_migration: docs/product/TORO_PEOPLE_CODE_MIGRATION_V1.md
   communications: docs/product/TORO_COMMS_V1.md
+  mail: docs/product/TORO_MAIL_V1.md
   tools: docs/product/TORO_TOOLS_V1.md
   action_taxonomy: docs/product/TORO_ACTION_TAXONOMY_V1.md
   user_portal: docs/product/TORO_USER_PORTAL_V1.md
