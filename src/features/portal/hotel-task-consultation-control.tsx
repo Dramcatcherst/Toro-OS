@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useId, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { compareTaskCut, readTaskCheckpoint, taskHandoff, type TaskCheckpoint } from "./hotel-task-consultation";
 import { copyPortalDraft } from "./portal-response-tools";
@@ -20,6 +20,7 @@ function RefreshTaskRead() {
 export function HotelTaskConsultation({ tasks, available, readAt }: {
   tasks: TaskChoice[]; available: boolean; readAt: string | null;
 }) {
+  const taskLabelId = useId();
   const [selected, setSelected] = useState<TaskCheckpoint | null>(null);
   const [pasted, setPasted] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -39,7 +40,7 @@ export function HotelTaskConsultation({ tasks, available, readAt }: {
   }
   return <details className={styles.consultation}>
     <summary>Consultar y retomar una tarea</summary>
-    <label>Tarea del turno<select value={current?.reference ?? ""} disabled={!available || !tasks.length}
+    <label><span id={taskLabelId}>Tarea del turno</span><select aria-labelledby={taskLabelId} value={current?.reference ?? ""} disabled={!available || !tasks.length}
       onChange={event => select(tasks.find(task => task.reference === event.target.value) ?? null)}>
       <option value="">Elige una tarea visible</option>
       {available ? tasks.map(task => <option key={task.reference} value={task.reference}>{task.title}</option>) : null}

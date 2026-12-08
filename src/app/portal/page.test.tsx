@@ -364,3 +364,32 @@ it("restores only a recognized section when the report link requires a sign in",
   const repeated = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({tab:["reports","mail"]}) }));
   expect(repeated).toContain('href="/login?next=/portal"');
 });
+
+it.each(["ready", "wrong organization", "denied operations", "denied directory"])("gates the mail section and its counts in the initial response (%s)", async state => {
+  const session = view();
+  const at = "2026-11-10T12:00:00Z";
+  mocks.menu.mockResolvedValue(session);
+  mocks.attentionEnabled.mockReturnValue(true);
+  mocks.directory.mockResolvedValue(state === "denied directory" ? { state: "denied" } : reviewedDirectory([]));
+  mocks.operations.mockResolvedValue(emptyHotelOperations(state === "denied operations" ? "denied" : "ready"));
+  mocks.attention.mockResolvedValue({
+    generatedAt: at, reportContext: { timeZone: "America/Costa_Rica", asOf: at },
+    coverage: { scope: { kind: "organization", orgId: state === "wrong organization" ? "different" : session.context.orgId } },
+    selection: { displayedCount: 0 }, items: [],
+    mailSummary: { asOf: at, withMailbox: 2, rowsRead: 3, limitReached: false,
+      counts: { needsReply: 2, draftReady: 0, review: 0, waiting: 0, closed: 0, unclassified: 0 } },
+  });
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "mail" }) }));
+  expect(html.includes("2 seguimientos abiertos")).toBe(state === "ready");
+  expect(html.includes('id="portal-mail-heading"')).toBe(state === "ready");
+  expect(html).not.toContain("Abrir Gmail");
+});
+
+it("offers only the directory-authorized Gmail navigation when the scoped reader is unavailable", async () => {
+  mocks.menu.mockResolvedValue(view());
+  mocks.directory.mockResolvedValue(reviewedDirectory([{ id: "PORTAL-GMAIL", label: "Correo", url: "https://mail.google.com/" }]));
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "mail" }) }));
+  expect(html).toContain("Abrir Gmail");
+  expect(html).toContain("Los seguimientos de TORO no están disponibles");
+  expect(html).not.toContain("0 seguimientos abiertos");
+});

@@ -17,9 +17,9 @@ import { PortalAgents } from "./portal-header";
 import { PortalWorkday, type resolveWorkday } from "./portal-workday";
 import styles from "./portal.module.css";
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, hotelOperations, controlCenter, workday, initialTab: serverTab, mailPanel, ownerReport }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, financeAvailable, hotelOperations, controlCenter, workday, initialTab: serverTab, mailPanel, reports }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
-  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: Tab; mailPanel?: ReactNode; ownerReport?: ReactNode;
+  hotelAllowed: boolean; attention: ReactNode; financeAvailable?: boolean; hotelOperations?: ReactNode; controlCenter?: ReactNode; workday: ReturnType<typeof resolveWorkday>; initialTab?: Tab; mailPanel?: ReactNode; reports?: ReactNode;
 }) {
   const search = useSearchParams();
   const requestedTabs = search?.getAll("tab");
@@ -43,6 +43,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     { key: "modules" as Tab, label: "Más", Icon: LayoutGrid },
   ];
   const documents = hotelAllowed ? links.find(link => link.id === "LINK-131") : undefined;
+  const manual = hotelAllowed && catalogueMode === "complete" ? catalogueItems.find(item => item.id === "LINK-161" && item.kind === "directory" && /^https:\/\/(www\.)?dropbox\.com\//i.test(item.url ?? "")) : undefined;
   const motor = links.find(link => link.id === "LINK-002");
   const people = modules.find(module => module.ordinal === 6 && module.href);
   const modulesFor = (...ordinals: number[]) => modules.filter(module => ordinals.includes(module.ordinal));
@@ -101,8 +102,9 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
           aria-pressed={currentArea === area} onClick={() => setCatalogueArea(area)}>{area}</button>)}
       </nav> : null}<PortalToolCatalogue key={currentArea ?? "all"} items={visibleCatalogue} idPrefix="catalog" mode={catalogueMode} section={currentArea ?? undefined} /><div className={styles.toolsFooter}><Link href="/my-toro/herramientas" prefetch={false} className={styles.guideLink}>Directorio y guía del turno<ArrowRight size={17} aria-hidden="true" /></Link></div></> : <p className={styles.panelNote}>Los accesos del hotel no corresponden al contexto de esta cuenta.</p>}{hotelAllowed ? <PortalResponseTools prefix="tools" /> : null}</section>)}
     {mailPanel ? panel("mail", mailPanel) : null}
-    {panel("reports", <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>Reportes y seguimiento</h2><span>Cobertura indicada en cada consulta</span></div>{ownerReport}
+    {panel("reports", <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>Reportes y seguimiento</h2><span>Cobertura indicada en cada consulta</span></div>{reports}
       {documents ? <a className={styles.workdayLink} href={documents.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><FolderOpen size={20} aria-hidden="true" /><span><strong>Consultar documentos de respaldo</strong><small>Archivos originales del hotel en Dropbox · abre otra pestaña</small></span><ArrowRight size={16} aria-hidden="true" /></a> : null}
+      {manual?.url ? <a className={styles.textLink} href={manual.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{manual.label}<FolderOpen size={15} aria-hidden="true" /><span className={styles.srOnly}> · abre el original en Dropbox</span></a> : null}
       <div className={styles.grid}>{modulesFor(1, 2, 5, 6, 10, 11).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>{hotelAllowed ? "Los reportes de Kross, Alegra y DreamTeam conservan su fuente oficial. La sincronización de reservas, aseo, mantenimiento y finanzas sigue pendiente." : "Cada consulta indica las fuentes y cobertura disponibles para tu cuenta."}</p></section>)}
     {panel("modules", <section aria-labelledby="portal-modules-heading"><div className={styles.sectionHeading}><h2 id="portal-modules-heading">Cerebro y módulos</h2><span>Plan General · 00–11</span></div><p className={styles.sectionNote}>Abre una consulta o guía disponible. Cada vista informa su cobertura.</p><div className={styles.grid}>{modules.map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div></section>)}
   </>;
