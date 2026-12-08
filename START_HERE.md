@@ -67,7 +67,7 @@ Historical TORO/TORO OS documents are evidence and context. They do not override
 - **Notion:** narrative planning, research, working memory and human-readable strategy.
 - **Dropbox:** source files, media, evidence and archives.
 - **Vercel:** deployment/runtime evidence.
-- **Specialist systems:** retain authority in their domains (for example Kross for live PMS truth and Alegra for fiscal/accounting truth).
+- **Specialist systems:** Kross retains authority for live PMS facts. Follow the [current PMS workflow](docs/product/TORO_BRAIN_GENERAL_PLAN.md#kross-lectura-asistida-comprobada-y-transporte-pendiente--29102026) for hotel-held sources and recovery. Alegra retains fiscal/accounting authority.
 
 No tool becomes authoritative merely because TORO can connect to it.
 
