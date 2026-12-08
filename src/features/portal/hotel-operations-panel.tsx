@@ -1,6 +1,7 @@
 import { ArrowUpRight, ClipboardList } from "lucide-react";
 import { formatAttentionCut, formatAttentionDate } from "@/features/attention/owner-attention-presentation";
 import { HOTEL_MANUAL_CONTINGENCY_URL, type HotelOperationsView } from "./hotel-operations";
+import { summarizeKrossCoverage } from "./hotel-kross-coverage";
 import { HotelTaskConsultation } from "./hotel-task-consultation-control";
 import styles from "./portal.module.css";
 import hotel from "./hotel-operations.module.css";
@@ -15,10 +16,7 @@ const label = (value: string) => labels[value] ?? value;
 export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
   const allowed = view.state !== "denied";
   if (!allowed) return null;
-  const required = view.kross.items.filter(item => item.liveRequired === true);
-  const fresh = required.filter(item => item.freshness === "fresh").length;
-  const stale = required.filter(item => item.freshness === "stale").length;
-  const partialCoverage = view.kross.limitReached || view.kross.items.some(item => item.liveRequired === null);
+  const { required, fresh, stale, unknown, partialCoverage } = summarizeKrossCoverage(view.kross);
   return <section className={hotel.panel} aria-labelledby="hotel-operations-heading">
     <div className={styles.sectionHeading}><h2 id="hotel-operations-heading"><ClipboardList size={18} aria-hidden="true" />Operación · Dreamcatcher</h2>
       <span>Consulta de TORO · sin escrituras</span></div>
@@ -27,8 +25,8 @@ export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
       <div className={hotel.source}>
         <strong>Ocupación Kross</strong>
         <span>Sin dato actual verificado</span>
-        {view.kross.state === "ready" && required.length > 0 ? <span>
-          Cortes obligatorios vigentes al consultar · {fresh} de {required.length}{partialCoverage ? " · muestra parcial" : ""}.
+        {view.kross.state === "ready" && required > 0 ? <span>
+          Cortes obligatorios vigentes al consultar · {fresh} de {required}{partialCoverage ? " · muestra parcial" : ""}.
         </span> : null}
       </div>
     </div>
@@ -63,10 +61,10 @@ export function HotelOperationsPanel({ view }: { view: HotelOperationsView }) {
     <details className={hotel.coverage}><summary>Fuentes y cobertura Kross</summary>
       <p>Consulta el inventario físico y las reservas en Kross para confirmar ocupación, disponibilidad o tarifas.</p>
       {view.kross.state === "ready" ? <>
-        {required.length > 0 ? <p>
-          Cortes obligatorios caducados · {stale}. Vigencia por confirmar · {required.length - fresh - stale}.
+        {required > 0 ? <p>
+          Cortes obligatorios caducados · {stale}. Vigencia por confirmar · {unknown}.
         </p> : null}
-        {required.length === 0 && view.kross.items.length > 0 ? <p>Ningún corte de esta lectura está identificado como obligatorio.</p> : null}
+        {required === 0 && view.kross.items.length > 0 ? <p>Ningún corte de esta lectura está identificado como obligatorio.</p> : null}
         <ul>{view.kross.items.map((item, index) => <li key={`${item.sourceName}:${index}`}>
           <strong>{item.sourceName}</strong> · {item.liveRequired === true ? "Obligatorio" : item.liveRequired === false ? "De referencia" : "Uso por confirmar"} · {item.freshness === "stale" ? "Corte caducado" : item.freshness === "fresh" ? "Corte informativo dentro de 60 min" : "Vigencia por verificar"}
           <p>Corte de datos: {item.sourceAsOf ? formatAttentionCut(item.sourceAsOf) : "desconocido"}. {item.sourceAgeMinutes === null ? "Edad no verificable." : `Edad: ${item.sourceAgeMinutes} min.`}</p>
