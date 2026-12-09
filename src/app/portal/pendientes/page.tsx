@@ -36,7 +36,8 @@ export default async function PendingPage({ searchParams }: {
   if (context === null) redirect(loginPath);
   const owner = context ? await pendingOwnerClient(context).catch(() => undefined) : null;
   const accessFailed = context === undefined || owner === undefined;
-  const data = owner ? await loadPendingAudit(owner).catch(() => null) : null;
+  const read = owner ? await loadPendingAudit(owner).catch(() => null) : null;
+  const data = read?.state === "ready" ? read.data : null;
   const initialTask = typeof query?.tarea === "string" && data?.tasks.some(task => task.key === query.tarea)
     ? query.tarea : undefined;
   const result = typeof query?.resultado === "string" && Object.hasOwn(outcomeText, query.resultado)
@@ -51,7 +52,15 @@ export default async function PendingPage({ searchParams }: {
       <Link href="/portal" prefetch={false}>Volver al Portal</Link>
       <h1>Pendientes y decisiones</h1>
       {!data ? <section aria-label="Acceso a pendientes">
-        {accessFailed || owner ? <>
+        {read?.state === "scope_unavailable" ? <>
+          <p>El expediente de pendientes está en Dreamcatcher Hotel &amp; Villas. Elegí esa organización y volvé a esta pantalla.</p>
+          {context && context.availableOrgIds.length > 1
+            ? <form action="/api/brain/context/selection" method="post">
+              <input type="hidden" name="intent" value="clear" />
+              <button type="submit">Cambiar de organización</button>
+            </form>
+            : <Link href="/my-toro#mi-cuenta" prefetch={false}>Revisar mi organización</Link>}
+        </> : accessFailed || owner ? <>
           <p>No pudimos cargar el expediente vigente.</p>
           <a href={returnPath}>Volver a intentar</a>{" · "}<Link href={loginPath} prefetch={false}>Revisar mi sesión</Link>
         </> : context?.requiresContextChoice ? <>

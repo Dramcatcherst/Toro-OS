@@ -83,6 +83,18 @@ test("pending audit scopes the projection and records only versioned owner answe
     await assert.rejects(call, denied);
     await act(founder, founderClaim);
     await assert.rejects(() => db.query("select public.toro_portal_pending_audit_v1($1)", [otherOrg]), denied);
+    await db.exec("reset role");
+    await db.query("insert into identity.organization_memberships values ($1,$2,'active')", [otherOrg, founder]);
+    await db.query("insert into public.user_roles values ($1,$2,$3,'active',null)", [otherOrg, founder, id]);
+    await act(founder, founderClaim);
+    const readOtherScope = () => db.query("select public.toro_portal_pending_audit_v1($1) payload", [otherOrg]);
+    await assert.rejects(readOtherScope, { code: "P0002" });
+    await db.exec("reset role");
+    await db.exec(sql("../supabase/migrations/20261209045000_portal_pending_audit_scope_recovery.sql"));
+    await act(founder, founderClaim);
+    assert.deepEqual((await readOtherScope()).rows[0].payload, { state: "scope_unavailable" });
+    const writeOtherScope = await db.query("select public.toro_portal_pending_audit_v1($1,$2,1,'A','',0) payload", [otherOrg, receipt]);
+    assert.deepEqual(writeOtherScope.rows[0].payload, { state: "scope_unavailable" });
     await assert.rejects(() => db.query("update operations.tasks set status='done'"), denied);
     await assert.rejects(() => db.query("update operations.knowledge_items set active=false"), denied);
     const read = await call();
@@ -115,6 +127,10 @@ test("pending audit scopes the projection and records only versioned owner answe
     assert.deepEqual(stored.history.map(event => [event.version, event.reference]), [[1, "Private ref 1"]]);
     assert.deepEqual(row.structured_content[scope][section], fixture[scope][section]);
 
+    await db.exec(sql("../supabase/drafts/20261209_portal_pending_audit_scope_recovery_rollback.sql"));
+    await act(founder, founderClaim);
+    await assert.rejects(readOtherScope, { code: "P0002" });
+    await db.exec("reset role");
     await db.exec("update identity.organization_memberships set status='suspended'");
     await act(founder, founderClaim);
     await assert.rejects(call, denied);

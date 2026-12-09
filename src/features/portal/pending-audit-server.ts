@@ -52,7 +52,10 @@ export async function pendingOwnerClient(context: ToroResolvedContext) {
 
 export async function loadPendingAudit(owner: NonNullable<Awaited<ReturnType<typeof pendingOwnerClient>>>) {
   const { data, error } = await owner.client.rpc("toro_portal_pending_audit_v1", { p_org_id: owner.orgId });
-  return error ? null : (viewSchema.safeParse(data).data ?? null);
+  if (error) return { state: "unavailable" } as const;
+  if (data?.state === "scope_unavailable") return { state: "scope_unavailable" } as const;
+  const view = viewSchema.safeParse(data);
+  return view.success ? { state: "ready", data: view.data } as const : { state: "unavailable" } as const;
 }
 
 export async function recordPendingAnswer(
@@ -63,7 +66,7 @@ export async function recordPendingAnswer(
     p_org_id: owner.orgId, p_questionnaire: input.questionnaire, p_question: input.number,
     p_choice: input.choice, p_reference: input.reference, p_expected_version: input.version,
   });
-  if (error?.code === "42501") return "unavailable";
+  if (error?.code === "42501" || data?.state === "scope_unavailable") return "unavailable";
   if (error) return "error";
   return z.enum(["recorded", "stale", "invalid"]).safeParse(data?.state).data ?? "error";
 }

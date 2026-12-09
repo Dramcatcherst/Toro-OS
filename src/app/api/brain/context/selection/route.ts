@@ -8,6 +8,7 @@ import {
 } from "@/features/context/organization-selection";
 import { resolveToroContext } from "@/features/context/resolver";
 import { withAuthBudget } from "@/features/auth/request-budget";
+import { isSameOriginPortalWrite } from "@/features/auth/portal-write-origin";
 import { isPortalDeployment } from "@/lib/server/public-demo";
 
 const MAXIMUM_BODY_BYTES = 512;
@@ -34,7 +35,8 @@ function redirectWithPreference(
   path: "/my-toro" | "/my-toro?context=invalid" | "/login?next=/my-toro",
   preferenceValue: string | null,
 ) {
-  const response = privateResponse(NextResponse.redirect(new URL(path, request.url), 303));
+  const origin = request.headers.get("origin") ?? request.url;
+  const response = privateResponse(NextResponse.redirect(new URL(path, origin), 303));
   const options = toroOrganizationCookieOptions(request.url);
   if (preferenceValue) {
     // No Max-Age or Expires: the selected scope is intentionally session-only.
@@ -99,14 +101,11 @@ function parseInput(body: string): ContextSelectionInput | null {
 export async function POST(request: Request) {
   if (!isPortalDeployment()) return boundaryFailure(404);
 
-  const expectedOrigin = new URL(request.url).origin;
-  const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
   const mediaType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
   if (
     request.method !== "POST" ||
     request.headers.has("Next-Action") ||
-    request.headers.get("origin") !== expectedOrigin ||
-    (fetchSite !== undefined && fetchSite !== "same-origin") ||
+    !isSameOriginPortalWrite(request) ||
     mediaType !== FORM_MEDIA_TYPE
   ) {
     return boundaryFailure(403);

@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
   mocks.context.mockResolvedValue({ requiresContextChoice: false });
   mocks.owner.mockResolvedValue({ orgId: "organization" });
-  mocks.read.mockResolvedValue({ questions, tasks: [], closures: 14, goal: 40, acceptingAnswers: true });
+  mocks.read.mockResolvedValue({ state: "ready", data: { questions, tasks: [], closures: 14, goal: 40, acceptingAnswers: true } });
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -54,4 +54,14 @@ it("offers retry for an identity transport error and preserves the requested que
   expect(html).toContain("Volver a intentar");
   expect(html).not.toContain("private diagnostic");
   expect(mocks.redirect).not.toHaveBeenCalled();
+});
+
+it("offers the existing organization switch when the authorized context has no audit", async () => {
+  mocks.context.mockResolvedValue({ requiresContextChoice: false, availableOrgIds: ["one", "two"] });
+  mocks.read.mockResolvedValue({ state: "scope_unavailable" });
+  const html = renderToStaticMarkup(await PendingPage({}));
+  expect(html).toContain('action="/api/brain/context/selection"');
+  expect(html).toContain("Dreamcatcher Hotel &amp; Villas");
+  expect(html).toContain("Cambiar de organización");
+  expect(html).not.toContain("Guardar respuesta");
 });
