@@ -51,6 +51,14 @@ it("recovers safely from a thrown identity lookup without querying private tools
   expect(mocks.operations).not.toHaveBeenCalled();
 });
 
+it("keeps the resolved section through the login link without forwarding conflicting inputs", async () => {
+  mocks.menu.mockResolvedValue(null);
+  const query = { view: "money", tab: "operations", checkBooking: "1" };
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve(query) }));
+  expect(html).toContain('href="/login?next=%2Fportal%3Fview%3Dmoney"');
+  expect(mocks.bookingStatus).not.toHaveBeenCalled();
+});
+
 it.each(["denied", "unavailable"])("does not expose supplied directory rows when %s", async state => {
   mocks.menu.mockResolvedValue(view());
   const links = [{ id: "LINK-086", label: "Private", url: "https://private.example/" }];
@@ -138,6 +146,10 @@ it("checks the public booking status only when requested by an authorized hotel 
   mocks.bookingStatus.mockResolvedValue({ verified: true, checkedAt: "2026-12-08T03:22:00Z", handoffAvailable: true, availabilityRead: false });
   const request = { searchParams: Promise.resolve({ tab: "operations", checkBooking: "1" }) };
   await PortalPage({ searchParams: Promise.resolve({ tab: "operations" }) });
+  const money = renderToStaticMarkup(await PortalPage({
+    searchParams: Promise.resolve({ view: "money", tab: "operations", checkBooking: "1" }),
+  }));
+  expect(money).toMatch(/id="[^"]+-tab-money" aria-selected="true"/);
   expect(mocks.bookingStatus).not.toHaveBeenCalled();
   const html = renderToStaticMarkup(await PortalPage(request));
   expect(mocks.bookingStatus).toHaveBeenCalledTimes(1);

@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import { canReadHotelOperations, emptyHotelOperations, HOTEL_OPERATIONS_SCOPE as scope, HOTEL_TASK_READ_LIMIT,
-  initialPortalTab, projectHotelKrossHealth, projectHotelTasks } from "./hotel-operations";
+  projectHotelKrossHealth, projectHotelTasks } from "./hotel-operations";
 import { HotelOperationsPanel } from "./hotel-operations-panel";
 import { businessObjects } from "@/lib/toro-data";
 
@@ -29,15 +29,6 @@ it.each(["org", "personal", "choice", "inactive", "scope"])("denies %s context",
   if (reason === "inactive") context.membership!.status = "offboarded";
   if (reason === "scope") context.allowedDataScopes = [];
   expect(canReadHotelOperations(context)).toBe(false);
-});
-it("accepts only the exact authorized operations deep link", () => {
-  expect(initialPortalTab("operations", true)).toBe("operations");
-  for (const value of [undefined, "OPERATIONS", ["operations"], "operations ", "../../api"]) expect(initialPortalTab(value, true)).toBe("home");
-  expect(initialPortalTab("operations", false)).toBe("home");
-  for (const value of ["home", "money", "people", "growth", "tools", "reports", "modules"] as const) {
-    expect(initialPortalTab(value, true)).toBe(value);
-    expect(initialPortalTab(value, false)).toBe(value);
-  }
 });
 it("normalizes absent assignments without inventing a responsible person or date", () => {
   const tasks = projectHotelTasks([taskFixture({ owner_name: "", assignee_name: "  ", due_date: null, status: null })]);
