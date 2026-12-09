@@ -107,13 +107,10 @@ The values below describe the current code contract in `src/lib/server/public-de
 | Profile | Setting / behavior | Acceptance |
 |---|---|---|
 | Public demo | `TORO_DEPLOYMENT_MODE` absent or anything other than exact `portal`/`internal`; non-operational allowlist | Brain demo; blocked operational routes; no live identity/data promotion |
-| Authenticated Portal | exact `TORO_DEPLOYMENT_MODE=portal`; verified session/context, two independently gated read APIs, bounded login/logout/context POST only | Positive and negative roles/scope, expiration/logout, no private cache, privileged routes404, no worker/provider-write secrets |
+| Authenticated Portal | exact `TORO_DEPLOYMENT_MODE=portal`; verified session/context, two independently gated read APIs, bounded login/logout/context POST | Positive and negative roles/scope, expiration/logout, no private cache, privileged routes404, no worker/provider-write secrets |
 | Privileged internal runtime | exact `TORO_DEPLOYMENT_MODE=internal`; each capability still requires its own flag, auth/scope and approval | Minimum-principal read/claim/receipt checks, exact MCP audience if enabled, no anonymous access; separate verified ingress |
 
 `internal` is not authorization. Do not switch the public Portal hostname to `internal` to expose a missing endpoint. The Portal denies legacy operations, task writers, MCP, worker canary and runtime health even when inherited flags are true. Unknown deployment modes fail to demo. Local acceptance with synthetic public config is a disposable QA build, never a release artifact.
-
-
-The owner-only `/portal/pendientes` projection and `/api/portal/pendientes` same-origin answer handler additionally require the verified Founder identity, active organization membership and ADMIN. The dedicated RPC reads the scoped audit and writes only versioned answers inside its private questionnaire. The matching migration and its rollback must be reviewed together. Verify owner read, answer and readback, duplicate submission, concurrent edit, revoked session and restricted-account denial on the exact protected Portal build. Keep the deployment rollback and SQL rollback available. The SQL rollback removes the capability and preserves submitted answers.
 
 ### Runtime verification
 Internal profile only; not a Portal requirement:
@@ -199,3 +196,7 @@ Canonical Vercel deployment is DONE only when:
 - an internal worker release, when in scope, produces one verified receipt;
 - rollback candidate is known;
 - Plan General records the verified deployment evidence.
+
+### Pending audit and owner answers
+
+The dedicated Portal route `/portal/pendientes` and same-origin handler `/api/portal/pendientes` require the verified Founder identity, active organization membership and ADMIN. The RPC reads the scoped audit and writes versioned answers in the private questionnaire. Review the matching migration and rollback together. Verify owner read, answer and readback, duplicate submission, concurrent edit, revoked session and restricted-account denial on the exact protected Portal build. Keep the previous deployment and SQL rollback available. The SQL rollback removes the capability and preserves submitted answers.

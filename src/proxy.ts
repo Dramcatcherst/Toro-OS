@@ -4,7 +4,7 @@ import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
 
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
-const portalWriteApis = new Set(["/api/brain/context/selection", "/api/portal/pendientes"]);
+const portalContextSelectionApi = "/api/brain/context/selection";
 const portalAliases = new Set([
   "toro-pr11-preview.vercel.app",
   "toro-pr11-preview-dreamcatcher-s-projects.vercel.app",
@@ -24,15 +24,22 @@ function privateResponse(response: NextResponse) {
 
 function portalResponse(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  if (path === "/api/portal/pendientes" && request.method === "POST" && !request.nextUrl.buildId
+      && !request.headers.has("Next-Action") && request.headers.get("origin") === request.nextUrl.origin
+      && [null, "same-origin"].includes(request.headers.get("sec-fetch-site"))) {
+    return privateResponse(NextResponse.next());
+  }
+
   const readOnly = !request.nextUrl.buildId && !request.headers.has("Next-Action") &&
     (request.method === "GET" || request.method === "HEAD");
   // Admit exact canonical paths only. Reject encoded separators/traversal instead
   // of letting a later router normalization change an allowlisted destination.
   const canonical = !/[\\%\u0000-\u0020\u007f]/.test(path) &&
     !path.split("/").some(segment => segment.startsWith("."));
-  if (canonical && (path === "/api/auth/login" || path === "/api/auth/logout" || portalWriteApis.has(path)) &&
+  if (canonical && (path === "/api/auth/login" || path === "/api/auth/logout" || path === portalContextSelectionApi) &&
       request.method === "POST" && !request.headers.has("Next-Action")) {
-    // Each admitted handler verifies its own origin, session and bounded intent.
+    // Only bounded authentication, local logout and context-preference handlers may accept a
+    // POST. None admits operational writers or Server Actions.
     return privateResponse(NextResponse.next());
   }
   if (readOnly && canonical && path === "/") {
@@ -100,14 +107,14 @@ export async function proxy(request: NextRequest) {
   const response = publicSurfaceDecision(request);
   const path = request.nextUrl.pathname;
   const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
-  const portalWritePost = portalWriteApis.has(path) && request.method === "POST" &&
+  const contextSelectionPost = path === portalContextSelectionApi && request.method === "POST" &&
     request.headers.get("origin") === request.nextUrl.origin &&
     !request.headers.has("Next-Action") &&
     (fetchSite === undefined || fetchSite === "same-origin");
   if (isPortalDeployment() && response.headers.get("x-middleware-next") === "1" &&
       (((request.method === "GET" || request.method === "HEAD") &&
         ((isPortalPagePath(path) && path !== "/login" && path !== "/booking-assist") || portalReadApis.has(path))) ||
-        portalWritePost) &&
+        contextSelectionPost) &&
       request.cookies.getAll().some(cookie => /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/.test(cookie.name))) {
     return refreshPortalSession(request, response);
   }
