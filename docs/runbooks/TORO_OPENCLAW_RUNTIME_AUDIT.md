@@ -453,6 +453,22 @@ El primer archivo contiene `status` del candidato (`ready`), `dedupeKey`, `desti
 
 El comando lee los dos archivos y devuelve un estado y códigos de diagnóstico. La salida 0 confirma la coincidencia documental de una entrega. La salida 2 distingue aceptación o fallo sin entrega confirmada. La salida 1 indica que el registro requiere corrección o conciliación. El enrolamiento, autorización de envío y actualización del expediente corresponden al operador existente. Una muestra de prueba se registra como ensayo.
 
+### Verificar la recuperación de una copia privada
+
+Sistemas identifica la empresa, propiedad, cuenta y período que puede revisar. En el expediente guarda la referencia del original y su revisión, el tamaño, el SHA-256 calculado cuando se archivó y, si está disponible, el número de entradas. Para una copia en Dropbox, obtiene también el `content_hash` de esa revisión. Dropbox calcula esa huella a partir de bloques de 4 MiB. El SHA-256 del archivo completo permite cotejar la misma copia si cambia el proveedor. [Algoritmo de Dropbox](https://www.dropbox.com/developers/reference/content-hash)
+
+En una carpeta privada y aislada, recuperar la copia por el canal autorizado. Con Python 3, ejecutar el siguiente comando con los valores del comprobante independiente. Los argumentos `--dropbox-hash` y `--entries` son opcionales.
+
+```sh
+python3 scripts/comms/verify_backup_zip.py "$ZIP_RECUPERADO" \
+  --bytes "$TAMANO_ORIGINAL" --sha256 "$SHA256_ORIGINAL" \
+  --dropbox-hash "$HUELLA_DROPBOX" --entries "$ENTRADAS_ORIGINALES"
+```
+
+El código 0 acredita tamaño, huellas indicadas, legibilidad y CRC de todas las entradas de ese ZIP. La salida contiene únicamente recuentos y resultados. El proceso lee el archivo local sin red, mantiene el contenido descomprimido en bloques en memoria y deja intacto el directorio. Para esta prueba se admiten archivos con hasta 8 GiB descomprimidos y entradas legibles sin contraseña, almacenadas sin compresión o comprimidas con DEFLATE. Un archivo fuera de esos límites requiere el procedimiento de restauración correspondiente a su formato. Guardar el resultado, la revisión del código y el tiempo observado. Si solo se pudo consultar el catálogo, registrar «inventariado» y conservar pendiente la prueba de bytes.
+
+Para la configuración portable del puente, incluir en el ejercicio las reglas de ámbito y enrutamiento, el contrato de permisos, la posición del último evento y los comprobantes que impiden repetir una acción. Los secretos y las sesiones de acceso permanecen en su mecanismo protegido. Después de verificar el archivo, probar con identidades sintéticas de los dos ámbitos que se recuperan el caso correcto y su último evento, que repetirlo mantiene un solo efecto y que la cuenta de Recepción queda excluida del ámbito personal. Registrar por separado la cobertura del archivo, de la configuración y de la operación del Gateway.
+
 ## Recepción y cuenta personal: prueba de captura y respaldo — 13/10/2026 CR
 
 Aplicar TORO Comms sección 19 y la misma lane #122/#170/#209. Mantener endpoints públicos enmascarados (recepción …4004, propietario …3792); resolver completos desde registro protegido. Son cuentas a leer, no meramente destinatarios de mensajes.

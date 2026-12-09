@@ -211,7 +211,10 @@
           "label": "Hotel hoy",
           "aliases": [
             "hotel hoy",
-            "operación"
+            "operación",
+            "relevo",
+            "turno actual",
+            "qué pasa hoy"
           ],
           "capability": "operations.hotel_today"
         },
@@ -251,7 +254,9 @@
           "label": "Pendientes",
           "aliases": [
             "pendientes",
-            "problemas"
+            "problemas",
+            "asuntos pendientes",
+            "qué falta"
           ],
           "capability": "operations.exceptions"
         },
@@ -433,7 +438,9 @@
           "label": "Prioridades",
           "aliases": [
             "prioridades",
-            "urgente"
+            "urgente",
+            "urgencias",
+            "relevo"
           ],
           "capability": "maintenance.priorities"
         },
@@ -443,7 +450,9 @@
           "label": "Mis tareas",
           "aliases": [
             "tareas",
-            "mis tareas"
+            "mis tareas",
+            "pendientes",
+            "trabajos pendientes"
           ],
           "capability": "maintenance.my_tasks"
         },

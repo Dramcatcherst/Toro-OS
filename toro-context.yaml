@@ -17,6 +17,7 @@ operating_configuration:
   status: adopted_governance_runtime_changes_not_applied
   authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
   section_marker: TORO_OPERATING_CONFIGURATION_20261022
+  authorized_web_access: "docs/product/TORO_BRAIN_GENERAL_PLAN.md#navegación-web-autorizada"
   universal_scope_optimization:
     directive_date: "2026-11-09"
     authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md

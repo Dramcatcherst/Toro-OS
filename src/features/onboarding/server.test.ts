@@ -78,6 +78,14 @@ describe("resolveCurrentOnboarding", () => {
     });
 
     resolveCurrentToroReadOnlyMenuMock.mockResolvedValue({
+      state: "resolved",
+      context: {
+        userId: "user-1",
+        orgId: "org-1",
+        mode: "organization",
+        membership: { orgId: "org-1", status: "active" },
+        canUseOrganizationData: true,
+      },
       menu: {
         profileId: "reception",
         selectionReason: "position_code:reception",
@@ -143,6 +151,73 @@ describe("resolveCurrentOnboarding", () => {
         href: "/my-toro?focus=catalog.experiences",
       },
     ]);
+  });
+
+  it.each([
+    { businessName: "Servicios de prueba", orgId: "org-services" },
+    { businessName: "Tienda de prueba", orgId: "org-retail" },
+  ])("offers a general welcome when $businessName has no connected menu", async ({ businessName, orgId }) => {
+    resolveToroContextMock.mockResolvedValue({
+      mode: "organization",
+      orgId,
+      displayName: "Gerencia",
+      membership: { orgId, roles: ["GERENCIA"], status: "active" },
+      canUseOrganizationData: true,
+      requiresContextChoice: false,
+    });
+    const query = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: [{ name: businessName }] }),
+    };
+    createServerSupabaseClientMock.mockResolvedValue({ from: () => query });
+    resolveCurrentToroReadOnlyMenuMock.mockResolvedValue(null);
+
+    const view = await resolveCurrentOnboarding();
+
+    expect(query.eq).toHaveBeenCalledWith("id", orgId);
+    expect(view?.businessName).toBe(businessName);
+    expect(view?.journey?.key).toBe("manager_lead");
+    expect(view?.journey?.steps[0].choices?.map(({ label }) => label)).toEqual(["Prioridades de hoy", "Equipo", "Pendientes"]);
+    expect(view?.firstValueTargets).toEqual([]);
+  });
+
+  it.each([
+    { scenario: "another organization", change: { orgId: "org-other" } },
+    { scenario: "another user", change: { userId: "user-other" } },
+    { scenario: "personal mode", change: { mode: "personal" } },
+    { scenario: "revoked access", change: { canUseOrganizationData: false } },
+    { scenario: "suspended membership", change: { membership: { orgId: "org-1", status: "suspended" } } },
+    { scenario: "another membership organization", change: { membership: { orgId: "org-other", status: "active" } } },
+  ])("keeps welcome choices when the later menu resolves $scenario", async ({ change }) => {
+    const context = {
+      userId: "user-1",
+      displayName: "Gerencia",
+      orgId: "org-1",
+      mode: "organization",
+      membership: { orgId: "org-1", roles: ["GERENCIA"], status: "active" },
+      canUseOrganizationData: true,
+      requiresContextChoice: false,
+    };
+    resolveToroContextMock.mockResolvedValue(context);
+    const query = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValue({ data: [{ name: "Servicios de prueba" }] }),
+    };
+    createServerSupabaseClientMock.mockResolvedValue({ from: () => query });
+    resolveCurrentToroReadOnlyMenuMock.mockResolvedValue({
+      state: "resolved",
+      context: { ...context, ...change },
+      menu: { items: [{ key: "foreign", label: "Contenido ajeno", capability: "executive.brief", state: "READ_ONLY" }] },
+      focusableCapabilities: ["executive.brief"],
+    });
+
+    const view = await resolveCurrentOnboarding();
+
+    expect(view?.journey?.steps[0].choices?.map(({ label }) => label)).toEqual(["Prioridades de hoy", "Equipo", "Pendientes"]);
+    expect(view?.firstValueTargets).toEqual([]);
+    expect(view?.businessName).toBe("Servicios de prueba");
   });
 
   it("requires context choice instead of selecting among multiple organizations", async () => {

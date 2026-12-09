@@ -81,3 +81,9 @@ Cada build web de TORO y cada superficie web relacionada debe cerrar su propia i
 La comprobación ocurre sobre el artefacto publicado: HTML final, favicon, imagen social, robots/manifest, rutas, móvil, accesibilidad básica, rendimiento y ausencia de datos privados. La mera presencia del archivo o un build verde no acredita que navegador, buscador o vista previa lo reciban.
 
 El Portal actual conserva un favicon predeterminado de Vercel y no puede promoverlo como identidad TORO. Sustituirlo exige bytes o derivado aprobado del maestro toro_logo_master_v1, con trazabilidad al SHA-256 canónico. Mientras ese activo no esté disponible, usar tipografía TORO en la tarjeta social no autoriza redibujar, generar o sustituir el toro.
+
+## Dos superficies del diseño de recepción
+
+La muestra pública del nuevo diseño usa únicamente contenido sintético revisado, el toro azul verificado y acciones locales identificadas. La operación privada del Portal requiere sesión y permisos por hotel y función antes de mostrar datos operativos. El [mapa de ocho entradas y tres audiencias](../evidence/TORO_PORTAL_DISENO_DE_TURNO_V2_2026-12-07.md#mapa-del-portal-público-y-privado) concreta la decisión del [Plan General](TORO_BRAIN_GENERAL_PLAN.md#demostración-pública-y-trabajo-privado-del-portal).
+
+En ambas superficies, acercar la siguiente acción al asunto, compactar la cabecera y permitir que el detalle se abra en panel de escritorio u hoja móvil. Conservar legibilidad a 320 px CSS y con texto ampliado al 200 %, foco visible, controles táctiles frecuentes de 44 px, botón equivalente al gesto, estado descrito con texto además de color, preferencia de movimiento reducido y tabla equivalente al gráfico. Comprobar que el teclado y la navegación inferior dejan accesible la última fila. Medir tareas completas identificables por pantalla, errores de destinatario o moneda, y capacidad de volver al mismo objeto.

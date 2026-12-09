@@ -4,6 +4,7 @@ import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import { canReadHotelOperations, emptyHotelOperations, HOTEL_OPERATIONS_SCOPE as scope, HOTEL_TASK_READ_LIMIT,
   initialPortalTab, projectHotelKrossHealth, projectHotelTasks } from "./hotel-operations";
 import { HotelOperationsPanel } from "./hotel-operations-panel";
+import { businessObjects } from "@/lib/toro-data";
 
 const cut = "2026-11-07T12:00:00.000Z";
 export const taskFixture = (overrides = {}) => ({ id: "11111111-1111-4111-8111-111111111111", org_id: scope.orgId,
@@ -33,6 +34,10 @@ it("accepts only the exact authorized operations deep link", () => {
   expect(initialPortalTab("operations", true)).toBe("operations");
   for (const value of [undefined, "OPERATIONS", ["operations"], "operations ", "../../api"]) expect(initialPortalTab(value, true)).toBe("home");
   expect(initialPortalTab("operations", false)).toBe("home");
+  for (const value of ["home", "money", "people", "growth", "tools", "reports", "modules"] as const) {
+    expect(initialPortalTab(value, true)).toBe(value);
+    expect(initialPortalTab(value, false)).toBe(value);
+  }
 });
 it("normalizes absent assignments without inventing a responsible person or date", () => {
   const tasks = projectHotelTasks([taskFixture({ owner_name: "", assignee_name: "  ", due_date: null, status: null })]);
@@ -79,4 +84,30 @@ it("does not confuse a successful empty read with proof that there is no pending
   const missing = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />);
   expect(missing).toContain("no significa cero pendientes"); expect(missing).toContain("acceso privado es independiente");
   expect(renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />)).toBe("");
+});
+
+it("links each of the 23 stays to bilingual pages, its own source record and its review", () => {
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("ready")} />);
+  const rows = Array.from(html.matchAll(/<li data-stay-key="([^"]+)">(.+?)<\/li>/g));
+  const units = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 21, 22, 23, 24, 25, 26, 27, 28];
+  const rooms = units.map(n => [`DC-ROOM-${n}`, `room-${n}`, "room", String(n)]);
+  const villas = [
+    ["DC-VILLA-DCV", "villa-dcv", "villa", "DC"], ["DC-VILLA-MKZ", "villa-makaiza", "villa", "MK"],
+    ["DC-VILLA-VT", "villa-vt", "villa", "TO"],
+  ];
+  expect(rows).toHaveLength(23);
+  const independent = html.match(/<summary>Alojamiento independiente<\/summary>(.*?)<\/details>/)?.[1];
+  const dreamcatcher = html.match(/<summary>Dreamcatcher Villa<\/summary>(.*?)<\/details>/)?.[1];
+  expect(independent).toContain('data-stay-key="DC-ROOM-0"');
+  expect(dreamcatcher).toContain("incluye las unidades 1 a 6 y la Mini Room");
+  expect(dreamcatcher).not.toContain('data-stay-key="DC-ROOM-0"');
+  for (const [key, slug, kind, queueKey] of [...rooms, ...villas]) {
+    const row = rows.find(match => match[1] === key)?.[2];
+    for (const lang of ["es", "en"]) expect(row).toContain(`/${lang}/stays/${slug}"`);
+    expect(row).toContain(`/editor/${kind === "room" ? "21525" : "21483"}?schema=core&amp;filter=${kind}_key%3Aeq%3A${key}`);
+    expect(row).toContain(`/editor/22019?schema=core&amp;filter=entity_key%3Aeq%3A${queueKey}`);
+  }
+  for (const lang of ["es", "en"]) expect(html).toContain(`/${lang}/groups-retreats-weddings#group-request?villa=villa-makaiza`);
+  expect(html).not.toContain("reserve?action=stay&amp;unit=DC-VILLA-MKZ");
+  expect(businessObjects.find(item => item.id === "mkz")?.details).toContain("up to 17");
 });

@@ -13,7 +13,7 @@ Before substantive work:
 1. Read `START_HERE.md`.
 2. Read `toro-context.yaml`.
 3. Read the [canonical Plan and its verification guide](docs/product/TORO_BRAIN_GENERAL_PLAN.md#cómo-trabajar-con-el-plan-general-vigente).
-   When starting or resuming material work that depends on the Plan, Codex runs `npm run --silent plan:verificar` from the checkout root on the PC or in Cloud with Git, Node and npm. Reuse a successful result from this session for the same checkout and unchanged Plan and governance file when its recorded `main` revision is sufficient for the decision. Recheck after reconnecting, changing these inputs or needing the latest revision.
+   When starting or resuming material work that depends on the Plan, Codex runs `npm run --silent plan:verificar -- --documentos` from the checkout root on the PC or in Cloud with Git, Node and npm. This compares the working copies of the Plan, catalog and execution prompt with the same revision of `main`. Reuse a successful result from this session for the same checkout and unchanged inputs, including the governance file, when its recorded revision is sufficient for the decision. Recheck after reconnecting, changing these inputs or needing the latest revision.
    Keep the result and available `main` revision in the session. If GitHub or the tools are unavailable, record freshness as unknown and continue independent work. If the versions differ, preserve local edits and consult the guide before relying on them. A Codex session triggers this read-only check. On an older PC checkout, first fetch `main` and bring this instruction into the worktree while preserving local edits.
 4. Read `docs/product/TORO_BRAIN_CONSTITUTION.md`.
 5. Read `docs/product/TORO_BRAIN_MASTER_ARCHITECTURE.md` when scope/portfolio/product boundaries matter.
@@ -80,6 +80,8 @@ Do not onboard external businesses until the readiness gate in `docs/product/NEW
 - Dropbox: original files, media, evidence and archives.
 - Vercel: deployment/runtime evidence.
 - Specialist transactional systems retain domain authority.
+
+For web access, follow the [authorized browsing policy](docs/product/TORO_BRAIN_GENERAL_PLAN.md#navegación-web-autorizada). Use a native service connector for supported operations. Use an authorized Chrome tab or profile for browser work, or the Codex browser when available and verified for the task.
 
 Never silently resolve a source conflict. Record the conflict, authority, freshness and required correction.
 

@@ -16,12 +16,12 @@ import { redirect } from "next/navigation";
 import { PortalSignOut } from "@/features/auth/portal-sign-out";
 import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
 import { canReadHotelOperations, initialPortalTab } from "@/features/portal/hotel-operations";
-import { loadHotelOperations } from "@/features/portal/hotel-operations-server";
+import { checkWebsiteBookingStatus, loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
 
 export const dynamic = "force-dynamic";
 
-async function PortalContent(requestedTab?: string | string[]) {
+async function PortalContent(requestedTab?: string | string[], requestedBookingCheck?: string | string[]) {
   if (isPublicDemo()) redirect("/brain");
   let view;
   try { view = await resolveCurrentToroReadOnlyMenu(); }
@@ -58,13 +58,16 @@ async function PortalContent(requestedTab?: string | string[]) {
   const operationalLinks = directoryAuthorized ? directory.links : [];
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
   const availableCount = modules.filter(module => module.href).length;
+  const bookingStatus = operationsAllowed && operations && operations.state !== "denied" &&
+    requestedTab === "operations" && requestedBookingCheck === "1"
+    ? await checkWebsiteBookingStatus() : undefined;
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(requestedTab, hotelAllowed)}
-        hotelOperations={operations ? <HotelOperationsPanel view={operations} /> : null}
+        hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} /> : null}
         attention={attentionAllowed ? <PortalAttentionSummary {...attention} /> : null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
         <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
@@ -76,8 +79,8 @@ async function PortalContent(requestedTab?: string | string[]) {
 }
 
 export default async function PortalPage({ searchParams }: {
-  searchParams?: Promise<{ tab?: string | string[] }>;
+  searchParams?: Promise<{ tab?: string | string[]; checkBooking?: string | string[] }>;
 } = {}) {
   const query = await searchParams;
-  return <PrivateViewGuard>{await PortalContent(query?.tab)}</PrivateViewGuard>;
+  return <PrivateViewGuard>{await PortalContent(query?.tab, query?.checkBooking)}</PrivateViewGuard>;
 }

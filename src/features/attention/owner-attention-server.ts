@@ -111,7 +111,7 @@ export async function loadOwnerAttentionProjectionWithClient(
     invoices: invoicesResult.data as InvoiceRow[],
     today: reportContext.reportingDate,
     generatedAt: reportContext.asOf,
-    limit: input.limit,
+    limit: input.limit ?? followupsResult.data.length + obligationsResult.data.length + invoicesResult.data.length,
   });
 
   return {

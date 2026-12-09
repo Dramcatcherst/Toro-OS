@@ -37,6 +37,9 @@ export type HotelKrossHealth = {
   freshness: "fresh" | "stale" | "unknown"; sourceAgeMinutes: number | null;
 };
 export type HotelSourceState = "ready" | "unavailable" | "transport_unavailable";
+export type WebsiteBookingStatus =
+  | { checkedAt: string; verified: true; handoffAvailable: boolean; availabilityRead: boolean }
+  | { checkedAt: string; verified: false };
 export type HotelOperationsView = {
   state: "ready" | "partial" | "unavailable" | "denied" | "disabled";
   readAt: string | null;
@@ -98,6 +101,10 @@ export function projectHotelKrossHealth(input: unknown, readAt: string): HotelOp
     }) };
 }
 
-export function initialPortalTab(value: string | string[] | undefined, hotelAllowed: boolean): "home" | "operations" {
-  return hotelAllowed && value === "operations" ? "operations" : "home";
+export type PortalTab = "home" | "operations" | "money" | "people" | "growth" | "tools" | "reports" | "modules";
+
+export function initialPortalTab(value: string | string[] | undefined, hotelAllowed: boolean): PortalTab {
+  if (value === "operations") return hotelAllowed ? "operations" : "home";
+  if (value === "money" || value === "people" || value === "growth" || value === "tools" || value === "reports" || value === "modules") return value;
+  return "home";
 }
