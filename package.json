@@ -12,7 +12,7 @@
     "ocupacion:comparar": "node scripts/revenue/compare-occupancy.mjs",
     "plan:verificar": "node scripts/verify-general-plan.mjs",
     "health:pc": "pwsh -NoProfile -File scripts/pc-health.ps1",
-    "test:hotel-tools": "vitest run src/features/tools src/features/portal src/app/portal/page.test.tsx src/app/my-toro/herramientas/page.test.tsx src/app/my-toro/page.test.tsx",
+    "test:hotel-tools": "vitest run src/features/tools src/features/portal src/app/portal/page.test.tsx src/app/api/portal/resolver/route.test.ts src/app/my-toro/herramientas/page.test.tsx src/app/my-toro/page.test.tsx",
     "test:workstation-health": "node --test tests/pc-health-classifier.test.mjs",
     "test:agent-eval": "node --test tests/agent-eval-validator.test.mjs && node scripts/agent-eval-validator.mjs",
     "test:agent-steward": "node --test tests/agent-steward-static-audit.test.mjs && node scripts/agent-steward-static-audit.mjs",

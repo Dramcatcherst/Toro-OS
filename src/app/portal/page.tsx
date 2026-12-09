@@ -1,6 +1,6 @@
 import { PrivateViewGuard } from "@/features/auth/private-view-guard";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MessageSquareText } from "lucide-react";
 import { resolveCurrentToroReadOnlyMenu } from "@/features/menu/server";
 import { canReadHotelDirectory } from "@/features/tools/directory";
 import { loadHotelDirectory } from "@/features/tools/server";
@@ -64,6 +64,10 @@ async function PortalContent(requestedTab?: string | string[], requestedBookingC
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
+      <Link href="/portal/resolver" prefetch={false} className={styles.personalLink}>
+        <MessageSquareText size={17} aria-hidden="true" />Por resolver
+        <ArrowRight size={16} aria-hidden="true" />
+      </Link>
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(requestedTab, hotelAllowed)}

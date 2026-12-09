@@ -131,6 +131,18 @@ describe("published Portal perimeter", () => {
     expect(proxy(new NextRequest(`https://toro.invalid${path}/extra`, { method: "POST" })).status).toBe(404);
   });
 
+  it("admits the Resolver page and only the same-origin feedback POST", () => {
+    const page = "https://toro.invalid/portal/resolver";
+    const api = "https://toro.invalid/api/portal/resolver";
+    expect(proxy(new NextRequest(page)).headers.get("x-middleware-next")).toBe("1");
+    expect(proxy(new NextRequest(page, { method: "POST" })).status).toBe(404);
+    expect(proxy(new NextRequest(api)).status).toBe(404);
+    expect(proxy(new NextRequest(api, { method: "POST" })).status).toBe(404);
+    expect(proxy(new NextRequest(api, { method: "POST", headers: { origin: "https://other.invalid" } })).status).toBe(404);
+    expect(proxy(new NextRequest(api, { method: "POST", headers: { origin: "https://toro.invalid" } })).headers.get("x-middleware-next")).toBe("1");
+    expect(proxy(new NextRequest(api, { method: "POST", headers: { origin: "https://toro.invalid", "Next-Action": "synthetic" } })).status).toBe(404);
+  });
+
   it("redirects root to the Portal without carrying untrusted query parameters", () => {
     const response = proxy(new NextRequest("https://toro.invalid/?next=https://evil.invalid&mode=internal"));
     expect(response.status).toBe(307);

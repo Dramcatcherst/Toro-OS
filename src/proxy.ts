@@ -5,6 +5,7 @@ import { isPortalPagePath } from "@/features/auth/portal-paths";
 
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
 const portalContextSelectionApi = "/api/brain/context/selection";
+const portalFeedbackApi = "/api/portal/resolver";
 const portalAssets = new Set([
   "/brand/tools/whatsapp-official.svg", "/brand/tools/alegra-official.svg", "/brand/tools/google-calendar-official.svg",
   "/apple-icon.png", "/favicon.ico", "/icon.png", "/brand/tools/kross.png", "/brand/tools/wespeak.ico",
@@ -29,6 +30,10 @@ function portalResponse(request: NextRequest) {
       request.method === "POST" && !request.headers.has("Next-Action")) {
     // Only bounded authentication, local logout and context-preference handlers may accept a
     // POST. None admits operational writers or Server Actions.
+    return privateResponse(NextResponse.next());
+  }
+  if (canonical && path === portalFeedbackApi && !request.nextUrl.buildId && request.method === "POST" &&
+      !request.headers.has("Next-Action") && request.headers.get("origin") === request.nextUrl.origin) {
     return privateResponse(NextResponse.next());
   }
   if (readOnly && canonical && path === "/") {
@@ -88,14 +93,14 @@ export async function proxy(request: NextRequest) {
   const response = publicSurfaceDecision(request);
   const path = request.nextUrl.pathname;
   const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
-  const contextSelectionPost = path === portalContextSelectionApi && request.method === "POST" &&
+  const portalSessionPost = (path === portalContextSelectionApi || path === portalFeedbackApi) && request.method === "POST" &&
     request.headers.get("origin") === request.nextUrl.origin &&
     !request.headers.has("Next-Action") &&
     (fetchSite === undefined || fetchSite === "same-origin");
   if (isPortalDeployment() && response.headers.get("x-middleware-next") === "1" &&
       (((request.method === "GET" || request.method === "HEAD") &&
         ((isPortalPagePath(path) && path !== "/login" && path !== "/booking-assist") || portalReadApis.has(path))) ||
-        contextSelectionPost) &&
+        portalSessionPost) &&
       request.cookies.getAll().some(cookie => /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/.test(cookie.name))) {
     return refreshPortalSession(request, response);
   }
