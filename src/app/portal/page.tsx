@@ -18,6 +18,7 @@ import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
 import { canReadHotelOperations, initialPortalTab } from "@/features/portal/hotel-operations";
 import { checkWebsiteBookingStatus, loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
+import { pendingOwnerClient } from "@/features/portal/pending-audit-server";
 
 export const dynamic = "force-dynamic";
 
@@ -50,9 +51,10 @@ async function PortalContent(requestedTab?: string | string[], requestedBookingC
     try { return { state: "ready", projection: await loadOwnerAttentionProjection(view!.context) }; }
     catch { return { state: "unavailable", projection: null }; }
   }
-  const [directory, attention, operations] = await Promise.all([
+  const [directory, attention, operations, pendingOwner] = await Promise.all([
     hotelAllowed ? loadHotelDirectory({includeApprovedNavigation:true,includeCompleteCatalogue:true,expectedContext:view.context}) : Promise.resolve(null),
     readAttention(), operationsAllowed ? loadHotelOperations(view.context) : Promise.resolve(null),
+    pendingOwnerClient(view.context).catch(() => null),
   ]);
   const directoryAuthorized = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true);
   const operationalLinks = directoryAuthorized ? directory.links : [];
@@ -64,6 +66,9 @@ async function PortalContent(requestedTab?: string | string[], requestedBookingC
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
+      {pendingOwner && <Link href="/portal/pendientes" prefetch={false} className={styles.personalLink}>
+        Pendientes y decisiones<ArrowRight size={16} aria-hidden="true" />
+      </Link>}
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(requestedTab, hotelAllowed)}

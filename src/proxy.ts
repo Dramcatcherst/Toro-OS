@@ -4,7 +4,7 @@ import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
 
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
-const portalContextSelectionApi = "/api/brain/context/selection";
+const portalWriteApis = new Set(["/api/brain/context/selection", "/api/portal/pendientes"]);
 const portalAliases = new Set([
   "toro-pr11-preview.vercel.app",
   "toro-pr11-preview-dreamcatcher-s-projects.vercel.app",
@@ -30,10 +30,9 @@ function portalResponse(request: NextRequest) {
   // of letting a later router normalization change an allowlisted destination.
   const canonical = !/[\\%\u0000-\u0020\u007f]/.test(path) &&
     !path.split("/").some(segment => segment.startsWith("."));
-  if (canonical && (path === "/api/auth/login" || path === "/api/auth/logout" || path === portalContextSelectionApi) &&
+  if (canonical && (path === "/api/auth/login" || path === "/api/auth/logout" || portalWriteApis.has(path)) &&
       request.method === "POST" && !request.headers.has("Next-Action")) {
-    // Only bounded authentication, local logout and context-preference handlers may accept a
-    // POST. None admits operational writers or Server Actions.
+    // Each admitted handler verifies its own origin, session and bounded intent.
     return privateResponse(NextResponse.next());
   }
   if (readOnly && canonical && path === "/") {
@@ -101,14 +100,14 @@ export async function proxy(request: NextRequest) {
   const response = publicSurfaceDecision(request);
   const path = request.nextUrl.pathname;
   const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
-  const contextSelectionPost = path === portalContextSelectionApi && request.method === "POST" &&
+  const portalWritePost = portalWriteApis.has(path) && request.method === "POST" &&
     request.headers.get("origin") === request.nextUrl.origin &&
     !request.headers.has("Next-Action") &&
     (fetchSite === undefined || fetchSite === "same-origin");
   if (isPortalDeployment() && response.headers.get("x-middleware-next") === "1" &&
       (((request.method === "GET" || request.method === "HEAD") &&
         ((isPortalPagePath(path) && path !== "/login" && path !== "/booking-assist") || portalReadApis.has(path))) ||
-        contextSelectionPost) &&
+        portalWritePost) &&
       request.cookies.getAll().some(cookie => /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/.test(cookie.name))) {
     return refreshPortalSession(request, response);
   }

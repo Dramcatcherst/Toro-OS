@@ -112,6 +112,9 @@ The values below describe the current code contract in `src/lib/server/public-de
 
 `internal` is not authorization. Do not switch the public Portal hostname to `internal` to expose a missing endpoint. The Portal denies legacy operations, task writers, MCP, worker canary and runtime health even when inherited flags are true. Unknown deployment modes fail to demo. Local acceptance with synthetic public config is a disposable QA build, never a release artifact.
 
+
+The owner-only `/portal/pendientes` projection and `/api/portal/pendientes` same-origin answer handler additionally require the verified Founder identity, active organization membership and ADMIN. The dedicated RPC reads the scoped audit and writes only versioned answers inside its private questionnaire. The matching migration and its rollback must be reviewed together. Verify owner read, answer and readback, duplicate submission, concurrent edit, revoked session and restricted-account denial on the exact protected Portal build. Keep the deployment rollback and SQL rollback available. The SQL rollback removes the capability and preserves submitted answers.
+
 ### Runtime verification
 Internal profile only; not a Portal requirement:
 - `TORO_RUNTIME_HEALTH_ENABLED=true` only during an authorized runtime-verification window;

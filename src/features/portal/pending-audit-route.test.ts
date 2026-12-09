@@ -1,0 +1,80 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ context: vi.fn(), owner: vi.fn(), write: vi.fn() }));
+vi.mock("@/features/context/resolver", () => ({ resolveToroContext: mocks.context }));
+vi.mock("@/features/portal/pending-audit-server", async importOriginal => ({
+  ...await importOriginal<typeof import("./pending-audit-server")>(),
+  pendingOwnerClient: mocks.owner,
+  recordPendingAnswer: mocks.write,
+}));
+
+import { POST } from "@/app/api/portal/pendientes/route";
+
+const origin = "https://toro.invalid";
+const valid = "questionnaire=TORO-TEST-R1&number=1&choice=A&reference=folio+privado&version=0";
+
+function request(body = valid, headers: Record<string, string> = {}) {
+  return new Request(`${origin}/api/portal/pendientes`, {
+    method: "POST",
+    headers: {
+      origin, "content-type": "application/x-www-form-urlencoded", "sec-fetch-site": "same-origin",
+      ...headers,
+    },
+    body,
+  });
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe("owner questionnaire POST", () => {
+  it.each([
+    { origin: "https://another.invalid" },
+    { "sec-fetch-site": "same-site" },
+    { "next-action": "anything" },
+    { "content-type": "application/json" },
+  ] as Record<string, string>[])("rejects an invalid request boundary %j", async headers => {
+    const response = await POST(request(valid, headers));
+    expect(response.status).toBe(403);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(mocks.context).not.toHaveBeenCalled();
+    expect(mocks.write).not.toHaveBeenCalled();
+  });
+
+  it("excludes public demo and refuses an overlong or duplicate payload", async () => {
+    vi.stubEnv("TORO_DEPLOYMENT_MODE", "demo");
+    expect((await POST(request())).status).toBe(404);
+    vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+    expect((await POST(request("x".repeat(4097)))).status).toBe(413);
+    expect((await POST(request(valid + "&choice=B"))).headers.get("location")).toContain("resultado=invalid");
+    expect(mocks.write).not.toHaveBeenCalled();
+  });
+
+  it("requires current owner authorization and writes the selected organization", async () => {
+    const context = { orgId: "verified-context" };
+    const owner = { orgId: "verified-context", client: {} };
+    mocks.context.mockResolvedValue(context);
+    mocks.owner.mockResolvedValueOnce(null).mockResolvedValue(owner);
+    expect((await POST(request())).status).toBe(403);
+    expect(mocks.write).not.toHaveBeenCalled();
+
+    mocks.write.mockResolvedValue("recorded");
+    const response = await POST(request());
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(`${origin}/portal/pendientes#pregunta-1`);
+    expect(mocks.context).toHaveBeenLastCalledWith({ mode: "organization" });
+    expect(mocks.write).toHaveBeenCalledExactlyOnceWith(owner,
+      { questionnaire: "TORO-TEST-R1", number: 1, choice: "A", reference: "folio privado", version: 0 });
+  });
+
+  it("redirects concurrent modifications back to the canonical question", async () => {
+    mocks.context.mockResolvedValue({});
+    mocks.owner.mockResolvedValue({});
+    mocks.write.mockResolvedValue("stale");
+    const response = await POST(request());
+    expect(response.headers.get("location")).toBe(`${origin}/portal/pendientes?resultado=stale#pregunta-1`);
+  });
+});
