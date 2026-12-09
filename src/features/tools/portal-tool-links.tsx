@@ -53,7 +53,7 @@ export function PortalToolLinks({ links, compact = false, wide = false, favorite
           {brand.logo ? <Image src={brand.logo} alt="" width={72} height={64} unoptimized /> : <Icon size={38} strokeWidth={1.6} />}
         </span>
         <span className={styles.toolCopy}><strong id={idPrefix + "-" + link.id}>{favorites ? (Object.hasOwn(portalToolBrands, link.id) ? brand.name.split(" ·")[0] : brand.name) : brand.title}</strong>
-          {!favorites ? <span className={styles.toolBrand}>{brand.name}</span> : null}
+          {!favorites && brand.name !== brand.title ? <span className={styles.toolBrand}>{brand.name}</span> : null}
           <small id={idPrefix + "-note-" + link.id}>{favorites ? brand.title : brand.detail}
             {link.url?.startsWith("https://") ? <span className={styles.srOnly}> · abre otra pestaña</span> : null}</small>
           {wide && directory ? <span className={styles.toolMetadata}>

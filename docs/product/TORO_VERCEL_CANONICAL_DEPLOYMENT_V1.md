@@ -1,7 +1,7 @@
 # TORO — Canonical Vercel Deployment Contract v1
 
 **Status:** CURRENT deployment target contract  
-**Updated:** 2026-10-24, Costa Rica
+**Updated:** 2026-12-08, Costa Rica
 **Owner:** TORO Systems / SOBRESITO  
 **Canonical repository:** `Dramcatcherst/Toro-OS`
 
@@ -18,6 +18,18 @@ Existing Vercel projects are not automatically canonical merely because their na
 The audit identified the existing Next.js project **toro-pr11-preview**, connected to `Dramcatcherst/Toro-OS`, and its canonical domain **toro.dreamcatcherhotel.com**. Despite the project's internal name, a deployment must be classified by its target and evidence. Reuse this target; do not provision a second project from the historical gap below.
 
 The audited production artifact, main and candidate previews have different commit identities. A merge, READY preview or successful CI is not proof that production runs that version or that a business workflow has passed acceptance. The [24 October continuation](../evidence/TORO_INTEGRAL_AUDIT_2026-10-22.md#9-auditoría-del-portal-y-reconciliación--2026-10-24) records the newer cut, including the unresolved requested address `toro.jpghotel.co` and the limits of anonymous inspection. Re-read current deployment metadata and the release gates before any change; dated observations do not authorize a new project or domain cutover.
+
+### Publicación única y accesos históricos — 8 de diciembre de 2026
+
+La solicitud directa del dueño autoriza publicar la versión unificada y retirar los portales públicos competidores. El destino sigue siendo `toro.dreamcatcherhotel.com`, proyecto `prj_nxerFw9ciNews6tUMAah3GAlAJzs`. No se crea otro Portal. El inventario previo encontró el dominio oficial en `dpl_93ChZgZVMwQ7j3ufMmoqH6Rfjima`, commit `c2d2c6827bfed0991fdb6945c9a118d2e47e78d2`, mientras `main` estaba en `c959cecbc7fa2f4f9a3ff083dc06903a2ff3cc09`. Esa divergencia explica la versión oficial atrasada; no acredita por sí sola un fallo de caché.
+
+- Construir desde la revisión exacta revisada de `Dramcatcherst/Toro-OS`. Deshabilitar la asignación automática durante el candidato de producción; promover explícitamente solo después de las pruebas. Conservar la restricción Git de `main` y la protección de previews.
+- Los alias estables del proyecto canónico envían GET/HEAD al mismo camino y consulta del dominio oficial. Otros métodos reciben421: no se reenvían credenciales ni operaciones entre dominios. Las páginas incorporan `toro-revision` y la respuesta `X-Toro-Revision`; Next.js usa el identificador de despliegue para detectar mezcla de assets entre versiones.
+- `toro-os-five.vercel.app`, `toro-os-v03.vercel.app`, `toro-os-v3-live.vercel.app` y `toro-os-v88-new-app.vercel.app` son accesos históricos a revisar y redirigir al Portal oficial mediante reglas versionadas del proyecto. Una regla preparada no demuestra una redirección publicada: comprobarla después en navegador.
+- `dreamcatcher-hotel-toro.vercel.app` sirve una web pública de alojamiento; `toro-os-api` es backend. Se conservan como superficies distintas hasta su revisión propia. La unificación del Portal no autoriza interrumpir reservas, la web del hotel ni consumidores internos.
+- No borrar artefactos históricos. Mantener recuperación acotada; un preview protegido o archivo de evidencia no es un segundo Portal de uso diario. El recibo de publicación debe identificar revisión, despliegue, alias, resultado HTTP/navegador y límites de la comprobación autenticada. No declarar publicado un cambio por estar integrado en Git.
+
+La lectura de metadatos de variables sin descifrar devolvió403. No se modifica ni copia configuración sensible para resolverlo. El candidato hereda el entorno de producción del mismo proyecto y conserva el perímetro; esto no acredita inventario exhaustivo de secretos. La prueba visual local con componentes reales y 24 fichas sintéticas compara navegación, cuadrículas y desborde en1920/1440/390/320px. No representa adopción ni medición de usuarios reales.
 
 ## 2. Historical discovery — 2026-10-01
 

@@ -12,6 +12,8 @@
 
 **Para trabajar hoy, abre el [Portal TORO](https://toro.dreamcatcherhotel.com/portal), elige tu ámbito y busca el asunto que necesita una acción.** Para cambiar la dirección del producto, empieza en este Plan. Para comprobar qué pasó con una reserva, un pago, una publicación o una incidencia, consulta el expediente y la fuente del hecho. Dreamcatcher Hotel & Villas es la primera prueba interna del producto.
 
+**Una sola versión del Portal.** El dominio anterior es el acceso oficial. La publicación se verifica por revisión y despliegue, separando integración en Git de tráfico real. Los accesos históricos del Portal deben llevar allí y conservar evidencia de recuperación; la web pública del hotel y los backends tienen consumidores propios. La [regla de publicación única](TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md#publicación-única-y-accesos-históricos--8-de-diciembre-de-2026) y las [reglas visuales compartidas](TORO_PORTAL_DESIGN_RULES.md) gobiernan esta corrección autorizada el8 de diciembre: cuadrículas adaptables, paneles compactos, texto legible y permisos intactos. El recibo en el expediente privado identifica qué accesos fueron comprobados y qué pruebas autenticadas faltan.
+
 | Si necesitas… | Empieza por… | Resultado que debes poder explicar |
 | --- | --- | --- |
 | Tomar una decisión del portafolio | [Mapa de cartera](TORO_PORTFOLIO_RELATIONSHIP_MAP_V1.md) y [reglas de disposición](#organización-de-la-cartera) | Qué proyecto recibe el resultado, qué cambia y quién conserva la decisión. |
