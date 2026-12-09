@@ -11,7 +11,7 @@ cleanup() {
   rm -rf "$test_dir"
 }
 trap cleanup EXIT
-container="$(docker run --rm -d --network none --tmpfs /var/lib/postgresql/data -e POSTGRES_HOST_AUTH_METHOD=trust "$image")"
+container="$(docker run --rm -d --network none --label toro.inspection-fixture=1 --tmpfs /var/lib/postgresql/data -e POSTGRES_HOST_AUTH_METHOD=trust "$image")"
 ready=false
 for _ in $(seq 1 60); do
   if [[ "$(docker logs "$container" 2>&1)" == *"PostgreSQL init process complete; ready for start up."* ]] &&
@@ -44,6 +44,7 @@ expect_rejected "$apply" INSPECTION_APPROVAL_SOURCE_DRIFT
 echo "PASS apply rejects the pre-migration room gate"
 sql < "$room_gate_migration"
 sql < "$room_gate_suite"
+node "$repo_root/tests/sql/inspection_round_concurrency.mjs" "$container" original
 
 for option in security_invoker security_barrier; do
   sql -c "ALTER VIEW operations.room_operational_gate SET ($option=false);"
@@ -70,6 +71,7 @@ sql < "$suite"
 sql < "$repo_root/tests/sql/fixtures/inspection_rpc_contract.sql"
 sql < "$repo_root/tests/sql/inspection_rpc_contract.sql"
 sql < "$room_gate_suite"
+node "$repo_root/tests/sql/inspection_round_concurrency.mjs" "$container" serialized
 expect_rejected "$apply" INSPECTION_APPROVAL_SOURCE_DRIFT
 echo "PASS apply cannot overwrite an already changed source"
 
@@ -90,4 +92,5 @@ sql < "$rollback"
 [[ "$(sql -c "SELECT md5(pg_get_functiondef('facilities.prepare_inspection_check()'::regprocedure))||'|'||(SELECT md5(pg_get_triggerdef(oid,true)) FROM pg_trigger WHERE tgname='trg_apply_inspection_check_result');")" == "7eb6c9ef5af1aa432dba15cae71be4a1|051e84e1b05f6b0912d4cf4bd97f6931" ]]
 [[ "$(sql -c "SELECT md5(pg_get_functiondef('facilities.apply_inspection_check_result()'::regprocedure))||'|'||md5(pg_get_viewdef('facilities.inspection_field_capture_v'::regclass,false))||'|'||md5(pg_get_viewdef('operations.room_operational_gate'::regclass,false));")" == "39ac301caeb60da33da322e735e59673|3ac5ecf445854fb1e3880d6a9b860bda|55a2655702ab955b8e106ac37b379f64" ]]
 sql < "$room_gate_suite"
-echo "PASS rollback restores exact originals and preserves other three objects"
+node "$repo_root/tests/sql/inspection_round_concurrency.mjs" "$container" original
+echo "PASS rollback restores exact originals and preserves the room view"

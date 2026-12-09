@@ -79,6 +79,19 @@ begin
 end;
 $function$
 ;
+-- Serialize all reads and derived writes for one round. A later capture sees
+-- earlier commitments before testing incident/task closure and round readiness.
+-- NO KEY UPDATE remains compatible with the round's foreign-key readers.
+DO $serialization$
+BEGIN
+  execute replace(pg_get_functiondef('facilities.apply_inspection_check_result()'::regprocedure),
+    E'from facilities.inspection_rounds r\n  where r.id = new.inspection_round_id;',
+    E'from facilities.inspection_rounds r\n  where r.id = new.inspection_round_id for no key update;');
+  if md5(pg_get_functiondef('facilities.apply_inspection_check_result()'::regprocedure)) <> 'bd583cfed0cafc30a5ee8d8154f297d4' then
+    raise exception 'INSPECTION_APPROVAL_SERIALIZATION_DEFINITION';
+  end if;
+END;
+$serialization$;
 DROP TRIGGER trg_apply_inspection_check_result ON facilities.inspection_checks;
 -- Approval metadata alone does not change readiness. The retained RPC may
 -- refresh that metadata on a repeat call without re-running closure.
