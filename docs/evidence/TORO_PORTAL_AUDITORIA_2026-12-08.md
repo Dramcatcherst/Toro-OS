@@ -12,6 +12,7 @@ El dominio oficial es `https://toro.dreamcatcherhotel.com/portal`, proyecto Verc
 | --- | --- | --- |
 | Versión publicada | Alias, revisión en cabecera/HTML, seis rutas y recursos del recibo `TORO-PORTAL-UNICO-20261208-R1` | Un build READY por sí solo no acredita el tráfico ni una operación. |
 | Accesos históricos | Cuatro entradas públicas redirigidas; dos URLs inmutables observadas bajo SSO; navegación de documento bajo `/api` corregida en dos proyectos | No se acredita retirada de todos los endpoints de API ni de todos sus consumidores. |
+| Propuestas fuera de Vercel | Inventario nativo de siete Sites propios, paginación agotada. `toro-portal-propuesta` estaba público: pasó a archivo privado, política3, un propietario y ningún editor/grupo; GET anónimo401 | No es un inventario de todos los Sites compartidos ni de todos los conectores. RicoSky es un marketplace demostrativo, no un segundo Portal operativo. |
 | Navegador anónimo actual | Chrome a390px: `/login`, `/portal`, `/booking-assist`; axe-core4.10.3, etiquetas WCAG2A/AA y2.1A/AA | Pruebas automáticas limitadas; no lector de pantalla ni aceptación de una cuenta privada. |
 | Resultado automático actual | Cero violaciones automáticas detectadas en las tres páginas; contraste incompleto en tres nodos del acceso de `/portal` | «Cero detectadas» no equivale a conformidad WCAG completa. |
 | Interacción previa del mismo código | Chrome/Firefox en seis rutas, acceso a1440/390/320px; componentes reales con24 fichas sintéticas a1920/1440/390/320px | La evidencia sintética no acredita el diseño con datos privados reales. |
@@ -97,6 +98,8 @@ El [relevo de cierre](../runbooks/TORO_PORTAL_RELEVO_2026-12-08.md) identifica e
 ## 6. Correcciones de esta entrega y prueba de la maqueta
 
 Se resolvió el conflicto documental A17: un solo conjunto de reglas actuales, un TARGET separado y la historia en Git. Se reconcilió A18 con la excepción vigente de marca: los tres iconos del repositorio y sus bytes servidos por HTTP200 coinciden con los hashes aprobados del contrato. No se sustituyó ningún asset ni se creó otra marca.
+
+Se localizó y retiró del acceso público la propuesta antigua `https://toro-portal-propuesta.maufertoro.chatgpt.site`, fuera del inventario Vercel anterior. El conector Sites confirmó propiedad de la cuenta, acceso inicial público/política2 y acceso final personalizado/política3 solo del propietario, sin editores o grupos. Se rotuló «Archivo privado · Propuesta histórica del Portal TORO» y una petición anónima posterior devolvió401. El contenido y su versión3 se conservan para recuperación; no se creó otro Site ni se alteró el Portal oficial. El recibo privado conserva el antes/después y la vuelta atrás. Los demás Sites del inventario tienen otros fines; en particular, el título y encabezados de RicoSky corresponden a un marketplace demostrativo.
 
 La maqueta interactiva pasó navegación, búsqueda, detalle con Escape, borrador compartido, limpieza al cambiar ámbito, restricción de perfil ficticio y separación CRC/USD a320/390/768/1440/1920px. No hay desborde horizontal de página. En el viewport1440×900 se ven siete filas completas de ejemplo; a320×900 se ven tres y a390×900 cuatro. Estas cifras describen los fixtures y no una ganancia real de productividad del equipo.
 

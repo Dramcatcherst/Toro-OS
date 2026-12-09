@@ -14,6 +14,7 @@ El diseño fue revisado por un constructor independiente. Sus cuatro preguntas m
 - Código publicado: `94f643610be39156e9d553f9fe64cbd288c2ed4c`.
 - Despliegue: `dpl_3vtpW5r3i1ToE2bDQqfeizEcnVd2`; proyecto `prj_nxerFw9ciNews6tUMAah3GAlAJzs`.
 - Cuatro accesos históricos del Portal redirigidos; protección de previews y recuperación conservadas.
+- La propuesta antigua `toro-portal-propuesta.maufertoro.chatgpt.site` quedó como archivo privado del propietario, política3 y respuesta anónima401. No es otra publicación pública del Portal.
 - La auditoría releyó el alias y los cuatro accesos. El hecho de que Git incorpore documentación posterior no crea otro build operativo.
 - Recuperación del mismo diseño previo al respaldo de identificador: `dpl_3a3WSeXaPETdez4xcce5cAdavQeP`. Artefacto original: `dpl_93ChZgZVMwQ7j3ufMmoqH6Rfjima`.
 
