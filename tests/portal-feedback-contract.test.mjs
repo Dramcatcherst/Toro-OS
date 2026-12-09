@@ -6,7 +6,8 @@ const runtime = process.env.TORO_SQL_TEST_PGLITE_MODULE;
 if (!runtime?.startsWith("file:")) throw new Error("Pinned local PGlite QA runtime required.");
 const { PGlite } = await import(runtime);
 const db = new PGlite();
-const draft = name => readFileSync(new URL(`../supabase/drafts/20261209_portal_feedback_v1${name}.sql`, import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261209032938_portal_feedback_v1.sql", import.meta.url), "utf8");
+const rollback = readFileSync(new URL("../supabase/drafts/20261209_portal_feedback_v1_rollback.sql", import.meta.url), "utf8");
 
 const hotel = "11111111-1111-4111-8111-111111111111";
 const otherOrg = "22222222-2222-4222-8222-222222222222";
@@ -45,7 +46,7 @@ before(async () => {
       select exists (select 1 from private.membership where actor=auth.uid() and org=target and role=any(roles))$$;`);
   await db.query("insert into private.membership values ($1,$2,'EMPLEADO'),($3,$2,'GERENCIA'),($4,$5,'ADMIN'),($6,$2,'EMPLEADO')",
     [author, hotel, manager, other, otherOrg, colleague]);
-  await db.exec(draft(""));
+  await db.exec(migration);
 });
 
 after(() => db.close());
@@ -91,7 +92,7 @@ test("denies revoked sessions and anonymous calls; rollback retains saved record
   await asUser(manager, "anon");
   await assert.rejects(() => call(hotel, "team"), { code: "42501" });
   await db.exec("reset role");
-  await db.exec(draft("_rollback"));
+  await db.exec(rollback);
   const result = await db.query("select message,status,context->>'reply' as reply from public.employee_feedback where id=$1", [entry]);
   assert.deepEqual(result.rows, [{ message: suggestion, status: "resolved", reply }]);
   assert.equal((await db.query("select to_regprocedure('public.toro_portal_feedback_v1(uuid,text,uuid,timestamptz,text,text)') as fn")).rows[0].fn, null);
