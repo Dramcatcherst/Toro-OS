@@ -138,8 +138,18 @@ export async function resolveCurrentOnboarding(): Promise<ToroOnboardingView | n
 
   try {
     const currentMenu = await resolveCurrentToroReadOnlyMenu();
+    const sameOrganizationContext =
+      currentMenu?.state === "resolved" &&
+      currentMenu.context.userId === context.userId &&
+      currentMenu.context.mode === "organization" &&
+      currentMenu.context.orgId === context.orgId &&
+      currentMenu.context.membership?.orgId === context.orgId &&
+      currentMenu.context.membership.status === "active" &&
+      currentMenu.context.canUseOrganizationData;
     const readableItems =
-      currentMenu?.menu?.items.filter((item) => item.state === "READ_ONLY") ?? [];
+      sameOrganizationContext
+        ? currentMenu.menu?.items.filter((item) => item.state === "READ_ONLY") ?? []
+        : [];
 
     const focusable = new Set(currentMenu?.focusableCapabilities ?? []);
     const onboardingItems = [...readableItems].sort((a, b) => {
