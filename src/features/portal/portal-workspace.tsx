@@ -19,7 +19,8 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
   hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; initialTab?: PortalTab;
 }) {
-  const [tab, setTab] = useState<Tab>(() => initialPortalTab(initialTab, hotelAllowed));
+  const [selectedTab, setTab] = useState<Tab>(() => initialPortalTab(initialTab, hotelAllowed));
+  const tab = initialPortalTab(selectedTab, hotelAllowed);
   const [favorites, setFavorites] = useState(() => [...preferred.filter(key => links.some(link => link.id === key)), ...links.filter(link => !preferred.includes(link.id)).map(link => link.id)].slice(0, 9));
   const id = useId();
   const controls = useRef<Array<HTMLButtonElement | null>>([]);
