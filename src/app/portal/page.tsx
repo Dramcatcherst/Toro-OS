@@ -19,7 +19,7 @@ import { canReadHotelOperations, initialPortalTab } from "@/features/portal/hote
 import { checkWebsiteBookingStatus, loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
 import { PortalResolverSection, type ResolverQuery } from "@/features/portal/resolver-section";
-import { PORTAL_RESOLVER_PATH } from "@/features/portal/resolver";
+import { canUsePortalFeedback, PORTAL_RESOLVER_CONTEXT_PATH, PORTAL_RESOLVER_PATH } from "@/features/portal/resolver";
 
 export const dynamic = "force-dynamic";
 
@@ -37,10 +37,11 @@ async function PortalContent(query: PortalQuery) {
     </div></main>;
   }
   if (!view || view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
+    const contextPath = showResolver && view?.state === "context_choice_required" ? PORTAL_RESOLVER_CONTEXT_PATH : "/my-toro";
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <p className={styles.eyebrow}>TORO · OPERATION SYSTEM</p><h1 className={styles.accessHeading}>Tu espacio de trabajo</h1>
       <p className={styles.contextNote}>{view ? "Revisa tu contexto autorizado en Mi espacio para abrir el Portal." : "Inicia sesión con tu cuenta de trabajo para acceder al Portal."}</p>
-      <Link className={styles.personalLink + " mt-6"} href={view ? "/my-toro" : showResolver ? `/login?next=${encodeURIComponent(returnPath)}` : "/login?next=/portal"} prefetch={false}>
+      <Link className={styles.personalLink + " mt-6"} href={view ? contextPath : showResolver ? `/login?next=${encodeURIComponent(returnPath)}` : "/login?next=/portal"} prefetch={false}>
         {view ? "Ir a Mi espacio" : "Iniciar sesión"}<ArrowRight size={16} aria-hidden="true" />
       </Link>
       {view ? <PortalSignOut className={styles.textLink} /> : null}
@@ -76,10 +77,10 @@ async function PortalContent(query: PortalQuery) {
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
-      <Link href={PORTAL_RESOLVER_PATH} prefetch={false} className={styles.personalLink}>
+      {canUsePortalFeedback(view.context) ? <Link href={PORTAL_RESOLVER_PATH} prefetch={false} className={styles.personalLink}>
         <MessageSquareText size={17} aria-hidden="true" />Por resolver
         <ArrowRight size={16} aria-hidden="true" />
-      </Link>
+      </Link> : null}
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(query.tab, hotelAllowed)}

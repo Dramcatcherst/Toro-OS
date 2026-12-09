@@ -21,7 +21,7 @@ function view(): ToroRealMenuView {
     sourceReadiness: null, profileSummary: [], capabilityNotes: {}, capabilityAlternatives: {},
     focusableCapabilities: [], availableSubmenus: {}, focus: null, state: "resolved" };
 }
-const render = async (searchParams: { focus?: string; context?: string } = {}) =>
+const render = async (searchParams: { focus?: string; context?: string; next?: string } = {}) =>
   renderToStaticMarkup(await MyToroPage({ searchParams: Promise.resolve(searchParams) }));
 beforeEach(() => {
   vi.resetAllMocks();
@@ -58,6 +58,25 @@ it("does not query or expose the hotel directory without a session", async () =>
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(html).toContain("/login?next=/my-toro");
   expect(html).not.toContain("Herramientas del hotel");
+  expect(html).not.toContain('href="/portal?resolver=1"');
+});
+
+it("surfaces Por resolver above the tools alongside links to the permitted sections", async () => {
+  mocks.menu.mockResolvedValue(view());
+  mocks.directory.mockResolvedValue({ state: "unavailable", links: [] });
+  const html = await render();
+  expect(html).toContain('href="/portal?resolver=1"');
+  expect(html.indexOf('href="/portal?resolver=1"')).toBeLessThan(html.indexOf('id="hotel-heading"'));
+  expect(html).toContain('href="#owner-attention-heading"');
+  expect(html).not.toContain("Sin señal");
+  expect(html).not.toContain("Consultar clima");
+});
+
+it("keeps the Resolver shortcut out of an auditor's Mi espacio", async () => {
+  const data = view();
+  data.context.membership!.roles = ["AUDITOR"];
+  mocks.menu.mockResolvedValue(data);
+  expect(await render()).not.toContain('href="/portal?resolver=1"');
 });
 
 it("offers retry and local logout when an identity lookup throws", async () => {
@@ -101,7 +120,7 @@ it("renders every authorized organization as an explicit accessible choice", asy
     ],
   });
 
-  const html = await render();
+  const html = await render({ next: "/portal?resolver=1" });
 
   expect(html).toContain("Dreamcatcher Hotel &amp; Villas");
   expect(html).toContain("Mauricio Fernández Toro — Personal");
@@ -111,6 +130,7 @@ it("renders every authorized organization as an explicit accessible choice", asy
   expect(html.match(/method="post"/g)).toHaveLength(3);
   expect(html.match(/name="intent" value="select"/g)).toHaveLength(2);
   expect(html.match(/name="organizationId"/g)).toHaveLength(2);
+  expect(html.match(/name="next" value="\/portal\?resolver=1"/g)).toHaveLength(2);
   expect(html.match(/type="submit"/g)).toHaveLength(3);
   expect(html).toContain("volverá a validar tu membresía");
   expect(mocks.directory).not.toHaveBeenCalled();

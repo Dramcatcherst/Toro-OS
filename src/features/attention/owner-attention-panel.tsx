@@ -45,9 +45,9 @@ function AttentionRow({ item }: { item: OwnerAttentionItem }) {
 
 function Unavailable({ message }: { message: string }) {
   return (
-    <section aria-labelledby="owner-attention-heading" className={styles.panel}>
-      <h2 id="owner-attention-heading" className="text-lg font-bold">Hoy</h2>
-      <p role="status" className="mt-2 text-sm text-slate-300">{message}</p>
+    <section aria-labelledby="owner-attention-heading" className={`${styles.panel} ${styles.unavailable}`}>
+      <h2 id="owner-attention-heading" tabIndex={-1}>Prioridades</h2>
+      <p role="status">{message}</p>
     </section>
   );
 }
@@ -56,7 +56,7 @@ function Unavailable({ message }: { message: string }) {
 export async function OwnerAttentionPanel({ context }: { context: ToroResolvedContext }) {
   if (!canViewOwnerAttention(context)) return null;
   if (!ownerAttentionReadEnabled()) {
-    return <Unavailable message="Prioridades no habilitadas. Fuente pendiente." />;
+    return <Unavailable message="La consulta aún no está habilitada." />;
   }
 
   let projection: OwnerAttentionProjection;
@@ -80,8 +80,7 @@ export async function OwnerAttentionPanel({ context }: { context: ToroResolvedCo
     <section aria-labelledby="owner-attention-heading" className={styles.panel}>
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 id="owner-attention-heading" tabIndex={-1}>Hoy</h2>
-          <p className="mt-1 text-xs text-slate-300">Prioridades y Finance · lectura acotada</p>
+          <h2 id="owner-attention-heading" tabIndex={-1}>Prioridades y finanzas</h2>
           <p className="mt-1 text-xs text-slate-300">
             Organización activa · {formatAttentionCut(projection.reportContext?.asOf)}
           </p>

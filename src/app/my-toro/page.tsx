@@ -11,12 +11,14 @@ import {
   ArrowRight,
   LockKeyhole,
   LogIn,
+  MessageSquareText,
   UserRound,
 } from "lucide-react";
 
 import { MyToroCommandBar } from "@/features/menu/my-toro-command-bar";
 import { PortalHeader } from "@/features/portal/portal-header";
 import { hasPortalOrganizationContext } from "@/features/portal/model";
+import { canUsePortalFeedback, PORTAL_RESOLVER_PATH } from "@/features/portal/resolver";
 import { resolveCurrentToroReadOnlyMenu } from "@/features/menu/server";
 import { canReadHotelDirectory } from "@/features/tools/directory";
 import { loadHotelDirectory } from "@/features/tools/server";
@@ -47,17 +49,19 @@ async function MyToroContent({
   searchParams: Promise<{
     focus?: string | string[];
     context?: string | string[];
+    next?: string | string[];
   }>;
 }) {
   const params = await searchParams;
   const requestedFocus =
     typeof params.focus === "string" ? params.focus : null;
   const contextError = params.context === "invalid";
+  const returnToResolver = params.next === PORTAL_RESOLVER_PATH;
   let view;
   try { view = await resolveCurrentToroReadOnlyMenu(requestedFocus); }
   catch {
     return <main className={styles.accessScreen}><div className={styles.accessBox}>
-      <PortalAccessRecovery retryPath="/my-toro" />
+      <PortalAccessRecovery retryPath={returnToResolver ? PORTAL_RESOLVER_PATH : "/my-toro"} />
     </div></main>;
   }
 
@@ -75,7 +79,7 @@ async function MyToroContent({
             {isPortalDeployment() ? "Usa tu usuario o correo de DreamTeam." : "Usa tu correo de trabajo."}
           </p>
           <Link
-            href="/login?next=/my-toro"
+            href={returnToResolver ? `/login?next=${encodeURIComponent(PORTAL_RESOLVER_PATH)}` : "/login?next=/my-toro"}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950"
           >
             <LogIn className="h-4 w-4" /> Iniciar sesión
@@ -114,6 +118,7 @@ async function MyToroContent({
                 <form key={organization.id} action={CONTEXT_SELECTION_ENDPOINT} method="post">
                   <input type="hidden" name="intent" value="select" />
                   <input type="hidden" name="organizationId" value={organization.id} />
+                  {returnToResolver ? <input type="hidden" name="next" value={PORTAL_RESOLVER_PATH} /> : null}
                   <button type="submit" className={styles.contextChoice}>
                     <span>Entrar a</span>
                     <strong>{organization.name}</strong>
@@ -157,36 +162,35 @@ async function MyToroContent({
   const pending = menu?.items.filter(item =>
     !available.includes(item) && !alternatives.includes(item) && !submenuParents.includes(item),
   ) ?? [];
-  const actionClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200";
+  const showQueries = available.length > 0 || alternatives.length > 0 || submenuParents.length > 0;
+  const showAttention = canViewOwnerAttention(view.context);
+  const actionClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold";
 
   return (
     <>
     {hasPortalOrganizationContext(view.context) ? <PortalHeader current="my-toro" includeTools={hotelAllowed} scopeLabel={hotelAllowed ? "Dreamcatcher" : "Organización activa"} /> : null}
-    <main id="portal-content" tabIndex={-1} className={styles.screen}>
+    <main id="portal-content" tabIndex={-1} className={`${styles.screen} ${styles.compactScreen}`}>
       <div className={styles.content}>
         <header className={styles.pageHeader}>
-          <div>
-            <p className={styles.eyebrow}>Portal TORO · Mi espacio</p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Mi espacio</h1>
-            <p className={styles.pageLead}>Prioridades, consultas y accesos de tu cuenta.</p>
-          </div>
-          <a href="#mi-cuenta" className={actionClass + " border border-slate-700 text-slate-200"}>Mi cuenta ↓</a>
+          <h1>Mi espacio</h1>
+          <nav aria-label="Accesos de Mi espacio" className={styles.jump}>
+            {canUsePortalFeedback(view.context) ? <Link href={PORTAL_RESOLVER_PATH} prefetch={false} className={styles.primaryAction}>
+              <MessageSquareText size={16} aria-hidden="true" />Por resolver
+            </Link> : null}
+            {showQueries ? <a href="#available-heading">Consultas</a> : null}
+            {hotelAllowed ? <a href="#hotel-heading">Herramientas</a> : null}
+            {showAttention ? <a href="#owner-attention-heading">Prioridades</a> : null}
+            <a href="#mi-cuenta">Mi cuenta</a>
+          </nav>
         </header>
 
-        <nav aria-label="Accesos de Mi espacio" className={styles.jump}>
-          {available.length || alternatives.length || submenuParents.length ? <a href="#available-heading">Buscar y proyectos</a> : null}
-          {canViewOwnerAttention(view.context) ? <a href="#owner-attention-heading">Hoy y Finance</a> : null}
-          {hotelAllowed ? <a href="#hotel-heading">Equipo y herramientas</a> : null}
-        </nav>
         <div className={styles.layout}>
-          <div className={styles.primary}>
-        {available.length || alternatives.length || submenuParents.length ? <section aria-labelledby="available-heading" className={styles.panel + " " + styles.paperPanel}>
+        {showQueries ? <section aria-labelledby="available-heading" className={styles.panel + " " + styles.paperPanel}>
           <h2 id="available-heading" tabIndex={-1} className="text-lg font-bold">Buscar y consultas</h2>
           <div className={styles.menu}>
             {available.map(item => <Link key={item.key} href={`/my-toro?focus=${encodeURIComponent(item.capability)}`}
               className="rounded-2xl border border-slate-700 p-4 hover:border-cyan-300/50 focus-visible:outline-2 focus-visible:outline-cyan-200">
               <span className="font-semibold">{item.label} →</span>
-              <p className="mt-1 text-xs leading-5 text-slate-300">Consultar información disponible para tu cuenta.</p>
             </Link>)}
             {alternatives.map(item => {
               const alternative = view.capabilityAlternatives[item.capability];
@@ -227,25 +231,14 @@ async function MyToroContent({
           </div> : <p className="mt-4 text-sm text-slate-300">No hay elementos visibles para tu cuenta en esta consulta.</p>}
         </section> : null}
 
-        {canViewOwnerAttention(view.context) ? (
-          <Suspense fallback={<p role="status" className="mt-5 text-sm text-slate-300">Cargando prioridades…</p>}>
-            <OwnerAttentionPanel context={view.context} />
-          </Suspense>
-        ) : null}
-          </div>
-          <aside className={styles.sidebar} aria-label="Accesos y cuenta">
-
         {hotelAllowed ? <section aria-labelledby="hotel-heading" className={styles.panel + " " + styles.paperPanel}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 id="hotel-heading" className="text-xl font-semibold">Equipo y herramientas</h2>
-              <p className="mt-1 text-sm text-slate-300">Accesos revisados para tu contexto.</p>
-            </div>
-            <Link href="/my-toro/herramientas#guide-catalogue-heading" className={actionClass + " border border-[#5d7fa9] bg-[#25486f] text-slate-100 hover:bg-[#305784]"}>Todos mis accesos <ArrowRight className="h-4 w-4" /></Link>
+          <div className={styles.pageHeader}>
+            <h2 id="hotel-heading" tabIndex={-1}>Equipo y herramientas</h2>
+            <Link href="/my-toro/herramientas#guide-catalogue-heading" className={styles.catalogueLink} aria-label="Ver todos mis accesos">Ver todos <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           {hotelLinks.length ? <>
             <PortalToolLinks links={hotelLinks.slice(0, 6)} compact />
-            <p className={styles.note}>Accesos rápidos. Abre el directorio para ver todos; cada servicio conserva su sesión.</p>
+            <p className={styles.note}>Enlaces externos · cada servicio conserva su sesión.</p>
             {directory?.state !== "ready" ? <p role="status" className={styles.note}>Directorio parcial: solo accesos públicos revisados.</p> : null}
           </> : <div role="status" className="mt-4 rounded-2xl border border-amber-300/20 bg-amber-300/5 p-4">
             <p className="font-semibold text-amber-100">{directory?.state === "denied" ? "Los accesos no están habilitados para esta sesión." : "La lista de accesos no está disponible ahora."}</p>
@@ -253,20 +246,20 @@ async function MyToroContent({
           </div>}
         </section> : null}
 
-        <section className="space-y-3" aria-label="Ayuda y opciones pendientes">
-          <details className={styles.panel}>
-            <summary className="min-h-11 cursor-pointer content-center font-semibold">Qué falta por conectar{pending.length ? ` · ${pending.length} opciones` : ""}</summary>
-            <p className="mt-2 text-sm leading-6 text-slate-300">{hotelAllowed ? "Cobros y facturación siguen pendientes de validar. Para ocupación, pagos y habitaciones listas, consulta el sistema y confirma con el equipo." : "Aquí aparecerán las opciones cuando estén disponibles para tu cuenta."}</p>
-            {pending.length ? <ul className="mt-3 flex flex-wrap gap-2">{pending.map(item => <li key={item.key} className="rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300">{item.label} · pendiente</li>)}</ul> : null}
-            {!menu ? <p className="mt-3 text-sm text-amber-100">Todavía no hay opciones asignadas a tu perfil de trabajo.</p> : null}
-          </details>
-          <details id="mi-cuenta" className="scroll-mt-4 rounded-2xl border border-slate-700 bg-slate-900/30 p-4">
+        {showAttention ? (
+          <Suspense fallback={<p role="status" className={styles.note}>Cargando prioridades…</p>}>
+            <OwnerAttentionPanel context={view.context} />
+          </Suspense>
+        ) : null}
+
+        <section className={styles.accountGrid} aria-label="Accesos y cuenta">
+          <details className={styles.panel + " " + styles.accountPanel}>
             <summary className="min-h-11 cursor-pointer content-center font-semibold">Mi cuenta y ayuda para entrar</summary>
-            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            <dl id="mi-cuenta" className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
               <div><dt className="text-slate-400">Entraste con</dt><dd className="mt-1 break-all text-white">{view.context.email ?? view.preferredDisplayName}</dd></div>
               <div><dt className="text-slate-400">Tu perfil</dt><dd className="mt-1">{roleLabel}</dd></div>
             </dl>
-            <p className="mt-4 text-sm leading-6 text-slate-300">Ya tienes sesión en TORO. Si otra herramienta pide acceso, usa tu cuenta de ese servicio. Entrar aquí no inicia sesión automáticamente en las demás.</p>
+            <p className="mt-3 text-sm leading-5 text-slate-300">Para entrar a otra herramienta, usa la cuenta de ese servicio.</p>
             {isPortalDeployment() && view.context.availableOrgIds.length > 1 ? (
               <form action={CONTEXT_SELECTION_ENDPOINT} method="post" className="mt-3">
                 <input type="hidden" name="intent" value="clear" />
@@ -285,8 +278,13 @@ async function MyToroContent({
               <p className="mt-2 text-xs leading-5 text-slate-400">Las opciones dependen de tu cuenta y del negocio. Esta pantalla no cambia permisos ni registra tareas como terminadas.</p>
             </details>
           </details>
+          <details className={styles.panel + " " + styles.accountPanel}>
+            <summary className="min-h-11 cursor-pointer content-center font-semibold">Qué falta por conectar{pending.length ? ` · ${pending.length} opciones` : ""}</summary>
+            <p className="mt-2 text-sm leading-5 text-slate-300">{hotelAllowed ? "Cobros y facturación siguen pendientes de validar. Para ocupación, pagos y habitaciones listas, consulta el sistema y confirma con el equipo." : "Aquí aparecerán las opciones cuando estén disponibles para tu cuenta."}</p>
+            {pending.length ? <ul className="mt-3 flex flex-wrap gap-2">{pending.map(item => <li key={item.key} className="rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300">{item.label} · pendiente</li>)}</ul> : null}
+            {!menu ? <p className="mt-3 text-sm text-amber-100">Todavía no hay opciones asignadas a tu perfil de trabajo.</p> : null}
+          </details>
         </section>
-          </aside>
         </div>
       </div>
     </main>

@@ -48,6 +48,13 @@ it("returns to Por resolver inside the same Portal after login without reading f
   expect(mocks.feedback).not.toHaveBeenCalled();
 });
 
+it("keeps the Resolver destination when the account needs to choose an organization", async () => {
+  mocks.menu.mockResolvedValue({ ...view(), state: "context_choice_required" });
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ resolver: "1" }) }));
+  expect(html).toContain('href="/my-toro?next=%2Fportal%3Fresolver%3D1"');
+  expect(mocks.feedback).not.toHaveBeenCalled();
+});
+
 it("keeps the scoped feedback view on the existing Portal route and skips other source reads", async () => {
   const data = view();
   mocks.menu.mockResolvedValue(data);

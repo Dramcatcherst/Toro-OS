@@ -9,13 +9,14 @@ import {
 import { resolveToroContext } from "@/features/context/resolver";
 import { withAuthBudget } from "@/features/auth/request-budget";
 import { isPortalDeployment } from "@/lib/server/public-demo";
+import { PORTAL_RESOLVER_CONTEXT_PATH, PORTAL_RESOLVER_PATH } from "@/features/portal/resolver";
 
 const MAXIMUM_BODY_BYTES = 512;
 const FORM_MEDIA_TYPE = "application/x-www-form-urlencoded";
 
 type ContextSelectionInput =
   | { intent: "clear" }
-  | { intent: "select"; organizationId: string };
+  | { intent: "select"; organizationId: string; returnToResolver: boolean };
 
 function privateResponse(response: NextResponse) {
   response.headers.set("Cache-Control", "private, no-store, max-age=0");
@@ -31,7 +32,7 @@ function boundaryFailure(status: 403 | 404 | 413) {
 
 function redirectWithPreference(
   request: Request,
-  path: "/my-toro" | "/my-toro?context=invalid" | "/login?next=/my-toro",
+  path: "/my-toro" | `/my-toro?${string}` | "/login?next=/my-toro" | typeof PORTAL_RESOLVER_PATH,
   preferenceValue: string | null,
 ) {
   const response = privateResponse(NextResponse.redirect(new URL(path, request.url), 303));
@@ -81,7 +82,7 @@ async function limitedText(request: Request, signal: AbortSignal) {
 function parseInput(body: string): ContextSelectionInput | null {
   const values = new URLSearchParams(body);
   const keys = [...values.keys()];
-  if (keys.some((key) => key !== "intent" && key !== "organizationId")) return null;
+  if (keys.some((key) => key !== "intent" && key !== "organizationId" && key !== "next")) return null;
 
   const intents = values.getAll("intent");
   const organizationIds = values.getAll("organizationId");
@@ -90,10 +91,12 @@ function parseInput(body: string): ContextSelectionInput | null {
   if (intents[0] === "clear" && organizationIds.length === 0 && keys.length === 1) {
     return { intent: "clear" };
   }
-  if (intents[0] !== "select" || organizationIds.length !== 1 || keys.length !== 2) return null;
+  const destinations = values.getAll("next");
+  if (intents[0] !== "select" || organizationIds.length !== 1 || destinations.length > 1 ||
+    (destinations.length === 1 && destinations[0] !== PORTAL_RESOLVER_PATH)) return null;
 
   const organizationId = parseToroOrganizationId(organizationIds[0]);
-  return organizationId ? { intent: "select", organizationId } : null;
+  return organizationId ? { intent: "select", organizationId, returnToResolver: destinations.length === 1 } : null;
 }
 
 export async function POST(request: Request) {
@@ -123,6 +126,8 @@ export async function POST(request: Request) {
   if (!input) {
     return redirectWithPreference(request, "/my-toro?context=invalid", null);
   }
+  const invalidPath = input.intent === "select" && input.returnToResolver
+    ? `${PORTAL_RESOLVER_CONTEXT_PATH}&context=invalid` as const : "/my-toro?context=invalid";
 
   try {
     if (input.intent === "clear") {
@@ -150,15 +155,15 @@ export async function POST(request: Request) {
       !context.canUseOrganizationData ||
       context.requiresContextChoice
     ) {
-      return redirectWithPreference(request, "/my-toro?context=invalid", null);
+      return redirectWithPreference(request, invalidPath, null);
     }
 
     return redirectWithPreference(
       request,
-      "/my-toro",
+      input.returnToResolver ? PORTAL_RESOLVER_PATH : "/my-toro",
       serializeToroOrganizationPreference(context.userId, input.organizationId),
     );
   } catch {
-    return redirectWithPreference(request, "/my-toro?context=invalid", null);
+    return redirectWithPreference(request, invalidPath, null);
   }
 }
