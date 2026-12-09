@@ -32,7 +32,7 @@ BEGIN
 END;
 $$;
 DO $$
-DECLARE payload jsonb; rejected boolean; check_id uuid := '00000000-0000-0000-0000-000000000001';
+DECLARE payload jsonb; rejected boolean; corrected_status text; check_id uuid := '00000000-0000-0000-0000-000000000001';
 BEGIN
   PERFORM pg_temp.rpc_assert('exact RPC source definitions',
     md5(pg_get_functiondef('private.submit_maintenance_inspection_check_impl(uuid,text,text,text,text)'::regprocedure))='74f464d389ce4909443ae98b765fbd52'
@@ -112,6 +112,34 @@ BEGIN
   PERFORM pg_temp.rpc_assert('identical RPC replay does not close reopened target',payload#>>'{check,result_status}'='pass'
     AND (SELECT status='planned' FROM operations.tasks WHERE task_key='rpc-target'));
 
+  -- A different confirmation timestamp alone must not run closure again.
+  UPDATE facilities.inspection_checks SET supervisor_confirmed_at=now()-interval '1 minute';
+  UPDATE operations.tasks SET status='planned' WHERE task_key='rpc-target';
+  PERFORM pg_temp.rpc_actor('ADMIN');
+  PERFORM public.confirm_maintenance_inspection_check(check_id,'fixture reviewer');
+  PERFORM pg_temp.rpc_assert('repeated confirmation does not close reopened target',
+    (SELECT supervisor_confirmed FROM facilities.inspection_checks)
+    AND (SELECT status='planned' FROM operations.tasks WHERE task_key='rpc-target'));
+
+  FOREACH corrected_status IN ARRAY ARRAY['fail','not_reviewed'] LOOP
+    PERFORM pg_temp.rpc_seed();
+    PERFORM public.submit_maintenance_inspection_check(check_id,'pass','fixture/e1','fixture note','fixture technician');
+    PERFORM pg_temp.rpc_actor('ADMIN');
+    PERFORM public.confirm_maintenance_inspection_check(check_id,'fixture reviewer');
+
+    PERFORM pg_temp.rpc_actor();
+    payload:=NULL;
+    BEGIN
+      payload:=public.submit_maintenance_inspection_check(check_id,corrected_status,'fixture/e1','fixture note','fixture technician');
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+    PERFORM pg_temp.rpc_assert('approved pass can record '||corrected_status||' with reused evidence',
+      payload#>>'{check,result_status}'=corrected_status
+      AND payload#>>'{check,supervisor_confirmed}'='false'
+      AND (SELECT NOT supervisor_confirmed AND supervisor_name IS NULL
+        AND supervisor_confirmed_by IS NULL AND supervisor_confirmed_at IS NULL FROM facilities.inspection_checks));
+  END LOOP;
+
   PERFORM pg_temp.rpc_seed();
   payload:=public.submit_maintenance_inspection_check(check_id,'not_reviewed',NULL,NULL,'fixture technician');
   PERFORM pg_temp.rpc_assert('not-reviewed existing contract needs no evidence reference',payload#>>'{check,result_status}'='not_reviewed'
@@ -127,7 +155,7 @@ DO $$
 DECLARE failures integer;total integer;
 BEGIN
   SELECT count(*) FILTER(WHERE NOT pass),count(*) INTO failures,total FROM inspection_rpc_results;
-  IF total<>19 THEN RAISE EXCEPTION 'INSPECTION_RPC_TEST_COUNT: %',total;END IF;
+  IF total<>22 THEN RAISE EXCEPTION 'INSPECTION_RPC_TEST_COUNT: %',total;END IF;
   IF failures>0 THEN RAISE EXCEPTION 'INSPECTION_RPC_TEST_FAILURES: %/%',failures,total;END IF;
   RAISE NOTICE 'INSPECTION_RPC_CONTRACT_CHECKS_PASSED: %',total;
 END;

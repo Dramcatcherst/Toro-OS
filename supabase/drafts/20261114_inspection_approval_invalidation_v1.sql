@@ -59,6 +59,11 @@ begin
   end if;
 
   if new.result_status is distinct from old.result_status then
+    -- A supervisor confirms a specific captured result, not the check itself.
+    new.supervisor_confirmed := false;
+    new.supervisor_name := null;
+    new.supervisor_confirmed_by := null;
+    new.supervisor_confirmed_at := null;
     if new.result_status in ('pass','fail','not_reviewed') then
       new.captured_at := coalesce(new.captured_at, now());
       if auth.uid() is not null then
@@ -67,10 +72,6 @@ begin
     elsif new.result_status = 'pending' then
       new.captured_at := null;
       new.captured_by := null;
-      new.supervisor_confirmed := false;
-      new.supervisor_name := null;
-      new.supervisor_confirmed_by := null;
-      new.supervisor_confirmed_at := null;
     end if;
   end if;
 
@@ -79,10 +80,12 @@ end;
 $function$
 ;
 DROP TRIGGER trg_apply_inspection_check_result ON facilities.inspection_checks;
+-- Approval metadata alone does not change readiness. The retained RPC may
+-- refresh that metadata on a repeat call without re-running closure.
 CREATE TRIGGER trg_apply_inspection_check_result
-AFTER UPDATE OF result_status, evidence_ref, evidence_note, responsible_name, supervisor_confirmed, supervisor_name, supervisor_confirmed_at, org_id, property_id, inspection_round_id, room_id, target_event_id, target_task_id, parent_task_id, check_text, pass_criteria, required_for_round, required_for_target_close, requires_supervisor_review, auto_close_event, auto_close_task, auto_close_parent_task, area_label, check_key
+AFTER UPDATE OF result_status, evidence_ref, evidence_note, responsible_name, supervisor_confirmed, org_id, property_id, inspection_round_id, room_id, target_event_id, target_task_id, parent_task_id, check_text, pass_criteria, required_for_round, required_for_target_close, requires_supervisor_review, auto_close_event, auto_close_task, auto_close_parent_task, area_label, check_key
 ON facilities.inspection_checks
 FOR EACH ROW
-WHEN ((old.result_status, old.evidence_ref, old.evidence_note, old.responsible_name, old.supervisor_confirmed, old.supervisor_name, old.supervisor_confirmed_at, old.org_id, old.property_id, old.inspection_round_id, old.room_id, old.target_event_id, old.target_task_id, old.parent_task_id, old.check_text, old.pass_criteria, old.required_for_round, old.required_for_target_close, old.requires_supervisor_review, old.auto_close_event, old.auto_close_task, old.auto_close_parent_task, old.area_label, old.check_key) IS DISTINCT FROM (new.result_status, new.evidence_ref, new.evidence_note, new.responsible_name, new.supervisor_confirmed, new.supervisor_name, new.supervisor_confirmed_at, new.org_id, new.property_id, new.inspection_round_id, new.room_id, new.target_event_id, new.target_task_id, new.parent_task_id, new.check_text, new.pass_criteria, new.required_for_round, new.required_for_target_close, new.requires_supervisor_review, new.auto_close_event, new.auto_close_task, new.auto_close_parent_task, new.area_label, new.check_key))
+WHEN ((old.result_status, old.evidence_ref, old.evidence_note, old.responsible_name, old.supervisor_confirmed, old.org_id, old.property_id, old.inspection_round_id, old.room_id, old.target_event_id, old.target_task_id, old.parent_task_id, old.check_text, old.pass_criteria, old.required_for_round, old.required_for_target_close, old.requires_supervisor_review, old.auto_close_event, old.auto_close_task, old.auto_close_parent_task, old.area_label, old.check_key) IS DISTINCT FROM (new.result_status, new.evidence_ref, new.evidence_note, new.responsible_name, new.supervisor_confirmed, new.org_id, new.property_id, new.inspection_round_id, new.room_id, new.target_event_id, new.target_task_id, new.parent_task_id, new.check_text, new.pass_criteria, new.required_for_round, new.required_for_target_close, new.requires_supervisor_review, new.auto_close_event, new.auto_close_task, new.auto_close_parent_task, new.area_label, new.check_key))
 EXECUTE FUNCTION facilities.apply_inspection_check_result();
 COMMIT;

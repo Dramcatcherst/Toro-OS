@@ -101,7 +101,8 @@ BEGIN
 
   PERFORM pg_temp.seed_inspection();
   UPDATE facilities.inspection_checks SET evidence_ref='fixture/new-evidence';
-  UPDATE facilities.inspection_checks SET result_status='pass',supervisor_confirmed=true,supervisor_name='fixture reviewer',supervisor_confirmed_at=now();
+  UPDATE facilities.inspection_checks SET result_status='pass';
+  UPDATE facilities.inspection_checks SET supervisor_confirmed=true,supervisor_name='fixture reviewer',supervisor_confirmed_at=now();
   INSERT INTO inspection_test_results SELECT 'separate fresh capture and approval still work',
     result_status='pass' AND captured_at IS NOT NULL AND supervisor_confirmed
     AND (SELECT status='completed' FROM facilities.inspection_rounds)
@@ -118,7 +119,8 @@ BEGIN
   -- No-op assignments to newly watched material fields must not activate auto-close.
   PERFORM pg_temp.seed_inspection();
   UPDATE facilities.inspection_checks SET auto_close_task=true; -- candidate invalidates first
-  UPDATE facilities.inspection_checks SET result_status='pass',supervisor_confirmed=true;
+  UPDATE facilities.inspection_checks SET result_status='pass';
+  UPDATE facilities.inspection_checks SET supervisor_confirmed=true;
   UPDATE operations.tasks SET status='planned' WHERE task_key='fixture-target';
   UPDATE facilities.inspection_checks SET check_text=check_text,pass_criteria=pass_criteria;
   INSERT INTO inspection_test_results SELECT 'no-op criterion does not trigger target close',

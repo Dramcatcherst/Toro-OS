@@ -2,6 +2,11 @@
 -- The four RPC definitions below were read on 2026-11-14 and are unchanged.
 -- auth.uid() and both authorization helpers are explicit test doubles.
 -- This proves RPC/trigger/return-value behavior, not production auth, grants or RLS.
+ALTER TABLE facilities.inspection_checks ADD CONSTRAINT inspection_checks_check2
+  CHECK (supervisor_confirmed = false OR (
+    result_status = 'pass' AND NULLIF(btrim(supervisor_name), '') IS NOT NULL
+    AND supervisor_confirmed_at IS NOT NULL
+  ));
 CREATE SCHEMA IF NOT EXISTS private;
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
   SELECT nullif(current_setting('inspection_test.actor', true),'')::uuid;

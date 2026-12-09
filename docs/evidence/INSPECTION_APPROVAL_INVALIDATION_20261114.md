@@ -10,6 +10,12 @@ The PostgreSQL harness applies the canonical room gate migration in the disposab
 
 An additional isolated run closed an eligible critical task through the original approval path, then replaced the captured evidence. The new result became `pending` and the supervisor approval cleared. The target task remained `done` and the room still showed `HUMAN_QA_REQUIRED` with automatic release disabled. The deployment review needs an explicit operating rule for invalidation after a target has already closed, with a regression check for the resulting room status. The candidate does not change the existing target-reopening behavior.
 
+## Result corrections and repeated confirmations, 8 December 2026
+
+Changing the result clears the previous supervisor approval. In the prior draft, correcting a confirmed `pass` to `fail` or `not_reviewed` with the same evidence hit the live constraint `inspection_checks_check2` because approval was still set. The updated draft records the corrected result with approval cleared. A fresh `pass` requires a separate confirmation when the check calls for supervisor review.
+
+The closure trigger reacts to a change in the approval flag. A supervisor confirmation that only updates the existing reviewer metadata does not run the closure again. The public RPC definitions and privileges are unchanged. The regression suite copies the live approval constraint and exercises these three cases against the original RPC bodies. All three failed on the prior draft and pass on this revision.
+
 ## Problem and result
 
 A captured PASS could retain supervisor approval after its evidence or acceptance criterion changed. The existing AFTER trigger did not watch criteria, so a BEFORE reset alone would leave round/execution aggregates stale.
@@ -28,8 +34,8 @@ The apply and rollback scripts take a short exclusive table lock inside one tran
 
 | Object | Original MD5 | Candidate MD5 |
 | --- | --- | --- |
-| facilities.prepare_inspection_check() | 7eb6c9ef5af1aa432dba15cae71be4a1 | fc43eac7bb405df5abe872cfb80efa01 |
-| AFTER trigger | 051e84e1b05f6b0912d4cf4bd97f6931 | c8963800798e558112f4b654b5eae63e |
+| facilities.prepare_inspection_check() | 7eb6c9ef5af1aa432dba15cae71be4a1 | d0d01c345c1df500bf99a349fef5ecce |
+| AFTER trigger | 051e84e1b05f6b0912d4cf4bd97f6931 | 66ef52a963b33b2a20ee7749c77eeae0 |
 | BEFORE trigger | 27825c57c42b15f7047380fbf1b88542 | unchanged |
 | facilities.apply_inspection_check_result() | 39ac301caeb60da33da322e735e59673 | unchanged |
 | facilities.inspection_field_capture_v | 3ac5ecf445854fb1e3880d6a9b860bda | unchanged |
@@ -56,7 +62,7 @@ These are real PostgreSQL BEFORE/AFTER trigger and view executions, not predicat
 
 The database also has a public submit wrapper calling `private.submit_maintenance_inspection_check_impl` and a public confirmation wrapper calling `facilities.confirm_inspection_check`. The local RPC fixture copies those four exact definitions, checks their source MD5 values and uses explicit test doubles for `auth.uid()` and both authorization helpers. It does not copy production actors, roles or JWTs and does not prove production RLS or a real client login.
 
-Nineteen additional cases execute the actual RPC bodies through the BEFORE/AFTER path. The original trigger engine fails four cases; this candidate passes all nineteen. A first valid capture still returns PASS. Editing an already captured result with new evidence returns the stored pending state and updated aggregate, even when the requested result was PASS. A separate explicit recapture can then return PASS and the existing supervisor confirmation still works. This is a compatibility test, not authorization for automatic replay or a physical acceptance claim. An identical RPC replay does not close a target reopened by another action.
+Twenty-two cases execute the actual RPC bodies through the BEFORE/AFTER path. A first valid capture still returns PASS. Editing an already captured result with new evidence returns the stored pending state and updated aggregate, even when the requested result was PASS. A separate explicit recapture can then return PASS and the existing supervisor confirmation still works. An identical submission or a repeated supervisor confirmation does not close a target reopened by another action.
 
 Missing actor, rejected synthetic scope/helper admission, invalid status, empty responsible/evidence, supervisor restriction and existing fail/not-reviewed behavior are covered. The two RPC test files run in the same disposable CI container after the 31 trigger cases. Existing real-identity, RLS and external-client gates remain open; the repository search does not locate a live application caller for these RPC names.
 
@@ -66,4 +72,4 @@ This continues the existing housekeeping handoff/preflight and Systems remediati
 
 Before application: review exact diff/version and external writer assumptions, verify production RLS/privileges and the scoped real-identity path, preserve exact source/trigger preimages and rollback, then approve the guarded application separately. Afterwards perform one authorized physical handoff using fresh Kross cleaning evidence without requesting a duplicate cleaning confirmation.
 
-The separate critical-priority visibility issue and QA-after-repair chronology defect remain open. Portal acceptance and production publication are independent.
+The P0 view reconciliation covers open room tasks. The treatment of material corrections after a target closes, concurrent updates across checks, and QA-after-repair chronology still need validation. Portal acceptance and production publication are independent.

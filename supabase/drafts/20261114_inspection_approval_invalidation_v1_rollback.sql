@@ -5,8 +5,8 @@ SET LOCAL lock_timeout='3s';
 LOCK TABLE facilities.inspection_checks IN ACCESS EXCLUSIVE MODE;
 DO $guard$
 BEGIN
-  if md5(pg_get_functiondef('facilities.prepare_inspection_check()'::regprocedure)) <> 'fc43eac7bb405df5abe872cfb80efa01'
-    or (select md5(pg_get_triggerdef(oid,true)) from pg_trigger where tgrelid='facilities.inspection_checks'::regclass and tgname='trg_apply_inspection_check_result') is distinct from 'c8963800798e558112f4b654b5eae63e'
+  if md5(pg_get_functiondef('facilities.prepare_inspection_check()'::regprocedure)) <> 'd0d01c345c1df500bf99a349fef5ecce'
+    or (select md5(pg_get_triggerdef(oid,true)) from pg_trigger where tgrelid='facilities.inspection_checks'::regclass and tgname='trg_apply_inspection_check_result') is distinct from '66ef52a963b33b2a20ee7749c77eeae0'
     or md5(pg_get_functiondef('facilities.apply_inspection_check_result()'::regprocedure)) <> '39ac301caeb60da33da322e735e59673'
     or md5(pg_get_viewdef('facilities.inspection_field_capture_v'::regclass,false)) <> '3ac5ecf445854fb1e3880d6a9b860bda'
     or md5(pg_get_viewdef('operations.room_operational_gate'::regclass,false)) <> '55a2655702ab955b8e106ac37b379f64'
