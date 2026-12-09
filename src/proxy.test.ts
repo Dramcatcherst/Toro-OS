@@ -7,6 +7,28 @@ import { config, publicSurfaceDecision as proxy } from "./proxy";
 beforeEach(() => vi.stubEnv("TORO_DEPLOYMENT_MODE", undefined));
 afterEach(() => vi.unstubAllEnvs());
 
+it.each(["toro-pr11-preview.vercel.app", "toro-pr11-preview-dreamcatcher-s-projects.vercel.app", "toro-pr11-preview-git-release-na-6fe1ff-dreamcatcher-s-projects.vercel.app"])("directs the public alias %s to the official portal", host => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  const response = proxy(new NextRequest(`https://${host}/portal?tab=reports`));
+  expect(response.status).toBe(308);
+  expect(response.headers.get("location")).toBe("https://toro.dreamcatcherhotel.com/portal?tab=reports");
+  expect(response.headers.get("cache-control")).toContain("no-store");
+  const post = proxy(new NextRequest(`https://${host}/api/auth/login`, { method: "POST" }));
+  expect(post.status).toBe(421);
+  expect(post.headers.get("set-cookie")).toBeNull();
+});
+
+it("keeps the official host and protected previews separate and identifies the served revision", () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "a".repeat(40));
+  for (const host of ["toro.dreamcatcherhotel.com", "synthetic-preview.vercel.app"]) {
+    const response = proxy(new NextRequest(`https://${host}/portal`));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-toro-revision")).toBe("a".repeat(40));
+  }
+});
+
 const closed = ["/api/approvals", "/api/connectors/airtable?tableId=fake", "/api/connectors/vercel",
   "/api/brain/context", "/api/brain/context/selection", "/api/brain/internal-work", "/api/brain/owner-attention",
   "/api/connector-health", "/api/agent/prepare", "/api/modules", "/api/policy/evaluate",
