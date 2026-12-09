@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowRight, LayoutGrid, Search, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home } from "lucide-react";
 import { PortalToolLinks, getToolPresentation } from "@/features/tools/portal-tool-links";
 import type { ToolCatalogueItem, ToolCatalogueMode, ToolLink } from "@/features/tools/directory";
@@ -11,14 +11,15 @@ import { PortalCashTools } from "./portal-cash-tools";
 import { PortalResponseTools } from "./portal-response-tools";
 import { PortalKrossWidget } from "./portal-kross-widget";
 import { PortalAgents } from "./portal-header";
+import { initialPortalTab, type PortalTab } from "./hotel-operations";
 import styles from "./portal.module.css";
-type Tab = "home" | "operations" | "money" | "people" | "growth" | "tools" | "reports" | "modules";
+type Tab = PortalTab;
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
 export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, initialTab }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
-  hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; initialTab?: "home" | "operations";
+  hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; initialTab?: PortalTab;
 }) {
-  const [tab, setTab] = useState<Tab>(() => hotelAllowed && initialTab === "operations" ? "operations" : "home");
+  const [tab, setTab] = useState<Tab>(() => initialPortalTab(initialTab, hotelAllowed));
   const [favorites, setFavorites] = useState(() => [...preferred.filter(key => links.some(link => link.id === key)), ...links.filter(link => !preferred.includes(link.id)).map(link => link.id)].slice(0, 9));
   const id = useId();
   const controls = useRef<Array<HTMLButtonElement | null>>([]);
@@ -37,11 +38,29 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const modulesFor = (...ordinals: number[]) => modules.filter(module => ordinals.includes(module.ordinal));
   const toolsFor = (...sections: string[]) => links.filter(link => sections.includes(getToolPresentation(link).category));
   const favoritesLinks = favorites.flatMap(key => links.filter(link => link.id === key));
-  function openTab(next: Tab) { setTab(next); controls.current[tabs.findIndex(item => item.key === next)]?.focus(); }
+  useEffect(() => {
+    const restoreTab = () => setTab(initialPortalTab(new URL(window.location.href).searchParams.get("tab") ?? undefined, hotelAllowed));
+    window.addEventListener("popstate", restoreTab);
+    return () => window.removeEventListener("popstate", restoreTab);
+  }, [hotelAllowed]);
+  useEffect(() => {
+    const active = controls.current.find(control => control?.getAttribute("aria-selected") === "true");
+    active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [tab]);
+  function openTab(next: Tab) {
+    const allowed = initialPortalTab(next, hotelAllowed);
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("tab") !== allowed) {
+      url.searchParams.set("tab", allowed);
+      window.history.pushState(window.history.state, "", url);
+    }
+    setTab(allowed);
+    controls.current[tabs.findIndex(item => item.key === allowed)]?.focus();
+  }
   function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const next = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
     if (next === null) return;
-    event.preventDefault(); setTab(tabs[next].key); controls.current[next]?.focus();
+    event.preventDefault(); openTab(tabs[next].key);
   }
   function panel(key: Tab, content: ReactNode) { return <div role="tabpanel" id={`${id}-panel-${key}`} aria-labelledby={`${id}-tab-${key}`} hidden={tab !== key} tabIndex={0} className={styles.tabPanel}>{content}</div>; }
   const peoplePanel = <section className={styles.panel + " " + styles.peoplePanel} aria-labelledby="portal-people-heading">
@@ -50,7 +69,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     <details className={styles.subtleDisclosure}><summary>Acceso y cobertura</summary><p>{people?.note ?? "Selecciona Personas para consultar tu cobertura."}</p></details>
   </section>;
   return <>
-    <div role="tablist" aria-label="Vistas del Portal" className={styles.workspaceTabs}>{tabs.map((item, index) => <button key={item.key} ref={element => { controls.current[index] = element; }} type="button" role="tab" id={`${id}-tab-${item.key}`} aria-selected={tab === item.key} aria-controls={`${id}-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1} onClick={() => setTab(item.key)} onKeyDown={event => navigateTabs(event, index)}><item.Icon size={17} aria-hidden="true" />{item.label}</button>)}</div>
+    <div role="tablist" aria-label="Vistas del Portal" className={styles.workspaceTabs}>{tabs.map((item, index) => <button key={item.key} ref={element => { controls.current[index] = element; }} type="button" role="tab" id={`${id}-tab-${item.key}`} aria-selected={tab === item.key} aria-controls={`${id}-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1} onClick={() => openTab(item.key)} onKeyDown={event => navigateTabs(event, index)}><item.Icon size={17} aria-hidden="true" />{item.label}</button>)}</div>
     <PortalAgents />
     <div className={styles.workspaceToolbar}><h1 className={styles.srOnly}>{tabs.find(item => item.key === tab)?.label}</h1><Link href="/my-toro" prefetch={false} className={styles.searchEntry}><Search size={18} aria-hidden="true" /><span>Pide o busca…</span><ArrowRight size={17} aria-hidden="true" /></Link></div>
     {panel("home", <>

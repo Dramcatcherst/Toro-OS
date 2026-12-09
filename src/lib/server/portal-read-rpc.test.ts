@@ -8,6 +8,25 @@ import { loadCanonicalBrainReadSliceWithClient } from "@/features/brain/canonica
 import { loadOwnerAttentionProjectionWithClient } from "@/features/attention/owner-attention-server";
 import sqlPayloads from "../../../tests/fixtures/portal-narrow-read-payloads.json";
 import { HOTEL_OPERATIONS_SCOPE } from "@/features/portal/hotel-operations";
+
+it("keeps all 75 eligible followups reachable in the bounded read, while honoring an explicit cap", async () => {
+  const data = payload(true);
+  const base = {
+    org_id: authorizedContext().orgId, followup_state: "review", priority: "normal", owner_agent: null,
+    human_owner: null, due_date: null, source_url: null, mailbox: null,
+  };
+  data.sources.followups.rows = Array.from({ length: 75 }, (_, index) => ({
+    ...base, followup_key: `synthetic-${index}`, subject: `Asunto de prueba ${index}`, related_obligation_key: null,
+  }));
+  data.sources.obligations.rows = [];
+  data.sources.invoices.rows = [];
+  const all = await loadOwnerAttentionProjectionWithClient(authorizedContext(), asClient(client(data)));
+  expect(all.items).toHaveLength(75);
+  expect(all.selection).toEqual({ displayedCount: 75, matchedInReadBatch: 75, truncated: false });
+  const capped = await loadOwnerAttentionProjectionWithClient(authorizedContext(), asClient(client(data)), { limit: 50 });
+  expect(capped.items).toHaveLength(50);
+  expect(capped.selection?.truncated).toBe(true);
+});
 const otherId = "22222222-2222-4222-8222-222222222222", cut = "2026-10-12T01:30:00.000Z";
 type Payload = {contract:string;actorId:string;orgId:string|null;generatedAt:string;sources:Record<string,{rows:Record<string,unknown>[];limit:number}>};
 function payload(finance = false): Payload {
