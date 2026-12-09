@@ -1,15 +1,10 @@
 import { ArrowUpRight, ClipboardList } from "lucide-react";
-import { formatAttentionCut, formatAttentionDate } from "@/features/attention/owner-attention-presentation";
+import { formatAttentionCut } from "@/features/attention/owner-attention-presentation";
 import { HOTEL_MANUAL_CONTINGENCY_URL, type HotelOperationsView, type WebsiteBookingStatus } from "./hotel-operations";
 import styles from "./portal.module.css";
 import hotel from "./hotel-operations.module.css";
+import { HotelTaskList } from "./hotel-task-list";
 import { HotelStaySources } from "./hotel-stay-sources";
-
-const labels: Record<string, string> = {
-  blocked: "Bloqueada", in_progress: "En curso", planned: "Planificada", pending: "Pendiente",
-  unknown: "Por verificar", todo: "Pendiente", critical: "Crítica", high: "Alta", normal: "Normal", medium: "Media", urgent: "Urgente", low: "Baja", P0: "Crítica", P1: "Alta",
-};
-const label = (value: string) => labels[value] ?? value;
 
 /** Native read-only view over TORO's existing records; it does not complete hotel work. */
 export function HotelOperationsPanel({ view, bookingStatus }: { view: HotelOperationsView; bookingStatus?: WebsiteBookingStatus }) {
@@ -25,16 +20,7 @@ export function HotelOperationsPanel({ view, bookingStatus }: { view: HotelOpera
     {view.readAt ? <p className={hotel.cut}>Consulta: {formatAttentionCut(view.readAt)}. Cada tarea conserva la fecha de su último cambio.</p> : null}
     {view.state === "disabled" ? <p role="status" className={hotel.note}>La lectura canónica no está habilitada en este entorno.</p> : null}
     {view.tasks.state === "ready" ? <>
-      <ol className={hotel.tasks}>{view.tasks.items.map(task => <li key={task.canonicalRef}>
-        <details><summary><span className={hotel.priority} data-priority={task.priority.toLowerCase()}>{label(task.priority)}</span>
-          <span className={hotel.taskCopy}><strong>{task.title}</strong><small>{label(task.status)} · {task.area} · {task.owner ?? "Responsable por verificar"}</small></span></summary>
-          <div className={hotel.detail}><p>{task.title}</p><p>Fecha registrada: {formatAttentionDate(task.dueDate)}. Fuente: {task.sourceSystem}.</p>
-            <p>Último cambio: {formatAttentionCut(task.updatedAt)}.</p>
-            <p>{task.needsRevalidation ? "Requiere revalidación. El estado registrado no confirma la situación física actual." : "Estado registrado en TORO. La consulta no certifica ejecución o inspección física."}</p>
-            <p className={hotel.reference}>Referencia canónica: {task.canonicalRef}</p></div>
-        </details>
-      </li>)}</ol>
-      {!view.tasks.items.length ? <p role="status" className={hotel.note}>Sin coincidencias en esta consulta parcial. No confirma que el hotel esté libre de pendientes.</p> : null}
+      <HotelTaskList items={view.tasks.items} />
       <p className={hotel.note}>{view.tasks.rowsRead} filas leídas{view.tasks.limitReached ? " · límite alcanzado" : ""}. Se prioriza dentro del lote; total del hotel no verificado.</p>
     </> : <p role="status" className={hotel.note}>{view.tasks.state === "transport_unavailable" ? "El transporte actual aún no entrega tareas de esta propiedad. No se sustituyen por datos manuales." : "No se pudieron comprobar las tareas. La ausencia de lectura no significa cero pendientes."}</p>}
     <details className={hotel.coverage}><summary>Fuentes y cobertura Kross</summary>
