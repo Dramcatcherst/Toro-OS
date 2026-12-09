@@ -64,10 +64,13 @@ async function PortalContent(requestedTab?: string | string[], requestedBookingC
     ? await checkWebsiteBookingStatus() : undefined;
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
+    {await pendingOwnerClient(view.context).catch(() => null) ?
+      <nav className={styles.content + " py-3"} aria-label="Decisiones de Dirección">
+        <Link href="/portal/pendientes" prefetch={false} className={styles.personalLink}>
+          Pendientes y decisiones<ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </nav> : null}
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
-      {await pendingOwnerClient(view.context).catch(() => null) ? <Link href="/portal/pendientes" prefetch={false} className={styles.personalLink + " mb-4"}>
-        Pendientes y decisiones<ArrowRight size={16} aria-hidden="true" />
-      </Link> : null}
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(requestedTab, hotelAllowed)}
