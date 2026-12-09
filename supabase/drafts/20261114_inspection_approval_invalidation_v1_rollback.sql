@@ -9,7 +9,9 @@ BEGIN
     or (select md5(pg_get_triggerdef(oid,true)) from pg_trigger where tgrelid='facilities.inspection_checks'::regclass and tgname='trg_apply_inspection_check_result') is distinct from 'c8963800798e558112f4b654b5eae63e'
     or md5(pg_get_functiondef('facilities.apply_inspection_check_result()'::regprocedure)) <> '39ac301caeb60da33da322e735e59673'
     or md5(pg_get_viewdef('facilities.inspection_field_capture_v'::regclass,false)) <> '3ac5ecf445854fb1e3880d6a9b860bda'
-    or md5(pg_get_viewdef('operations.room_operational_gate'::regclass,false)) <> 'a93f507a531d04ac0ed9e3c9352cdc0e'
+    or md5(pg_get_viewdef('operations.room_operational_gate'::regclass,false)) <> '55a2655702ab955b8e106ac37b379f64'
+    or (select reloptions @> array['security_invoker=true','security_barrier=true']
+        from pg_class where oid='operations.room_operational_gate'::regclass) is distinct from true
     or (select count(*) from pg_trigger
         where tgrelid='facilities.inspection_checks'::regclass and not tgisinternal and tgenabled='O'
           and ((tgname='trg_prepare_inspection_check' and tgfoid='facilities.prepare_inspection_check()'::regprocedure)

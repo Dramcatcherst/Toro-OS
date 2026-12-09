@@ -2,6 +2,14 @@
 
 Status: code and isolated PostgreSQL proof; not applied to Supabase, not physical QA.
 
+## Compatibility with the room gate, 8 December 2026
+
+The draft and its rollback require the room gate from `20261208211222_room_gate_physical_p0.sql`. The tested view definition has MD5 `55a2655702ab955b8e106ac37b379f64` and both `security_invoker` and `security_barrier` enabled. The trigger draft leaves the view unchanged. Its rollback restores the previous inspection function and AFTER trigger while preserving the current gate.
+
+The PostgreSQL harness applies the canonical room gate migration in the disposable database. It exercises nine room scenarios before draft application, after application and after rollback. A direct P0 or a critical task with a required P0 check for the same organization, property, room and task blocks the room. Mismatches in those four links, optional checks and lower-priority checks do not create a P0 block. A high-priority task still requires review. Every scenario disallows automatic release. Apply rejects the historical view, and apply and rollback each reject either room-gate security option being disabled.
+
+An additional isolated run closed an eligible critical task through the original approval path, then replaced the captured evidence. The new result became `pending` and the supervisor approval cleared. The target task remained `done` and the room still showed `HUMAN_QA_REQUIRED` with automatic release disabled. The deployment review needs an explicit operating rule for invalidation after a target has already closed, with a regression check for the resulting room status. The candidate does not change the existing target-reopening behavior.
+
 ## Problem and result
 
 A captured PASS could retain supervisor approval after its evidence or acceptance criterion changed. The existing AFTER trigger did not watch criteria, so a BEFORE reset alone would leave round/execution aggregates stale.
@@ -14,7 +22,7 @@ A first capture from pending can still submit evidence with PASS. Supervisor app
 
 The single AFTER trigger watches the necessary material columns and invokes the unchanged apply_inspection_check_result() only when its watched tuple changes. This deliberately hardens no-op writes, including the seven previously watched columns: SET result_status=result_status no longer triggers aggregation or closure. A consumer that relied on such a replay must be reviewed before deployment. The repository search in src/scripts found only inspection_field_capture_v reads in src/features/menu/server.ts, not an inspection writer; this is not an inventory of external SQL/clients.
 
-## Source guards and rollback
+## Original November source guards and rollback
 
 The apply and rollback scripts take a short exclusive table lock inside one transaction. They reject unexpected function/view definitions, either disabled/non-origin trigger, missing/internal/misbound triggers or a changed BEFORE trigger definition. They never re-enable a disabled live trigger.
 

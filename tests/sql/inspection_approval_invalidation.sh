@@ -24,6 +24,8 @@ sql() { docker exec -i "$container" psql -U postgres -X -qAt -v ON_ERROR_STOP=1 
 apply="$repo_root/supabase/drafts/20261114_inspection_approval_invalidation_v1.sql"
 rollback="$repo_root/supabase/drafts/20261114_inspection_approval_invalidation_v1_rollback.sql"
 suite="$repo_root/tests/sql/inspection_approval_invalidation.sql"
+room_gate_migration="$repo_root/supabase/migrations/20261208211222_room_gate_physical_p0.sql"
+room_gate_suite="$repo_root/tests/sql/inspection_room_gate.sql"
 expect_rejected() {
   local path="$1" expected="$2"
   if sql < "$path" > "$test_dir/rejected.log" 2>&1; then
@@ -37,6 +39,18 @@ if sql < "$suite" > "$test_dir/red.log" 2>&1; then
 fi
 [[ "$(cat "$test_dir/red.log")" == *"INSPECTION_TEST_FAILURES: 26/31"* ]]
 echo "PASS original PostgreSQL trigger reproduces 26/31 regression failures"
+
+expect_rejected "$apply" INSPECTION_APPROVAL_SOURCE_DRIFT
+echo "PASS apply rejects the pre-migration room gate"
+sql < "$room_gate_migration"
+sql < "$room_gate_suite"
+
+for option in security_invoker security_barrier; do
+  sql -c "ALTER VIEW operations.room_operational_gate SET ($option=false);"
+  expect_rejected "$apply" INSPECTION_APPROVAL_SOURCE_DRIFT
+  sql -c "ALTER VIEW operations.room_operational_gate SET ($option=true);"
+done
+echo "PASS apply rejects either missing room-gate security option"
 
 for trigger in trg_prepare_inspection_check trg_apply_inspection_check_result; do
   sql -c "ALTER TABLE facilities.inspection_checks DISABLE TRIGGER $trigger;"
@@ -55,6 +69,7 @@ sql < "$apply"
 sql < "$suite"
 sql < "$repo_root/tests/sql/fixtures/inspection_rpc_contract.sql"
 sql < "$repo_root/tests/sql/inspection_rpc_contract.sql"
+sql < "$room_gate_suite"
 expect_rejected "$apply" INSPECTION_APPROVAL_SOURCE_DRIFT
 echo "PASS apply cannot overwrite an already changed source"
 
@@ -64,7 +79,15 @@ expect_rejected "$rollback" INSPECTION_APPROVAL_ROLLBACK_SOURCE_DRIFT
 sql -c "ALTER TABLE facilities.inspection_checks ENABLE TRIGGER trg_prepare_inspection_check;"
 echo "PASS disabled trigger rejects rollback without re-enabling"
 
+for option in security_invoker security_barrier; do
+  sql -c "ALTER VIEW operations.room_operational_gate SET ($option=false);"
+  expect_rejected "$rollback" INSPECTION_APPROVAL_ROLLBACK_SOURCE_DRIFT
+  sql -c "ALTER VIEW operations.room_operational_gate SET ($option=true);"
+done
+echo "PASS rollback rejects either missing room-gate security option"
+
 sql < "$rollback"
 [[ "$(sql -c "SELECT md5(pg_get_functiondef('facilities.prepare_inspection_check()'::regprocedure))||'|'||(SELECT md5(pg_get_triggerdef(oid,true)) FROM pg_trigger WHERE tgname='trg_apply_inspection_check_result');")" == "7eb6c9ef5af1aa432dba15cae71be4a1|051e84e1b05f6b0912d4cf4bd97f6931" ]]
-[[ "$(sql -c "SELECT md5(pg_get_functiondef('facilities.apply_inspection_check_result()'::regprocedure))||'|'||md5(pg_get_viewdef('facilities.inspection_field_capture_v'::regclass,false))||'|'||md5(pg_get_viewdef('operations.room_operational_gate'::regclass,false));")" == "39ac301caeb60da33da322e735e59673|3ac5ecf445854fb1e3880d6a9b860bda|a93f507a531d04ac0ed9e3c9352cdc0e" ]]
+[[ "$(sql -c "SELECT md5(pg_get_functiondef('facilities.apply_inspection_check_result()'::regprocedure))||'|'||md5(pg_get_viewdef('facilities.inspection_field_capture_v'::regclass,false))||'|'||md5(pg_get_viewdef('operations.room_operational_gate'::regclass,false));")" == "39ac301caeb60da33da322e735e59673|3ac5ecf445854fb1e3880d6a9b860bda|55a2655702ab955b8e106ac37b379f64" ]]
+sql < "$room_gate_suite"
 echo "PASS rollback restores exact originals and preserves other three objects"
