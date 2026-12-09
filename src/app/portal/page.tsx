@@ -80,7 +80,7 @@ async function PortalContent(requestedTab?: string | string[], requestedBookingC
 
 export default async function PortalPage({ searchParams }: {
   searchParams?: Promise<{ tab?: string | string[]; checkBooking?: string | string[] }>;
-} = {}) {
+}) {
   const query = await searchParams;
   return <PrivateViewGuard>{await PortalContent(query?.tab, query?.checkBooking)}</PrivateViewGuard>;
 }
