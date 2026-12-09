@@ -31,16 +31,11 @@ export default async function PendingPage({ searchParams }: {
   const returnPath = questionNumber
     ? `/portal/pendientes?pregunta=${questionNumber}#pregunta-${questionNumber}` : "/portal/pendientes";
   const loginPath = `/login?next=${encodeURIComponent(returnPath)}`;
-  let accessFailed = false;
-  const context = await resolveToroContext({ mode: "organization" }).catch(() => {
-    accessFailed = true;
-    return null;
-  });
-  if (!context && !accessFailed) redirect(loginPath);
-  const owner = context ? await pendingOwnerClient(context).catch(() => {
-    accessFailed = true;
-    return null;
-  }) : null;
+  // A failed lookup offers a retry. A verified missing session returns to login.
+  const context = await resolveToroContext({ mode: "organization" }).catch(() => undefined);
+  if (context === null) redirect(loginPath);
+  const owner = context ? await pendingOwnerClient(context).catch(() => undefined) : null;
+  const accessFailed = context === undefined || owner === undefined;
   const data = owner ? await loadPendingAudit(owner).catch(() => null) : null;
   const initialTask = typeof query?.tarea === "string" && data?.tasks.some(task => task.key === query.tarea)
     ? query.tarea : undefined;
