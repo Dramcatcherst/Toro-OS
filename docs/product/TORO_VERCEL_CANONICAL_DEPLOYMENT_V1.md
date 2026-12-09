@@ -107,7 +107,7 @@ The values below describe the current code contract in `src/lib/server/public-de
 | Profile | Setting / behavior | Acceptance |
 |---|---|---|
 | Public demo | `TORO_DEPLOYMENT_MODE` absent or anything other than exact `portal`/`internal`; non-operational allowlist | Brain demo; blocked operational routes; no live identity/data promotion |
-| Authenticated Portal | exact `TORO_DEPLOYMENT_MODE=portal`; verified session/context, two independently gated read APIs, bounded login/logout/context POST | Positive and negative roles/scope, expiration/logout, no private cache, privileged routes404, no worker/provider-write secrets |
+| Authenticated Portal | exact `TORO_DEPLOYMENT_MODE=portal`; verified session/context, two independently gated read APIs, bounded login/logout/context POST only | Positive and negative roles/scope, expiration/logout, no private cache, privileged routes404, no worker/provider-write secrets |
 | Privileged internal runtime | exact `TORO_DEPLOYMENT_MODE=internal`; each capability still requires its own flag, auth/scope and approval | Minimum-principal read/claim/receipt checks, exact MCP audience if enabled, no anonymous access; separate verified ingress |
 
 `internal` is not authorization. Do not switch the public Portal hostname to `internal` to expose a missing endpoint. The Portal denies legacy operations, task writers, MCP, worker canary and runtime health even when inherited flags are true. Unknown deployment modes fail to demo. Local acceptance with synthetic public config is a disposable QA build, never a release artifact.
