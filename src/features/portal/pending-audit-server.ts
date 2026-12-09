@@ -45,7 +45,8 @@ export async function pendingOwnerClient(context: ToroResolvedContext) {
   const client = await createServerSupabaseClient();
   const { data, error } = await client.auth.getClaims();
   const claims = data?.claims;
-  if (error || claims?.sub !== context.userId || claims.app_metadata?.toro_role !== "FOUNDER") return null;
+  if (error) throw new Error("Could not verify Portal identity");
+  if (claims?.sub !== context.userId || claims.app_metadata?.toro_role !== "FOUNDER") return null;
   return { client, orgId: context.orgId };
 }
 

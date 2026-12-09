@@ -65,6 +65,9 @@ async function PortalContent(requestedTab?: string | string[], requestedBookingC
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
+      {await pendingOwnerClient(view.context).catch(() => null) ? <Link href="/portal/pendientes" prefetch={false} className={styles.personalLink + " mb-4"}>
+        Pendientes y decisiones<ArrowRight size={16} aria-hidden="true" />
+      </Link> : null}
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialTab={initialPortalTab(requestedTab, hotelAllowed)}
@@ -74,9 +77,6 @@ async function PortalContent(requestedTab?: string | string[], requestedBookingC
         <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
         <p>Mi TORO es tu espacio personal dentro de este mismo Portal. Accesos según tu cuenta.</p>
       </details>
-      {await pendingOwnerClient(view.context).catch(() => null) ? <Link href="/portal/pendientes" prefetch={false} className={styles.personalLink}>
-        Pendientes y decisiones<ArrowRight size={16} aria-hidden="true" />
-      </Link> : null}
       <PortalConnectionNote />
     </div></main>
   </>;

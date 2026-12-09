@@ -64,10 +64,29 @@ describe("owner questionnaire POST", () => {
     mocks.write.mockResolvedValue("recorded");
     const response = await POST(request());
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe(`${origin}/portal/pendientes#pregunta-1`);
+    expect(response.headers.get("location")).toBe(`${origin}/portal/pendientes?pregunta=1#pregunta-1`);
     expect(mocks.context).toHaveBeenLastCalledWith({ mode: "organization" });
     expect(mocks.write).toHaveBeenCalledExactlyOnceWith(owner,
       { questionnaire: "TORO-TEST-R1", number: 1, choice: "A", reference: "folio privado", version: 0 });
+  });
+
+  it("returns an expired session to the same question through login", async () => {
+    mocks.context.mockResolvedValue(null);
+    const response = await POST(request());
+    expect(response.status).toBe(303);
+    const location = new URL(response.headers.get("location")!);
+    expect(location.pathname).toBe("/login");
+    expect(location.searchParams.get("next")).toBe("/portal/pendientes?pregunta=1#pregunta-1");
+    expect(mocks.write).not.toHaveBeenCalled();
+  });
+
+  it("shows recovery next to the submitted question when the server denies the write", async () => {
+    mocks.context.mockResolvedValue({});
+    mocks.owner.mockResolvedValue({});
+    mocks.write.mockResolvedValue("unavailable");
+    const response = await POST(request());
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(`${origin}/portal/pendientes?resultado=access&pregunta=1#pregunta-1`);
   });
 
   it("redirects concurrent modifications back to the canonical question", async () => {
@@ -75,6 +94,6 @@ describe("owner questionnaire POST", () => {
     mocks.owner.mockResolvedValue({});
     mocks.write.mockResolvedValue("stale");
     const response = await POST(request());
-    expect(response.headers.get("location")).toBe(`${origin}/portal/pendientes?resultado=stale#pregunta-1`);
+    expect(response.headers.get("location")).toBe(`${origin}/portal/pendientes?resultado=stale&pregunta=1#pregunta-1`);
   });
 });

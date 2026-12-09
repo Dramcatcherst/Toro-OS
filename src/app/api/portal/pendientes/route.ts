@@ -35,6 +35,7 @@ async function readForm(request: Request, signal: AbortSignal) {
 function back(request: Request, result: string, question?: number) {
   const url = new URL("/portal/pendientes", request.url);
   if (result !== "recorded") url.searchParams.set("resultado", result);
+  if (question) url.searchParams.set("pregunta", String(question));
   url.hash = question ? `pregunta-${question}` : "decisiones";
   return new Response(null, { status: 303, headers: { ...privateHeaders, Location: url.href } });
 }
@@ -62,10 +63,15 @@ export async function POST(request: Request) {
 
   try {
     const context = await resolveToroContext({ mode: "organization" });
-    const owner = context && await pendingOwnerClient(context);
+    if (!context) {
+      const login = new URL("/login", request.url);
+      login.searchParams.set("next", `/portal/pendientes?pregunta=${input.data.number}#pregunta-${input.data.number}`);
+      return new Response(null, { status: 303, headers: { ...privateHeaders, Location: login.href } });
+    }
+    const owner = await pendingOwnerClient(context);
     if (!owner) return new Response(null, { status: 403, headers: privateHeaders });
     const result = await recordPendingAnswer(owner, input.data);
-    if (result === "unavailable") return new Response(null, { status: 403, headers: privateHeaders });
+    if (result === "unavailable") return back(request, "access", input.data.number);
     return back(request, result, input.data.number);
   } catch {
     return back(request, "error", input.data.number);
