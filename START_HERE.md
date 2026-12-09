@@ -6,6 +6,10 @@
 **Master product / visible brand:** TORO
 **Legacy technical alias:** TORO OS
 
+Para retomar un turno desde ChatGPT Work, Codex o el Portal, abre la [guía de trabajo del Plan vigente](https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md#cómo-trabajar-con-el-plan-general-vigente) y la [instrucción breve de ejecución](https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario). En PC o nube, `npm run --silent plan:verificar -- --documentos` comprueba los archivos abiertos por ese equipo contra una sola revisión de GitHub. El resultado indica por separado si el Plan, el catálogo y la instrucción coinciden, incluso si alguien editó un archivo sin guardarlo en Git. El cotejo conserva las ediciones locales.
+
+Para revisar una rama publicada antes de informar que está al día, usa `npm run --silent plan:verificar -- --candidata NOMBRE_DE_RAMA`. El resultado identifica los commits de GitHub, comprueba si la rama incorpora el `main` observado y compara los archivos del Plan, el catálogo y el superprompt. Una adición al Plan se informa con su recuento de líneas. La revisión de su contenido corresponde al responsable. El código 1 señala diferencias para revisar y el 2 indica verificación incompleta.
+
 ## Read this first
 
 TORO is not a dashboard, chatbot, hotel app, or collection of agents.
@@ -63,7 +67,7 @@ Historical TORO/TORO OS documents are evidence and context. They do not override
 - **Notion:** narrative planning, research, working memory and human-readable strategy.
 - **Dropbox:** source files, media, evidence and archives.
 - **Vercel:** deployment/runtime evidence.
-- **Specialist systems:** retain authority in their domains (for example Kross for live PMS truth and Alegra for fiscal/accounting truth).
+- **Specialist systems:** Kross retains authority for live PMS facts. Follow the [current PMS workflow](docs/product/TORO_BRAIN_GENERAL_PLAN.md#kross-lectura-asistida-comprobada-y-transporte-pendiente--29102026) for hotel-held sources and recovery. Alegra retains fiscal/accounting authority.
 
 No tool becomes authoritative merely because TORO can connect to it.
 
