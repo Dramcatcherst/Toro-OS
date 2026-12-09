@@ -58,7 +58,7 @@ test("pending audit scopes the projection and records only versioned owner answe
         ('${id}','${otherOrg}','primary','OTHER ORGANIZATION','done',false,now(),'[TORO-40-20261208 / synthetic]');
     `);
     await db.query("insert into operations.knowledge_items values ($1,$2,null,'toro_master_execution_contract_v1',true,'private',array['management'],$3,now())", [id, org, fixture]);
-    await db.exec(sql("../supabase/migrations/20261209041500_portal_pending_audit_v1.sql"));
+    await db.exec(sql("../supabase/migrations/20261209041320_portal_pending_audit_v1.sql"));
 
     const call = async (args = []) => {
       const params = [org, ...args];
