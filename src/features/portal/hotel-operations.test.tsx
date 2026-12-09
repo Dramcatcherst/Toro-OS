@@ -34,6 +34,10 @@ it("accepts only the exact authorized operations deep link", () => {
   expect(initialPortalTab("operations", true)).toBe("operations");
   for (const value of [undefined, "OPERATIONS", ["operations"], "operations ", "../../api"]) expect(initialPortalTab(value, true)).toBe("home");
   expect(initialPortalTab("operations", false)).toBe("home");
+  for (const value of ["home", "money", "people", "growth", "tools", "reports", "modules"] as const) {
+    expect(initialPortalTab(value, true)).toBe(value);
+    expect(initialPortalTab(value, false)).toBe(value);
+  }
 });
 it("normalizes absent assignments without inventing a responsible person or date", () => {
   const tasks = projectHotelTasks([taskFixture({ owner_name: "", assignee_name: "  ", due_date: null, status: null })]);
