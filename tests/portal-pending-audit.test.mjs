@@ -90,7 +90,7 @@ test("pending audit scopes the projection and records only versioned owner answe
     const readOtherScope = () => db.query("select public.toro_portal_pending_audit_v1($1) payload", [otherOrg]);
     await assert.rejects(readOtherScope, { code: "P0002" });
     await db.exec("reset role");
-    await db.exec(sql("../supabase/migrations/20261209045000_portal_pending_audit_scope_recovery.sql"));
+    await db.exec(sql("../supabase/migrations/20261209044717_portal_pending_audit_scope_recovery.sql"));
     await act(founder, founderClaim);
     assert.deepEqual((await readOtherScope()).rows[0].payload, { state: "scope_unavailable" });
     const writeOtherScope = await db.query("select public.toro_portal_pending_audit_v1($1,$2,1,'A','',0) payload", [otherOrg, receipt]);
