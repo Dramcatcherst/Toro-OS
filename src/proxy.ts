@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
+import { isSameOriginPortalWrite } from "@/features/auth/portal-write-origin";
 
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
 const portalContextSelectionApi = "/api/brain/context/selection";
@@ -33,7 +34,7 @@ function portalResponse(request: NextRequest) {
     return privateResponse(NextResponse.next());
   }
   if (canonical && path === portalFeedbackApi && !request.nextUrl.buildId && request.method === "POST" &&
-      !request.headers.has("Next-Action") && request.headers.get("origin") === request.nextUrl.origin) {
+      !request.headers.has("Next-Action") && isSameOriginPortalWrite(request)) {
     return privateResponse(NextResponse.next());
   }
   if (readOnly && canonical && path === "/") {
@@ -93,8 +94,8 @@ export async function proxy(request: NextRequest) {
   const response = publicSurfaceDecision(request);
   const path = request.nextUrl.pathname;
   const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
-  const portalSessionPost = (path === portalContextSelectionApi || path === portalFeedbackApi) && request.method === "POST" &&
-    request.headers.get("origin") === request.nextUrl.origin &&
+  const portalSessionPost = ((path === portalContextSelectionApi && request.headers.get("origin") === request.nextUrl.origin) ||
+    (path === portalFeedbackApi && isSameOriginPortalWrite(request))) && request.method === "POST" &&
     !request.headers.has("Next-Action") &&
     (fetchSite === undefined || fetchSite === "same-origin");
   if (isPortalDeployment() && response.headers.get("x-middleware-next") === "1" &&

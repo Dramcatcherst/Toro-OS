@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { withAuthBudget } from "@/features/auth/request-budget";
+import { isSameOriginPortalWrite } from "@/features/auth/portal-write-origin";
 import { resolveToroContext } from "@/features/context/resolver";
 import { canReviewPortalFeedback, canUsePortalFeedback, feedbackIntentSchema } from "@/features/portal/resolver";
 import { savePortalFeedback } from "@/features/portal/resolver-server";
@@ -33,9 +34,8 @@ async function parseBody(request: Request, signal: AbortSignal) {
 
 export async function POST(request: Request) {
   if (isPublicDemo()) return respond(404);
-  const site = request.headers.get("sec-fetch-site");
-  if (request.headers.get("origin") !== new URL(request.url).origin || request.headers.has("Next-Action") ||
-      (site !== null && site !== "same-origin") || request.headers.get("content-type")?.split(";", 1)[0].trim() !== "application/json") {
+  if (!isSameOriginPortalWrite(request) || request.headers.has("Next-Action") ||
+      request.headers.get("content-type")?.split(";", 1)[0].trim() !== "application/json") {
     return respond(403);
   }
   try {

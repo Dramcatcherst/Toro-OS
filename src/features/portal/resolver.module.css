@@ -6,6 +6,7 @@
 .form fieldset { min-width: 0; display: grid; gap: 8px; border: 0; }
 .form label { font-size: .875rem; font-weight: 600; }
 .form textarea { width: 100%; min-height: 70px; padding: 10px; border: 1px solid #92afc2; border-radius: 7px; background: #f6fafc; color: #173347; font-size: 1rem; resize: vertical; }
+.form textarea::placeholder { color: #4d6475; }
 .form textarea:focus-visible { outline: 3px solid #f5cb76; outline-offset: 3px; }
 .form button { min-height: 48px; justify-self: start; }
 .form button:disabled { cursor: wait; opacity: .7; }

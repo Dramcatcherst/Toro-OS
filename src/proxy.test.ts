@@ -141,6 +141,10 @@ describe("published Portal perimeter", () => {
     expect(proxy(new NextRequest(api, { method: "POST", headers: { origin: "https://other.invalid" } })).status).toBe(404);
     expect(proxy(new NextRequest(api, { method: "POST", headers: { origin: "https://toro.invalid" } })).headers.get("x-middleware-next")).toBe("1");
     expect(proxy(new NextRequest(api, { method: "POST", headers: { origin: "https://toro.invalid", "Next-Action": "synthetic" } })).status).toBe(404);
+    const listening = "http://localhost:3000/api/portal/resolver";
+    const publicHost = { host: "127.0.0.1:3000", origin: "http://127.0.0.1:3000", "sec-fetch-site": "same-origin" };
+    expect(proxy(new NextRequest(listening, { method: "POST", headers: publicHost })).headers.get("x-middleware-next")).toBe("1");
+    expect(proxy(new NextRequest(listening, { method: "POST", headers: { ...publicHost, origin: "http://localhost:3000" } })).status).toBe(404);
   });
 
   it("redirects root to the Portal without carrying untrusted query parameters", () => {

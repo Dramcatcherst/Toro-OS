@@ -52,7 +52,7 @@ function WriteForm({ orgId, entry, onSaved }: { orgId: string; entry?: FeedbackE
       attempt.current = null;
       form.reset();
       if (onSaved) onSaved(saved);
-      else setStatus({ message: "Guardado. Gerencia puede revisarlo en Por atender." });
+      else setStatus({ message: "Guardado. Verás la respuesta en Mis mensajes." });
       router.refresh();
     } catch (error) {
       const message = error instanceof Error && /^(No pudimos|Vuelve a iniciar|Revisa tu acceso|Este envío)/.test(error.message)
