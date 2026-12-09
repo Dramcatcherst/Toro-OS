@@ -1036,6 +1036,14 @@ En el Loft #0 las fotos de la galería móvil empiezan a descargarse al acercars
 
 El [seguimiento operativo existente](https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&filter=id%3Aeq%3Afc4946b2-025e-48ec-ba5b-a49d2b1cd2cc) conserva el recibo `DC-WEB-FLOW-PREVIEW-20261208-R1` y esta revisión. El historial del rediseño inicial está en la [PR de planificación #437](https://github.com/Dramcatcherst/Toro-OS/pull/437).
 
+#### Publicación en la web oficial tras la revisión de Dirección · 8 de diciembre, Costa Rica
+
+Dirección aprobó la línea de diseño de la vista previa y pidió llevar a la web oficial las mejoras probadas, tomando como referencia el motor actualizado. Web mantiene el mismo repositorio y proyecto Vercel. Esta autorización cubre el lote integrado en la [PR web #154](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/pull/154). Los siguientes cambios conservan su revisión por versión. El recibo `DC-WEB-FLOW-OFICIAL-20261208-R3` en el expediente web anterior identifica la versión que se publique y el resultado de la comprobación del dominio.
+
+**Selección de tarifa en el teléfono de Mauricio.** En Chrome, Mauricio informó que el proceso quedó bloqueado al seleccionar. En otro navegador móvil pudo avanzar. Se desconocen el mensaje exacto y el paso alcanzado en el otro navegador. Recepción y Sistemas mantienen el incidente en P0, comparan el mismo enlace y condiciones en ambos navegadores e identifican dominio, versión y paso. El cierre exige llegar a Servicios y al resumen con los parámetros esperados, sin reservar ni pagar. La web conserva el acceso de ayuda relativo a la estancia. La promoción de la web y el cierre del incidente llevan evidencia propia.
+
+Web verifica navegación, favicons, carga de imágenes, metadatos, idioma y salidas a reserva y consulta en ES/EN. Medios respeta la unidad que muestra cada foto y su autorización para el canal. Antes de promover, Web identifica el despliegue anterior y registra el candidato probado. Después relee el dominio oficial en ambos idiomas y el destino efectivo en Kross. Si la nueva versión rompe la navegación, la carga de recursos esenciales o la entrega a Kross, Web restaura el despliegue anterior y repite la comprobación. Revenue conserva el corte por canal y concilia los adicionales pagados antes de atribuir una variación comercial.
+
 ### ChatGPT Business Hub de Dreamcatcher
 
 **Responsables y registro.** Revenue mantiene la ficha de Dreamcatcher Hotel & Villas con Recepción en el frente Web y reseñas de `revenue_booking_stack`. Sistemas atiende errores de enlace y acceso. La evidencia se guarda en el expediente existente de Supabase `operations.knowledge_items/dreamcatcher_digital_footprint_20261017_v1`, subclave `business_hub_checkpoint_20261208`, recibo `DC-BUSINESS-HUB-20261208-R1`.
