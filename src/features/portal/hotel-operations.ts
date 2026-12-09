@@ -7,6 +7,7 @@ export const HOTEL_OPERATIONS_SCOPE = DIRECTORY_SCOPE;
 export const HOTEL_TASK_READ_LIMIT = 200;
 export const HOTEL_TASK_DISPLAY_LIMIT = 12;
 export const HOTEL_KROSS_HEALTH_LIMIT = 25;
+export const HOTEL_ROOM_GATE_LIMIT = 100;
 export const HOTEL_OPERATIONS_URL = "/portal?tab=operations";
 export const HOTEL_MANUAL_CONTINGENCY_URL = "https://dreamcatcher-control-hotel.maufertoro.chatgpt.site";
 
@@ -26,6 +27,17 @@ const healthRow = z.object({ ...scoped, id: z.string().uuid().nullable(), source
   snapshot_kind: nullableText, source_as_of: timestamp.nullable(), observed_at: timestamp.nullable(),
   live_required: z.boolean().nullable(), freshness_status: nullableText,
   safe_for_current_state: z.boolean().nullable() }).strict();
+const roomGateStatuses = ["BLOCKED", "REVIEW_REQUIRED", "HUMAN_QA_REQUIRED"] as const;
+const evidenceCount = z.number().int().min(0);
+const roomGateRow = z.object({ ...scoped,
+  room_id: z.string().uuid(), room_number: z.number().int().min(0),
+  gate_status: z.enum(roomGateStatuses), auto_release_allowed: z.literal(false),
+  p0_blocker_count: evidenceCount, p1_attention_count: evidenceCount, recent_unresolved_evidence_count: evidenceCount,
+}).strict();
+const hotelRoomGateRpcSchema = z.object({
+  sourceAsOf: timestamp, rows: z.array(roomGateRow).max(HOTEL_ROOM_GATE_LIMIT + 1),
+  limit: z.literal(HOTEL_ROOM_GATE_LIMIT + 1),
+}).strict();
 
 export type HotelTask = {
   canonicalRef: string; title: string; status: string; priority: string; area: string;
@@ -37,6 +49,13 @@ export type HotelKrossHealth = {
   freshness: "fresh" | "stale" | "unknown"; sourceAgeMinutes: number | null;
 };
 export type HotelSourceState = "ready" | "unavailable" | "transport_unavailable";
+export type HotelRoomGateStatus = typeof roomGateStatuses[number];
+export type HotelRoomGate = { state: "unavailable"; sourceAsOf: null; limitReached: false; rooms: [] } | {
+  state: "ready";
+  sourceAsOf: string;
+  limitReached: boolean;
+  rooms: { id: string; number: number; status: HotelRoomGateStatus; blockers: number; reviewTasks: number; recentEvidence: number }[];
+};
 export type WebsiteBookingStatus =
   | { checkedAt: string; verified: true; handoffAvailable: boolean; availabilityRead: boolean }
   | { checkedAt: string; verified: false };
@@ -45,6 +64,7 @@ export type HotelOperationsView = {
   readAt: string | null;
   tasks: { state: HotelSourceState; items: HotelTask[]; rowsRead: number | null; limitReached: boolean; total: null };
   kross: { state: HotelSourceState; items: HotelKrossHealth[]; limitReached: boolean; occupancy: null };
+  roomGate: HotelRoomGate;
 };
 export function canReadHotelOperations(context: ToroResolvedContext | null) {
   return canReadHotelDirectory(context) && context.membership!.roles.some(role => role === "ADMIN" || role === "GERENCIA");
@@ -53,11 +73,31 @@ export const hotelOperationsRpcSchema = z.object({
   propertyId: z.literal(HOTEL_OPERATIONS_SCOPE.propertyId),
   tasks: z.object({ rows: z.array(taskRow).max(HOTEL_TASK_READ_LIMIT + 1), limit: z.literal(HOTEL_TASK_READ_LIMIT + 1) }).strict(),
   krossHealth: z.object({ rows: z.array(healthRow).max(HOTEL_KROSS_HEALTH_LIMIT + 1), limit: z.literal(HOTEL_KROSS_HEALTH_LIMIT + 1) }).strict(),
+  roomGate: hotelRoomGateRpcSchema.optional(),
 }).strict();
+const unavailableRoomGate = (): HotelRoomGate => ({ state: "unavailable", sourceAsOf: null, limitReached: false, rooms: [] });
+
 export function emptyHotelOperations(state: HotelOperationsView["state"], sourceState: HotelSourceState = "unavailable"): HotelOperationsView {
   return { state, readAt: null,
     tasks: { state: sourceState, items: [], rowsRead: null, limitReached: false, total: null },
-    kross: { state: sourceState, items: [], limitReached: false, occupancy: null } };
+    kross: { state: sourceState, items: [], limitReached: false, occupancy: null }, roomGate: unavailableRoomGate() };
+}
+
+export function projectHotelRoomGate(input: unknown, readAt: string): HotelRoomGate {
+  const parsed = hotelRoomGateRpcSchema.safeParse(input);
+  if (!parsed.success) return unavailableRoomGate();
+  const { rows, sourceAsOf } = parsed.data;
+  const readTime = Date.parse(readAt);
+  if (!Number.isFinite(readTime) || Date.parse(sourceAsOf) > readTime || !rows.length ||
+    new Set(rows.map(row => row.room_id)).size !== rows.length) return unavailableRoomGate();
+
+  const rooms = [...rows].sort((a, b) => roomGateStatuses.indexOf(a.gate_status) - roomGateStatuses.indexOf(b.gate_status) ||
+    a.room_number - b.room_number || a.room_id.localeCompare(b.room_id));
+  return { state: "ready", sourceAsOf, limitReached: rows.length > HOTEL_ROOM_GATE_LIMIT,
+    rooms: rooms.slice(0, HOTEL_ROOM_GATE_LIMIT).map(row => ({
+      id: row.room_id, number: row.room_number, status: row.gate_status, blockers: row.p0_blocker_count,
+      reviewTasks: row.p1_attention_count, recentEvidence: row.recent_unresolved_evidence_count,
+    })) };
 }
 
 const terminal = new Set(["completed", "cancelled", "canceled", "done", "closed"]);
