@@ -52,7 +52,8 @@ after(() => db.close());
 
 test("author, manager and organization visibility stay scoped across idempotent submissions and replies", async () => {
   await asUser(author);
-  const posted = await call(hotel, "submit", entry, null, "idea", suggestion);
+  await assert.rejects(() => call(hotel, "submit", entry, null, "idea", " \n\t "), { code: "22023" });
+  const posted = await call(hotel, "submit", entry, null, "idea", `\n ${suggestion}\t `);
   assert.equal(posted.message, suggestion);
   assert.deepEqual(await call(hotel, "submit", entry, null, "idea", suggestion), posted);
   await assert.rejects(() => call(hotel, "submit", entry, null, "idea", "Cambio"), { code: "23505" });

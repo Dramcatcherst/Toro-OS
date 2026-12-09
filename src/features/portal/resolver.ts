@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ToroResolvedContext } from "@/features/context/types";
 import { hasPortalOrganizationContext } from "./model";
 
-export const PORTAL_RESOLVER_PATH = "/portal/resolver";
+export const PORTAL_RESOLVER_PATH = "/portal?resolver=1";
 export const PORTAL_RESOLVER_API = "/api/portal/resolver";
 export const PORTAL_FEEDBACK_PAGE_SIZE = 10;
 export const PORTAL_FEEDBACK_TEXT_LIMIT = 500;

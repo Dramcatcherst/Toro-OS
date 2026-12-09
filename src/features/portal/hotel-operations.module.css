@@ -1,5 +1,12 @@
 .panel { display:grid; gap:8px; margin-bottom:12px; color:#203c50; }
 .panel h2 { display:flex; align-items:center; gap:6px; }
+.filters { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
+.filters label { display:grid; gap:4px; font-size:12px; min-width:0; }
+.filters input[type="search"],.filters select,.filters button { min-height:44px; max-width:100%; border:1px solid #7893a6; border-radius:5px; background:white; color:#203c50; padding:6px 8px; }
+.filters input[type="search"] { width:250px; }
+.filters .checkFilter { display:flex; align-items:center; min-height:44px; }
+.filters button:disabled { opacity:.6; }
+.filters :focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 .sourceGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .source { display:grid; gap:3px; padding:8px; border:1px solid #9db5c6; border-radius:6px; background:#f0f6fa; overflow-wrap:anywhere; }
 .source strong { font-size:13px; }

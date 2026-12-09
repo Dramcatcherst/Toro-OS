@@ -7,6 +7,11 @@ import { isSameOriginPortalWrite } from "@/features/auth/portal-write-origin";
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
 const portalContextSelectionApi = "/api/brain/context/selection";
 const portalFeedbackApi = "/api/portal/resolver";
+const portalAliases = new Set([
+  "toro-pr11-preview.vercel.app",
+  "toro-pr11-preview-dreamcatcher-s-projects.vercel.app",
+  "toro-pr11-preview-git-release-na-6fe1ff-dreamcatcher-s-projects.vercel.app",
+]);
 const portalAssets = new Set([
   "/brand/tools/whatsapp-official.svg", "/brand/tools/alegra-official.svg", "/brand/tools/google-calendar-official.svg",
   "/apple-icon.png", "/favicon.ico", "/icon.png", "/brand/tools/kross.png", "/brand/tools/wespeak.ico",
@@ -53,6 +58,12 @@ function portalResponse(request: NextRequest) {
 
 /** Public surface allowlist, not a replacement for internal auth/RLS. */
 function surfaceDecision(request: NextRequest) {
+  if (isPortalDeployment() && portalAliases.has(request.nextUrl.hostname)) {
+    const destination = new URL(request.nextUrl.pathname + request.nextUrl.search, "https://toro.dreamcatcherhotel.com");
+    return privateResponse(request.method === "GET" || request.method === "HEAD"
+      ? NextResponse.redirect(destination, 308)
+      : NextResponse.json({ state: "canonical_portal_required", url: destination.href }, { status: 421 }));
+  }
   if (isPortalDeployment()) return portalResponse(request);
   if (!isPublicDemo()) return NextResponse.next();
 
@@ -87,6 +98,8 @@ export function publicSurfaceDecision(request: NextRequest) {
   // Next scripts. Apply to failures and redirects as well as admitted pages.
   response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
   response.headers.set("X-Frame-Options", "DENY");
+  const revision = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (revision && /^[a-f0-9]{40}$/.test(revision)) response.headers.set("X-Toro-Revision", revision);
   return response;
 }
 

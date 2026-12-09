@@ -7,7 +7,7 @@ create function private.toro_portal_feedback_v1(
 language plpgsql security definer set search_path = '' as $$
 declare
   v_actor uuid := auth.uid();
-  v_message text := btrim(p_message);
+  v_message text := regexp_replace(p_message, '^[[:space:]]+|[[:space:]]+$', '', 'g');
   v_result jsonb;
   v_row public.employee_feedback%rowtype;
 begin

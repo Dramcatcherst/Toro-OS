@@ -2,7 +2,7 @@
 // post-login navigation. APIs/assets are never post-login destinations.
 const portalPages = new Set([
   "/login", "/portal", "/my-toro", "/my-toro/herramientas", "/brain",
-  "/booking-assist", "/portal/resolver",
+  "/booking-assist",
 ]);
 
 export function isPortalPagePath(path: string) { return portalPages.has(path); }

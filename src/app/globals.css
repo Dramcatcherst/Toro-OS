@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 :root {
+  --toro-content-width: 1680px;
+  --toro-panel-gap: 8px;
+  --toro-panel-padding: 10px;
+  --toro-panel-radius: 8px;
   --background: #030712;
   --foreground: #f8fafc;
   --panel: #081122;
