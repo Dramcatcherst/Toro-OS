@@ -1,4 +1,5 @@
 import { withAuthBudget } from "@/features/auth/request-budget";
+import { isSameOriginPortalWrite } from "@/features/auth/portal-write-origin";
 import { resolveToroContext } from "@/features/context/resolver";
 import { pendingAnswerInput, pendingOwnerClient, recordPendingAnswer } from "@/features/portal/pending-audit-server";
 import { isPortalDeployment } from "@/lib/server/public-demo";
@@ -32,19 +33,21 @@ async function readForm(request: Request, signal: AbortSignal) {
   }
 }
 
-function back(request: Request, result: string, question?: number) {
-  const url = new URL("/portal/pendientes", request.url);
-  if (result !== "recorded") url.searchParams.set("resultado", result);
-  if (question) url.searchParams.set("pregunta", String(question));
-  url.hash = question ? `pregunta-${question}` : "decisiones";
-  return new Response(null, { status: 303, headers: { ...privateHeaders, Location: url.href } });
+function back(result: string, question?: number) {
+  const search = new URLSearchParams();
+  if (result !== "recorded") search.set("resultado", result);
+  if (question) search.set("pregunta", String(question));
+  const anchor = question ? `pregunta-${question}` : "decisiones";
+  return redirectTo(`/portal/pendientes?${search}#${anchor}`);
+}
+
+function redirectTo(path: string) {
+  return new Response(null, { status: 303, headers: { ...privateHeaders, Location: path } });
 }
 
 export async function POST(request: Request) {
   if (!isPortalDeployment()) return new Response(null, { status: 404, headers: privateHeaders });
-  const fetchSite = request.headers.get("sec-fetch-site");
-  if (request.headers.has("Next-Action") || request.headers.get("origin") !== new URL(request.url).origin
-    || (fetchSite !== null && fetchSite !== "same-origin")
+  if (request.headers.has("Next-Action") || !isSameOriginPortalWrite(request)
     || request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase()
       !== "application/x-www-form-urlencoded") {
     return new Response(null, { status: 403, headers: privateHeaders });
@@ -56,24 +59,24 @@ export async function POST(request: Request) {
     return new Response(null, { status: 413, headers: privateHeaders });
   }
   if ([...form].length !== fields.length || fields.some(field => form.getAll(field).length !== 1)) {
-    return back(request, "invalid");
+    return back("invalid");
   }
   const input = pendingAnswerInput.safeParse(Object.fromEntries(form));
-  if (!input.success) return back(request, "invalid");
+  if (!input.success) return back("invalid");
 
   try {
     const context = await resolveToroContext({ mode: "organization" });
     if (!context) {
-      const login = new URL("/login", request.url);
-      login.searchParams.set("next", `/portal/pendientes?pregunta=${input.data.number}#pregunta-${input.data.number}`);
-      return new Response(null, { status: 303, headers: { ...privateHeaders, Location: login.href } });
+      const number = input.data.number;
+      const next = encodeURIComponent(`/portal/pendientes?pregunta=${number}#pregunta-${number}`);
+      return redirectTo(`/login?next=${next}`);
     }
     const owner = await pendingOwnerClient(context);
     if (!owner) return new Response(null, { status: 403, headers: privateHeaders });
     const result = await recordPendingAnswer(owner, input.data);
-    if (result === "unavailable") return back(request, "access", input.data.number);
-    return back(request, result, input.data.number);
+    if (result === "unavailable") return back("access", input.data.number);
+    return back(result, input.data.number);
   } catch {
-    return back(request, "error", input.data.number);
+    return back("error", input.data.number);
   }
 }
