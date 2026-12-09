@@ -1122,6 +1122,18 @@ El recibo `DC-WEB-FUENTES-20261208-R6` continúa R5 en [Web y reseñas](https://
 
 **Cierre por bloqueo.** El responsable registra la prueba que falta y el recorrido afectado. Resolver una referencia exige releer el identificador y su destino. Resolver una afirmación comercial exige además que el servicio y sus condiciones estén vigentes. La aprobación de una pieza requiere evidencia de identidad y uso autorizado. Web vuelve a comprobar la selección de habitación, fechas, composición e idioma al pasar al motor o a una consulta y al regresar. Las comprobaciones pendientes continúan en el mismo expediente hasta que exista evidencia de cierre.
 
+<a id="dreamcatcher-prototipo-privado-r7"></a>
+
+#### Tarea · Probar la próxima web de Dreamcatcher en privado · 9 de diciembre de 2026
+
+**En curso · P1 · Web y reseñas.** Dirección autorizó pasar de la investigación R6 a un prototipo navegable para probar en el celular. Web lleva esta entrega en la tarea vigente `DC2-022` de `dreamcatcher_website`. El recibo `DC-WEB-PROTOTIPO-20261209-R7` del [expediente existente](https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&filter=id%3Aeq%3Afc4946b2-025e-48ec-ba5b-a49d2b1cd2cc) reúne el acceso privado, la versión probada, los resultados por recorrido y la siguiente decisión de Dirección.
+
+**Qué probar.** Desde la portada o una foto, identificar la estancia, comparar opciones y volver a la misma selección. Mantener las fechas y los huéspedes al alcance, diferenciar la lupa de la búsqueda de disponibilidad y comprobar qué datos recibe Kross. Explorar una experiencia, una comida o un traslado y revisar un resumen editable para el grupo. Distinguir con claridad los pasos simulados, el acceso al motor real y la entrega comprobada de una consulta.
+
+**Criterio de entrega.** Web comprueba la apertura de la vista privada y registra idioma, ancho de pantalla, navegación, carga de imágenes, controles de movimiento, enlaces de salida y cualquier pérdida de contexto. Dirección revisa la experiencia en el celular. Las observaciones vuelven a esta tarea con la sección afectada, prioridad y prueba de corrección.
+
+**Antes de publicar.** La revisión de derechos por canal y la prueba física de selección de tarifa en Chrome para Android quedan para la decisión de lanzamiento. El prototipo puede avanzar con imágenes de referencia del hotel y pruebas de pantalla emulada, identificadas como tales. La publicación en el dominio oficial requiere revisar la versión candidata y su evidencia con Dirección.
+
 ### ChatGPT Business Hub de Dreamcatcher
 
 **Responsables y registro.** Revenue mantiene la ficha de Dreamcatcher Hotel & Villas con Recepción en el frente Web y reseñas de `revenue_booking_stack`. Sistemas atiende errores de enlace y acceso. La evidencia se guarda en el expediente existente de Supabase `operations.knowledge_items/dreamcatcher_digital_footprint_20261017_v1`, subclave `business_hub_checkpoint_20261208`, recibo `DC-BUSINESS-HUB-20261208-R1`.
