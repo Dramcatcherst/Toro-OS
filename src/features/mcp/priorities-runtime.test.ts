@@ -5,7 +5,7 @@ vi.mock("@/features/attention/owner-attention-server", () => ({ loadOwnerAttenti
 import { runToroMcpReadTool } from "./read-adapter-server";
 import type { ToroResolvedContext } from "@/features/context/types";
 const context = { mode: "organization", userId: "synthetic-user", orgId: "synthetic-org", canUseOrganizationData: true, allowedDataScopes: ["work_org"], requiresContextChoice: false, membership: { status: "active", orgId: "synthetic-org", roles: ["ADMIN"] } } as unknown as ToroResolvedContext;
-beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "true"); vi.stubEnv("TORO_OWNER_ATTENTION_READ_ENABLED", "true"); view.mockResolvedValue({ runtime: { realData: false }, projection: { synthetic: true } }); attention.mockResolvedValue({ items: [], generatedAt: "2026-10-22T10:00:00Z", contractVersion: "owner-attention-v1", coverage: { partial: true } }); });
+beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("TORO_MCP_ENABLED", "true"); vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "true"); vi.stubEnv("TORO_OWNER_ATTENTION_READ_ENABLED", "true"); view.mockResolvedValue({ runtime: { realData: false }, projection: { synthetic: true } }); attention.mockResolvedValue({ items: [], generatedAt: "2026-10-22T10:00:00Z", contractVersion: "owner-attention-v1", coverage: { partial: true } }); });
 afterEach(() => vi.unstubAllEnvs());
 it("R50-10 reads priority evidence without unrelated Brain sources or layout", async () => {
   const result = await runToroMcpReadTool("get_priorities", {}, { context, supabase: {} as never });
@@ -136,6 +136,14 @@ it("canonical receipt reader distinguishes missing data-plane permission from au
 it("canonical receipt reader fails closed when its capability is disabled", async () => {
   vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
   vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "false");
+  const { client, from } = ledgerClient([]);
+  const result = await runToroMcpReadTool("get_execution_receipts", {}, { context: ledgerContext, supabase: client });
+  expect(result.error?.code).toBe("capability_unavailable");
+  expect(from).not.toHaveBeenCalled();
+});
+
+it("canonical ledger remains excluded from portal deployment even with inherited MCP flags", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
   const { client, from } = ledgerClient([]);
   const result = await runToroMcpReadTool("get_execution_receipts", {}, { context: ledgerContext, supabase: client });
   expect(result.error?.code).toBe("capability_unavailable");
