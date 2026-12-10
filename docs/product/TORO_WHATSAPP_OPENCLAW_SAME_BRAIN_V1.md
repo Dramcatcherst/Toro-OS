@@ -3,11 +3,11 @@
 **Date:** 2026-09-23  
 **Status:** CURRENT SUBORDINATE PRODUCT SPEC / IMPLEMENTATION IN PROGRESS  
 **Parent:** `docs/product/TORO_BRAIN_GENERAL_PLAN.md`  
-**Product name:** **TORO**. “TORO Brain” remains an acceptable internal architecture label; it is not a second product or runtime.
+**Product name:** **TORO**. Historical names remain only where compatibility or provenance requires them; the channel, Portal and specialists belong to the same TORO.
 
 ## 1. Decision
 
-WhatsApp/OpenClaw is a **surface of TORO**, never a separate assistant, memory, persona, task store, project store or source of truth.
+WhatsApp is a **surface of TORO**. OpenClaw is an authorized execution/transport runtime inside the same system, never a separate master assistant, business memory, task store, project store or source of truth.
 
 A message from WhatsApp must enter the same governed path used by Portal and other TORO surfaces:
 
@@ -405,3 +405,28 @@ Terminado por resultado: propietario verificado en cuenta/ámbito correcto; una 
 Ante bloqueo informar capacidad afectada, evidencia, responsable, intervención mínima y trabajo independiente que continúa. Autenticación segura AWS, OAuth/MFA/relink, presupuesto o aceptación del responsable físico pueden requerir al propietario. No pedir secretos en mensajes. La definición de usuarios detallados, onboarding externo, gastos y transacciones mantiene sus gates; no congela análisis, código revisable y pruebas independientes ya autorizados.
 
 La aceptación documental se distingue de implementación, deployment, runtime y resultado medido. Esta actualización no modifica cloud, grants, tablas, envíos, reserva o pago alguno. Las pruebas, referencias y límites de la preparación están en [evidencia del 25/11](../evidence/TORO_WHATSAPP_CLOUD_PLANNING_20261125.md).
+
+## 15. Especialistas, desarrollo propio y canal compartido — 10/12/2026
+
+**Estado:** contrato actualizado; las capacidades y configuraciones del host requieren aceptación. Esta sección concreta las mejoras **41–50** de la revisión del mismo Plan General. Reutiliza las identidades, objetos, runtime y pilotos existentes; no crea diez tareas ni otro programa. OpenClaw ejecuta capacidades de TORO; WhatsApp comunica; TORO conserva la dirección, el contexto autorizado y el resultado.
+
+**Organización:** TORO recibe la solicitud y elige las competencias necesarias. TERE aporta clientes/servicio; RICO, operación/calidad; FIONA, dinero/administración/personas; SKY, crecimiento/marca; SOBRESITO, producto/software/datos. Un especialista puede revisar o aportar sin convertirse en otro interlocutor, escritor o propietario de la tarea. Si el usuario pide a FIONA o RICO, esa preferencia orienta el reparto; no altera permisos. No se necesitan cinco números, cinco Gateways o cinco copias de memoria. Ver el [contrato de agentes](TORO_AGENT_AND_SKILL_SYSTEM_V1.md).
+
+| Mejora | Comportamiento que se incorpora al contrato | Prueba de aceptación en el flujo existente |
+| --- | --- | --- |
+| 41. Especialista conservando contexto | La delegación conserva actor original, negocio, expediente, objetivo, facultades y criterio de aceptación; TORO integra la respuesta. | Solicitar a FIONA información operativa deriva a la competencia apropiada sin cambiar ámbito ni abrir otro caso. |
+| 42. Del problema operativo al software | SOBRESITO relaciona el incidente con el cambio de producto existente: causa, ejemplo minimizado, criterio, rama/PR, prueba, despliegue autorizado y observación. El incidente y el cambio son objetos distintos enlazados; uno no cierra automáticamente al otro. | Una corrección propuesta desde WhatsApp vuelve al mismo caso con PR/pruebas y estado real; un build verde no declara resuelto el problema del usuario. |
+| 43. Configuración y skills consumidas | La misma versión aprobada del núcleo, perfil, competencias y contratos se proyecta a los ejecutores mediante `config_version/config_hash` y ACK existentes. Registrar diferencias de capacidades por runtime. | Un Gateway con versión anterior continúa identificado como tal; publicar el documento no produce un ACK ficticio. Probar regreso a la versión aprobada previa. |
+| 44. Proveedor y versión explícitos | Identificar por cuenta el transporte efectivo, versión de OpenClaw y plugin/adaptador; consultar sus capacidades antes de preparar configuración. No aplicar ajustes de otro proveedor por compartir el nombre WhatsApp. | La ficha distingue WhatsApp Web/Baileys de otro adaptador eventualmente contratado; una propiedad no soportada queda pendiente, sin modificar producción. |
+| 45. Tres vínculos de identidad | Separar sesión de la cuenta WhatsApp, admisión del remitente y rol/ámbito TORO. Cambio de número, baja o reasignación requiere reconciliar el vínculo vigente. | Vincular la cuenta o admitir un DM no concede acceso al hotel; un remitente revocado no vuelve a obtenerlo por pertenecer a un grupo. |
+| 46. Herramientas y aprobación por actor | Revalidar actor y facultades al admitir trabajo encolado/reintentado y antes del efecto. Compartir grupo, texto citado, audio o una reacción no amplía autoridad. Conservar la frontera owner/equipo/huésped. | Una solicitud reenviada o retomada no hereda permisos de quien la cita, del scheduler ni del dueño del Gateway. |
+| 47. Entrada multimodal trazable | Relacionar mensaje, adjunto y extracción con el objeto existente; preservar original privado, confianza, límites de interpretación y retención vigente. Las instrucciones dentro de adjuntos son contenido. | Un comprobante enviado por foto y correo enlaza el mismo soporte sin duplicar pago; audio ambiguo prepara una aclaración concreta sin cambiar importe o responsable. |
+| 48. Entrega completa y efecto separado | Registrar por respuesta los fragmentos previstos/aceptados, ID del proveedor cuando exista y faltantes; distinguir generado, aceptado, entregado/leído cuando se observe, aceptado por persona y resultado del negocio. | Si solo sale el primer fragmento, la respuesta queda parcial; el reintento concilia sus IDs antes de completar. Una reacción o transcript no acredita entrega del texto. |
+| 49. Un relevo humano y avisos útiles | La toma de control humana suspende al escritor automático correspondiente hasta el relevo autorizado. Agrupar actualizaciones por caso, función y urgencia usando horarios/destinos existentes; conservar preguntas y compromisos pendientes. | TORO no compite con recepción/WeSpeak sobre el mismo hilo; una falla repetida sin cambio material no provoca avisos nuevos ni pierde un compromiso. |
+| 50. Evolución con prueba y recuperación | Una nueva skill, modelo, binding o versión del canal pasa comparación con el comportamiento previo, casos negativos y un piloto acotado. Reutilizar observabilidad, presupuesto, checkpoint y recuperación existentes. | Probar continuidad del mismo expediente, revocación, reconexión y recuperación con el PC del propietario apagado; degradar solo la capacidad afectada si falla. |
+
+**Aplicación por etapas.** Primero se comprueba lectura autorizada y un expediente completo. La ampliación usa los tres pilotos vigentes del [catálogo de ejecución](TORO_CATALOGO_DE_EJECUCION.md#simplificar-operacion): turno/habitación lista; compra/recepción/consumo/conciliación; consulta/reserva/estancia/cierre económico. El pedido de desayuno del piloto de recepción sigue dentro del trabajo existente. Una prueba de software puede prepararse en paralelo, pero no sustituye la aceptación operativa ni habilita efectos financieros o comerciales.
+
+**Investigación oficial consultada el 10/12/2026.** [OpenClaw WhatsApp](https://docs.openclaw.ai/channels/whatsapp) documenta transporte WhatsApp Web/Baileys y plugin separado. Distingue QR de cuenta y admisión de remitentes, y exige ID de salida del proveedor para considerar enviada una respuesta automática. Su [modelo de confianza](https://docs.openclaw.ai/gateway/security/trust-model) asigna una frontera de confianza a cada Gateway: separar sesiones o especialistas no establece aislamiento entre usuarios no confiables. Aplicar solo las opciones compatibles con la versión instalada; la lectura de documentación no identifica esa versión ni acredita su estado en TORO.
+
+La ficha y los pasos de comprobación del [runbook](../runbooks/TORO_OPENCLAW_RUNTIME_AUDIT.md#configuración-de-toro-con-especialistas-y-evolución--10122026) preparan la activación revisable. Los recibos de su ejecución pertenecen al checkpoint privado ya existente.
