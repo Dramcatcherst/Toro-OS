@@ -14,11 +14,13 @@ import { PortalKrossWidget } from "./portal-kross-widget";
 import { PortalAgents } from "./portal-header";
 import { initialPortalTab, type PortalTab } from "./hotel-operations";
 import styles from "./portal.module.css";
+import { OwnSchedulePanel } from "@/features/people/own-schedule-panel";
+import type { OwnScheduleView } from "@/features/people/own-schedule";
 type Tab = PortalTab;
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, initialTab }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, initialTab, ownScheduleView }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
-  hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; initialTab?: PortalTab;
+  hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; initialTab?: PortalTab; ownScheduleView?: OwnScheduleView;
 }) {
   const searchParams = useSearchParams();
   const requestedTabs = searchParams?.getAll("tab");
@@ -90,8 +92,9 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     {hotelAllowed ? panel("operations", <section className={styles.panel + " " + styles.viewPanel}>{hotelOperations ?? <><div className={styles.sectionHeading}><h2>Operación del hotel</h2><span>Fuentes oficiales</span></div><p className={styles.sectionNote}>Reservas, entradas, salidas, cobros y seguimiento del turno.</p></>}<PortalToolLinks links={toolsFor("Operación", "Comunicación")} wide idPrefix="operations" /><div className={styles.grid}>{modulesFor(1, 5, 9).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>La ocupación, habitaciones vacías y precios del día se confirman en Kross. Las tareas muestran su estado registrado y cobertura; no certifican ejecución física.</p></section>) : null}
     {panel("money", <><div className={styles.sectionHeading}><h2>Dinero y cierre de caja</h2><span>Conteo manual · CRC + USD</span></div><PortalCashTools /><div className={styles.grid}>{modulesFor(2).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div>{hotelAllowed ? <PortalToolLinks links={toolsFor("Dinero").concat(links.filter(link => link.id === "PORTAL-POS"))} wide idPrefix="money" /> : null}<p className={styles.panelNote}>Ingresos, gastos, bancos y comprobantes: consulta el sistema contable. Este conteo no registra movimientos ni confirma pagos.</p></>)}
     {panel("people", <section className={styles.panel + " " + styles.viewPanel} aria-labelledby="people-module-heading">
-      <div className={styles.sectionHeading}><h2 id="people-module-heading">Personas · TORO People</h2><span>Módulo 06</span></div>
-      <p className={styles.sectionNote}>El módulo de Personas reúne el acceso al trabajo del equipo. Cada función indica su disponibilidad para tu cuenta y organización.</p>
+      <div className={styles.sectionHeading}><h2 id="people-module-heading">Personas · TORO People</h2><span>Equipo y jornada</span></div>
+      <p className={styles.sectionNote}>Consulta tu jornada y las funciones de equipo disponibles para tu cuenta. Los accesos actuales se conservan durante la integración.</p>
+      {tab === "people" && ownScheduleView ? <OwnSchedulePanel view={ownScheduleView} /> : null}
       {people?.consultation ? <Link href={people.consultation.href} prefetch={false} className={styles.card + " " + styles.cardAvailable}>
         <span className={styles.status}>Consulta disponible</span><strong className={styles.description}>{people.consultation.label}</strong>
         <span className={styles.cardAction}>Abrir consulta<ArrowRight size={18} aria-hidden="true" /></span>
@@ -101,7 +104,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
           ["Mi horario", "Tus turnos publicados y confirmados."],
           ["Asistencia y solicitudes", "Marcaciones, permisos y cambios con su revisión."],
           ["Gestión de personas", "Planilla y expedientes para los perfiles autorizados."],
-        ].map(([title, description]) => <article key={title} className={styles.card + " " + styles.cardPending}>
+        ].filter(([title]) => !ownScheduleView || title !== "Mi horario").map(([title, description]) => <article key={title} className={styles.card + " " + styles.cardPending}>
           <h3>{title}</h3><p className={styles.description}>{description}</p>
           <div className={styles.cardBottom}><span className={styles.status}>En preparación en TORO</span></div>
         </article>)}

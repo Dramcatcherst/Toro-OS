@@ -67,3 +67,13 @@ El adaptador no tiene consumidores en rutas o componentes. No hay nueva URL, end
 La revisión corrigió el filtro obligatorio de publicación y el rechazo de horas/timestamps que podrían normalizarse a otro día. `npm test` ahora incluye el directorio People para que estas pruebas se ejecuten en el CI existente. El resultado sintético no acredita uso con empleados reales ni publicación.
 
 La evidencia privada conserva el corte de tablas, versiones y hallazgos de identidad y publicación. Los agregados del backend no sustituyen la plantilla confirmada por Dirección. Recuperación de código: revertir solo este incremento en la misma PR; no hay datos laborales nuevos que deshacer. Los recibos de metadatos conservan sus preimágenes y se corrigen con comparación de versión, sin borrar historia concurrente.
+
+## Continuación R3 — interfaz humana y convergencia documental
+
+Recibo propuesto `TORO-PEOPLE-HUMAN-UX-20261210-R3`. La base de arquitectura y simplificación del Plan General de main cf6b25b7483a5cf19f3b9da9eeb67a70478e5aa0 incluye PR532 y PR533. Se conserva la adición exacta de People (dos hunks, reconstruida contra su ancestro antes de aplicar a main) y se añade la aceptación humana dentro de la misma sección. Se conservan las demás fuentes y el único Plan.
+
+Componente `own-schedule-panel.tsx` y entrada opcional de People: período, horario, descanso, estado, fuente, consulta y actualización visible; estados no disponibles explícitos; truncamiento; sin inferir descanso ni mostrar identificadores. Pruebas SSR sintéticas preparadas para la suite People y Portal. El lector sigue sin llamada desde la página real: no se activa capacidad, API, escritura, cuenta, consulta laboral ni publicación. Se conserva DreamTeam. La navegación aún requiere convergencia con PR515 y aceptación autenticada. La interfaz de turno/ayuda y los tres pilotos se medirán con roles autorizados y muestra antes/después; no se declara ahorro.
+
+Se contrastaron de forma agregada las restricciones existentes de fecha y horario. El detalle y la evidencia privada se mantienen en el expediente canónico; no se modifica la restricción ni se declara vigente ningún turno individual.
+
+Pruebas remotas y revisión del SHA de este incremento pendientes al registrar la propuesta; aceptación real, zona horaria autorizada y permisos siguen separados.

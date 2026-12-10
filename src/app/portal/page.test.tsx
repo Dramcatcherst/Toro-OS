@@ -13,6 +13,7 @@ vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperation
 vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: mocks.searchParams }));
 import PortalPage from "./page";
+import { PortalWorkspace } from "@/features/portal/portal-workspace";
 
 function view(): ToroRealMenuView {
   return { context: authorizedContext(), preferredDisplayName: "QA", menu: null,
@@ -252,4 +253,16 @@ it("keeps the complete catalogue out of favorites and operational panels", async
   expect(html.match(/data-tool="LINK-001"/g)).toHaveLength(1);
   expect(favorites).toContain('data-tool="LINK-086"');
   expect(favorites).not.toContain("LINK-001");
+});
+
+// R3: this optional presentation receives a pre-authorized projection only; the
+// real page intentionally does not supply a schedule until its source gate passes.
+it("shows the prepared own-schedule slot only in the active People view", () => {
+  const props = { modules: [], links: [], catalogueItems: [], catalogueMode: "fallback" as const,
+    hotelAllowed: false, attention: null, ownScheduleView: { state: "unavailable" as const } };
+  const peopleHtml = renderToStaticMarkup(<PortalWorkspace {...props} initialTab="people" />);
+  expect(peopleHtml).toContain("No pudimos consultar tu horario");
+  expect(peopleHtml.match(/>Mi horario</g)?.length).toBe(1);
+  const homeHtml = renderToStaticMarkup(<PortalWorkspace {...props} initialTab="home" />);
+  expect(homeHtml).not.toContain("No pudimos consultar tu horario");
 });

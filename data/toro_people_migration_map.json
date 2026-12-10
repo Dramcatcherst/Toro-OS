@@ -47,6 +47,8 @@
     },
     "own_schedule_reader": {
       "state": "prepared_source_only_not_mounted",
+      "presentation": "prepared_read_only_component_optional_slot_no_live_caller",
+      "presentation_file": "src/features/people/own-schedule-panel.tsx",
       "files": [
         "src/features/people/own-schedule.ts",
         "src/features/people/own-schedule-server.ts"
