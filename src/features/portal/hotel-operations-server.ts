@@ -6,7 +6,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { internalCapabilityEnabled } from "@/lib/server/public-demo";
 import { portalReadRpcSelected, readPortalBrainRpc } from "@/lib/server/portal-read-rpc";
 import { canReadHotelOperations, emptyHotelOperations, HOTEL_OPERATIONS_SCOPE, HOTEL_TASK_READ_LIMIT,
-  HOTEL_KROSS_HEALTH_LIMIT, projectHotelKrossHealth, projectHotelTasks, type HotelOperationsView, type WebsiteBookingStatus } from "./hotel-operations";
+  HOTEL_KROSS_HEALTH_LIMIT, projectHotelKrossHealth, projectHotelRoomGate, projectHotelTasks, type HotelOperationsView, type WebsiteBookingStatus } from "./hotel-operations";
 import { z } from "zod";
 
 const bookingStatusSchema = z.object({
@@ -53,9 +53,10 @@ export async function loadHotelOperationsWithClient(context: ToroResolvedContext
       if (!bundle.hotelOperations) return emptyHotelOperations("unavailable", "transport_unavailable");
       const tasks = projectHotelTasks(bundle.hotelOperations.tasks.rows);
       const kross = projectHotelKrossHealth(bundle.hotelOperations.krossHealth.rows, bundle.generatedAt);
+      const roomGate = projectHotelRoomGate(bundle.hotelOperations.roomGate, bundle.generatedAt);
       const available = Number(tasks.state === "ready") + Number(kross.state === "ready");
       return { state: available === 2 ? "ready" : available === 1 ? "partial" : "unavailable",
-        readAt: bundle.generatedAt, tasks, kross };
+        readAt: bundle.generatedAt, tasks, kross, roomGate };
     } catch { return emptyHotelOperations("unavailable"); }
   }
   const scope = HOTEL_OPERATIONS_SCOPE;
@@ -83,7 +84,7 @@ export async function loadHotelOperationsWithClient(context: ToroResolvedContext
   const tasks = tasksRead.error ? emptyHotelOperations("unavailable").tasks : projectHotelTasks(tasksRead.data);
   const kross = healthRead.error ? emptyHotelOperations("unavailable").kross : projectHotelKrossHealth(healthRead.data, readAt);
   const available = Number(tasks.state === "ready") + Number(kross.state === "ready");
-  return { state: available === 2 ? "ready" : available === 1 ? "partial" : "unavailable", readAt, tasks, kross };
+  return { ...emptyHotelOperations(available === 2 ? "ready" : available === 1 ? "partial" : "unavailable"), readAt, tasks, kross };
 }
 
 export async function loadHotelOperations(context: ToroResolvedContext): Promise<HotelOperationsView> {

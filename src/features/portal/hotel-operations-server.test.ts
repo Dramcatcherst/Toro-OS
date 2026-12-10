@@ -69,6 +69,27 @@ it("uses the existing optional RPC envelope without a direct schema fallback", a
   const { db, schema } = database(); const result = await loadHotelOperationsWithClient(authorizedContext(), db);
   expect(result.state).toBe("ready"); expect(result.readAt).toBe(cut); expect(result.tasks.items[0].canonicalRef).toBe(task.id);
   expect(schema).not.toHaveBeenCalled();
+  expect(result.roomGate.state).toBe("unavailable");
+});
+it("reads room control exclusively from the authorized property RPC envelope", async () => {
+  const { db, schema } = database();
+  const roomGate = { sourceAsOf: cut, limit: 101, rows: [{
+    room_id: "33333333-3333-4333-8333-333333333333", org_id: scope.orgId, property_id: scope.propertyId,
+    room_number: 7, gate_status: "BLOCKED", p0_blocker_count: 1, p1_attention_count: 0,
+    recent_unresolved_evidence_count: 0, auto_release_allowed: false,
+  }] };
+  mocks.selected.mockReturnValue(true);
+  mocks.rpc.mockResolvedValue({ generatedAt: cut,
+    hotelOperations: { propertyId: scope.propertyId, tasks: { rows: [task], limit: 201 }, krossHealth: { rows: [], limit: 26 }, roomGate } });
+  const view = await loadHotelOperationsWithClient(authorizedContext(), db);
+  expect(view.roomGate).toMatchObject({ state: "ready", sourceAsOf: cut, rooms: [{ number: 7, status: "BLOCKED" }] });
+  expect(schema).not.toHaveBeenCalled();
+
+  mocks.rpc.mockClear();
+  const context = authorizedContext();
+  context.membership!.roles = ["AUDITOR"];
+  await expect(loadHotelOperationsWithClient(context, db)).resolves.toEqual(emptyHotelOperations("denied"));
+  expect(mocks.rpc).not.toHaveBeenCalled();
 });
 it.each(["old_contract", "rpc_error", "bad_mode"])("does not invent data or bypass the %s transport", async reason => {
   mocks.selected.mockReturnValue(true);

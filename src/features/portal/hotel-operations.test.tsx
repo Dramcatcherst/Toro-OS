@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import { canReadHotelOperations, emptyHotelOperations, HOTEL_OPERATIONS_SCOPE as scope, HOTEL_TASK_READ_LIMIT,
-  initialPortalTab, projectHotelKrossHealth, projectHotelTasks } from "./hotel-operations";
+  initialPortalTab, projectHotelKrossHealth, projectHotelRoomGate, projectHotelTasks } from "./hotel-operations";
 import { HotelOperationsPanel } from "./hotel-operations-panel";
 import { businessObjects } from "@/lib/toro-data";
 
@@ -84,6 +84,46 @@ it("does not confuse a successful empty read with proof that there is no pending
   const missing = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />);
   expect(missing).toContain("no significa cero pendientes"); expect(missing).toContain("acceso privado es independiente");
   expect(renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />)).toBe("");
+});
+
+const roomGateRow = (room_number: number, gate_status: string) => ({
+  room_id: `33333333-3333-4333-8333-${String(room_number).padStart(12, "0")}`,
+  org_id: scope.orgId, property_id: scope.propertyId, room_number, gate_status,
+  p0_blocker_count: gate_status === "BLOCKED" ? 1 : 0,
+  p1_attention_count: gate_status === "REVIEW_REQUIRED" ? 1 : 0,
+  recent_unresolved_evidence_count: 0, auto_release_allowed: false,
+});
+
+it("renders the canonical room order and manual protocol without release controls", () => {
+  const roomGate = projectHotelRoomGate({ sourceAsOf: cut, limit: 101,
+    rows: [roomGateRow(1, "HUMAN_QA_REQUIRED"), roomGateRow(2, "REVIEW_REQUIRED"), roomGateRow(3, "BLOCKED")] }, cut);
+  expect(roomGate.rooms.map(room => room.number)).toEqual([3, 2, 1]);
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("ready"), roomGate }} />);
+  expect(html).toContain("Habitación 3 · Bloqueada");
+  expect(html).toContain("Habitación 2 · Revisión requerida");
+  expect(html).toContain("Habitación 1 · Verificación humana requerida");
+  expect(html).toContain("bloqueos P0: 1");
+  expect(html).toContain("limpieza vigente ya consta en Kross");
+  expect(html).not.toContain("Lista para entregar");
+  expect(html).not.toContain("Liberar habitación");
+});
+
+it.each([
+  { rows: [] },
+  { rows: [roomGateRow(1, "READY")] },
+  { rows: [{ ...roomGateRow(1, "HUMAN_QA_REQUIRED"), auto_release_allowed: true }] },
+  { rows: [{ ...roomGateRow(1, "BLOCKED"), property_id: "77777777-7777-4777-8777-777777777777" }] },
+  { rows: [{ ...roomGateRow(1, "BLOCKED"), org_id: "77777777-7777-4777-8777-777777777777" }] },
+  { rows: [{ ...roomGateRow(1, "BLOCKED"), open_task_summary: "private-sentinel" }] },
+  { rows: [roomGateRow(1, "BLOCKED"), roomGateRow(1, "REVIEW_REQUIRED")] },
+  { sourceAsOf: "2026-11-07T12:01:00.000Z" },
+])("reports unknown room status for missing, cross-scope or invalid evidence %j", overrides => {
+  const roomGate = projectHotelRoomGate({ sourceAsOf: cut, limit: 101, rows: [roomGateRow(1, "BLOCKED")], ...overrides }, cut);
+  expect(roomGate).toMatchObject({ state: "unavailable", rooms: [], sourceAsOf: null });
+  const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("partial"), roomGate }} />);
+  expect(html).toContain("Estado de las habitaciones desconocido");
+  expect(html).not.toContain("Habitación 1 ·");
+  expect(html).not.toContain("private-sentinel");
 });
 
 it("links each of the 23 stays to bilingual pages, its own source record and its review", () => {

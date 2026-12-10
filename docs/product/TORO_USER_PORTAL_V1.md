@@ -498,6 +498,12 @@ Este paquete desarrolla el recorrido del Portal dentro del proyecto existente. L
 
 La prueba de navegador utilizó datos sintéticos y componentes del recorrido habitual. Los contratos del contexto, las lecturas por rol y las autoridades de los sistemas conservan sus comprobaciones específicas.
 
+### Control de habitaciones · candidato de lectura
+
+Operación usa la misma sesión autorizada de Gerencia o Administración. El lector acepta una sección opcional `roomGate` en la respuesta de `toro_portal_brain_read_v1`, limitada a la propiedad. Presenta los bloqueos P0 antes de las habitaciones por revisar y mantiene la verificación humana como estado explícito. Recepción conserva la decisión de entrega con el corte vigente de Kross y la evidencia de limpieza ya registrada.
+
+Al 8 de diciembre, la vista canónica `operations.room_operational_gate` conserva `security_invoker` y `security_barrier`. El rol `authenticated` carece de lectura sobre sus columnas y el RPC vigente no incluye la sección `roomGate`. El candidato muestra «Estado de las habitaciones desconocido» al recibir el contrato anterior. La aceptación con datos de destino depende de una proyección revisada por Sistemas que conserve el alcance y los permisos. Las pruebas del candidato usan datos sintéticos en el lector y el panel existentes.
+
 <!-- BEGIN:FINANCIAL_DOCUMENT_COVERAGE_20261021 -->
 ## TORO Finance · Cobertura documental (owner-only target, 2026-10-21)
 

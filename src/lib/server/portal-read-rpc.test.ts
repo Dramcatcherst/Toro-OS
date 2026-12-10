@@ -178,3 +178,23 @@ it("rejects hotel fields after a management role is demoted during the RPC", asy
   const current = authorizedContext(); current.membership!.roles = ["AUDITOR"]; mocks.revalidate.mockResolvedValue(current);
   await expect(readPortalBrainRpc(authorizedContext(), asClient(client(hotelPayload())))).rejects.toThrow("hotel operations session changed");
 });
+
+it("admits room control only within the authorized hotel RPC, with the existing session recheck", async () => {
+  const data = hotelPayload();
+  const room = { room_id: otherId, org_id: HOTEL_OPERATIONS_SCOPE.orgId, property_id: String(HOTEL_OPERATIONS_SCOPE.propertyId),
+    room_number: 7, gate_status: "BLOCKED", p0_blocker_count: 1, p1_attention_count: 0,
+    recent_unresolved_evidence_count: 0, auto_release_allowed: false };
+  const db = client({ ...data, hotelOperations: { ...data.hotelOperations,
+    roomGate: { sourceAsOf: cut, limit: 101, rows: [room] } } });
+  const bundle = await readPortalBrainRpc(authorizedContext(), asClient(db));
+  expect(bundle.hotelOperations?.roomGate?.rows).toEqual([room]);
+  expect(db.schema).not.toHaveBeenCalled();
+
+  const demoted = authorizedContext();
+  demoted.membership!.roles = ["AUDITOR"];
+  mocks.revalidate.mockResolvedValue(demoted);
+  await expect(readPortalBrainRpc(authorizedContext(), asClient(db))).rejects.toThrow("hotel operations session changed");
+
+  room.property_id = otherId;
+  await expect(readPortalBrainRpc(authorizedContext(), asClient(db))).rejects.toThrow("could not be verified");
+});

@@ -1,10 +1,16 @@
 import { ArrowUpRight, ClipboardList } from "lucide-react";
 import { formatAttentionCut } from "@/features/attention/owner-attention-presentation";
-import { HOTEL_MANUAL_CONTINGENCY_URL, type HotelOperationsView, type WebsiteBookingStatus } from "./hotel-operations";
+import { HOTEL_MANUAL_CONTINGENCY_URL, type HotelOperationsView, type HotelRoomGateStatus, type WebsiteBookingStatus } from "./hotel-operations";
 import styles from "./portal.module.css";
 import hotel from "./hotel-operations.module.css";
 import { HotelTaskList } from "./hotel-task-list";
 import { HotelStaySources } from "./hotel-stay-sources";
+
+const roomStatusLabel: Record<HotelRoomGateStatus, string> = {
+  BLOCKED: "Bloqueada",
+  REVIEW_REQUIRED: "Revisión requerida",
+  HUMAN_QA_REQUIRED: "Verificación humana requerida",
+};
 
 /** Native read-only view over TORO's existing records; it does not complete hotel work. */
 export function HotelOperationsPanel({ view, bookingStatus }: { view: HotelOperationsView; bookingStatus?: WebsiteBookingStatus }) {
@@ -23,6 +29,19 @@ export function HotelOperationsPanel({ view, bookingStatus }: { view: HotelOpera
       <HotelTaskList items={view.tasks.items} />
       <p className={hotel.note}>{view.tasks.rowsRead} filas leídas{view.tasks.limitReached ? " · límite alcanzado" : ""}. Se prioriza dentro del lote; total del hotel no verificado.</p>
     </> : <p role="status" className={hotel.note}>{view.tasks.state === "transport_unavailable" ? "El transporte actual aún no entrega tareas de esta propiedad. No se sustituyen por datos manuales." : "No se pudieron comprobar las tareas. La ausencia de lectura no significa cero pendientes."}</p>}
+    <details className={hotel.coverage} open={view.roomGate.state === "ready" || undefined}><summary>Control de habitaciones</summary>
+      <p>Recepción decide la entrega. Si la limpieza vigente ya consta en Kross, usa esa evidencia para la verificación.</p>
+      {view.roomGate.state === "ready" ? <>
+        <p>Fuente: control operativo de TORO · cálculo {formatAttentionCut(view.roomGate.sourceAsOf)}.</p>
+        <ul>{view.roomGate.rooms.map(room => <li key={room.id}>
+          <strong>Habitación {room.number} · {roomStatusLabel[room.status]}</strong>
+          {room.blockers > 0 ? ` · bloqueos P0: ${room.blockers}` : null}
+          {room.reviewTasks > 0 ? ` · tareas de revisión: ${room.reviewTasks}` : null}
+          {room.recentEvidence > 0 ? ` · incidencias recientes: ${room.recentEvidence}` : null}
+        </li>)}</ul>
+        {view.roomGate.limitReached ? <p>Cobertura parcial. Consulta el expediente de las habitaciones que no aparecen.</p> : null}
+      </> : <p role="status">Estado de las habitaciones desconocido. Consulta Kross y el control operativo autorizado con Recepción.</p>}
+    </details>
     <details className={hotel.coverage}><summary>Fuentes y cobertura Kross</summary>
       <p>Esta vista no calcula ocupación, disponibilidad o tarifas desde copias históricas. Consulta Kross antes de comprometer una reserva.</p>
       {view.kross.state === "ready" ? <>
