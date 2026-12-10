@@ -2,9 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
+import { isSameOriginPortalWrite } from "@/features/auth/portal-write-origin";
 
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
 const portalContextSelectionApi = "/api/brain/context/selection";
+const portalFeedbackApi = "/api/portal/resolver";
 const portalAliases = new Set([
   "toro-pr11-preview.vercel.app",
   "toro-pr11-preview-dreamcatcher-s-projects.vercel.app",
@@ -34,6 +36,10 @@ function portalResponse(request: NextRequest) {
       request.method === "POST" && !request.headers.has("Next-Action")) {
     // Only bounded authentication, local logout and context-preference handlers may accept a
     // POST. None admits operational writers or Server Actions.
+    return privateResponse(NextResponse.next());
+  }
+  if (canonical && path === portalFeedbackApi && !request.nextUrl.buildId && request.method === "POST" &&
+      !request.headers.has("Next-Action") && isSameOriginPortalWrite(request)) {
     return privateResponse(NextResponse.next());
   }
   if (readOnly && canonical && path === "/") {
@@ -101,14 +107,14 @@ export async function proxy(request: NextRequest) {
   const response = publicSurfaceDecision(request);
   const path = request.nextUrl.pathname;
   const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
-  const contextSelectionPost = path === portalContextSelectionApi && request.method === "POST" &&
-    request.headers.get("origin") === request.nextUrl.origin &&
+  const portalSessionPost = ((path === portalContextSelectionApi && request.headers.get("origin") === request.nextUrl.origin) ||
+    (path === portalFeedbackApi && isSameOriginPortalWrite(request))) && request.method === "POST" &&
     !request.headers.has("Next-Action") &&
     (fetchSite === undefined || fetchSite === "same-origin");
   if (isPortalDeployment() && response.headers.get("x-middleware-next") === "1" &&
       (((request.method === "GET" || request.method === "HEAD") &&
         ((isPortalPagePath(path) && path !== "/login" && path !== "/booking-assist") || portalReadApis.has(path))) ||
-        contextSelectionPost) &&
+        portalSessionPost) &&
       request.cookies.getAll().some(cookie => /^sb-[a-z0-9]+-auth-token(?:\.\d+)?$/.test(cookie.name))) {
     return refreshPortalSession(request, response);
   }

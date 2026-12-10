@@ -9,6 +9,7 @@ export function PortalHeader({ current, scopeLabel = "Organización activa", inc
   scopeLabel?: string;
   includeTools?: boolean;
 }) {
+  const compact = current === "my-toro";
   const links = [
     { key: "overview", href: "/portal", label: "Inicio", Icon: Home },
     { key: "brain", href: "/brain", label: "Cerebro", Icon: Network },
@@ -17,16 +18,16 @@ export function PortalHeader({ current, scopeLabel = "Organización activa", inc
   ];
   return <header className={styles.header}>
     <a className={styles.skipLink} href="#portal-content">Saltar al contenido</a>
-    <div className={styles.headerInner}>
+    <div className={compact ? `${styles.headerInner} ${styles.compactHeaderInner}` : styles.headerInner}>
       <Link href="/portal" prefetch={false} className={styles.brand} aria-label="TORO · Portal empresarial">
-        <strong>TORO</strong><span>OPERATION SYSTEM</span>
+        <strong>TORO</strong>{compact ? null : <span>OPERATION SYSTEM</span>}
       </Link>
       <Link href="/my-toro#mi-cuenta" prefetch={false} className={styles.scope} aria-label={`Mi contexto: ${scopeLabel}`}>
         <Building2 size={16} aria-hidden="true" />{scopeLabel}
       </Link>
-      <div className={styles.headerUtilities}><PortalClock />{includeTools ? <a className={styles.weatherLink} href="https://www.google.com/search?q=clima+Santa+Teresa+Costa+Rica" target="_blank" rel="noopener noreferrer" aria-label="Consultar clima de Santa Teresa"><CloudSun size={17} aria-hidden="true" />Clima ↗</a> : null}</div>
+      {compact ? null : <div className={styles.headerUtilities}><PortalClock />{includeTools ? <a className={styles.weatherLink} href="https://www.google.com/search?q=clima+Santa+Teresa+Costa+Rica" target="_blank" rel="noopener noreferrer" aria-label="Consultar clima de Santa Teresa"><CloudSun size={17} aria-hidden="true" />Clima ↗</a> : null}</div>}
       <details className={styles.headerMenu}>
-        <summary><UserRound size={17} aria-hidden="true" />Menú<ChevronDown size={14} aria-hidden="true" /></summary>
+        <summary>{compact ? null : <UserRound size={17} aria-hidden="true" />}Menú<ChevronDown size={14} aria-hidden="true" /></summary>
         <nav aria-label="Portal TORO">
         {links.filter(link => includeTools || link.key !== "tools").map(({ key, href, label, Icon }) => <Link key={key} href={href} prefetch={false}
           aria-current={current === key ? "page" : undefined}>
@@ -36,7 +37,7 @@ export function PortalHeader({ current, scopeLabel = "Organización activa", inc
         </nav>
       </details>
     </div>
-    {current !== "overview" ? <PortalAgents /> : null}
+    {current !== "overview" && !compact ? <PortalAgents /> : null}
   </header>;
 }
 

@@ -5,11 +5,12 @@ import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtu
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { emptyHotelOperations } from "@/features/portal/hotel-operations";
 
-const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), bookingStatus: vi.fn() }));
+const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), bookingStatus: vi.fn(), feedback: vi.fn() }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations, checkWebsiteBookingStatus: mocks.bookingStatus }));
+vi.mock("@/features/portal/resolver-server", () => ({ loadPortalFeedback: mocks.feedback }));
 vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 import PortalPage from "./page";
@@ -40,6 +41,34 @@ it("shows login without private navigation to anonymous visitors", async () => {
   expect(mocks.operations).not.toHaveBeenCalled();
 });
 
+it("returns to Por resolver inside the same Portal after login without reading feedback anonymously", async () => {
+  mocks.menu.mockResolvedValue(null);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ resolver: "1" }) }));
+  expect(html).toContain("/login?next=%2Fportal%3Fresolver%3D1");
+  expect(mocks.feedback).not.toHaveBeenCalled();
+});
+
+it("keeps the Resolver destination when the account needs to choose an organization", async () => {
+  mocks.menu.mockResolvedValue({ ...view(), state: "context_choice_required" });
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ resolver: "1" }) }));
+  expect(html).toContain('href="/my-toro?next=%2Fportal%3Fresolver%3D1"');
+  expect(mocks.feedback).not.toHaveBeenCalled();
+});
+
+it("keeps the scoped feedback view on the existing Portal route and skips other source reads", async () => {
+  const data = view();
+  mocks.menu.mockResolvedValue(data);
+  mocks.feedback.mockResolvedValue(null);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ resolver: "1", vista: "mios" }) }));
+  expect(html).toContain("Por resolver");
+  expect(html).toContain("La bandeja de mensajes no está disponible");
+  expect(html).not.toContain('aria-label="Vistas del Portal"');
+  expect(mocks.feedback).toHaveBeenCalledOnce();
+  expect(mocks.feedback).toHaveBeenCalledWith(data.context, "mine", null);
+  expect(mocks.operations).not.toHaveBeenCalled();
+  expect(mocks.directory).not.toHaveBeenCalled();
+});
+
 it("recovers safely from a thrown identity lookup without querying private tools", async () => {
   mocks.menu.mockRejectedValue(new Error("PRIVATE_AUTH_DIAGNOSTIC"));
   const html = renderToStaticMarkup(await PortalPage({}));
@@ -49,6 +78,14 @@ it("recovers safely from a thrown identity lookup without querying private tools
   expect(html).not.toContain("PRIVATE_AUTH_DIAGNOSTIC");
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(mocks.operations).not.toHaveBeenCalled();
+});
+
+it("keeps the Resolver destination when login is retried after a failed identity lookup", async () => {
+  mocks.menu.mockRejectedValue(new Error("lookup unavailable"));
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ resolver: "1" }) }));
+  expect(html).toContain('href="/portal?resolver=1"');
+  expect(html).toContain("/login?next=%2Fportal%3Fresolver%3D1");
+  expect(mocks.feedback).not.toHaveBeenCalled();
 });
 
 it.each(["denied", "unavailable"])("does not expose supplied directory rows when %s", async state => {
@@ -97,6 +134,7 @@ it.each(["choice", "inactive"])("hides modules for %s context", async reason => 
 it("presents the canonical structure without rendering fabricated links for pending modules", async () => {
   mocks.menu.mockResolvedValue(view());
   const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain('href="/portal?resolver=1"');
   expect(html).toContain("Mi TORO es tu espacio personal dentro de este mismo Portal");
   expect(html).toContain('aria-current="page"');
   expect(new Set(html.match(/MÓDULO \d\d/g)).size).toBe(12);

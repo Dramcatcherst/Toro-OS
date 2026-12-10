@@ -1,5 +1,7 @@
 .panel { border: 1px solid #557086; border-radius: var(--toro-panel-radius,8px); background: #173347; padding: var(--toro-panel-padding,10px); min-width: 0; }
 .panel h2 { color: #edf3fb; font-size: 17px; font-weight: 650; }
+.unavailable { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
+.unavailable p { color:#cbd5e1; font-size:13px; }
 .sources { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 8px; }
 .source { min-width: 0; border: 1px solid #30435d; border-radius: 8px; padding: 6px 8px; background: #193b50; }
 .source strong { display: block; font-size: 17px; color: #edf3fb; font-variant-numeric: tabular-nums; }

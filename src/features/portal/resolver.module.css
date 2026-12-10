@@ -1,0 +1,29 @@
+.screen { max-width: 64rem; }
+.heading { margin: 8px 0; font-size: clamp(1.5rem, 5vw, 1.75rem); font-weight: 650; }
+.links, .options, .navigation, .entryMeta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.links a, .navigation a { font-size: .875rem; }
+.composer, .queue { --toro-focus:#125d8e; margin-block: 8px; padding: 10px; color-scheme:light; color:#203c50; background:#e7f1f6; border-color:#90abbc; font-size:.875rem; }
+.queue p, .queue nav a { color:#203c50; }
+.form fieldset { min-width: 0; display: grid; gap: 8px; border: 0; }
+.form label { font-size: .875rem; font-weight: 600; }
+.form textarea { width: 100%; min-height: 70px; padding: 10px; border: 1px solid #92afc2; border-radius: 7px; background: #f6fafc; color: #173347; font-size: 1rem; resize: vertical; }
+.form textarea::placeholder { color: #4d6475; }
+.form textarea:focus-visible { outline: 3px solid var(--toro-focus); outline-offset: 3px; }
+.form button { min-height: 48px; justify-self: start; }
+.form button:disabled { cursor: wait; opacity: .7; }
+.form p, .queue p[role="status"] { font-size: .875rem; }
+.form [role="alert"] { color: #802a14; }
+.options label { min-height: 44px; padding: 6px 9px; display: inline-flex; gap: 7px; align-items: center; border: 1px solid #718ca0; border-radius: 7px; cursor: pointer; }
+.options label[data-selected="true"] { background: #cce0ec; border-color: #2d6d92; }
+.options input { accent-color: #185276; }
+.navigation a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
+.entries { list-style: none; margin: 0; padding: 0; }
+.entries li { padding: 8px 0; border-top: 1px solid #a4bbc9; }
+.entryMeta { justify-content: space-between; font-size: .8125rem; }
+.entryMeta span { color: #355467; }
+.message { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.entries summary { min-height: 44px; width: fit-content; padding-block: 10px; cursor: pointer; font-weight: 600; color: #15587d; }
+@media (forced-colors: active) {
+  .options label[data-selected="true"] { outline: 2px solid Highlight; }
+  .composer, .queue, .queue p, .queue nav a, .entryMeta span, .entries summary { color: CanvasText; }
+}

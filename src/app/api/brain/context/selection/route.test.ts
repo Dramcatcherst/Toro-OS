@@ -75,11 +75,29 @@ describe("POST /api/brain/context/selection", () => {
     expect(setCookie).not.toMatch(/max-age=|expires=/i);
   });
 
+  it("returns to Por resolver after verifying the selected organization", async () => {
+    mocks.resolveContext.mockResolvedValue(resolvedContext());
+    const response = await POST(request(`intent=select&organizationId=${ORG_ID}&next=%2Fportal%3Fresolver%3D1`));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/portal?resolver=1`);
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.value).toBe(`${USER_ID}:${ORG_ID}`);
+  });
+
+  it("keeps the intended view for a retry when the selected organization is unavailable", async () => {
+    mocks.resolveContext.mockResolvedValue(null);
+    const response = await POST(request(`intent=select&organizationId=${ORG_ID}&next=%2Fportal%3Fresolver%3D1`));
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/my-toro?next=%2Fportal%3Fresolver%3D1&context=invalid`);
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
+  });
+
   it.each([
     `intent=select&organizationId=not-an-organization`,
     `intent=select&intent=clear&organizationId=${ORG_ID}`,
     `intent=select&organizationId=${ORG_ID}&organizationId=${ORG_ID}`,
     `intent=select&organizationId=${ORG_ID}&provider=attacker`,
+    `intent=select&organizationId=${ORG_ID}&next=https%3A%2F%2Fother.invalid`,
+    `intent=select&organizationId=${ORG_ID}&next=%2Fportal%3Fresolver%3D1&next=%2Fportal%3Fresolver%3D1`,
+    "intent=clear&next=%2Fportal%3Fresolver%3D1",
     "intent=clear&organizationId=unexpected",
   ])("rejects malformed or duplicate form input and clears any old preference: %s", async (body) => {
     const response = await POST(request(body));
