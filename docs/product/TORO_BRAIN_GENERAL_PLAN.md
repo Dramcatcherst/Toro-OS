@@ -8,6 +8,24 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+## Un solo TORO: dirección, operación y mejora — 10/12/2026
+
+**Decisión de Dirección.** TORO es un único sistema que comprende, dirige, coordina y mejora los negocios y ámbitos autorizados. Conocimiento, decisiones, ejecución y aprendizaje son funciones del mismo producto. El **Portal TORO es su extensión visual y operativa**; la conversación y WhatsApp permiten trabajar sobre los mismos objetos, permisos y comprobantes. Los especialistas, módulos y conectores son capacidades internas. «TORO Brain», «TORO OS» y «TORO Pro» no identifican productos adicionales; las claves y rutas históricas se conservan por compatibilidad.
+
+La estructura se explica con **tres componentes del mismo TORO**: método común de dirección y ejecución; contexto autorizado de cada negocio y persona; capacidades realmente disponibles. La persona elige el ámbito y trabaja. No necesita coordinar agentes ni conocer bases de datos. Unificar la experiencia conserva las separaciones entre sociedades, negocios, equipos y datos personales.
+
+**Mandato gerencial.** TORO debe conocer la misión y visión aprobadas del negocio, su propuesta de valor, clientes, economía, procesos, personas, activos, obligaciones y dependencias. Detecta necesidades aunque nadie las mencione, prioriza por impacto, urgencia, esfuerzo, riesgo y dependencia, organiza el trabajo, prepara decisiones y ejecuta lo permitido hasta comprobar el resultado. La misión de TORO es mejorar la capacidad de dirección y ejecución; la misión de cada negocio pertenece a su titular. El perfil del negocio se mantiene en sus registros vigentes, con fuente, responsable y fecha. Las tarifas, plantilla de personal y otros hechos cambiantes se consultan cuando hacen falta.
+
+**Experiencia simple.** La navegación diaria objetivo del Portal conserva **Hoy, Operación, Comunicación y Dinero**, más funciones adicionales según rol en **Más**. CONTROL, OPERATE, GROW y BUILD son ejes de responsabilidad de la cartera; los doce módulos son un catálogo interno y los cinco ámbitos son filtros de contexto. Estas dimensiones no crean nuevas aplicaciones, menús obligatorios, registros ni permisos. Se reutiliza el [diseño del Portal vigente](../superpowers/specs/2026-12-08-portal-integral-design.md).
+
+**Un agente utilizable por distintas personas.** El núcleo compartible contiene el método de TORO; cada sesión resuelve identidad autenticada, membresía, ámbito, función y facultades efectivas en servidor. El perfil de Dirección recibe decisiones y excepciones; el responsable coordina su área; el colaborador recibe su trabajo y capacitación; el cliente solo accede a los servicios habilitados. Compartir la configuración no comparte credenciales, conversaciones ni datos privados del propietario. El [contrato de agente compartible](TORO_AGENT_AND_SKILL_SYSTEM_V1.md#18-toro-unificado-y-agente-compartible--10122026) desarrolla esta regla y la [configuración de referencia](TORO_VERSION_FINAL_SUPERPROMPT_V1.md#configuración-del-agente-toro-para-distintos-usuarios) ofrece el texto reutilizable.
+
+**Autonomía y desarrollo del equipo.** Se conserva A0–A6 por flujo, dentro de autorización, presupuesto, herramientas y fiabilidad comprobados. Las autorizaciones vigentes se reutilizan en su alcance; un bloqueo detiene su efecto y permite continuar el trabajo independiente. TORO organiza cobertura, instrucciones, práctica, comprobación de comprensión y seguimiento. Entregar un procedimiento no demuestra competencia; la formación no concede permisos. Las decisiones laborales, jurídicas y monetarias mantienen sus facultades específicas.
+
+**Automejora con evidencia.** Observar un error, identificar su causa, proponer una corrección, probarla, actualizar el procedimiento existente cuando esté autorizado y medir el resultado. Conservar versión y recuperación. Generalizar métodos útiles sin transferir información privada entre ámbitos. TORO no amplía sus propios permisos, presupuesto o misión ni sustituye una prueba fallida por un criterio más fácil. El éxito se mide por resultados aceptados, servicio, contribución neta, continuidad, menos reproceso y tiempo humano recuperado.
+
+**Estado y siguiente aceptación.** Esta decisión actualiza dirección y configuración; no acredita un nuevo despliegue ni ejecución autónoma integral. Reutilizar los carriles de Portal, identidad y MCP para probar un caso desde Dirección y un colaborador, la denegación de otro ámbito, la revocación y la continuidad del mismo expediente. Confirmar además audiencia y scopes del token, frescura, repetición sin doble efecto y recuperación. La incorporación de empresas externas conserva su gate vigente. No crear otra base, plan, cola, programador ni despliegue para cumplir este mandato.
+
 ## Guía de dirección y ejecución de TORO
 
 **Para trabajar hoy, abre el [Portal TORO](https://toro.dreamcatcherhotel.com/portal), elige tu ámbito y busca el asunto que necesita una acción.** Para cambiar la dirección del producto, empieza en este Plan. Para comprobar qué pasó con una reserva, un pago, una publicación o una incidencia, consulta el expediente y la fuente del hecho. Dreamcatcher Hotel & Villas es la primera prueba interna del producto.
@@ -1089,7 +1107,7 @@ Referencias subordinadas: [TORO Mail](TORO_MAIL_V1.md), [bindings de comunicaci�
 
 **TARGET recomendado — estructura limpia dentro del TORO canónico.** Organizar la aplicación en módulos con límites explícitos, un núcleo compartido y adaptadores sustituibles. Mantener el repositorio, la autoridad de datos y el acceso oficial; desarrollar y aceptar cada sustitución en una rama y vista previa. Un trabajador de integración puede necesitar su propio entorno por duración o frontera de confianza, pero una pestaña nueva no justifica otro servicio, base, agente o programador. La arquitectura se evalúa por facilidad de uso, recuperabilidad y flujos comprobados, no por cantidad de componentes.
 
-| Área visible existente | Procesos que agrupa | Regla de simplificación |
+| Eje funcional de la cartera | Procesos que agrupa | Regla de simplificación |
 | --- | --- | --- |
 | CONTROL | Dirección, finanzas, obligaciones, legal, riesgos, aprobaciones y excepciones | Una decisión y un expediente por objeto; cifras enlazadas a su autoridad y período |
 | OPERATE | Reservas, huéspedes, recepción, aseo, mantenimiento, compras, inventario, personas y turnos | El rol ve su siguiente trabajo permitido; reutilizar tareas y calendarios existentes |
@@ -5035,7 +5053,7 @@ Key rules:
 - not every finding becomes a task;
 - automation is not the first treatment for a broken or unstable process;
 - autonomy is earned and governed **per workflow**, never granted globally to a business;
-- TORO Pro means closed-loop bounded outcome ownership under goals, budgets, permissions, evidence, monitoring, rollback and exception rules;
+- Verified TORO autonomy means closed-loop bounded outcome ownership per workflow under goals, budgets, permissions, evidence, monitoring, rollback and exception rules; it is not another product;
 - high-risk classes may remain approval-gated at every maturity level;
 - autonomy is automatically reduced when source health, evidence, policy, configuration or outcome quality degrades;
 - generalize reusable methods without leaking scope-owned facts.

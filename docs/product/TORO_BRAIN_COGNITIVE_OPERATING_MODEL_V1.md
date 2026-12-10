@@ -1,17 +1,17 @@
-# TORO Brain — Cognitive Operating Model v1
+# TORO — Cognitive Operating Model v1
 
 **Status:** CURRENT CANONICAL SPEC  
 **Date:** 2026-09-22  
-**Master:** TORO Brain General Plan  
+**Master:** TORO General Plan
 **Scope:** How TORO understands, develops, optimizes, automates and progressively operates an authorized business  
 **Reference proving ground:** Dreamcatcher Hotel  
-**Rule:** This is a cognitive/operating contract inside TORO Brain. It is not a new product, brain, project, database or public agent.
+**Rule:** This is a cognitive/operating contract inside TORO. It is not a new product, brain, project, database or public agent.
 
 ---
 
 ## 1. Purpose
 
-TORO Brain needs one repeatable way of thinking that works when it encounters a business it barely knows and continues to work as that business becomes understood, measured, optimized and increasingly autonomous.
+TORO needs one repeatable way of thinking that works when it encounters a business it barely knows and continues to work as that business becomes understood, measured, optimized and increasingly autonomous.
 
 The operating model must answer:
 
@@ -396,7 +396,7 @@ TORO uses this anatomy to find blind spots. It does not force irrelevant categor
 
 ---
 
-## 7. Business lifecycle from zero to TORO Pro
+## 7. Business lifecycle from discovery to verified autonomy
 
 ## Stage 0 — Scope and mandate
 
@@ -876,11 +876,11 @@ Exit:
 
 ---
 
-## Stage 11 — Autonomize — TORO Pro
+## Stage 11 — Autonomize — verified TORO workflows
 
 Goal: let TORO own bounded outcomes, not merely isolated tasks.
 
-**TORO Pro does not mean unrestricted autonomy.**
+**Verified autonomy belongs to a workflow within TORO; it never means unrestricted authority or a separate product.**
 
 It means TORO can continuously pursue approved business outcomes inside:
 - defined scope;
@@ -1395,7 +1395,7 @@ Major constraints are continuously identified and improved using evidence.
 ### M5 — Automated
 Stable repetitive work is substantially automated.
 
-### M6 — TORO Pro
+### M6 — TORO with verified closed-loop workflows
 TORO runs approved closed-loop workflows by exception inside explicit policy; humans focus on goals, exceptions and high-risk decisions.
 
 Different domains may remain at different maturity levels.
@@ -1407,8 +1407,8 @@ A business is not M6 merely because it has many AI tools.
 ## 20. Relation to current TORO architecture
 
 This model does not replace:
-- TORO Brain Constitution;
-- TORO Brain General Plan;
+- TORO Constitution;
+- TORO General Plan;
 - Scope Graph;
 - Source Authority;
 - Systems Auditor;

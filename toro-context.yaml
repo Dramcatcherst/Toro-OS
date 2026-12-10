@@ -3,7 +3,7 @@ product:
   name: TORO
   visible_brand: TORO
   category: AI Portfolio and Business Operating Brain
-  context_version: "2026.10.10-pumba-dot-v1"
+  context_version: "2026.12.10-unified-agent-v1"
   status: internal_proof
   external_business_onboarding: blocked
   legacy_operating_aliases:
@@ -196,6 +196,10 @@ finance_document_control:
   no_new_scheduler: true
 
 target_navigation:
+  daily_navigation_authority: docs/superpowers/specs/2026-12-08-portal-integral-design.md
+  daily_navigation_target: [Hoy, Operación, Comunicación, Dinero]
+  additional_capabilities_by_role: Más
+  portfolio_axes_are_not_daily_navigation: true
   decision_date: "2026-10-10"
   visible_cross_cutting_module: "Cerebro"
   ordinal: 0
@@ -371,6 +375,21 @@ agent_rules:
   fail_closed_on_material_truth_freshness_gap: true
 
 agent_skill_system:
+  unified_agent_contract:
+    decision_date: "2026-12-10"
+    authority: docs/product/TORO_AGENT_AND_SKILL_SYSTEM_V1.md
+    section: "18. TORO unificado y agente compartible"
+    configuration_reference: docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md
+    components: [shared_method, authorized_context, verified_capabilities]
+    visible_product: TORO
+    portal_role: visual_and_operational_extension
+    individual_identity_and_server_authorization_required: true
+    shared_instructions_grant_data_or_credentials: false
+    autonomy_is_per_workflow: true
+    training_grants_permissions: false
+    self_improvement_may_expand_own_authority: false
+    background_runtime_activated_by_configuration: false
+    runtime_acceptance: pending_per_surface_role_and_workflow
   specification: docs/product/TORO_AGENT_AND_SKILL_SYSTEM_V1.md
   eval_suite: data/toro_agent_eval_cases_v1.json
   eval_runbook: docs/runbooks/TORO_AGENT_RUNTIME_EVAL_V1.md
