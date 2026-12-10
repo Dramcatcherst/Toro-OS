@@ -11,7 +11,7 @@ export const portalDomains = [
   { ordinal: 3, label: "Studio", description: "Trabajo creativo, contenido y revisión.", capabilities: ["studio."] },
   { ordinal: 4, label: "Clientes", description: "Reservas, huéspedes y relaciones comerciales.", capabilities: ["reservations.", "guest.", "customers."] },
   { ordinal: 5, label: "Operaciones", description: "El trabajo diario, procedimientos y herramientas.", capabilities: ["operations."] },
-  { ordinal: 6, label: "Personas", description: "Equipo, turnos y experiencia de DreamTeam en TORO.", capabilities: ["people."] },
+  { ordinal: 6, label: "Personas", description: "TORO People: equipo, horarios, asistencia y solicitudes.", capabilities: ["people."] },
   { ordinal: 7, label: "Crecimiento", description: "Ventas, marketing, web y reputación.", capabilities: ["growth.", "marketing."] },
   { ordinal: 8, label: "Legal y Riesgo", description: "Documentos, compromisos y controles.", capabilities: ["legal.", "risk."] },
   { ordinal: 9, label: "Activos y Espacios", description: "Propiedades, inventario y mantenimiento.", capabilities: ["assets.", "facilities.", "catalog."] },
@@ -26,7 +26,8 @@ export function hasPortalOrganizationContext(context: ToroResolvedContext | null
 }
 
 export type PortalModule = { ordinal: number; label: string; description: string;
-  status: string; note: string; href: string | null; action: string | null };
+  status: string; note: string; href: string | null; action: string | null;
+  consultation?: { href: string; label: string } };
 
 export function resolvePortalModules(view: ToroRealMenuView): PortalModule[] {
   if (view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) return [];
@@ -45,14 +46,21 @@ export function resolvePortalModules(view: ToroRealMenuView): PortalModule[] {
     const consultation = view.menu?.items.find(candidate => candidate.state === "READ_ONLY" &&
       view.focusableCapabilities.includes(candidate.capability) &&
       domain.capabilities.some(prefix => candidate.capability.startsWith(prefix)));
+    // Personas is an existing Portal view. Opening its hub grants no People data
+    // or legacy-tool access; each consultation keeps its existing source gate.
+    if (domain.ordinal === 6) return { ...item, status: "Módulo de personas",
+      href: "/portal?tab=people", action: "Abrir Personas",
+      note: consultation ? "La consulta disponible conserva los permisos de tu cuenta y organización."
+        : "Las consultas de personal dentro de TORO siguen en preparación.",
+      ...(consultation ? { consultation: {
+        href: `/my-toro?focus=${encodeURIComponent(consultation.capability)}#focus-heading`, label: consultation.label,
+      } } : {}),
+    };
     if (consultation) return { ...item, status: "Consulta disponible", href: `/my-toro?focus=${encodeURIComponent(consultation.capability)}#focus-heading`,
       action: "Abrir consulta", note: "Lectura disponible para tu perfil en el contexto activo." };
     if (domain.ordinal === 2 && canViewOwnerAttention(view.context)) return { ...item,
       status: "Prioridades financieras", href: "/my-toro#owner-attention-heading", action: "Revisar prioridades",
       note: "Obligaciones y facturas en la vista Hoy. Cobertura parcial; no confirma pagos ni conciliación." };
-    if (domain.ordinal === 6 && canReadHotelDirectory(view.context)) return { ...item,
-      status: "Guía de equipo", href: "/my-toro/herramientas#equipo", action: "Ver equipo y turno",
-      note: "DreamTeam se abre desde la guía con su propia sesión. La consulta de personal sigue pendiente." };
     return item;
   });
 }

@@ -6,6 +6,16 @@
 **Canonical destination:** `Dramcatcherst/Toro-OS` / TORO People and shared TORO subsystems  
 **Master authority:** `docs/product/TORO_BRAIN_GENERAL_PLAN.md`
 
+## Execution checkpoint — 2026-12-10
+
+The [owner direction](TORO_BRAIN_GENERAL_PLAN.md#dirección-vigente-dreamteam-dentro-del-módulo-personas--10122026) keeps this migration inside module 6 **Personas / TORO People**, existing key `people_hr`. Shell integration uses `/portal?tab=people`; no new product, database or permanent embedded DreamTeam shell is introduced.
+
+Current source inspection is pinned to `main` `904f7ae5bc16bc353653e3714cc1cbd2d19a907d`. The People schedule-change preparation helper exists there, while the historical profile and own-schedule routes do not. PR84, PR87 and PR97 were merged into `feat/toro-os-phase-1-executive-shell-20260914`; they are reusable sources, not proof that those functions are live on canonical `main`.
+
+The first shell increment keeps `LINK-086` and the DreamTeam login service available. `src/features/auth/dreamteam-login.ts` still depends on that service. A future retirement review must include Portal login, password update/recovery, session revocation, old links and authorized consumers, in addition to HR feature parity.
+
+Next: re-extract the own-schedule reader from [PR97](https://github.com/Dramcatcherst/Toro-OS/pull/97) into the current context/perimeter. Validate identity and employment before the shift query; bound both dates, preserve unknown values, show coverage/truncation, and test isolation with separate identities. No old route is advertised until implemented and accepted in the current Portal. The historical runtime evidence in section 11 retains its September date; it is not a December live deployment check.
+
 ## 1. Decision
 
 DreamTeam contains a mature HR/security implementation and must be **mined and absorbed**, not rebuilt and not kept as a permanent parallel TORO application.

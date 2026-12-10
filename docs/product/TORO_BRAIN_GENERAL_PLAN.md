@@ -3079,6 +3079,30 @@ Need authorized terminal/read access to the Gateway host to run the audit runboo
 
 # 10. DreamTeam / TORO People
 
+### Dirección vigente: DreamTeam dentro del módulo Personas — 10/12/2026
+
+<!-- TORO_PEOPLE_PORTAL_UNIFICATION_20261210 -->
+
+**Decisión del propietario, Costa Rica.** DreamTeam se integra en **TORO People, módulo 6 Personas del Portal TORO**, bajo este único Plan General. La web pública del hotel conserva su función comercial. DreamTeam conserva únicamente la continuidad técnica necesaria durante la absorción; no recibe otro plan maestro, proyecto de producto, base, login objetivo, bandeja de tareas ni asistente propio.
+
+**Ámbito y responsables.** TORO People conserva empleados, turnos, asistencia, solicitudes y preparación de planilla. Identity conserva cuenta, contexto, membresía y sesión; Comms, los mensajes y avisos; Governance, aprobaciones y auditoría; Knowledge, procedimientos y formación; Finance, el límite contable y de pagos. Se reutilizan el módulo `people_hr`, sus objetos actuales y los trabajos existentes de integración y conciliación. Un proveedor externo o colaborador ocasional no pasa a planilla por aparecer en el directorio.
+
+| Estado | Evidencia y alcance |
+| --- | --- |
+| CURRENT · decisión y fuentes | Los contratos de integración y migración ya sitúan DreamTeam dentro de TORO People. Supabase contiene el módulo `people_hr`; una ficha de módulo no certifica que todas sus funciones estén disponibles. |
+| CURRENT · código inspeccionado | En `main` `904f7ae5bc16bc353653e3714cc1cbd2d19a907d`, la pestaña Personas existe, pero su tarjeta conduce a la guía y el trabajo laboral se abre en DreamTeam. El inicio de sesión del Portal todavía depende del endpoint de autenticación de DreamTeam; mantenerlo hasta comprobar su sustitución. |
+| PREPARADO · primera integración | La entrada de Personas se dirige a `/portal?tab=people`, dentro del Portal existente. Su contenido distingue consultas autorizadas, acceso transitorio y funciones pendientes. Se conservan los permisos y el destino de la aplicación actual. Navegación integrada no acredita datos laborales integrados ni sesión automática entre sitios. |
+| HISTÓRICO · código recuperable | Las PR84, PR87 y PR97 se incorporaron a la línea Phase 1. Las rutas de perfil y horario no están en el `main` inspeccionado. Sus pruebas son evidencia de aquella rama; no de disponibilidad actual en el Portal. Reextraer sólo las piezas necesarias sobre la versión vigente. |
+| NEXT · primera función propia | Mostrar el horario publicado de la persona autenticada, con período acotado, fuente, corte y cobertura. Reutilizar la lógica existente después de validar identidad, empleo elegible, contexto y revocación; después probar dos identidades, otro ámbito y paridad con la fuente. |
+
+**Orden de integración.** Entrada interna → horario propio en lectura → perfil y solicitudes propias → asistencia y turnos de jefatura → planilla y funciones de mayor riesgo. Cada paso reutiliza datos y escritor, conserva permisos por función y obtiene aceptación propia. Leer el horario no concede directorio general, aprobación, planilla ni acceso al expediente privado. Las correcciones financieras y laborales ya abiertas continúan en sus propios expedientes dentro del mismo módulo.
+
+**Material auxiliar de DreamTeam.** La lectura directa de Navigation, Build Spec e Implementation Roadmap recuperó 30, 38 y 44 registros, respectivamente. Las 30 entradas de navegación describen el ámbito operativo histórico `/dreamteam/rico/...`: aseo, lavandería, inventario, residuos, formación e incidencias. Se concilian con Operaciones, Activos, Knowledge y el diseño del Portal; no se trasladan todas a People por el nombre DreamTeam. Los expedientes laborales permanecen restringidos. Los estados históricos Active/Ready/Done no acreditan implementación actual. El destino de una tabla tampoco demuestra paridad de contenido. Ante inventarios contradictorios, preservar los originales y resolver alcance, revisión, contenido y consumidores antes de archivar. La evidencia detallada permanece en los registros privados de fuente existentes.
+
+**Criterio de terminado.** El empleado completa sus flujos críticos dentro de TORO con su identidad y sólo su información permitida; jefatura y RRHH completan las aprobaciones correspondientes; la fuente conserva los mismos IDs y resultados; sesión, aislamiento, recuperación y uso móvil están comprobados. Sólo entonces retirar cada dependencia de DreamTeam. Hasta ese corte, mantener su acceso y rollback. La disponibilidad del PC del propietario no es requisito para preparar, probar y registrar estas unidades en la nube.
+
+Contratos subordinados: [integración People](TORO_PEOPLE_DREAMTEAM_INTEGRATION.md), [migración de código](TORO_PEOPLE_CODE_MIGRATION_V1.md) y [mapa de módulos](../../data/toro_people_migration_map.json). Este corte prevalece sobre una recomendación histórica de mantener DreamTeam como producto independiente y sobre afirmaciones de disponibilidad sustentadas sólo en una rama antigua.
+
 DreamTeam is a legacy standalone implementation.
 
 Canonical destination:
@@ -5804,6 +5828,8 @@ Operaciones se integra con Clientes para servicio, Personas para turnos y respon
 La entrega exige un caso usado por el equipo con recuperación ante duplicados o desconexión. Se miden tiempo de resolución, reincidencia, cumplimiento del servicio y retrabajo, sin premiar cierres sin evidencia.
 
 ### Módulo 6 Personas
+
+La [dirección del 10 de diciembre](#dirección-vigente-dreamteam-dentro-del-módulo-personas--10122026) fija su integración y distingue lo implementado de lo pendiente. El acceso del módulo es Portal → Personas. Las capacidades siguientes describen el destino funcional; su disponibilidad requiere el recibo de cada flujo.
 
 Personas integra DreamTeam dentro de TORO People. Reúne equipo, funciones, turnos, solicitudes, disponibilidad, asistencia y procedimientos laborales autorizados. Cada empleado dispone de Mi TORO para su información y acciones permitidas.
 

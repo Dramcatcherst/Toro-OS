@@ -26,14 +26,15 @@ it("does not turn a profile selection failure into a usable Portal", () => {
   expect(hasPortalOrganizationContext(null)).toBe(false);
 });
 
-it("offers financial priorities and a team guide without upgrading financial or staff consultation capabilities", () => {
+it("offers financial priorities and the People module without upgrading financial or staff consultation capabilities", () => {
   const modules = resolvePortalModules(portalFixture());
   expect(modules).toHaveLength(12);
   expect(modules[5].href).toBe("/my-toro/herramientas");
   expect(modules[2].href).toBe("/my-toro#owner-attention-heading");
   expect(modules[2].note).toContain("no confirma pagos ni conciliación");
-  expect(modules[6].href).toBe("/my-toro/herramientas#equipo");
-  expect(modules[6].note).toContain("consulta de personal sigue pendiente");
+  expect(modules[6].href).toBe("/portal?tab=people");
+  expect(modules[6].note).toContain("consultas de personal dentro de TORO siguen en preparación");
+  expect(modules[6].consultation).toBeUndefined();
   expect(modules[0].note).toContain("demostración");
 });
 
@@ -72,10 +73,25 @@ it("prefers a permitted finance consultation to the partial priorities fallback"
 it("does not offer owner attention to an auditor through the Dinero fallback", () => {
   const view = portalFixture(); view.context.membership!.roles = ["AUDITOR"];
   expect(resolvePortalModules(view)[2].href).toBeNull();
-  expect(resolvePortalModules(view)[6].href).toBe("/my-toro/herramientas#equipo");
+  expect(resolvePortalModules(view)[6].href).toBe("/portal?tab=people");
 });
 
-it("does not offer a staff guide to an employee profile without directory access", () => {
-  const view = portalFixture(); view.context.membership!.roles = ["EMPLEADO"];
-  expect(resolvePortalModules(view)[6].href).toBeNull();
+it.each(["EMPLEADO", "RRHH"] as const)("offers %s the existing People hub without granting a staff consultation", role => {
+  const view = portalFixture(); view.context.membership!.roles = [role];
+  expect(resolvePortalModules(view)[6]).toMatchObject({ href: "/portal?tab=people", action: "Abrir Personas" });
+  expect(resolvePortalModules(view)[6].consultation).toBeUndefined();
+  expect(view.context.membership!.roles).toEqual([role]);
+  expect(view.focusableCapabilities).toEqual([]);
+});
+
+it("keeps a People consultation behind both existing source and focus gates inside its module", () => {
+  const view = portalFixture();
+  view.menu = { profileId: "worker", selectionReason: "synthetic", hiddenCapabilityCount: 0,
+    items: [{ index: 1, key: "schedule", label: "Mi horario", emoji: "", aliases: [], capability: "people.my_schedule", state: "READ_ONLY" }] };
+  expect(resolvePortalModules(view)[6].consultation).toBeUndefined();
+  view.focusableCapabilities = ["people.my_schedule"];
+  expect(resolvePortalModules(view)[6]).toMatchObject({ href: "/portal?tab=people",
+    consultation: { href: "/my-toro?focus=people.my_schedule#focus-heading", label: "Mi horario" } });
+  view.menu.items[0].state = "BLOCKED";
+  expect(resolvePortalModules(view)[6].consultation).toBeUndefined();
 });

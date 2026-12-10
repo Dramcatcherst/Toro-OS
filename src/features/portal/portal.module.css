@@ -348,6 +348,7 @@
 .viewPanel { --toro-focus:#0969a2; color-scheme:light; color:#203c50; background:#e3edf3; border-color:#9cb8ca; }
 .viewPanel .sectionHeading { border-bottom:1px solid #acc0ce; padding-bottom:8px; margin-bottom:8px; }
 .viewPanel .sectionHeading h2, .viewPanel .responseTools h3 { color:#203c50; }
+.peopleAccessHeading { color:#203c50; font-size:16px; font-weight:650; margin-top:12px; }
 .viewPanel .sectionHeading > span, .viewPanel .sectionNote, .viewPanel .panelNote, .viewPanel .note, .viewPanel .emptyNote, .viewPanel .utilityNote, .viewPanel .utilityField, .viewPanel .categorySelect { color:#40576a; }
 .viewPanel .responseTools { border-color:#acc0ce; }
 .viewPanel .card { --toro-focus:#0969a2; }

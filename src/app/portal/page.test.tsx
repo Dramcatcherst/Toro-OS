@@ -5,13 +5,13 @@ import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtu
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { emptyHotelOperations } from "@/features/portal/hotel-operations";
 
-const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), bookingStatus: vi.fn() }));
+const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), searchParams: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), bookingStatus: vi.fn() }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations, checkWebsiteBookingStatus: mocks.bookingStatus }));
 vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo }));
-vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
+vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: mocks.searchParams }));
 import PortalPage from "./page";
 
 function view(): ToroRealMenuView {
@@ -22,7 +22,7 @@ function view(): ToroRealMenuView {
 function reviewedDirectory(links: ToolLink[]) {
   return { state: "ready", links, catalogueItems: catalogueItemsFromLinks(links), catalogueMode: "reviewed" } as const;
 }
-beforeEach(() => { vi.resetAllMocks(); mocks.attentionEnabled.mockReturnValue(false); mocks.operations.mockResolvedValue(emptyHotelOperations("disabled")); });
+beforeEach(() => { vi.resetAllMocks(); mocks.searchParams.mockReturnValue(null); mocks.attentionEnabled.mockReturnValue(false); mocks.operations.mockResolvedValue(emptyHotelOperations("disabled")); });
 it("keeps the public demo from resolving any private navigation", async () => {
   mocks.publicDemo.mockReturnValue(true);
   mocks.redirect.mockImplementation(() => { throw new Error("redirect:/brain"); });
@@ -83,6 +83,73 @@ it("incorporates reviewed tools into the same Portal without nested controls", a
   expect(html).toContain('rel="noopener noreferrer"');
   expect(html).not.toMatch(/<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<a[\s>]/);
   expect(mocks.directory).toHaveBeenCalledExactlyOnceWith({includeApprovedNavigation:true,includeCompleteCatalogue:true,expectedContext:expect.objectContaining({userId:expect.any(String),orgId:expect.any(String)})});
+});
+
+it("opens People inside the Portal with a named tab, no circular card and unchanged legacy destination", async () => {
+  mocks.menu.mockResolvedValue(view());
+  const legacyUrl = "https://dream-team-public.vercel.app/dreamteam/ingresar";
+  mocks.directory.mockResolvedValue(reviewedDirectory([{ id: "LINK-086", label: "Team", url: legacyUrl }]));
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "people" }) }));
+  const panel = html.match(/<div role="tabpanel"[^>]*id="([^"]*-panel-people)"[^>]*>/);
+  expect(panel).toBeDefined(); expect(panel?.[0]).not.toContain("hidden");
+  expect(html).toMatch(new RegExp(`role="tab"[^>]*aria-selected="true"[^>]*aria-controls="${panel![1]}"`));
+  const hub = html.match(/<section[^>]*aria-labelledby="people-module-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
+  expect(hub).toContain("Personas · TORO People");
+  expect(hub).toContain("En preparación en TORO");
+  expect(hub).toContain(`href="${legacyUrl}"`);
+  expect(hub).toContain("Se abre con su propia sesión");
+  expect(hub).not.toContain('href="/portal?tab=people"');
+  expect(hub).not.toContain('data-module="6"');
+  expect(hub).not.toMatch(/<form|type="submit"|0 empleados|0 turnos/);
+  expect(html).toContain('href="/portal?tab=people"');
+  expect(html).not.toContain('href="/my-toro/herramientas#equipo"');
+});
+
+it.each(["EMPLEADO", "RRHH"] as const)("lets %s open People without reading or exposing hotel tools", async role => {
+  const data = view(); data.context.membership!.roles = [role];
+  mocks.menu.mockResolvedValue(data);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "people" }) }));
+  expect(html).toContain("Personas · TORO People");
+  expect(html).toContain("Esta vista no muestra datos de personal");
+  expect(html).toContain('href="/portal?tab=people"');
+  expect(html).not.toContain("dream-team-public.vercel.app");
+  expect(html).not.toContain('aria-label="Accesos actuales de Personas"');
+  expect(mocks.directory).not.toHaveBeenCalled();
+  expect(mocks.operations).not.toHaveBeenCalled();
+});
+
+it("does not manufacture a People consultation from a blocked capability", async () => {
+  const data = view();
+  data.menu = { profileId: "worker", selectionReason: "synthetic", hiddenCapabilityCount: 0,
+    items: [{ index: 1, key: "schedule", label: "Mi horario", emoji: "", aliases: [], capability: "people.my_schedule", state: "BLOCKED" }] };
+  data.focusableCapabilities = ["people.my_schedule"];
+  mocks.menu.mockResolvedValue(data);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "people" }) }));
+  expect(html).not.toContain("focus=people.my_schedule");
+});
+
+it.each([
+  ["tab=people", "people"], ["tab=home", "home"], ["tab=modules", "modules"],
+  ["tab=people&tab=money", "home"], ["", "home"],
+])("uses the current query %s rather than an earlier server tab", async (query, expected) => {
+  mocks.menu.mockResolvedValue(view());
+  mocks.searchParams.mockReturnValue(new URLSearchParams(query));
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "people" }) }));
+  const panel = html.match(new RegExp(`<div role="tabpanel"[^>]*id="[^\"]*-panel-${expected}"[^>]*>`))?.[0];
+  expect(panel).toBeDefined(); expect(panel).not.toContain("hidden");
+});
+
+it("offers a permitted consultation in People without repeating it as pending", async () => {
+  const data = view();
+  data.menu = { profileId: "worker", selectionReason: "synthetic", hiddenCapabilityCount: 0,
+    items: [{ index: 1, key: "schedule", label: "Mi horario", emoji: "", aliases: [], capability: "people.my_schedule", state: "READ_ONLY" }] };
+  data.focusableCapabilities = ["people.my_schedule"];
+  mocks.menu.mockResolvedValue(data);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "people" }) }));
+  const hub = html.match(/<section[^>]*aria-labelledby="people-module-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
+  expect(hub).toContain('href="/my-toro?focus=people.my_schedule#focus-heading"');
+  expect(hub).toContain("Consulta disponible");
+  expect(hub).not.toContain("Funciones de Personas en preparación");
 });
 it.each(["choice", "inactive"])("hides modules for %s context", async reason => {
   const data = view();

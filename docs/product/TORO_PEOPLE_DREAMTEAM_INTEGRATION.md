@@ -6,6 +6,20 @@
 **Legacy application:** `Dramcatcherst/dream-team`  
 **Canonical destination:** `TORO People` inside TORO (`TORO OS` is the same project's legacy technical alias)
 
+## Current integration checkpoint — 2026-12-10
+
+The owner reaffirmed that DreamTeam belongs inside the single TORO General Plan and Portal. The visible destination is **Personas**, ordinal 6, using the existing `people_hr` module. The [current Plan direction](TORO_BRAIN_GENERAL_PLAN.md#dirección-vigente-dreamteam-dentro-del-módulo-personas--10122026) governs this checkpoint.
+
+- **Prepared shell integration:** `/portal?tab=people` is the module entry. An authorized internal consultation keeps its existing destination. The temporary DreamTeam link retains its current URL and directory gate; a module entry grants no HR data access.
+- **Current dependency:** Portal authentication still calls the DreamTeam login endpoint. Preserve that service until a replacement passes identity, session, recovery and rollback acceptance. Sharing an Auth authority is not automatic cross-origin SSO.
+- **Historical branch evidence:** PR84/PR87/PR97 landed in the Phase 1 integration line. Their self-service routes/readers are absent from the inspected `main` revision `904f7ae5bc16bc353653e3714cc1cbd2d19a907d`. Reuse their domain logic without treating an old branch merge as Portal publication.
+- **Next functional slice:** own published schedule, read only, bounded date interval, explicit freshness and coverage. Validate the unique eligible employee/context before reading shifts; retain unknown break values and report truncation. Preserve existing RLS and session revocation. The hotel-directory gate is navigation permission, not People self-read authorization.
+- **One source graph:** HR transactions retain their existing IDs and tables. Legacy navigation/build/roadmap material is reconciled with the Plan and Portal contracts; SOPs belong to Knowledge; private HR remains private. A mapping or count does not prove content parity or authorize retirement.
+- **Content routing verified in source:** the three Airtable design tables contain 112 rows (30 navigation, 38 specifications, 44 roadmap). The navigation describes the historical `/dreamteam/rico/...` operations area, not an HR-only application. Cleaning, laundry, stock and incidents remain Operations/Assets work; SOPs and training use Knowledge. People supplies authorized workforce context without becoming a second operational task system. Source labels such as Active, Ready and Done are design-record states, not deployment receipts.
+- **Completion:** critical employee and HR workflows operate inside TORO with verified roles, parity, mobile use and recovery. No standalone-runtime retirement is performed by the shell change.
+
+Older dated counts below are historical snapshots. Do not use them as a current employee roster, payroll population or retirement decision.
+
 ## 1. Decision
 
 DreamTeam is not deleted and not rebuilt from scratch.
