@@ -52,6 +52,35 @@ it("recovers safely from a thrown identity lookup without querying private tools
   expect(mocks.operations).not.toHaveBeenCalled();
 });
 
+it("keeps the resolved section through login without forwarding conflicting inputs", async () => {
+  mocks.menu.mockResolvedValue(null);
+  const query = { view: "money", tab: "operations", checkBooking: "1" };
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve(query) }));
+  expect(html).toContain('href="/login?next=%2Fportal%3Fview%3Dmoney"');
+  expect(html).not.toContain("checkBooking");
+  expect(mocks.bookingStatus).not.toHaveBeenCalled();
+  expect(mocks.directory).not.toHaveBeenCalled();
+});
+
+it("keeps a safe section when retrying failed identity resolution", async () => {
+  mocks.menu.mockRejectedValue(new Error("PRIVATE_AUTH_DIAGNOSTIC"));
+  const html = renderToStaticMarkup(await PortalPage({
+    searchParams: Promise.resolve({ view: "people", tab: "operations", checkBooking: "1" }),
+  }));
+  expect(html).toContain('href="/portal?view=people"');
+  expect(html).toContain('href="/login?next=%2Fportal%3Fview%3Dpeople"');
+  expect(html).not.toContain("checkBooking");
+  expect(html).not.toContain("PRIVATE_AUTH_DIAGNOSTIC");
+  expect(mocks.directory).not.toHaveBeenCalled();
+});
+
+it.each(["https://outside.example", "//outside.example", "../../api", "PEOPLE"])("does not forward an unrecognized view %s through login", async requested => {
+  mocks.menu.mockResolvedValue(null);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ view: requested }) }));
+  expect(html).toContain('href="/login?next=/portal"');
+  expect(html).not.toContain(requested);
+});
+
 it.each(["denied", "unavailable"])("does not expose supplied directory rows when %s", async state => {
   mocks.menu.mockResolvedValue(view());
   const links = [{ id: "LINK-086", label: "Private", url: "https://private.example/" }];
@@ -130,14 +159,28 @@ it("does not manufacture a People consultation from a blocked capability", async
 });
 
 it.each([
-  ["tab=people", "people"], ["tab=home", "home"], ["tab=modules", "modules"],
-  ["tab=people&tab=money", "home"], ["", "home"],
+  ["tab=people", "people"], ["tab=home", "today"], ["tab=modules", "modules"],
+  ["tab=people&tab=money", "today"], ["", "today"],
+  ["view=money&tab=people", "money"], ["view=money&view=tools&tab=people", "people"],
+  ["view=money&view=tools&tab=people&tab=money", "today"], ["tab=growth", "communication"],
 ])("uses the current query %s rather than an earlier server tab", async (query, expected) => {
   mocks.menu.mockResolvedValue(view());
   mocks.searchParams.mockReturnValue(new URLSearchParams(query));
   const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "people" }) }));
   const panel = html.match(new RegExp(`<div role="tabpanel"[^>]*id="[^\"]*-panel-${expected}"[^>]*>`))?.[0];
   expect(panel).toBeDefined(); expect(panel).not.toContain("hidden");
+});
+
+it("returns an unavailable recognized view to Today instead of the conflicting legacy tab", async () => {
+  const data = view(); data.context.membership!.roles = ["EMPLEADO"];
+  mocks.menu.mockResolvedValue(data);
+  mocks.searchParams.mockReturnValue(new URLSearchParams("view=operations&tab=people"));
+  const html = renderToStaticMarkup(await PortalPage({
+    searchParams: Promise.resolve({ view: "operations", tab: "people" }),
+  }));
+  expect(html).toMatch(/id="[^"]+-tab-today" aria-selected="true"/);
+  expect(html).not.toMatch(/role="tab"[^>]*id="[^"]+-tab-operations"/);
+  expect(mocks.operations).not.toHaveBeenCalled();
 });
 
 it("offers a permitted consultation in People without repeating it as pending", async () => {
@@ -206,6 +249,12 @@ it("checks the public booking status only when requested by an authorized hotel 
   mocks.bookingStatus.mockResolvedValue({ verified: true, checkedAt: "2026-12-08T03:22:00Z", handoffAvailable: true, availabilityRead: false });
   const request = { searchParams: Promise.resolve({ tab: "operations", checkBooking: "1" }) };
   await PortalPage({ searchParams: Promise.resolve({ tab: "operations" }) });
+  const money = renderToStaticMarkup(await PortalPage({
+    searchParams: Promise.resolve({ view: "money", tab: "operations", checkBooking: "1" }),
+  }));
+  expect(money).toMatch(/id="[^"]+-tab-money" aria-selected="true"/);
+  await PortalPage({ searchParams: Promise.resolve({ view: "operations", checkBooking: ["1", "1"] }) });
+  await PortalPage({ searchParams: Promise.resolve({ view: "operations", checkBooking: ["1"] }) });
   expect(mocks.bookingStatus).not.toHaveBeenCalled();
   const html = renderToStaticMarkup(await PortalPage(request));
   expect(mocks.bookingStatus).toHaveBeenCalledTimes(1);
@@ -260,9 +309,20 @@ it("keeps the complete catalogue out of favorites and operational panels", async
 it("shows the prepared own-schedule slot only in the active People view", () => {
   const props = { modules: [], links: [], catalogueItems: [], catalogueMode: "fallback" as const,
     hotelAllowed: false, attention: null, ownScheduleView: { state: "unavailable" as const } };
-  const peopleHtml = renderToStaticMarkup(<PortalWorkspace {...props} initialTab="people" />);
+  const peopleHtml = renderToStaticMarkup(<PortalWorkspace {...props} initialView="people" />);
   expect(peopleHtml).toContain("No pudimos consultar tu horario");
   expect(peopleHtml.match(/>Mi horario</g)?.length).toBe(1);
-  const homeHtml = renderToStaticMarkup(<PortalWorkspace {...props} initialTab="home" />);
+  const homeHtml = renderToStaticMarkup(<PortalWorkspace {...props} initialView="today" />);
   expect(homeHtml).not.toContain("No pudimos consultar tu horario");
+});
+
+it("does not deny the presence of personal data when a permitted own-schedule view is supplied", () => {
+  const html = renderToStaticMarkup(<PortalWorkspace modules={[]} links={[]} catalogueItems={[]}
+    catalogueMode="fallback" hotelAllowed={false} attention={null} initialView="people"
+    ownScheduleView={{ state: "ready", period: { from: "2026-12-10", to: "2026-12-16", timeZone: "America/Costa_Rica" },
+      shifts: [], readAt: "2026-12-10T21:00:00Z", source: "public.shift_assignments",
+      latestVisibleUpdateAt: null, sourceFreshness: "unverified",
+      coverage: { read: "complete", returnedRows: 0, visibleRows: 0, schedulingCompleteness: "unknown" } }} />);
+  expect(html).toContain("No hay turnos publicados visibles en este período");
+  expect(html).not.toContain("Esta vista no muestra datos de personal");
 });

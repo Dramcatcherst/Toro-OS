@@ -28,7 +28,15 @@ The integration direction is now registered in the four existing Supabase module
 
 Empty periods, unknown source freshness, malformed data, expired/revoked access and ambiguous employment must have distinct outcomes. Published/confirmed status requires a publication timestamp. Tests cover before/after authorization and bounded reads; hosted restricted identities, source parity and the integrated Portal remain acceptance work. The detailed source census stays in the existing private receipt, not in a public roster.
 
-Navigation T1 already exists as PR515. The Portal writer must reconcile its route contract with530 before promotion; the own-schedule source increment changes no route, menu, runtime flag or permission.
+At R2, navigation T1 existed separately in PR515. The R3 checkpoint below supersedes that pending source-convergence step; the own-schedule reader remains unmounted.
+
+### Navigation convergence — 2026-12-10 R3
+
+PR530 incorporates current `main` `cf6b25b7483a5cf19f3b9da9eeb67a70478e5aa0` and PR515's T1 commit `650346199d17cbc97588249db1dcf194dcf2934a`. It preserves the shared `view/tab` parser and page/login checks while keeping the URL authoritative through Next `useSearchParams` and `pushState(null)`. Existing `tab` links remain supported; navigation normalizes to `view`. Source convergence is complete in the candidate. Hosted authenticated acceptance and production promotion remain separate.
+
+The pending R2 metadata receipt was registered in the existing source/master/task records and read back on10 December at22:00:11 UTC, preserving task ownership/state and the Portal's next unit/release. The optional `ownScheduleView` presentation slot has no caller and grants no access. Its future caller needs the existing canonical/capability/focus guards, a verified property association and time-zone metadata available under its authenticated RLS scope. These are unresolved dependencies, not reasons to default to the browser's zone or to use a privileged read. The private source audit does not establish current shift coverage.
+
+T1 passed275 Portal tests and four real Next/Chromium fixture combinations across ADMIN/EMPLEADO and320/1440px. The [same integration receipt](../evidence/TORO_PEOPLE_PORTAL_INTEGRATION_2026-12-10.md#continuación-r3--navegación-t1-y-dependencias-reales) records limits and recovery. Daily-work navigation and portfolio responsibility axes retain their distinct roles under the latest General Plan; this increment does not claim the remaining redesign tasks.
 
 DreamTeam is not deleted and not rebuilt from scratch.
 

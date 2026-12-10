@@ -35,20 +35,25 @@
       "bounded_period_freshness_and_coverage",
       "legacy_parity_mobile_and_recovery"
     ],
-    "revalidated_main": "38e250f913634fe117e852dc47e566c5c766dac1",
+    "revalidated_main": "cf6b25b7483a5cf19f3b9da9eeb67a70478e5aa0",
     "metadata_registration": "verified_four_existing_objects_20261210",
+    "r2_metadata_registration": "verified_three_existing_objects_20261210T220011Z",
     "navigation_convergence": {
       "pull_requests": [
         515,
         530
       ],
-      "state": "pending_combined_acceptance",
-      "owner": "existing_portal_writer"
+      "state": "prepared_combined_candidate_authenticated_acceptance_pending",
+      "owner": "existing_portal_writer",
+      "source_commit_515": "650346199d17cbc97588249db1dcf194dcf2934a",
+      "canonical_query_key": "view",
+      "legacy_query_key": "tab",
+      "portal_tests_passed": 277,
+      "synthetic_browser_combinations_passed": 4,
+      "receipt": "docs/evidence/TORO_PEOPLE_PORTAL_INTEGRATION_2026-12-10.md"
     },
     "own_schedule_reader": {
       "state": "prepared_source_only_not_mounted",
-      "presentation": "prepared_read_only_component_optional_slot_no_live_caller",
-      "presentation_file": "src/features/people/own-schedule-panel.tsx",
       "files": [
         "src/features/people/own-schedule.ts",
         "src/features/people/own-schedule-server.ts"
@@ -58,7 +63,16 @@
       "publication_timestamp_required": true,
       "runtime_enabled": false,
       "source_freshness": "unverified",
-      "hosted_acceptance": "pending"
+      "hosted_acceptance": "pending",
+      "mounting_dependencies": [
+        "CANONICAL_READ_context_and_people.my_schedule_READ_ONLY_and_permitted_focus",
+        "authorized_property_binding_and_timezone_under_employee_session_rls",
+        "data_loading_when_entering_people_from_client_navigation",
+        "current_source_coverage_and_restricted_identity_acceptance"
+      ],
+      "presentation": "prepared_read_only_component_optional_slot_no_live_caller",
+      "presentation_file": "src/features/people/own-schedule-panel.tsx",
+      "presentation_tests_passed": 8
     }
   },
   "modules": [

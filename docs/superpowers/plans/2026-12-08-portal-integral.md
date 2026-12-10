@@ -39,6 +39,8 @@ T1–T8 son entregas de presentación/lectura y pueden prepararse con fixtures. 
 
 ### T1 · Navegación única y adaptación de enlaces
 
+**Continuidad10/12/2026:** la fuente de PR515 converge con Personas y la sincronización Next de PR530. El [recibo R3](../../evidence/TORO_PEOPLE_PORTAL_INTEGRATION_2026-12-10.md#continuación-r3--navegación-t1-y-dependencias-reales) registra275 pruebas del Portal y cuatro recorridos sintéticos con Next/Chromium aprobados. La preparación se conserva en un solo candidato; su aceptación autenticada y publicación siguen pendientes. No repetir T1 ni tomar esta evidencia como entrega de T2–T8. Los pasos siguientes conservan el contrato original y su historia; no se acredita retroactivamente una ejecución RED que este corte no observó.
+
 **Files:** crear `src/features/portal/portal-navigation-state.ts` y `.test.ts`; modificar `hotel-operations.ts`, `portal-workspace.tsx`, `src/app/portal/page.tsx` y sus pruebas.
 
 **Interfaces:** producir `PortalView = 'today'|'operations'|'communication'|'money'|'tools'|'plan'|'reports'|'people'|'growth'|'modules'`; `resolvePortalView(query: {view?: string|string[]; tab?: string|string[]}, allowed: ReadonlySet<PortalView>): PortalView`; `portalViewHref(current: URL, view: PortalView): string`. Consumir proyección de destinos autorizados del servidor; el parser no concede acceso.

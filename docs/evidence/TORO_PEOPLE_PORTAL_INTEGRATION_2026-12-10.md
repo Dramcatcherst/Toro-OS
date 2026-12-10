@@ -68,6 +68,55 @@ La revisión corrigió el filtro obligatorio de publicación y el rechazo de hor
 
 La evidencia privada conserva el corte de tablas, versiones y hallazgos de identidad y publicación. Los agregados del backend no sustituyen la plantilla confirmada por Dirección. Recuperación de código: revertir solo este incremento en la misma PR; no hay datos laborales nuevos que deshacer. Los recibos de metadatos conservan sus preimágenes y se corrigen con comparación de versión, sin borrar historia concurrente.
 
+## Continuación R3 — navegación T1 y dependencias reales
+
+**Recibo:** `TORO-PORTAL-PEOPLE-NAVIGATION-20261210-R3`.
+
+**Estado de fuente:** candidato preparado; aceptación autenticada y publicación pendientes.
+
+**Carril:** [PR530](https://github.com/Dramcatcherst/Toro-OS/pull/530), incorporando el trabajo de [PR515](https://github.com/Dramcatcherst/Toro-OS/pull/515).
+
+### Dirección y cambios
+
+El candidato conserva `main` `cf6b25b7483a5cf19f3b9da9eeb67a70478e5aa0`, incluidas la dirección de agente gerencial compartible y la simplificación por tres pilotos existentes. El catálogo y la instrucción de ejecución coinciden con esa revisión. Hoy, Operación, Comunicación y Dinero son las entradas de trabajo previstas; CONTROL/OPERATE/GROW/BUILD son ejes de responsabilidad del portafolio. La integración de Personas no introduce otro producto o plan.
+
+Se incorporó el commit T1 `650346199d17cbc97588249db1dcf194dcf2934a` de515 a la historia del candidato. Se conservaron su parser y sus comprobaciones de página/login con la sincronización URL de530. Los dos conflictos del merge eran variantes antiguas de pruebas y estado local de navegación; se resolvieron conservando el código combinado ya ensayado. La comparación posterior de `src` contra el incremento probado fue idéntica. El párrafo histórico «Portal operativo» adopta el enlace al relevo vigente de515, sin afirmar una nueva inspección de producción.
+
+- `view` reconocido prevalece sobre `tab`; los alias antiguos y los valores múltiples tienen resolución explícita. El parser no concede permisos.
+- `useSearchParams` determina la vista. La navegación normaliza a `view`, retira `tab` y `checkBooking`, conserva otras consultas/hash y evita duplicar la misma entrada de historial.
+- Login y reintento conservan un destino interno reconocido. La comprobación de reservas exige Operaciones efectiva, permiso existente y el valor escalar exacto `1`.
+- Personas conserva la consulta autorizada y el acceso transitorio. El slot opcional `ownScheduleView` no tiene consumidor ni habilita una consulta laboral.
+
+**Decisión de ejecución:** reutilizar y converger T1 ya implementado; no repetir su creación ni declarar observado un fallo previo que no se ejecutó en este corte. La preparación de fuente se cierra con pruebas del candidato combinado. T2–T8 y la aceptación alojada conservan su propio alcance y evidencia.
+
+### Verificación del incremento
+
+| Comprobación | Resultado |
+| --- | --- |
+| Navegación, página y Operaciones | 73 pruebas aprobadas |
+| `npm run test:hotel-tools` | 275 pruebas aprobadas,16 archivos |
+| ESLint de los siete archivos modificados | Código0 |
+| Lint completo después de la corrección de recuperación | Código0; el mismo aviso previo por argumento `request` no usado |
+| Compilación Next16.3.8 y TypeScript del candidato corregido | Código0 |
+| Retorno de recuperación a Personas | Prueba fallida antes y aprobada después; suite de275 pruebas aprobada de nuevo |
+| Revisión independiente | Sin bloqueadores;66 pruebas del parser/página/modelo aprobadas |
+| Next16.3.8 y Chromium, ADMIN/EMPLEADO ×320/1440px | Cuatro combinaciones aprobadas |
+| Enlaces nuevos/antiguos, retorno a misma URL, Atrás/Adelante/recarga, teclado, vistas denegadas y normalización | Aprobado |
+| Consulta/hash preservados y clic repetido sin nuevo historial | Aprobado |
+| Errores de página, peticiones externas/API y desbordamiento | Cero |
+
+Los recorridos usan el componente y CSS reales con contextos sintéticos. No acreditan login alojado, empleados reales, datos actuales ni publicación. El SHA combinado y sus resultados de CI y vista previa se registrarán en el recibo privado y la PR después de publicar la rama candidata; esas comprobaciones alojadas están pendientes en este corte de fuente. No se sustituyen por las del incremento anterior.
+
+La compilación completa detectó que la recuperación de acceso solo aceptaba rutas sin sección. Se acotó su contrato a las rutas internas existentes y las vistas reconocidas del Portal, y se codificó el retorno a login. La prueba de retorno a Personas falló antes de la corrección y se repitió después; no se amplió el destino a cadenas arbitrarias. La navegación de pestañas ensayada en Chromium conserva el mismo código.
+
+### Persistencia y dependencias comprobadas
+
+El recibo R2 quedó registrado de forma atómica en los tres objetos existentes de fuente, maestro y tarea el10/12/2026 a las22:00:11 UTC. La lectura posterior confirmó igualdad del recibo y conservación de `next_unit`, release, estado, prioridad y responsable. El módulo mantiene el registro R1. La expiración del intento anterior permanece como historia, no como estado actual.
+
+La auditoría dirigida comprobó dependencias concretas antes del montaje: `people.my_schedule` todavía no tiene disponibilidad efectiva de lectura/foco; falta la asociación autorizada de propiedad en el contexto y la lectura de metadatos de zona horaria para la identidad restringida. El corte de turnos tampoco acredita cobertura actual. Los detalles y agregados permanecen en el expediente privado existente. No se modificaron identidades, asignaciones, zona horaria, RLS ni permisos para eludir esas dependencias.
+
+La siguiente unidad es **aceptación autenticada del candidato combinado T1 + Personas**, manteniendo el release y escritor existentes. El horario continúa como fuente preparada sin montar. Su futuro consumidor deberá resolver capacidad, contexto de propiedad/zona horaria, entrada desde navegación cliente, datos actuales y aceptación propia. Recuperación: volver al head previo de530 o revertir este incremento por el mismo carril; no hay mutaciones laborales ni una nueva automatización que retirar.
+
 ## Continuación R3 — interfaz humana y convergencia documental
 
 Recibo propuesto `TORO-PEOPLE-HUMAN-UX-20261210-R3`. La base de arquitectura y simplificación del Plan General de main cf6b25b7483a5cf19f3b9da9eeb67a70478e5aa0 incluye PR532 y PR533. Se conserva la adición exacta de People (dos hunks, reconstruida contra su ancestro antes de aplicar a main) y se añade la aceptación humana dentro de la misma sección. Se conservan las demás fuentes y el único Plan.
@@ -77,3 +126,9 @@ Componente `own-schedule-panel.tsx` y entrada opcional de People: período, hora
 Se contrastaron de forma agregada las restricciones existentes de fecha y horario. El detalle y la evidencia privada se mantienen en el expediente canónico; no se modifica la restricción ni se declara vigente ningún turno individual.
 
 Pruebas remotas y revisión del SHA de este incremento pendientes al registrar la propuesta; aceptación real, zona horaria autorizada y permisos siguen separados.
+
+**Convergencia posterior del mismo candidato.** El incremento de interfaz llegó por el head concurrente `64e0c89c304a81376de446a5633377acddaed7fc`. Se conserva junto con T1 y la recuperación tipada. La preparación de navegación pendiente en el recibo anterior queda resuelta por el R3 de navegación; la aceptación autenticada continúa pendiente. Se adopta una sola entrada opcional tipada `ownScheduleView`, sin consumidor en la página real ni llamada al lector. Los resultados finales del candidato combinado se registran por su SHA exacto.
+
+La revisión del panel concurrente confirmó fechas civiles sin cambio de día, timestamps en la zona autorizada, valores desconocidos y truncación explícita. Detectó una frase que negaba datos personales incluso con horario propio presentado: se condicionó al estado y su prueba falló antes de corregirla. La prueba SSR acredita que IDs y tabla fuente no aparecen en el HTML visible; no acredita su ausencia en un payload cliente. El futuro servidor debe autorizar y minimizar la proyección antes de entregarla.
+
+**Verificación del candidato fusionado:** 277 pruebas de Portal y 84 de People aprobadas; compilación Next/TypeScript y lint completos con código0 (mismo aviso previo). El nuevo panel se conserva sin consumidor de datos reales. Los dos hallazgos de recuperación y texto contradictorio tienen prueba fallida previa y aprobada posterior.

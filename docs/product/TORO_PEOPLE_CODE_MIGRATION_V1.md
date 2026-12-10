@@ -27,7 +27,21 @@ Current revalidation observes `main` `38e250f913634fe117e852dc47e566c5c766dac1`.
 - Separate the read timestamp, newest visible row update and unverified source freshness. A future caller must obtain the time zone from authorized property metadata, and apply the existing capability and private-view gates before mounting.
 - Keep hosted actor/RLS/revocation tests, source parity and mobile acceptance pending. Source tests do not replace those gates.
 
-The Portal writer must reconcile navigation PR515 and530 before release: preserve515's `view/tab` parser and page/login checks, with530's Next URL synchronization. This reader does not add a competing navigation patch.
+At R2, navigation PR515 and530 still required reconciliation. That source dependency is resolved by the following R3 checkpoint; hosted acceptance is still required.
+
+### T1 convergence and mounting dependencies — 2026-12-10 R3
+
+The PR530 candidate incorporates PR515 commit `650346199d17cbc97588249db1dcf194dcf2934a` and current `main` `cf6b25b7483a5cf19f3b9da9eeb67a70478e5aa0`. Its shared parser handles legacy aliases, duplicate inputs and allowed views. `useSearchParams` owns selection; `pushState(null)` preserves Next synchronization. Login/retry destinations use only recognized internal views. Booking-status checks require the effective authorized Operations view and scalar `checkBooking=1`.
+
+The optional `ownScheduleView` slot is not a data consumer. Keep it unmounted until all of the following are verified:
+
+- Context mode `CANONICAL_READ`, exact `people.my_schedule` availability `READ_ONLY` and permitted focus, not merely the visible People tab, a generic ready state or hotel directory permission.
+- An authorized property association and active property time zone, through the employee session's existing RLS boundary. A missing association or denied metadata read stays unavailable; never infer the first property or use a service-role fallback.
+- A loader strategy that also works when entering People by tab navigation. Native History updates `useSearchParams` without rerunning the server page; a loader conditioned only on the initial People URL would be incomplete. Choose an authorized server projection prepared for the workspace or an actual server-navigation boundary when mounting.
+- Calendar dates and local shift times remain civil values in the authorized zone. A read timestamp is an instant; it must not silently reinterpret a shift date in UTC.
+- Current source coverage and real restricted-identity, revocation, parity and mobile acceptance. A successful historical read does not establish a current rota.
+
+T1 source preparation passed 275 Portal tests, independent review and four real Next/Chromium synthetic role/viewport combinations. R2 metadata persistence is verified in the three existing source/master/task objects. The exact combined commit and its CI/preview results will be registered in the existing PR/private receipt after publication of the candidate branch; those hosted checks are pending at this source checkpoint. The current production release and permissions are preserved.
 
 ## 1. Decision
 

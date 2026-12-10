@@ -100,11 +100,3 @@ export function projectHotelKrossHealth(input: unknown, readAt: string): HotelOp
         sourceAsOf: row.source_as_of, observedAt: row.observed_at, freshness, sourceAgeMinutes: age };
     }) };
 }
-
-export type PortalTab = "home" | "operations" | "money" | "people" | "growth" | "tools" | "reports" | "modules";
-
-export function initialPortalTab(value: string | string[] | undefined, hotelAllowed: boolean): PortalTab {
-  if (value === "operations") return hotelAllowed ? "operations" : "home";
-  if (value === "money" || value === "people" || value === "growth" || value === "tools" || value === "reports" || value === "modules") return value;
-  return "home";
-}
