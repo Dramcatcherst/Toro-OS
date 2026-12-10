@@ -212,6 +212,24 @@ Sistemas verifica ejecución, continuidad y recuperación con una muestra autori
 
 **Qué significa el estado.** «Por comprobar» quiere decir que todavía falta una prueba para ese paso. «Prueba parcial» indica que se comprobó una parte. «Comprobada en muestra» quiere decir que lo probamos en los casos que indica la fila y cumplieron el criterio. El equipo puede consultar los comprobantes privados según su rol. Cuando llegue una nueva prueba, se actualiza la misma fila.
 
+### Simplificar la operación completa
+
+<a name="simplificar-operacion"></a>
+
+**Dirección vigente: 10 de diciembre de 2026.** Priorizar recorridos completos sobre nuevas listas de herramientas o funciones. Eliminar primero la recaptura y el paso prescindible; comparar una función nativa con la capacidad existente de TORO antes de reconstruirla. Los siguientes pilotos seleccionan filas de este catálogo y del Plan; no crean tareas, responsables, bases ni programadores paralelos. Cada uno empieza en el expediente existente y registra su muestra, resultado y siguiente dependencia.
+
+| Orden y recorrido propuesto | Responsables funcionales existentes | Filas que reúne | Prueba de terminado |
+| --- | --- | --- | --- |
+| 1 · Turno y habitación lista: salida, limpieza, inspección, entrega y relevo | Jefatura de turno, Pisos, Recepción, Mantenimiento y People | [H21](TORO_BRAIN_GENERAL_PLAN.md#h21), [IP07](#ip07), [S017](#s017) | Una unidad y sus tareas conservan identidad y evidencia entre roles; el turno entrante recibe la próxima acción. La entrega física exige preparación acreditada; bloqueos y disponibilidad siguen su autoridad del PMS. Una relectura no crea otro caso ni otra captura. |
+| 2 · Compra, recepción, consumo y conciliación | Compras, Bodega, Lavandería y Finanzas | [H38](TORO_BRAIN_GENERAL_PLAN.md#h38), [IP29](#ip29), [S032](#s032) | Reconstruir primero una compra documentada y ya realizada. Documento, recepción parcial, movimiento y pago se explican por separado; cada hecho afecta una sola vez, y toda diferencia conserva responsable. La reconstrucción no activa pedidos, pagos ni aceptación fiscal. |
+| 3 · Consulta, reserva, estancia y cierre económico | Recepción, Revenue, Experiencias y Finanzas | [S015](#s015), [IP05](#ip05), [IP23](#ip23) | Una estancia mantiene referencias entre consulta, reserva, extras prestados y conciliación. Una reserva o venta se cuenta una vez; el depósito puede explicar varias reservas. La muestra histórica se distingue de un recorrido observado y no acredita transporte vivo. |
+
+**Criterio común de aceptación.** Medir primero el trabajo actual y comparar casos de dificultad semejante: minutos de personal, pasos, pantallas, campos recapturados, intervenciones de Dirección, duplicados y reaperturas. Confirmar la operación habitual, una excepción y un reintento con roles autorizados; conservar el procedimiento vigente si el candidato falla. La métrica se publica con su muestra y cobertura. Hasta entonces, reducción de tiempo o costo es propuesta, no resultado.
+
+**Fuentes y automatizaciones.** Compartir el dato y su recibo cuando coincidan ámbito, permiso y frescura; cada consumidor conserva su propósito y cada efecto su escritor. Las revisiones horarias y los cortes formales son distintos. Preservar la alerta de Recepción y verificar el relevo antes de retirar un productor. Un contador de herramientas, una rutina habilitada o una salida `no_update` no prueban uso, consulta a la fuente, entrega ni ahorro. Usar las reglas existentes de [entregas equivalentes](#s083), [productor único](#s086) y [recuperación](#ip47).
+
+**Comparación nativa antes de migrar.** Kross describe housekeeping, informe de desayunos y check-in en línea; verificar en la cuenta del hotel qué resuelve y qué queda fuera. Alegra documenta recepción de comprobantes y conciliación bancaria; validar plan, libro y alcance antes de proponer otra extracción. La capacidad anunciada no acredita configuración ni aceptación en Dreamcatcher. La emisión fiscal, el registro contable y el movimiento bancario conservan sus autoridades. [Funciones de Kross](https://www.krossbooking.com/es/caracteristicas) · [Buzón de comprobantes Alegra](https://ayuda.alegra.com/cri/consulta-tu-buzon-de-correo-de-alegra) · [Conciliación Alegra](https://ayuda.alegra.com/cri/conciliacion-bancaria-a-facturas).
+
 | Si trabajas en… | Si trabajas en… |
 | --- | --- |
 | [Peticiones y proyectos](#s001) | [Mercadeo y publicidad](#s051) |
