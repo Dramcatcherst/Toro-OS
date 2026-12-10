@@ -194,7 +194,8 @@ async function readCanonicalLedger(
   const denied = () => errorResponse(tool, request, "forbidden",
     "This identity cannot read the requested TORO ledger scope.", false);
   if (typeof input.scopeRef === "string" && input.scopeRef !== scopeRef) return denied();
-  if (!internalCapabilityEnabled("TORO_BRAIN_CANONICAL_READ_ENABLED")) {
+  if (!internalCapabilityEnabled("TORO_MCP_ENABLED") ||
+      !internalCapabilityEnabled("TORO_BRAIN_CANONICAL_READ_ENABLED")) {
     return errorResponse(tool, request, "capability_unavailable", "Canonical TORO reads are disabled.", false);
   }
   const membership = context.membership;
