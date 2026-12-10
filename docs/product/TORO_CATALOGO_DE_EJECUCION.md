@@ -9,6 +9,8 @@ Documento subordinado a la [guía de dirección y ejecución del Plan General](T
 | [Simplificación](#reglas-de-simplificación) | 100 reglas S | Cuando el objeto presente la circunstancia descrita. |
 | [Coordinación horaria](#interacciones-del-coordinador-horario) | 100 reglas T | En el turno del coordinador existente, según los cambios desde el último comprobante. |
 
+| [Gerencia integral y rentabilidad](#gerencia-integral-y-rentabilidad) | 100 criterios G de resultado económico y gerencial | Al seleccionar una mejora de dirección, dinero, venta, servicio, cumplimiento o producto dentro del expediente vigente. |
+
 ## Mejoras modulares
 
 Cada fila propone una prueba adicional. En el expediente se cita **EJEC/M** con sus tres dígitos, por ejemplo **EJEC/M001**. Los [criterios M de los frentes históricos](TORO_BRAIN_GENERAL_PLAN.md#ampliación-del-producto-final-cerebro-25-frentes-y-100-mejoras--2026-10-10) y las [pruebas H del hotel](TORO_BRAIN_GENERAL_PLAN.md#cartera-operativa-y-100-mejoras-de-dreamcatcher) conservan sus identificadores. Las prioridades orientan la selección. Una fila se acredita al verificar su resultado.
@@ -679,3 +681,164 @@ Las cincuenta filas reúnen cincuenta mejoras, cincuenta simplificaciones y cinc
 | IP48 | P1 | <a name="ip48"></a>Comprueba que un trabajo iniciado en ChatGPT Work pueda continuar en el entorno autorizado de Codex o en el Portal. [H94](TORO_BRAIN_GENERAL_PLAN.md#h94) | Pasa la referencia del caso, último comprobante y próxima acción en vez de copiar el chat. [S099](#s099) | El segundo entorno encuentra el mismo caso y puede demostrar qué paso recibió. El PC solo cuenta cuando se pruebe allí. | Coordinación | Un caso cambia de conversación, dispositivo o equipo ejecutor. | Desde una segunda sesión autorizada recupera el caso, contrasta el último comprobante y ejecuta únicamente su siguiente paso permitido. |
 | IP49 | P1 | <a name="ip49"></a>Reduce las interrupciones a Dirección por decisiones que el equipo ya sabe resolver. [H95](TORO_BRAIN_GENERAL_PLAN.md#h95) | Reúne recomendación, impacto y opciones elegibles en una tarjeta por decisión pendiente. [S011](#s011) | La bandeja distingue quién tiene autorización y qué decisión queda abierta. Una pregunta repetida mantiene el mismo caso. | Dirección operativa | El equipo escala un asunto o vuelve a pedir una decisión ya tratada. | Compara dos cortes equivalentes. Cuenta solicitudes, decisiones distintas y tiempo observado antes de afirmar una reducción. |
 | IP50 | P2 | <a name="ip50"></a>Retira del trabajo cotidiano una herramienta duplicada después de comprobar que la función sigue disponible. [H90](TORO_BRAIN_GENERAL_PLAN.md#h90) | Deja un destino visible por función y conserva el enlace histórico en el índice autorizado. [S100](#s100) | El sustituto completa la tarea del rol. Se conocen sus consumidores, permisos, recuperación y responsable del retiro. | Responsable de sistemas | Una conexión redundante aparece en el inventario o termina su licencia. | Ensaya la tarea por el destino elegido y recupera una referencia histórica antes de cambiar el acceso habitual. |
+
+
+## Gerencia integral y rentabilidad
+
+<a name="gerencia-integral-y-rentabilidad"></a>
+
+**TARGET — dirección del 10/12/2026.** G001–G100 son 100 criterios de resultado gerencial, no 100 capacidades nuevas activas, proyectos ni tareas. Complementan y reutilizan H, EJEC/M, S, T, IP y el registro de capacidades existente. Antes de implementar una fila, resolver el objeto, módulo, responsable y escritor vigentes; comparar solapamientos y conservar una sola implementación. El estado, la evidencia, las métricas y las referencias operativas permanecen en el expediente autorizado; este índice público solo define diseño y aceptación. Ninguna fila autoriza pagos, declaraciones, contrataciones, campañas, envíos, cambios comerciales, permisos ni gastos nuevos. Aplicar las reglas de fuente, privacidad, aprobación y autonomía por flujo vigentes.
+
+**Resultado económico:** mejorar contribución neta verificable, recuperar dinero acreditado, reducir costo total y tiempo humano sin deteriorar calidad, seguridad, cumplimiento o liquidez. Medir contra línea base comparable, moneda, ámbito y corte. Distinguir ventas, facturación, cobro, efectivo, margen y pronóstico. Reutilizar Performance Intelligence, PayFlow, el pronóstico existente, el catálogo comercial y el motor de comunicaciones. Las prioridades orientan elegibilidad; no son nuevas urgencias abiertas.
+
+### Dirección, estrategia y decisiones económicas · G001–G010
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G001 | P1 | Ampliar | Árbol de utilidad por negocio | Explicar variación de contribución por volumen, precio, mezcla y costo sin duplicar ingresos. |
+| G002 | P1 | Ampliar | Presupuesto móvil de doce meses | Comparar presupuesto, realizado y pronóstico por entidad, moneda y mes; justificar desviación. |
+| G003 | P1 | Ampliar | Escenarios conservador, base y crecimiento | Mostrar supuestos, sensibilidad y punto de revisión; no confundir escenario con resultado. |
+| G004 | P1 | Ampliar | Punto de equilibrio por línea de negocio | Calcular unidades necesarias con costos fijos, variables y capacidad comprobados. |
+| G005 | P1 | Ampliar | Capital y proyectos por retorno ajustado a riesgo | Comparar contribución, inversión, liquidez, plazo y sensibilidad; propuesta, no compromiso. |
+| G006 | P1 | Reutilizar y comprobar | Tablero ejecutivo de decisiones por valor | Presentar máximo tres decisiones materiales nuevas con impacto, alternativa, responsable y prueba. |
+| G007 | P1 | Ampliar | Mapa de dependencias y capacidad del equipo | Detectar qué trabajo crítico se bloquea por falta de recurso y evitar comprometer capacidad dos veces. |
+| G008 | P1 | Ampliar | Análisis de costo de oportunidad | Comparar una venta, mejora o uso de activo con su alternativa real y restricciones. |
+| G009 | P1 | Simplificar o retirar | Eliminar reuniones y reportes sin decisión | Sustituir repetición por actualización del expediente; comparar minutos y decisiones resueltas. |
+| G010 | P1 | Ampliar | Revisión de resultados y aprendizaje gerencial | Contrastar intervención, línea base, efecto y aprendizaje; conservar o revertir según evidencia. |
+
+### Dinero, tesorería y control de gastos · G011–G020
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G011 | P0 | Ampliar | Pronóstico rodante de caja a trece semanas | Separar caja inicial verificada, cobros, egresos, incertidumbre y déficit por moneda; sin sumar CRC y USD. |
+| G012 | P0 | Ampliar | Vigencia real de obligaciones y próximos pagos | Actualizar fuente, período y saldo; una factura o fecha antigua no genera deuda ni duplicado. |
+| G013 | P0 | Ampliar | Recuperación de cuentas por cobrar | Priorizar saldos confirmados por antigüedad, vencimiento, disputa y responsable; preparar seguimiento autorizado. |
+| G014 | P0 | Ampliar | Liquidación de OTA y pasarelas por reserva | Conciliar bruto, comisión, devolución, FX, neto y abono; detectar faltantes sin doble contabilización. |
+| G015 | P1 | Ampliar | Control de contracargos y devoluciones | Relacionar transacción, evidencia, plazo del procesador, disputa y resolución; no emitir devoluciones por inferencia. |
+| G016 | P1 | Ampliar | Control de depósitos y anticipos | Separar dinero cobrado por servicio futuro de ingreso realizado y saldo exigible. |
+| G017 | P1 | Ampliar | Desviación de costos por proveedor y artículo | Comparar precio unitario equivalente, volumen, impuestos y entrega; alertar cambios defendibles. |
+| G018 | P1 | Ampliar | Suscripciones y cargos hormiga | Cruzar licencias, facturas, egresos, uso, recurrencia, dueño y dependencia; retirar solo con sustitución verificada. |
+| G019 | P1 | Simplificar o retirar | Reducir conciliaciones manuales repetidas | Aplicar reglas de coincidencia deterministas y revisión de excepciones; una referencia solo produce un efecto. |
+| G020 | P1 | Ampliar | Rentabilidad real por servicio y centro de costo | Relacionar ingreso, costo atribuible y costo compartido con criterio contable revisado; no mezclar sociedades. |
+
+### Ventas, revenue y cotizaciones · G021–G030
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G021 | P1 | Ampliar | Calificar cada consulta comercial | Capturar fechas, grupo, necesidades y presupuesto con mínimo de preguntas; identificar oportunidad y siguiente paso. |
+| G022 | P0 | Ampliar | Cotizador con vigencia y margen | Precio y disponibilidad desde autoridad vigente; impuestos, condiciones y referencia; sin prometer tarifa no confirmada. |
+| G023 | P1 | Ampliar | Seguimiento de cotizaciones sin respuesta | Usar interés, permiso, vigencia y estado de caso; preparar mensaje y registrar envío solo con evidencia. |
+| G024 | P1 | Ampliar | Recuperación de abandono de reserva | Identificar etapa y fallo real; ofrecer continuación consentida sin duplicar reserva ni mensaje. |
+| G025 | P1 | Ampliar | Recomendador de habitación y villa por necesidades | Verificar composición, accesibilidad, capacidad, precio y disponibilidad; no duplicar inventario físico. |
+| G026 | P1 | Ampliar | Precio mínimo por contribución neta | Modelar comisiones, impuestos aplicables, descuentos y costo variable; proteger margen antes de aprobar oferta. |
+| G027 | P1 | Ampliar | Venta adicional por momento de estancia | Vincular oferta relevante y cupo con una estancia, evitar duplicación y medir margen realizado. |
+| G028 | P1 | Ampliar | Paquetes de larga estancia y repetición | Comparar beneficio con costo incremental, restricciones y desplazamiento de demanda; no aplicar promoción sin permiso. |
+| G029 | P1 | Ampliar | Gestión comercial de grupos y empresas | Cotización por unidades, noches, condiciones, vencimiento y aprobación; confirmar capacidad y depósito. |
+| G030 | P1 | Ampliar | Pronóstico de demanda y presión de inventario | Usar pickup, cancelación, anticipación y disponibilidad verificadas; intervalos y error de pronóstico a 7/30/90 días. |
+
+### Marketing, reputación y demanda · G031–G040
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G031 | P1 | Ampliar | Calendario comercial por temporada y segmento | Relacionar demanda, eventos confirmados, oferta vigente, costo y objetivo; una campaña por experimento. |
+| G032 | P1 | Ampliar | Campaña multicanal con permiso y exclusiones | Preparar segmentación y textos por idioma; respetar consentimiento, supresión, presupuesto y aprobación antes de enviar. |
+| G033 | P1 | Ampliar | Rentabilidad de publicidad por reserva efectiva | Contrastar gasto nativo, atribución, reserva conciliada, cancelación y contribución; no atribuir clics a ventas. |
+| G034 | P1 | Ampliar | SEO de impacto comercial | Priorizar errores de indexación, páginas con demanda, contenido verificable y conversión; comparar antes/después. |
+| G035 | P1 | Ampliar | Consistencia del perfil hotelero en buscadores y OTAs | Comparar datos publicados y autoridad de amenidades, políticas, fotos y enlaces; corrección con escritor por canal. |
+| G036 | P1 | Ampliar | Reputación como inteligencia de producto | Agrupar causas de reseñas, recurrencia y efecto; vincular mejora operacional y responder por canal autorizado. |
+| G037 | P1 | Ampliar | Programa de referidos y retorno | Medir cohortes con permiso, costo de incentivo y reserva efectiva; excluir ventas duplicadas. |
+| G038 | P1 | Ampliar | Biblioteca de contenido comercial reutilizable | Una pieza original con derechos, variantes, propiedad, revisión y resultados; retirar duplicados no autorizados. |
+| G039 | P2 | Simplificar o retirar | Concentrar informes SEO y anuncios en fuentes nativas | Comparar cobertura, cuota y costo con agregadores; un informe reproducible antes de prescindir de un proveedor. |
+| G040 | P1 | Ampliar | Detectar oportunidad comercial por demanda no atendida | Relacionar consultas perdidas y oferta que falta; formular prueba medible y no inventar demanda. |
+
+### Experiencias, tours, restaurante y eventos · G041–G050
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G041 | P0 | Ampliar | Catálogo vendible con vigencia comprobada | Validar precio, disponibilidad, condiciones, idioma, proveedor y fecha antes de publicar o cotizar. |
+| G042 | P1 | Ampliar | Concierge de tours según preferencias y restricciones | Recomendar opciones elegibles por fecha, grupo, accesibilidad, seguridad y presupuesto; solicitar confirmación del operador. |
+| G043 | P1 | Ampliar | Venta y prestación de experiencias | Mantener intención, confirmación, pago, prestación y cancelación por separado con un identificador comercial. |
+| G044 | P1 | Ampliar | Liquidación de comisiones y proveedores de tours | Cruzar servicio efectivamente prestado, contrato, monto y pago; registrar diferencia, no inventar comisión. |
+| G045 | P1 | Ampliar | Diseño y cotización de eventos | Verificar espacio, capacidad, permisos, costos, alojamiento, exclusividad y condiciones antes de compromiso. |
+| G046 | P1 | Ampliar | Plan operativo de cada evento | Coordinar calendario, proveedores, montaje, responsabilidades, contingencia y entrega; no crear calendario duplicado. |
+| G047 | P1 | Ampliar | Rentabilidad de bodas, retiros y grupos | Comparar ingreso incremental, costos y noches desplazadas; registrar decisión y propuesta de depósito. |
+| G048 | P0 | Ampliar | Menú confiable y rentable | Validar precio, costo atribuible, alérgenos, ingredientes, disponibilidad y entidad operadora; no publicar datos no verificados. |
+| G049 | P1 | Ampliar | Conciliación de desayunos y consumos | Relacionar derecho, pedido, consumo real, cargo y liquidación a cocina; preservar separación contable. |
+| G050 | P1 | Ampliar | Combinaciones de servicios de mayor valor | Probar bundles de alojamiento y extras con costo y capacidad; medir conversión y contribución, no solo ventas brutas. |
+
+### Operación hotelera, activos y compras · G051–G060
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G051 | P0 | Reutilizar y comprobar | Plan diario de habitaciones por salida y llegada | Usar prioridad de fuente PMS y estado físico separado; la entrega requiere inspección y relevo. |
+| G052 | P1 | Ampliar | Costos y tiempos de limpieza por unidad | Comparar insumos, horas, re-trabajo y calidad por tipo sin penalizar por métricas incompletas. |
+| G053 | P0 | Ampliar | Prevención de fallos en activos críticos | Relacionar inspecciones, última intervención y condición de equipos; escalar riesgo antes de afectar huéspedes. |
+| G054 | P1 | Ampliar | Detección de averías recurrentes | Agrupar activo, síntoma, reparación y reaparición; comparar reparar, sustituir o ajustar mantenimiento. |
+| G055 | P1 | Ampliar | Energía y agua por unidad de actividad | Comparar lecturas, clima, ocupación y tarifa verificada; investigar fugas y consumos atípicos. |
+| G056 | P1 | Ampliar | Compras por consumo y stock disponible | Recomendar reposición con plazo, mínimo/máximo, pedido pendiente y demanda; no emitir compra sin facultad. |
+| G057 | P1 | Reutilizar y comprobar | Recepción física y factura en un recorrido | Relacionar pedido, entrega parcial, diferencia, stock y documento; una captura y una recepción. |
+| G058 | P1 | Ampliar | Control de blancos y pérdidas de lavandería | Conciliar entregas, retornos, deterioro y existencias por ciclo; separar desgaste de faltante. |
+| G059 | P1 | Ampliar | Garantías, repuestos y costo total de activos | Asociar manual, garantía, reparación, depreciación y repuesto; verificar cobertura antes de gastar. |
+| G060 | P1 | Simplificar o retirar | Eliminar formularios y listas operativas duplicadas | Ensayar un flujo con captura única y recepción de rol; medir pantallas, pasos, omisiones y tiempo. |
+
+### Personas, formación y desempeño · G061–G070
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G061 | P1 | Ampliar | Onboarding según cargo y área | Mostrar reglas, riesgos, tareas reales y práctica guiada por función; confirmar competencia y permisos por separado. |
+| G062 | P1 | Ampliar | Microcapacitación dentro de la tarea | Entregar SOP vigente en el momento de ejecutar; comprobar paso y resultado sin saturar al equipo. |
+| G063 | P1 | Ampliar | Simulador de ventas y atención | Usar casos ficticios con objeciones, idiomas y restricciones; evaluar exactitud y escalamiento. |
+| G064 | P1 | Ampliar | Plan de capacitación por brechas demostradas | Relacionar error operativo con práctica y evaluación; no usar datos personales ajenos al propósito. |
+| G065 | P1 | Ampliar | Horario por demanda y competencias | Comparar cobertura, horas, descansos y costo; preparar cambios sujetos a revisión laboral y humana. |
+| G066 | P1 | Ampliar | Control de asistencia y novedades de nómina | Contrastar horario, registro, ajuste aprobado y período; proteger datos laborales, no pagar automáticamente. |
+| G067 | P1 | Ampliar | Carga de trabajo y relevo equilibrados | Detectar tareas críticas sin cobertura y responsables saturados con datos de trabajo, no vigilancia privada. |
+| G068 | P1 | Ampliar | Feedback y calidad del servicio por equipo | Usar criterios transparentes, hechos y contexto; revisión humana antes de consecuencias laborales. |
+| G069 | P0 | Reutilizar y comprobar | Acceso y baja de colaboradores sin duplicar identidad | Verificar rol/membresía, alta y revocación de alcance; no transferir memoria personal al empleador. |
+| G070 | P1 | Ampliar | Formación y simulacros de seguridad | Registrar práctica, responsables, resultados y correcciones; no certificar cumplimiento por entregar un manual. |
+
+### Hacienda, legal, municipalidad y seguros · G071–G080
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G071 | P0 | Ampliar | Calendario legal por entidad y establecimiento | Vincular obligación, fuente oficial, vigencia, plazo confirmado, responsable y evidencia de cumplimiento. |
+| G072 | P0 | Ampliar | Auditoría TRIBU-CR y cuenta tributaria | Comparar declaraciones, retenciones, créditos y saldos por período; proponer recuperación legal con respaldo profesional. |
+| G073 | P0 | Ampliar | Control de comprobantes y cierre fiscal | Cruzar XML, aceptación/rechazo, libro y declaración; conservar original y no presentar declaración sin autoridad. |
+| G074 | P1 | Ampliar | Clasificar impuestos de proveedores y contratos | Revisar contraparte, servicio, jurisdicción y criterio fiscal vigente; evitar aplicar tasas por analogía. |
+| G075 | P0 | Ampliar | Patentes, licores y trámites municipales | Verificar expediente, titular, actividad, vencimientos y requisitos de jurisdicción; no inferir licencia de otro permiso. |
+| G076 | P0 | Ampliar | Declaratoria ICT, Salud y permisos de actividad | Controlar establecimiento, alcance, vigencia, condiciones y cambios; detener oferta no respaldada por autorización requerida. |
+| G077 | P1 | Ampliar | Mapa corporativo, inmuebles y representación | Vincular personería, poderes, propiedad/concesión, contratos y vencimiento; administrar no acredita propiedad o poder. |
+| G078 | P0 | Ampliar | Seguros y brechas de cobertura | Comparar póliza vigente, RC, RT, activos, exclusiones, deducibles y actividad/evento; escalar insuficiencia con evidencia. |
+| G079 | P0 | Ampliar | CCSS, planillas y obligaciones laborales | Conciliar período, trabajadores declarados, cambios, pago y constancia oficial; requerir revisión autorizada. |
+| G080 | P1 | Ampliar | Radar normativo y expedientes de riesgo | Vigilar fuente oficial, distinguir norma/proyecto/rumor, fecha de efecto, entidad afectada y acción revisada; reutilizar radar existente. |
+
+### Comunicación, conocimiento y respaldo · G081–G090
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G081 | P0 | Reutilizar y comprobar | Bandeja común por caso, no por aplicación | Unir referencias de correo, WhatsApp, OTA y Portal sin mezclar ámbitos; una solicitud y un responsable. |
+| G082 | P0 | Ampliar | Identidad y autorización de conversaciones empresariales | Verificar cuenta, grupo, actor y propósito; denegar datos fuera del ámbito antes de registrar o responder. |
+| G083 | P1 | Ampliar | Convertir una conversación en varias acciones relacionadas | Extraer intenciones, documentos y compromisos sin perder ninguno; revisar la misma referencia al reintentar. |
+| G084 | P1 | Ampliar | Asistencia de voz, imagen y documento | Extraer datos, pedir confirmación solo para lo ambiguo o sensible; conservar vínculo con original restringido. |
+| G085 | P1 | Ampliar | Respuesta y seguimiento bilingüe por contexto | Usar información vigente, idioma, promesa, política y escalamiento; enviar solo por escritor autorizado. |
+| G086 | P1 | Ampliar | Comunicación de turno y acuerdos con empleados | Pasar trabajo, responsable y plazo; confirmar recepción, no suponer ejecución por lectura. |
+| G087 | P1 | Ampliar | Mensajería de clientes, proveedores y socios | Mantener compromisos y cotizaciones con seguimiento, consentimiento aplicable y destinatario autorizado. |
+| G088 | P0 | Ampliar | Trazabilidad de entrega y recuperación | Distinguir borrador, envío, aceptación, entrega y resolución; comprobar destino antes de repetir. |
+| G089 | P1 | Simplificar o retirar | Expediente documental único y búsqueda por relación | Original, hash, versión, permisos, custodia, vínculos y recuperación; evitar adjuntar la misma copia en cada herramienta. |
+| G090 | P1 | Ampliar | Aprender de correcciones, quejas y preguntas repetidas | Derivar patrones minimizados a SOP/skill candidato, probar y medir; no entrenar con datos privados transversales. |
+
+### Sistemas, automatización y mejora de TORO · G091–G100
+
+| ID | Prioridad | Disposición | Resultado | Prueba de aceptación |
+| --- | --- | --- | --- | --- |
+| G091 | P0 | Reutilizar y comprobar | Paridad funcional entre Portal y WhatsApp | Mismo objeto, permiso, resultado y recibo desde dos superficies; prueba de denegación y reintento. |
+| G092 | P1 | Simplificar o retirar | Un adaptador útil por capacidad y ámbito | Comparar duplicados, función nativa y dependencia; migrar sin perder efecto, datos o recuperación. |
+| G093 | P1 | Simplificar o retirar | Enrutamiento económico de IA y reglas deterministas | Medir tokens, caché, llamadas, costo, error y latencia por resultado; elegir método mínimo suficiente. |
+| G094 | P1 | Ampliar | Control de presupuesto y límites de ejecución | Asignar costo/tiempo/reintentos por flujo, cortar bucle ante error; no ampliar gasto automáticamente. |
+| G095 | P1 | Simplificar o retirar | Procesamiento incremental de fuentes y eventos | Usar cursor, versión, hash e idempotencia; sustituir lecturas completas repetidas sin reducir cobertura. |
+| G096 | P0 | Ampliar | Independencia real del computador | Verificar runtime cloud, autenticación, reinicio, recuperación y ejecución con PC apagado; no inferir éxito del host encendido. |
+| G097 | P0 | Ampliar | Salud de conectores con prueba por recurso | Diferenciar configurado, acceso, frescura, entrega y degradación; mostrar causa y próxima acción. |
+| G098 | P0 | Ampliar | Auditoría de seguridad y permisos efectivos | Probar mínimo privilegio, aislamiento, secretos y revocación; revisar consumidores antes de cambios. |
+| G099 | P0 | Ampliar | Restauración comprobada y conservación de versiones | Recuperar datos y código de una muestra autorizada, demostrar alcance y reversión antes de retirar legado. |
+| G100 | P1 | Ampliar | Ciclo autónomo de mejora con evaluación independiente | Problema→baseline→propuesta→prueba→cambio autorizado→medición→conservar/revertir; sin autoaprobación. |
+
+**Fuentes de revisión normativa:** consultar la autoridad aplicable a la entidad y establecimiento, no deducir plazos ni permisos a partir de una referencia general. En Costa Rica: [TRIBU-CR](https://www.hacienda.go.cr/TRIBU-CR.html), [patentes de Cóbano](https://www.municobano.go.cr/index.php/es/gestion-municipal/servicios-tributarios/patentes), [ICT](https://www.ict.go.cr/es/servicios-institucionales/declaratoria-turistica), [Ministerio de Salud](https://www.ministeriodesalud.go.cr/index.php/tramites/empresas), [INS riesgos del trabajo](https://www.grupoins.com/seguros-para-empresas/riesgos-del-trabajo/), [INS responsabilidad civil](https://www.grupoins.com/seguros-para-empresas/empresas-responsabilidad-civil/), [CCSS](https://www.ccss.sa.cr/index.php/web/alimentacion-sana/ccssmovil/patronos) y [Registro Nacional](https://www.rnp.go.cr/personas_juridicas/). Revisar vigencia y expediente antes de presentar o comprometer.
