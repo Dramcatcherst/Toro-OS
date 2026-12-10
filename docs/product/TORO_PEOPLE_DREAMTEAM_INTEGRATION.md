@@ -22,6 +22,14 @@ Older dated counts below are historical snapshots. Do not use them as a current 
 
 ## 1. Decision
 
+### Continuation — 2026-12-10 R2
+
+The integration direction is now registered in the four existing Supabase module/source/master/task records and independently read back. Their status, roles, scope and current Portal release/writer are preserved. The existing PR530 also prepares an unmounted own-schedule reader and model under `src/features/people/own-schedule*`; no employee workflow is newly activated by that source increment.
+
+Empty periods, unknown source freshness, malformed data, expired/revoked access and ambiguous employment must have distinct outcomes. Published/confirmed status requires a publication timestamp. Tests cover before/after authorization and bounded reads; hosted restricted identities, source parity and the integrated Portal remain acceptance work. The detailed source census stays in the existing private receipt, not in a public roster.
+
+Navigation T1 already exists as PR515. The Portal writer must reconcile its route contract with530 before promotion; the own-schedule source increment changes no route, menu, runtime flag or permission.
+
 DreamTeam is not deleted and not rebuilt from scratch.
 
 Its proven HR domain model and security work become the foundation of **TORO People**. The standalone app remains a legacy implementation until feature parity, role tests and user validation are complete.

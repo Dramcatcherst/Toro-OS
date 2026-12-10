@@ -16,6 +16,19 @@ The first shell increment keeps `LINK-086` and the DreamTeam login service avail
 
 Next: re-extract the own-schedule reader from [PR97](https://github.com/Dramcatcherst/Toro-OS/pull/97) into the current context/perimeter. Validate identity and employment before the shift query; bound both dates, preserve unknown values, show coverage/truncation, and test isolation with separate identities. No old route is advertised until implemented and accepted in the current Portal. The historical runtime evidence in section 11 retains its September date; it is not a December live deployment check.
 
+### Own-schedule source increment — 2026-12-10 R2
+
+Current revalidation observes `main` `38e250f913634fe117e852dc47e566c5c766dac1`. The same PR530 prepares `src/features/people/own-schedule.ts` and `own-schedule-server.ts`, with their tests. This is an unmounted reader/model, not a route, capability activation, data migration or completed employee workflow.
+
+- Reuse the authenticated SSR client and current context resolver; no service-role interactive reads or wider RPC.
+- Resolve one active, eligible employee from the exact actor and organization before reading; repeat context and employment checks after the source returns. Preserve the current labelled membership authority; changing it is a separate Identity delivery.
+- Read only active, nondeleted published/confirmed assignments with a publication timestamp, within both ends of a period of at most31 days. Request61 rows to detect a60-row display limit, with deterministic ordering and explicit truncation.
+- Fail closed on malformed, duplicate or cross-scope rows. Missing optional values remain unknown. Do not calculate payable hours or treat no rows as no work.
+- Separate the read timestamp, newest visible row update and unverified source freshness. A future caller must obtain the time zone from authorized property metadata, and apply the existing capability and private-view gates before mounting.
+- Keep hosted actor/RLS/revocation tests, source parity and mobile acceptance pending. Source tests do not replace those gates.
+
+The Portal writer must reconcile navigation PR515 and530 before release: preserve515's `view/tab` parser and page/login checks, with530's Next URL synchronization. This reader does not add a competing navigation patch.
+
 ## 1. Decision
 
 DreamTeam contains a mature HR/security implementation and must be **mined and absorbed**, not rebuilt and not kept as a permanent parallel TORO application.

@@ -21,7 +21,11 @@
     "cross_origin_sso_verified": false,
     "historical_reuse_sources": {
       "base": "feat/toro-os-phase-1-executive-shell-20260914",
-      "pull_requests": [84, 87, 97],
+      "pull_requests": [
+        84,
+        87,
+        97
+      ],
       "available_on_inspected_main": false
     },
     "next_functional_slice": "own_published_schedule_bounded_read_only",
@@ -30,7 +34,30 @@
       "own_data_and_wrong_scope_denial",
       "bounded_period_freshness_and_coverage",
       "legacy_parity_mobile_and_recovery"
-    ]
+    ],
+    "revalidated_main": "38e250f913634fe117e852dc47e566c5c766dac1",
+    "metadata_registration": "verified_four_existing_objects_20261210",
+    "navigation_convergence": {
+      "pull_requests": [
+        515,
+        530
+      ],
+      "state": "pending_combined_acceptance",
+      "owner": "existing_portal_writer"
+    },
+    "own_schedule_reader": {
+      "state": "prepared_source_only_not_mounted",
+      "files": [
+        "src/features/people/own-schedule.ts",
+        "src/features/people/own-schedule-server.ts"
+      ],
+      "max_period_days": 31,
+      "visible_row_limit": 60,
+      "publication_timestamp_required": true,
+      "runtime_enabled": false,
+      "source_freshness": "unverified",
+      "hosted_acceptance": "pending"
+    }
   },
   "modules": [
     {

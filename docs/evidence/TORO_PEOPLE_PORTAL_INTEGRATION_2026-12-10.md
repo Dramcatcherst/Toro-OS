@@ -5,7 +5,7 @@
 **Estado:** código y contratos preparados y probados; publicación y aceptación autenticada pendientes.  
 **Autoridad:** [dirección vigente del Plan General](../product/TORO_BRAIN_GENERAL_PLAN.md#dirección-vigente-dreamteam-dentro-del-módulo-personas--10122026).
 
-## Resultado
+## Resultado R1
 
 El módulo 6 Personas abre `/portal?tab=people` dentro del Portal. La vista presenta TORO People, conserva las consultas autorizadas y señala las funciones pendientes sin acciones ficticias. El acceso transitorio a DreamTeam conserva su destino y permiso. No se añadieron lectores laborales, cambios de roles, SQL de esquema, cuentas, envíos o escrituras de planilla.
 
@@ -34,8 +34,36 @@ Se leyeron completas tres tablas históricas de diseño de DreamTeam: Navigation
 
 Los contratos existentes aclaran que PR84, PR87 y PR97 fueron integradas en Phase 1. Las rutas de perfil y horario no existen en el `main` inspeccionado. Ese código se conserva como fuente reutilizable. La próxima función es el horario publicado propio, con período acotado y aceptación de identidad, empleo elegible, sesión, aislamiento y paridad.
 
-## Persistencia y siguiente paso
+## Persistencia y siguiente paso — historial R1
 
 El intento de registrar este recibo en cuatro objetos existentes de Supabase recibió `confirmation expired` del conector. La lectura posterior confirmó el marcador ausente en los cuatro; no se declara esa actualización aplicada. El detalle privado queda preparado para los mismos objetos y debe revalidar su versión antes del guardado. No crear otro proyecto, tarea o plan por esta dependencia.
 
 El código sigue el carril de PR/CI/preview. La publicación en el Portal canónico y su aceptación conservan sus pruebas. DreamTeam permanece disponible porque el login del Portal todavía depende de su servicio. Recuperación: revertir únicamente el commit de este lote; las fuentes y datos laborales no se modificaron.
+
+## Continuación R2 — Plan vigente y lector propio
+
+**Recibo:** `TORO-PEOPLE-PLAN-CONTINUATION-20261210-R2`.
+
+Se cotejó `main` `38e250f913634fe117e852dc47e566c5c766dac1`: no cambió desde R1. El catálogo y la instrucción de ejecución coinciden; la diferencia del Plan es la sección de Personas preparada en530. La PR515 ya contiene la unidad T1 de navegación. Su contrato `view/tab`, login y selección efectiva de Operaciones debe converger con `useSearchParams` y `pushState(null)` de530 antes de publicación. Este lote no modifica la navegación.
+
+El guardado pendiente de R1 se ejecutó de forma atómica el10/12/2026 a las21:22:17 UTC y se leyó de vuelta. Se comprobó el recibo exacto en fuente y maestro, las notas de módulo y tarea, y la conservación de roles, destino, estado, prioridad, responsable, siguiente unidad y release. Se actualizaron cuatro objetos existentes; no se crearon tareas, proyectos, tablas o automatizaciones. La expiración anterior se conserva como antecedente, no como estado actual.
+
+Se prepara el lector/modelo `own-schedule` y su adaptador servidor. Consulta únicamente mediante sesión/RLS, valida contexto y vínculo laboral antes y después, limita fechas y filas y rechaza resultados inválidos o de otra identidad. El estado de publicación requiere `published_at`; los datos desconocidos no se convierten en cero. La cobertura de lectura no se presenta como cobertura de planificación, y la actualidad de la fuente permanece no verificada sin evidencia específica.
+
+El adaptador no tiene consumidores en rutas o componentes. No hay nueva URL, endpoint, flag, permiso, escritura de turno o dependencia de credenciales del personal. Próxima aceptación: montar en el candidato Portal reconciliado con su zona horaria autorizada y controles existentes; comprobar dos identidades restringidas, revocación, período vacío, paridad y uso móvil. Mantener DreamTeam hasta completar la recuperación y el corte funcional.
+
+### Verificación R2
+
+| Comprobación | Resultado |
+| --- | --- |
+| Pruebas nuevas de lector/modelo, dos archivos | 72 aprobadas; incluye dos identidades sintéticas y revocación durante la lectura |
+| Suite People completa | 76 aprobadas, tres archivos |
+| TypeScript | Código0 |
+| Lint completo | Código0; mismo aviso ajeno de R1 |
+| Compilación Next16.3.8 | Código0 |
+| Revisión independiente | Aprobada para fuente aislada; sin bloqueadores restantes |
+| Consumidores de UI/rutas | Ninguno; capacidad y permisos sin cambios |
+
+La revisión corrigió el filtro obligatorio de publicación y el rechazo de horas/timestamps que podrían normalizarse a otro día. `npm test` ahora incluye el directorio People para que estas pruebas se ejecuten en el CI existente. El resultado sintético no acredita uso con empleados reales ni publicación.
+
+La evidencia privada conserva el corte de tablas, versiones y hallazgos de identidad y publicación. Los agregados del backend no sustituyen la plantilla confirmada por Dirección. Recuperación de código: revertir solo este incremento en la misma PR; no hay datos laborales nuevos que deshacer. Los recibos de metadatos conservan sus preimágenes y se corrigen con comparación de versión, sin borrar historia concurrente.
