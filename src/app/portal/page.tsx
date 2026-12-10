@@ -10,6 +10,7 @@ import { PortalAttentionSummary, type PortalAttentionState } from "@/features/po
 import { canViewOwnerAttention, type OwnerAttentionProjection } from "@/features/attention/owner-attention";
 import { loadOwnerAttentionProjection, ownerAttentionReadEnabled } from "@/features/attention/owner-attention-server";
 import { PortalConnectionNote, PortalHeader } from "@/features/portal/portal-header";
+import { pendingOwnerClient } from "@/features/portal/pending-audit-server";
 import styles from "@/features/portal/portal.module.css";
 import { isPublicDemo } from "@/lib/server/public-demo";
 import { redirect } from "next/navigation";
@@ -63,6 +64,12 @@ async function PortalContent(requestedTab?: string | string[], requestedBookingC
     ? await checkWebsiteBookingStatus() : undefined;
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
+    {await pendingOwnerClient(view.context).catch(() => null) ?
+      <nav className={styles.content + " py-3"} aria-label="Decisiones de Dirección">
+        <Link href="/portal/pendientes" prefetch={false} className={styles.personalLink}>
+          Pendientes y decisiones<ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </nav> : null}
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}

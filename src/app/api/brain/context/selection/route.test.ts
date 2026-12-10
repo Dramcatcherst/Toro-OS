@@ -51,6 +51,21 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("POST /api/brain/context/selection", () => {
+  it("can clear the context when the browser host differs from Next's listening host", async () => {
+    mocks.resolveContext.mockResolvedValue(resolvedContext());
+    const response = await POST(new Request("http://127.0.0.1:3952/api/brain/context/selection", {
+      method: "POST",
+      headers: {
+        host: "localhost:3952", origin: "http://localhost:3952",
+        "content-type": "application/x-www-form-urlencoded", "sec-fetch-site": "same-origin",
+      },
+      body: "intent=clear",
+    }));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("http://localhost:3952/my-toro");
+    expect(mocks.resolveContext).toHaveBeenCalledWith({ mode: "personal" });
+  });
+
   it("revalidates active membership and sets only a host session preference", async () => {
     mocks.resolveContext.mockResolvedValue(resolvedContext());
 

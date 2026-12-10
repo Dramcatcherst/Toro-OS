@@ -46,6 +46,9 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/toro-directory-sql-qa" --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.5.8
           TORO_SQL_TEST_PGLITE_MODULE="file:$RUNNER_TEMP/toro-directory-sql-qa/node_modules/@electric-sql/pglite/dist/index.js" node --test tests/directory-write-contract.test.mjs tests/hourly-task-coverage.test.mjs tests/verify-hourly-queue-totals.test.mjs
 
+      - name: Verify owner questionnaire SQL boundary
+        run: TORO_SQL_TEST_PGLITE_MODULE="file:$RUNNER_TEMP/toro-directory-sql-qa/node_modules/@electric-sql/pglite/dist/index.js" node --test tests/portal-pending-audit.test.mjs
+
       - name: Lint
         run: npm run lint
 

@@ -196,3 +196,7 @@ Canonical Vercel deployment is DONE only when:
 - an internal worker release, when in scope, produces one verified receipt;
 - rollback candidate is known;
 - Plan General records the verified deployment evidence.
+
+### Pending audit and owner answers
+
+The dedicated Portal route `/portal/pendientes` and same-origin handler `/api/portal/pendientes` require the verified Founder identity, active organization membership and ADMIN. The RPC reads the scoped audit and writes versioned answers in the private questionnaire. Review the matching migration and rollback together. Verify owner read, answer and readback, duplicate submission, concurrent edit, revoked session and restricted-account denial on the exact protected Portal build. Keep the previous deployment and SQL rollback available. The SQL rollback removes the capability and preserves submitted answers.

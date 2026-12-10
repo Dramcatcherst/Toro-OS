@@ -1,0 +1,58 @@
+.page {
+  margin: 0 auto;
+  width: min(100% - 2rem, 66rem);
+  padding: 1.5rem 0 4rem;
+  line-height: 1.55;
+}
+.page h1 { font-size: clamp(1.9rem, 5vw, 2.65rem); margin: .75rem 0 1.1rem; }
+.page h2 { font-size: 1.4rem; margin: 1.75rem 0 .55rem; }
+.page h3 { font-size: 1.05rem; margin: 0; }
+.page a { text-decoration: underline; text-underline-offset: .22em; }
+.page :is(input,select,button) { min-height: 2.55rem; }
+.page :is(input:not([type="radio"]),select) {
+  display: block;
+  background: Canvas;
+  color: CanvasText;
+  border: 1px solid GrayText;
+  border-radius: .4rem;
+  padding: .45rem .65rem;
+  min-width: 0;
+  width: 100%;
+}
+.page button {
+  color: #fff;
+  background: #23534b;
+  border: 1px solid #23534b;
+  border-radius: .4rem;
+  align-self: start;
+  padding: .45rem .9rem;
+  cursor: pointer;
+}
+.page button:disabled { opacity: .5; cursor: default; }
+.metrics { display: grid; gap: .7rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.metrics div, .card, .result { border: 1px solid color-mix(in srgb, currentColor 23%, transparent); border-radius: .65rem; padding: .9rem; }
+.metrics strong { display: block; font-size: 1.6rem; }
+.metrics span, .meta { font-size: .88rem; }
+.meta { margin: .4rem 0; }
+.tasks { list-style: none; display: grid; gap: .55rem; padding: 0; }
+.card { overflow-wrap: anywhere; scroll-margin-top: 1rem; }
+.card :is(p,ul) { margin-block: .45rem; }
+.card summary { cursor: pointer; }
+.card summary span + span { display: block; margin-left: 1rem; }
+.facts { margin: .8rem 0 0; }
+.facts div { margin: .5rem 0; }
+.facts dt { font-weight: 650; }
+.facts dd { margin: 0; }
+.answer, .filters { display: grid; gap: .7rem; }
+.filters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.answer { justify-items: start; }
+.answer fieldset, .answer > label { width: min(100%, 36rem); }
+.option { min-height: 2.75rem; display: flex; gap: .6rem; align-items: center; }
+.option input { accent-color: #23534b; flex: none; }
+.pagination { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.25rem; margin: .7rem 0; }
+.references { list-style: none; padding: 0; }
+@media (max-width: 36rem) {
+  .metrics { grid-template-columns: 1fr; }
+  .metrics div { display: flex; align-items: center; gap: .65rem; }
+  .filters { grid-template-columns: 1fr; }
+}

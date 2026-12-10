@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
+import { isSameOriginPortalWrite } from "@/features/auth/portal-write-origin";
 
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
 const portalContextSelectionApi = "/api/brain/context/selection";
@@ -24,6 +25,11 @@ function privateResponse(response: NextResponse) {
 
 function portalResponse(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  if (path === "/api/portal/pendientes" && request.method === "POST" && !request.nextUrl.buildId
+      && !request.headers.has("Next-Action") && isSameOriginPortalWrite(request)) {
+    return privateResponse(NextResponse.next());
+  }
+
   const readOnly = !request.nextUrl.buildId && !request.headers.has("Next-Action") &&
     (request.method === "GET" || request.method === "HEAD");
   // Admit exact canonical paths only. Reject encoded separators/traversal instead
