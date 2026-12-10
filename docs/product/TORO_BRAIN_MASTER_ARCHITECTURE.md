@@ -417,3 +417,53 @@ There is one master brain:
 
 OpenClaw, agents, portals, WhatsApp, Supabase and connected systems are runtimes, tools or surfaces. None of them becomes a competing brain.
 
+## 18. Base modular y ciclo de proveedores — 10 de diciembre de 2026
+
+**TARGET recomendado, sin reinicio productivo.** La preferencia del propietario por empezar con una estructura limpia se concreta en límites internos, contratos y navegación coherentes dentro del repositorio canónico. La comparación decide qué reutilizar, adaptar, reescribir o retirar. No crear otra base operativa, universo de identidades o Plan General. El [mandato integral](TORO_BRAIN_GENERAL_PLAN.md#arquitectura-integral-base-limpia-y-rescate-de-capacidades--10122026) conserva alcance, prioridades y responsables.
+
+Preferir una aplicación modular con un núcleo de identidad/ámbito, autoridad, tareas/decisiones, evidencia y permisos. Los módulos de negocio consumen adaptadores de proveedor mediante contratos versionados. Portal y WhatsApp exponen el mismo trabajo autorizado. La necesidad de procesos durables, trabajos largos o aislamiento del ejecutor puede justificar otro entorno; separar cada módulo en un microservicio requiere antes una necesidad medible de escala, despliegue o confianza.
+
+### Contrato mínimo de una integración
+
+Se completa en los registros existentes, sin otra tabla genérica ni catálogo paralelo:
+
+| Grupo | Contenido y aceptación |
+| --- | --- |
+| Identidad y propósito | Proveedor, cuenta/tenant, entidad, propiedad, entorno, proceso, responsable y consumidor; una conexión duplicada puede ser solo otro acceso a la misma cuenta |
+| Autoridad | Hechos y campos que gobierna, proyecciones que consume, escritor activo y regla para conflictos; no resolverlos por fecha del registro únicamente |
+| Acceso | Capacidades de lectura/escritura, actor, ámbitos, denegaciones y referencia segura de credencial; nunca valores secretos en el registro |
+| Sincronización | Dirección, eventos o lectura incremental, cursor, cobertura/paginación, fecha de fuente, último éxito, tolerancia por uso y renovación de suscripciones |
+| Consistencia | Identificador externo y revisión, versión de esquema, correlación e idempotencia por efecto; reconciliar resultados inciertos antes de repetir |
+| Operación | Entorno real, límites de tiempo/reintento/costo, recuperación, señales de fallo y dependencia del computador; estado desconocido permanece explícito |
+| Portabilidad y salida | Exportación de originales y relaciones, consumidor sustituto, comparación semántica, restauración, reversión y criterio de retiro |
+
+Estados independientes: herramienta expuesta; cuenta autenticada/lectura comprobada; código implementado; integración desplegada; ciclo real verificado; resultado medido. Un fallo de licencia se clasifica como tal, sin confundirlo con OAuth. Una página que devuelve un checkpoint asistido conserva su fecha y no representa un feed vivo del proveedor. Los totales de catálogos, tablas o automatizaciones no miden cobertura funcional.
+
+### Flujos y límites comunes
+
+- Reservas/precios/disponibilidad: fuente PMS vigente. Factura emitida, aceptación fiscal, asiento contable y movimiento bancario conservan autoridades y estados diferentes.
+- Correo/contactos/calendario: los originales e identificadores nativos permanecen vinculados al caso y al ámbito correcto. Reutilizar calendarios empresariales existentes. No importar agendas personales ni crear otra identidad laboral desde un contacto.
+- Compras e inventario: pedido, recepción física, existencias, factura y pago son hechos relacionados; ninguno demuestra los otros por sí solo.
+- Personas: identidad global, relación organizacional, rol y expediente laboral separado de Personal; conservar la lógica madura de DreamTeam hasta aceptación por capacidad.
+- Documentos y conocimiento: original, versión, procedencia, aprobación y vigencia. Los registros derivados y las ideas de investigación no se convierten automáticamente en política.
+- Seguridad: comprobar permisos y políticas por fila, vistas, funciones y ejecutores; mantener el secreto y la facultad de escritura fuera de la interfaz pública. Una advertencia del asesor necesita análisis de alcance y consumidores antes de cambios.
+
+Para eventos, evaluar compatibilidad con CloudEvents en el adaptador existente: `source` + `id`, tipo y versión ayudan a identificar mensajes repetidos. No sustituyen autorización, entrega durable ni idempotencia de la acción. Gmail requiere renovar `watch` y recuperar cambios perdidos por historial; Calendar requiere reemplazar canales al caducar y consultar los recursos después del aviso. Reutilizar el trabajador y la conciliación existentes antes de añadir otro programador.
+
+### Aceptación de la transición
+
+Cada capacidad migra por una unidad: comportamiento anterior y fuentes; contrato y candidato; pruebas de identidad/ámbito, frescura, repetición/fallo y recuperación; comparación; activación acotada por el escritor autorizado; recibo del consumidor; observación y retiro de la parte sustituida. Una implementación de prueba puede coexistir sin convertirse en un segundo escritor productivo. No convertir un preview o pruebas sintéticas en paridad con usuarios reales.
+
+Medir tiempo para completar el trabajo, errores/doble efecto, cobertura con denominador, antigüedad de fuente, diferencias resueltas, restauraciones y costo recurrente conocido. El resultado buscado es menos complejidad para cada rol, manteniendo los límites de sociedad, propiedad, equipo y datos personales.
+
+### Fuentes de diseño y alcance
+
+Consultadas el 10/12/2026; sustentan patrones y límites, no certifican el runtime de TORO:
+
+- [AWS: migración gradual Strangler Fig](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html).
+- [Microsoft: complejidad y límites de microservicios](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices).
+- [CloudEvents 1.0.2: identidad y contrato del evento](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md).
+- [Google Gmail: notificaciones y renovación](https://developers.google.com/workspace/gmail/api/guides/push).
+- [Google Calendar: canales y notificaciones](https://developers.google.com/workspace/calendar/api/guides/push).
+- [Supabase: Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
