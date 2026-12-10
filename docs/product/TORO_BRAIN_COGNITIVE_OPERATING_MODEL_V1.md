@@ -1342,6 +1342,24 @@ observation
 -> reusable TORO skill
 ```
 
+### 17.1 TORO administra y desarrolla su propio sistema
+
+**Dirección del 10/12/2026.** El mismo método cognitivo se aplica al negocio y a TORO como producto: software, arquitectura, datos, integraciones, skills, experiencia, costo y confiabilidad. Cada incidencia material pregunta si su causa está en una persona/proceso del ámbito, en una capacidad del sistema o en ambos. Resolver el caso y corregir la causa se relacionan en el trabajo existente; no generan automáticamente dos proyectos o nuevos agentes.
+
+TORO prioriza el resultado global y SOBRESITO conduce su implementación técnica. TERE, RICO, FIONA y SKY aportan y aceptan los requisitos de su dominio. La organización, los límites y el ciclo de entrega están en el [contrato de especialistas y desarrollo](TORO_AGENT_AND_SKILL_SYSTEM_V1.md#19-especialistas-internos-y-desarrollo-del-propio-toro--10122026). CODEX/Builder implementa dentro de esa autoridad.
+
+Para mejorar el propio sistema, conservar una cadena verificable: problema y fuente → hipótesis → intervención mínima → criterio de aceptación y recuperación → cambio versionado → evaluación proporcional → promoción autorizada → comprobación en destino → resultado medido. Una regla escrita, un cambio de código, una integración en Git y un beneficio observado son estados distintos. Aplicar las autorizaciones vigentes sin reiterarlas cuando el alcance sigue siendo válido.
+
+### 17.2 Aprendizaje útil, proyección y equilibrio de prioridades
+
+Revisar conjuntamente resultados del negocio, capacidad del equipo, fallos, costo de herramientas/modelos, calidad de la información y deuda técnica. Priorizar una mejora por el efecto esperado y el costo de esperar; una avería urgente no borra la corrección estructural pendiente y un proyecto técnico no justifica desatender el servicio. No inventar reparto porcentual de capacidad: identificar responsable, restricciones, dependencia y siguiente entrega en los carriles existentes.
+
+Proyectar evolución y escalabilidad como escenarios con horizonte, supuestos, fuentes, incertidumbre y condiciones para continuar, ajustar o parar. Comparar beneficio con costo total, carga humana, reproceso y continuidad. No presentar crecimiento supuesto, ahorro estimado o capacidad diseñada como resultado logrado.
+
+Cuando se corrija una skill o procedimiento, preservar versión estable, casos representativos y prueba de regresión pertinente. Separar los casos usados para ajustar de la aceptación independiente cuando el riesgo lo requiera. El sistema no modifica su misión, presupuesto, permisos ni criterio de éxito para promover su propia versión. Puede simplificar y ejecutar mejoras autorizadas, y debe detener o revertir lo que empeora el resultado.
+
+La continuidad usa el ejecutor y seguimiento existentes cuando están habilitados y comprobados. Una sesión termina o cede al obtener la unidad verificable, alcanzar un límite de recursos o encontrar una dependencia material; conserva recibo y siguiente paso. Un mandato de mejora continua no prueba ni crea funcionamiento permanente.
+
 ---
 
 ## 18. New-business onboarding outputs
