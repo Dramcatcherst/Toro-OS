@@ -40,42 +40,47 @@ La estructura se explica con **tres componentes del mismo TORO**: método común
 
 ## Guía de dirección y ejecución de TORO
 
-**Para trabajar hoy, abre el [Portal TORO](https://toro.dreamcatcherhotel.com/portal), elige tu ámbito y busca el asunto que necesita una acción.** Para cambiar la dirección del producto, empieza en este Plan. Para comprobar qué pasó con una reserva, un pago, una publicación o una incidencia, consulta el expediente y la fuente del hecho. Dreamcatcher Hotel & Villas es la primera prueba interna del producto.
+**Entrada única.** Abre el [Portal TORO](https://toro.dreamcatcherhotel.com/portal), elige tu ámbito y resuelve el siguiente asunto autorizado. Usa este Plan para decidir dirección, alcance y criterios; el expediente para trabajar y comprobar resultados. Dreamcatcher Hotel & Villas es la primera prueba interna del producto.
 
-**Una sola versión del Portal.** El dominio anterior es el acceso oficial. La publicación se verifica por revisión y despliegue, separando integración en Git de tráfico real. Los accesos históricos del Portal deben llevar allí y conservar evidencia de recuperación; la web pública del hotel y los backends tienen consumidores propios. La [regla de publicación única](TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md#publicación-única-y-accesos-históricos--8-de-diciembre-de-2026) y las [reglas visuales compartidas](TORO_PORTAL_DESIGN_RULES.md) gobiernan esta corrección autorizada el8 de diciembre: cuadrículas adaptables, paneles compactos, texto legible y permisos intactos. El recibo en el expediente privado identifica qué accesos fueron comprobados y qué pruebas autenticadas faltan.
+**No hace falta leer todo el Plan de principio a fin.** Esta guía y el [catálogo de ejecución](TORO_CATALOGO_DE_EJECUCION.md) orientan la consulta. Los contratos desarrollan reglas; los cortes fechados conservan decisiones y evidencia, no sustituyen el estado vigente. El [relevo de Portal](../runbooks/TORO_PORTAL_RELEVO_2026-12-08.md) indica dónde verificar el siguiente candidato y la publicación; no confundir main, preview, producción ni aceptación por rol.
 
-La [auditoría del Portal del8 de diciembre](../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md) consolida32 hallazgos, límites y prioridades. El [diseño integral objetivo](../superpowers/specs/2026-12-08-portal-integral-design.md) y su [plan técnico de nueve entregas](../superpowers/plans/2026-12-08-portal-integral.md) reutilizan este mismo producto: cuatro áreas de trabajo diario, herramientas comunes, Plan sin métricas inventadas y compatibilidad de enlaces. Son TARGET; la maqueta no sustituye la publicación94f6436. La próxima unidad, las fuentes y el cierre de conversación quedan en el [relevo único de Portal](../runbooks/TORO_PORTAL_RELEVO_2026-12-08.md). Las reglas visuales antiguas se consultan en Git; no se mantienen instrucciones competidoras como vigentes.
+**Cinco dimensiones, un solo caso:** ámbito (qué negocio/persona), entrada del Portal (qué quiere hacer), eje CONTROL/OPERATE/GROW/BUILD (qué responsabilidad), módulo 00–11 (quién mantiene la capacidad), expediente (qué resultado y evidencia). Personal es un ámbito aislado, no un quinto eje de trabajo empresarial. Ni una vista ni un filtro conceden permisos.
 
-| Si necesitas… | Empieza por… | Resultado que debes poder explicar |
+| Desde el Portal (TARGET; disponibilidad según rol) | Qué resuelves | Consulta y prueba de terminado |
 | --- | --- | --- |
-| Tomar una decisión del portafolio | [Mapa de cartera](TORO_PORTFOLIO_RELATIONSHIP_MAP_V1.md) y [reglas de disposición](#organización-de-la-cartera) | Qué proyecto recibe el resultado, qué cambia y quién conserva la decisión. |
-| Elegir qué mejora probar en el hotel | [Resultados y criterios de servicio](#resultados-del-hotel-y-criterios-de-servicio) | Una decisión con efecto esperado, costo, responsable y forma de comprobar el resultado con el huésped o el equipo. |
-| Resolver algo del turno | [Cartera hotelera H01–H100](#cartera-operativa-y-100-mejoras-de-dreamcatcher) y [Biblia del hotel](#biblia-y-autoridad-hotelera) | Una tarea vigente con responsable, plazo real si lo hay y prueba de aceptación. |
-| Elegir la intervención del día en el hotel | [50 situaciones con mejora, simplificación y estándar](TORO_CATALOGO_DE_EJECUCION.md#intervenciones-prioritarias-del-hotel) | Encuentra la situación de tu turno, haz el paso en el caso existente y comprueba el resultado con la prueba indicada. |
-| Quitar un paso repetido o simplificar una tarea | [Las cien simplificaciones, con responsables y estado](TORO_CATALOGO_DE_EJECUCION.md#reglas-de-simplificación) | Elige el paso de tu área, comprueba el resultado indicado y anótalo en la ficha que ya usas. |
-| Desarrollar una función o conectar un sistema | [Frentes de producto F01–F25](#ampliación-del-producto-final-cerebro-25-frentes-y-100-mejoras--2026-10-10) y [pruebas de producto](TORO_PRODUCT_PROOF_WORKFLOW_BOARD_V1.md) | Una capacidad comprobada en el entorno y para el perfil que la consume. |
-| Saber qué versión o dato usar | [Comprobación del Plan](#cómo-trabajar-con-el-plan-general-vigente) y [autoridad de las fuentes](#12-current-dataplatform-ownership) | Fuente, fecha, alcance, responsable y una explicación de cualquier discrepancia. |
+| Hoy | Atención, decisiones, prioridades y excepciones | [Mapa de cartera](TORO_PORTFOLIO_RELATIONSHIP_MAP_V1.md) y [reglas de disposición](#organización-de-la-cartera). Una decisión o siguiente acción en el expediente vigente. |
+| Operación | Turno, habitaciones, servicio y activos | [Cartera hotelera H01–H100](#cartera-operativa-y-100-mejoras-de-dreamcatcher), [Biblia](#biblia-y-autoridad-hotelera) y [50 intervenciones](TORO_CATALOGO_DE_EJECUCION.md#intervenciones-prioritarias-del-hotel). Responsable y evidencia de entrega real. |
+| Comunicación | Preparar y seguir el mismo caso desde correo, WhatsApp u otro canal permitido | [Comunicaciones y continuidad](#comunicaciones-casos-y-continuidad-del-portafolio--alcance-vigente). Distinguir borrador, envío, entrega y respuesta. |
+| Dinero | Caja, venta, cobro, costo, obligación y conciliación | [Resultados y criterios de servicio](#resultados-del-hotel-y-criterios-de-servicio). Hecho, fuente, período, entidad y moneda; no duplicar el movimiento. |
+| Más | Personas, Crecimiento, Plan General, Cerebro, Reportes, Sistemas y Mi espacio | Elegir la capacidad del mapa de módulos de abajo; para construir, [F01–F25](#ampliación-del-producto-final-cerebro-25-frentes-y-100-mejoras--2026-10-10) y [pruebas de producto](TORO_PRODUCT_PROOF_WORKFLOW_BOARD_V1.md). Para quitar trabajo repetido, [reglas S](TORO_CATALOGO_DE_EJECUCION.md#reglas-de-simplificación). |
+| Buscar y Herramientas | Localizar el mismo objeto y su fuente sin repetir capturas | [Comprobación del Plan](#cómo-trabajar-con-el-plan-general-vigente) y [autoridad de fuentes](#12-current-dataplatform-ownership). Un resultado autorizado, con fuente y fecha, no otra cola. |
+
+**Qué vive dónde.** GitHub conserva dirección, reglas y código; Supabase, las tareas, dependencias, permisos, recibos y estado vigente; el Portal proyecta lo permitido por rol. Los sistemas especialistas conservan autoridad de sus transacciones. El catálogo contiene criterios y referencias, no otra lista de tareas ni una medida automática de avance. Las copias de consulta no sustituyen estas autoridades.
+
+**Una sola publicación.** Mantener el dominio oficial, la [regla de publicación única](TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md#publicación-única-y-accesos-históricos--8-de-diciembre-de-2026) y las [reglas visuales](TORO_PORTAL_DESIGN_RULES.md). La [auditoría del 8 de diciembre](../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md), el [diseño integral](../superpowers/specs/2026-12-08-portal-integral-design.md) y sus [nueve entregas](../superpowers/plans/2026-12-08-portal-integral.md) son referencias de diseño/aceptación, no prueba de todas las funciones en producción. Los accesos históricos, la web hotelera y los backends conservan sus consumidores y recuperación hasta verificar sustitución.
 
 ### Mapa de módulos y responsables
 
-Los módulos son entradas al mismo trabajo. Las vistas CONTROL, OPERATE, GROW y BUILD agrupan la cartera y Personal conserva su ámbito independiente. La ficha autorizada del proyecto identifica al responsable vigente. El módulo que entrega el resultado conserva la tarea y las otras áreas aportan evidencia.
+Los doce módulos son capacidades internas del mismo trabajo, no doce aplicaciones ni pestañas obligatorias. La ficha autorizada del proyecto identifica al responsable vigente; el dueño del efecto conserva la tarea y las otras áreas aportan evidencia. El siguiente cruce orienta el diseño del Portal, no habilita rutas o capacidades nuevas.
 
-| Módulo del producto | Pregunta que resuelve | Responsable y fuente del resultado |
-| --- | --- | --- |
-| [0 · Cerebro](#módulo-0-cerebro) | ¿Qué está conectado y qué requiere una decisión? | Dirección y Sistemas relacionan los proyectos, permisos, hechos y decisiones de sus respectivos dueños. |
-| [1 · Hoy y Atención](#módulo-1-hoy-y-atención) | ¿Qué necesita mi intervención? | El responsable del caso entrega la excepción, su efecto y la siguiente acción en la bandeja del rol. |
-| [2 · Dinero](#módulo-2-dinero) | ¿Qué se vendió, facturó, cobró o contabilizó? | Finanzas concilia PMS, Quovis, Hacienda, banco o procesador y Alegra según el hecho. [Alineación financiera](TORO_DATA_ALIGNMENT_ALEGRA_SUPABASE_2026-10-15.md) |
-| [3 · Studio](#módulo-3-studio) | ¿Qué pieza o plantilla está preparada para qué audiencia? | El editor conserva procedencia, versión, derechos y autorización del canal. [Studio](TORO_STUDIO_V1.md) |
-| [4 · Clientes](#módulo-4-clientes) | ¿Qué pidió la persona y qué respuesta recibió? | Recepción o el titular del caso verifica PMS, canal autorizado, último contacto y resultado en destino. [WhatsApp y Portal](TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md) |
-| [5 · Operaciones](#módulo-5-operaciones) | ¿Está resuelta la necesidad del turno? | Recepción, Aseo, Mantenimiento y demás áreas verifican su entrega y el relevo en la unidad afectada. |
-| [6 · Personas](#módulo-6-personas) | ¿Quién puede recibir este trabajo y con qué preparación? | People y los mandos autorizados comprueban asignación y alcance laboral. [Ámbito de People](TORO_PEOPLE_DREAMTEAM_INTEGRATION.md) |
-| [7 · Crecimiento](#módulo-7-crecimiento) | ¿Qué mueve la ocupación, el ingreso neto o la demanda? | Revenue contrasta Kross y ofertas comparables. Redes, Marketing y Publicidad distinguen audiencia, demanda, inversión atribuida y reserva confirmada. [Mercadeo](#mercadeo-dentro-del-plan) |
-| [8 · Legal y Riesgo](#módulo-8-legal-y-riesgo) | ¿Qué condición legal o de seguridad determina el paso siguiente? | El titular autorizado contrasta obligación, entidad, vigencia y prueba antes de comprometer al negocio. |
-| [9 · Activos y Espacios](#módulo-9-activos-y-espacios) | ¿Qué unidad, equipo o espacio está disponible para uso? | Operaciones identifica el activo, comprobación física y responsable de habilitarlo. |
-| [10 · Proyectos](#módulo-10-proyectos) | ¿Dónde encaja una iniciativa y cuándo puede cerrarse? | El titular coteja proyecto, tarea, dependencias y aceptación en el registro estructurado. |
-| [11 · Sistemas](#módulo-11-sistemas) | ¿Qué versión, conector o ejecutor funciona en este ámbito? | Sistemas comprueba GitHub, Vercel y el resultado del consumidor real. [Auditor de sistemas](TORO_SYSTEMS_AUDITOR_V1.md) · [Continuidad en nube](TORO_CONTROL_PLANE_RUNTIME_V1.md) |
+| Módulo del producto | Eje de responsabilidad / entrada objetivo | Pregunta que resuelve | Responsable y fuente del resultado |
+| --- | --- | --- | --- |
+| [0 · Cerebro](#módulo-0-cerebro) | CONTROL / BUILD · Más → Cerebro | ¿Qué está conectado y qué requiere una decisión? | Dirección y Sistemas relacionan los proyectos, permisos, hechos y decisiones de sus respectivos dueños. |
+| [1 · Hoy y Atención](#módulo-1-hoy-y-atención) | CONTROL · Hoy | ¿Qué necesita mi intervención? | El responsable del caso entrega la excepción, su efecto y la siguiente acción en la bandeja del rol. |
+| [2 · Dinero](#módulo-2-dinero) | CONTROL · Dinero | ¿Qué se vendió, facturó, cobró o contabilizó? | Finanzas concilia PMS, Quovis, Hacienda, banco o procesador y Alegra según el hecho. [Alineación financiera](TORO_DATA_ALIGNMENT_ALEGRA_SUPABASE_2026-10-15.md) |
+| [3 · Studio](#módulo-3-studio) | GROW · Comunicación / Más | ¿Qué pieza o plantilla está preparada para qué audiencia? | El editor conserva procedencia, versión, derechos y autorización del canal. [Studio](TORO_STUDIO_V1.md) |
+| [4 · Clientes](#módulo-4-clientes) | OPERATE / GROW · Comunicación | ¿Qué pidió la persona y qué respuesta recibió? | Recepción o el titular del caso verifica PMS, canal autorizado, último contacto y resultado en destino. [WhatsApp y Portal](TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md) |
+| [5 · Operaciones](#módulo-5-operaciones) | OPERATE · Operación | ¿Está resuelta la necesidad del turno? | Recepción, Aseo, Mantenimiento y demás áreas verifican su entrega y el relevo en la unidad afectada. |
+| [6 · Personas](#módulo-6-personas) | OPERATE · Más → Personas | ¿Quién puede recibir este trabajo y con qué preparación? | People y los mandos autorizados comprueban asignación y alcance laboral. [Ámbito de People](TORO_PEOPLE_DREAMTEAM_INTEGRATION.md) |
+| [7 · Crecimiento](#módulo-7-crecimiento) | GROW · Más → Crecimiento | ¿Qué mueve la ocupación, el ingreso neto o la demanda? | Revenue contrasta Kross y ofertas comparables. Redes, Marketing y Publicidad distinguen audiencia, demanda, inversión atribuida y reserva confirmada. [Mercadeo](#mercadeo-dentro-del-plan) |
+| [8 · Legal y Riesgo](#módulo-8-legal-y-riesgo) | CONTROL · Hoy / Más | ¿Qué condición legal o de seguridad determina el paso siguiente? | El titular autorizado contrasta obligación, entidad, vigencia y prueba antes de comprometer al negocio. |
+| [9 · Activos y Espacios](#módulo-9-activos-y-espacios) | OPERATE · Operación | ¿Qué unidad, equipo o espacio está disponible para uso? | Operaciones identifica el activo, comprobación física y responsable de habilitarlo. |
+| [10 · Proyectos](#módulo-10-proyectos) | Transversal · Más → Plan General | ¿Dónde encaja una iniciativa y cuándo puede cerrarse? | El titular coteja proyecto, tarea, dependencias y aceptación en el registro estructurado. |
+| [11 · Sistemas](#módulo-11-sistemas) | BUILD · Más → Sistemas | ¿Qué versión, conector o ejecutor funciona en este ámbito? | Sistemas comprueba GitHub, Vercel y el resultado del consumidor real. [Auditor de sistemas](TORO_SYSTEMS_AUDITOR_V1.md) · [Continuidad en nube](TORO_CONTROL_PLANE_RUNTIME_V1.md) |
 
 ### Fase, prioridad y bloqueo
+
+**La cola de hoy se lee en los proyectos y tareas autorizados**, no en una lista histórica de este documento. Conservar la prioridad y estado de origen; cualquier normalización de etiquetas para la interfaz necesita un mapa comprobado. Separar trabajo activo, bloqueado, revalidación, siguiente acción elegible y aceptación en destino; no deducir avance global del número de tareas.
 
 El producto está en **prueba interna**. Cada módulo acredita su fase por separado. **CURRENT** recoge lo observado y fechado. **NEXT** es la unidad elegible que puede entregar el siguiente resultado. **TARGET** describe el criterio de aceptación y **FUTURE** conserva posibilidades condicionadas. La adopción externa depende de la [prueba de producto](TORO_PRODUCT_PROOF_AND_COMMERCIALIZATION_V1.md) y de las [condiciones de incorporación](NEW_BUSINESS_READINESS_GATE.md). La [hoja de ruta por fases](#16-roadmap) conserva el orden de las dependencias.
 
@@ -133,7 +138,7 @@ La [matriz prioritaria del hotel](TORO_CATALOGO_DE_EJECUCION.md#intervenciones-p
 - **H01–H100** selecciona pruebas del hotel en [Cartera operativa](#cartera-operativa-y-100-mejoras-de-dreamcatcher). **F01–F25** conserva sus cien criterios históricos de producto **M001–M100** en el [contrato de frentes](#ampliación-del-producto-final-cerebro-25-frentes-y-100-mejoras--2026-10-10).
 - **EJEC/M001–M100** identifica cien propuestas adicionales de mejora modular en el [catálogo](TORO_CATALOGO_DE_EJECUCION.md#mejoras-modulares). Usa la referencia completa en informes, tareas y comprobantes para que se pueda distinguir el criterio histórico del nuevo ensayo.
 - **S001–S100** son las [cien simplificaciones](TORO_CATALOGO_DE_EJECUCION.md#reglas-de-simplificación). Cada fila explica qué puede hacer hoy el rol, cómo comprobarlo y hasta dónde se ha probado. Hay diez temas con diez pasos cada uno. Si una regla resuelve una repetición, basta citar su número y el resultado en el expediente abierto. En el informe de Dirección se enlaza la misma fila o se indica la revisión de origen.
-- **T001–T100** son [interacciones del coordinador horario](TORO_CATALOGO_DE_EJECUCION.md#interacciones-del-coordinador-horario). Se eligen según el turno y el cambio observado. La cadencia, las pausas y el responsable de cada escritura se consultan en el [gobierno de automatizaciones](#gobierno-único-de-automatizaciones--7-de-diciembre-de-2026) y la [coordinación horaria](#coordinación-horaria-y-trabajo-entre-turnos).
+- **T001–T100** (distintas de las entregas T1–T9 del Portal) son [interacciones del coordinador horario](TORO_CATALOGO_DE_EJECUCION.md#interacciones-del-coordinador-horario). Se eligen según el turno y el cambio observado. La cadencia, las pausas y el responsable de cada escritura se consultan en el [gobierno de automatizaciones](#gobierno-único-de-automatizaciones--7-de-diciembre-de-2026) y la [coordinación horaria](#coordinación-horaria-y-trabajo-entre-turnos).
 - Los cien refinamientos **V1-001–V1-100** conservan el diseño histórico de la versión inicial. **UX001–UX500** reúnen propuestas y criterios para la interfaz. Cuando uno ayude a una regla S, se enlaza el criterio de interfaz desde la tarea. [Historial de V1](#toro-v1-integración-sesión-común-y-100-refinamientos--11102026) · [Estudio de interfaz](../evidence/TORO_PORTAL_UNICO_ESTUDIO_2026-12-07.md)
 
 **Primera aplicación comprobable.** El disparo horario pertenece al coordinador ya registrado. Al comenzar una pasada después de integrar este catálogo, el ejecutor coteja la revisión del Plan y del catálogo, lee el último comprobante y elige la regla S o T que sirva a la tarea. Si aplica, registra allí su referencia, el cambio observado y cómo lo comprobaste. Si falta evidencia, identifica el dato pendiente. Si el trabajo es de otra clase, continúa por su vía habitual. Ese primer comprobante acredita adopción para la superficie, el ámbito y las reglas que consumió. Configurar el enlace acredita la referencia y permite preparar la prueba.
@@ -145,7 +150,7 @@ La [matriz prioritaria del hotel](TORO_CATALOGO_DE_EJECUCION.md#intervenciones-p
 | Necesidad | Dónde resolverla | Cómo reconocer el resultado |
 | --- | --- | --- |
 | ¿Qué se decidió y por qué? | GitHub, este Plan y su historial. Las especificaciones por dominio desarrollan la decisión. | Revisión de `main`, identificador del contenido del archivo y sección que fundamenta la decisión. |
-| ¿Qué tengo que hacer hoy? | Portal → Inicio y, con acceso hotelero, Operación. En Supabase, proyecto, tarea y responsable del ámbito autorizado. | Siguiente acción, responsable, fuente y fecha. Una muestra vacía deja el total del turno por determinar. |
+| ¿Qué tengo que hacer hoy? | Portal → Hoy (Inicio en la versión compacta) y, con acceso hotelero, Operación. En Supabase, proyecto, tarea y responsable del ámbito autorizado. | Siguiente acción, responsable, fuente y fecha. Una muestra vacía deja el total del turno por determinar. |
 | ¿Se completó el trabajo? | En el expediente del mismo objeto. El dueño ve las excepciones que requieren decisión. | Acción, resultado en destino, hora, verificador y referencia al comprobante. El progreso declarado del proyecto y el porcentaje de tareas cerradas se muestran por separado. |
 | ¿Qué versión usa el hotel? | Vercel para web/Portal, DreamTeam para el acceso que aún le corresponde y sistemas especialistas para los hechos del hotel. | Dominio → proyecto → despliegue → revisión, seguido de una prueba de la función con el rol correcto. Una vista previa tiene su propia aceptación. |
 | ¿Dónde dejo material de apoyo? | Dropbox para originales y archivos históricos, Airtable para la proyección humana autorizada, Notion/Pages para relato e informes privados. | Enlace a la autoridad, propósito, corte y ámbito. Un archivo exportado conserva valor histórico. |
@@ -919,6 +924,8 @@ En las 18 combinaciones se mantuvieron dos tarjetas contiguas, el primer input m
 </details>
 
 ## Portal TORO: estado, brechas y orden de publicación — 7 de diciembre de 2026
+
+**Corte histórico, no estado vivo.** Los artefactos y prioridades de esta sección reflejan su fecha. Para determinar qué se sirve y qué corresponde probar ahora, seguir el [relevo único](../runbooks/TORO_PORTAL_RELEVO_2026-12-08.md), el registro vigente del release y su siguiente unidad. No volver a promover un candidato histórico por aparecer en esta tabla.
 
 **Alcance.** Dreamcatcher Hotel & Villas, dentro del Portal TORO existente. Este corte actualiza la auditoría de octubre. La decisión de qué incorporar, en qué orden y con qué prueba de cierre se mantiene aquí. Los contratos subordinados definen el detalle técnico y el expediente privado conserva las pruebas de acceso. El dominio público es [toro.dreamcatcherhotel.com](https://toro.dreamcatcherhotel.com).
 
@@ -4284,6 +4291,8 @@ Role menus must route to generic TORO capability keys rather than vendor-specifi
 
 # 17. Immediate execution queue
 
+**Historical execution baseline (September 2026).** Preserve these criteria and their provenance, not a second live queue. Today's authorized work is selected from the existing `operations.projects` / `operations.tasks` and the latest receipt of the responsible lane. Revalidate each dependency and do not reopen, duplicate or mark a gate complete based on this list alone. See [current execution guide](#guía-de-dirección-y-ejecución-de-toro).
+
 ## P0
 1. Complete hosted synthetic Identity/Context QA through an approved protected access path; do not weaken Vercel Deployment Protection.
 2. Review the validated `identity.organization_memberships` draft for an explicit production-DDL decision; do not apply automatically.
@@ -4888,6 +4897,8 @@ TORO owns the portfolio and General Plan. `operations.projects` is the machine p
 
 ## ACTIVE — 11
 
+**Historical census, 2026-09-22.** The tree and number below describe that inspection only. Use the authorized structured portfolio for the current scope and count; do not infer active projects or create new ones from these names.
+
 ```text
 TORO · Portafolio General [PORTFOLIO]
 ├── TORO OS · Sistema Operativo y Ejecución [MODULE]
@@ -4933,6 +4944,8 @@ Historical names do not regain authority by title. Reuse/absorb before creating 
 ---
 
 # 21. Progress log — 2026-09-23 context integration
+
+**Historical evidence.** The CURRENT/NEXT headings within this dated log refer to that checkpoint. The latest receipt and current project/task govern any continuation. Existing identifiers and references remain for traceability.
 
 ## CURRENT verified progress
 

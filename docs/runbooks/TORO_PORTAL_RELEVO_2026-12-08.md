@@ -10,6 +10,8 @@ El diseño fue revisado por un constructor independiente. Sus cuatro preguntas m
 
 ## Qué sigue publicado
 
+**Corte de publicación del 8/12, no un puntero dinámico.** Para conocer el artefacto que sirve el dominio ahora, contrastar `current_release` y el alias de Vercel. Los previews y el main documental mantienen aceptación separada.
+
 - Dominio oficial: `https://toro.dreamcatcherhotel.com/portal`.
 - Código publicado: `94f643610be39156e9d553f9fe64cbd288c2ed4c`.
 - Despliegue: `dpl_3vtpW5r3i1ToE2bDQqfeizEcnVd2`; proyecto `prj_nxerFw9ciNews6tUMAah3GAlAJzs`.
@@ -28,7 +30,7 @@ El diseño fue revisado por un constructor independiente. Sus cuatro preguntas m
 
 ## Próxima unidad concreta
 
-**Responsable:** Sistemas / escritor de Portal. **Unidad:** T1 del plan, parser y navegación compatibles con los ocho `tab` actuales. **Entrada:** `main` vigente, código publicado y diseño. **Salida:** rama/PR con pruebas de precedencia de `view`, adaptación de `tab`, destinos autorizados, Atrás/Adelante y recarga. Mantener funciones y lectores existentes. La aceptación privada del candidato requiere la sesión legítima y su propio recibo; la falta de sesión no justifica ampliar permisos.
+**Responsable:** Sistemas / escritor de Portal existente. T1 era la siguiente unidad al corte del 8/12. El 10/12, [PR530](https://github.com/Dramcatcherst/Toro-OS/pull/530) incorporó el trabajo de [PR515](https://github.com/Dramcatcherst/Toro-OS/pull/515) y Personas en un solo candidato; [CI2015](https://github.com/Dramcatcherst/Toro-OS/actions/runs/48660067726) y preview del SHA `2e679fc` aprobados en ese corte. La aceptación autenticada del candidato combinado era la siguiente unidad; el horario real seguía sin activar. No repetir T1 ni publicar las dos variantes por separado. Para trabajar hoy, releer `portal_optimization_review_20261109.next_unit`, su recibo más reciente y `current_release` en el expediente privado autorizado; comprobar main, cabeza de PR, escritor y alias antes de decidir. Si cambió el candidato, verificar esa revisión. Mantener funciones, lectores, permisos y aceptación por rol; el corte documental no acredita publicación posterior.
 
 La tarea T3 permite después buscar y recorrer las tareas13–200 del lote autorizado. Nunca afirmar que ese lote es el universo de trabajo del hotel. El carril Identity trata por separado la incorporación de Recepción/Aseo/Mantenimiento. Sistemas/Seguridad identifica el consumidor y la protección del API histórico v3-live antes de retirarlo. Son dependencias con dueño, no solicitudes genéricas al propietario para «autorizar todo» otra vez.
 
