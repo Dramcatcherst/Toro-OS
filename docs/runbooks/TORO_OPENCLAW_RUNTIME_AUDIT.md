@@ -683,3 +683,36 @@ autenticado aquí. No repetir estas consultas sin una capacidad o permiso nuevo.
 SSM revisado; lectura positiva/negativa y recibo fresco desde la superficie
 final. Hasta entonces acceso global desde OpenClaw y autonomía sin PC siguen
 sin comprobar. Mantener los gates y la reversión ya definidos en esta lane.
+
+## Configuración de TORO con especialistas y evolución — 10/12/2026
+
+**Alcance:** preparación y verificación del runtime existente; contrato [Same-Brain §15](../product/TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md#15-especialistas-desarrollo-propio-y-canal-compartido--10122026), mejoras 41–50 del Plan. Los cortes del 13/11 y 25/11 conservan sus fechas. Esta actualización no demuestra el estado actual del servidor ni instala cambios.
+
+### Ficha única antes de aplicar ajustes
+
+Completar en el checkpoint privado de la auditoría actual, con alias y referencias. Si falta un dato, dejarlo desconocido. No publicar teléfonos, JIDs, rutas privadas ni secretos.
+
+| Campo | Valor que debe verificarse |
+| --- | --- |
+| Runtime y transporte | Host/servicio existente; versión OpenClaw, plugin/adaptador y Node; WhatsApp Web/Baileys u otro transporte observado. |
+| Cuenta y emisor | Alias de cuenta, escritor activo por conversación/clase de acción y procedimiento de takeover humano. |
+| Identidad | Principal TORO, negocio, rol, vínculo de remitente, política de revocación y frontera owner/equipo/huésped. |
+| Núcleo y skills | Referencia/revisión del Plan y manifiesto existente, `config_version/config_hash` aprobado frente a consumido, ACK y versión anterior recuperable. |
+| Especialidades | TORO como coordinador; TERE/RICO/FIONA/SKY/SOBRESITO como reparto de competencias autorizado. |
+| Acceso y contexto | Política efectiva de DMs/grupos, sesiones y herramientas; comprobar opciones contra la versión instalada. La separación de sesiones no reemplaza el aislamiento del host. |
+| Servicio y supervisión | Identidad del servicio cloud, salud reciente, dependencia de PC, señal independiente de fallo, checkpoint y recuperación vigentes. |
+| Capacidad y costo | Modelo/proveedor elegible, límites vigentes de tiempo/llamadas/reintentos y presupuesto aprobado; capacidades habilitadas y pendientes. |
+
+### Secuencia operativa
+
+1. **Recuperar el carril y la autoridad.** Leer la tarea vigente #170/#209, sus recibos y el contrato actual. Reconciliar ramas/artefactos y trabajo concurrente; no aplicar un bloque de configuración tomado de una conversación antigua.
+2. **Observar el host autorizado.** Utilizar el acceso de administración existente. Ejecutar el diagnóstico de solo lectura revisado, bajo la identidad real del servicio, con ambas cuentas esperadas. El ejemplo anterior de `scripts/openclaw-host-diagnostics.mjs` y sus parámetros absolutos sigue siendo la ruta; no adivinar `HOME`, credenciales o rutas. El adaptador SSM preparado requiere caller/enrolamiento reales antes de usarse.
+3. **Comparar y preparar.** Completar la ficha. Preparar el diff mínimo de binding, skills y permisos que la versión soporte, junto con la configuración anterior recuperable. Mantener al escritor actual mientras no exista paridad. No usar `security audit --fix`, relink, reinicio, instalación de plugins o cambio de proveedor como reparación automática del diagnóstico.
+4. **Aplicar lo autorizado y comprobar consumo.** Cargar la revisión por el mecanismo real del servicio y observar ACK/version/hash. Si no existe acceso de administración o no se puede demostrar la frontera necesaria, registrar el bloqueo exacto; seguir preparando código, pruebas y documentos independientes. El acceso de un conector en ChatGPT no acredita su disponibilidad desde el servidor.
+5. **Probar un expediente acotado.** Usar el piloto vigente y usuarios internos autorizados: lectura positiva, negativa de ámbito, rol distinto, revocación y continuidad Portal/WhatsApp. Comprobar una respuesta fragmentada incompleta y un replay sin doble efecto. Una prueba no autoriza por sí misma contactar huéspedes o enviar invitaciones.
+6. **Probar desarrollo del producto.** Desde el mismo expediente, preparar una mejora para SOBRESITO/Builder; exigir problema, criterios, revisión, pruebas y regreso de estado. Distinguir preparado, ejecutado, integrado, desplegado y aceptado. No exponer shell al grupo ni asignar el poder del dueño a los especialistas.
+7. **Comprobar continuidad y cerrar.** Confirmar operación sin el PC/navegador del propietario, recuperación y señal independiente de fallo. Guardar solo el resumen privado necesario y los receipts, reutilizando métricas/avisos existentes. Si falla, recuperar la revisión anterior o suspender la capacidad afectada; preservar la operación independiente aceptada.
+
+**Lectura del resultado:** generado no significa enviado; el ID del proveedor acredita aceptación de transporte, no lectura humana ni finalización del negocio. Para respuestas con varios fragmentos, contar los previstos y aceptados; no promover todo el mensaje por el primer ID. La aceptación de un usuario o una cuenta no acredita otra. El paquete de evidencia existente sigue sin poder certificar por sí solo un runtime vivo.
+
+**Referencias de compatibilidad consultadas:** [canal WhatsApp](https://docs.openclaw.ai/channels/whatsapp), [modelo de confianza](https://docs.openclaw.ai/gateway/security/trust-model) y [controles base](https://docs.openclaw.ai/gateway/security/hardened-baseline). Releer el contrato de la versión instalada antes de copiar nombres de opciones. No se proporciona aquí un `openclaw.json` listo para producción porque la configuración observada del host aún no está acreditada en esta revisión.

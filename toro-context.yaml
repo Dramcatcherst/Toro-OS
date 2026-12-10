@@ -3,7 +3,7 @@ product:
   name: TORO
   visible_brand: TORO
   category: AI Portfolio and Business Operating Brain
-  context_version: "2026.12.10-unified-agent-v1"
+  context_version: "2026.12.10-specialists-development-v2"
   status: internal_proof
   external_business_onboarding: blocked
   legacy_operating_aliases:
@@ -390,6 +390,19 @@ agent_skill_system:
     self_improvement_may_expand_own_authority: false
     background_runtime_activated_by_configuration: false
     runtime_acceptance: pending_per_surface_role_and_workflow
+    evolution_revision: "2026.12.10-r2"
+    evolution_contract_section: "19. Especialistas internos y desarrollo del propio TORO"
+    dual_responsibility: [authorized_business_management, toro_software_and_system_development]
+    technical_delivery_lead: SOBRESITO
+    specialist_selection_changes_actor_permissions: false
+    one_accountable_owner_per_outcome: true
+    skill_metadata_is_trigger_not_full_procedure: true
+    improvement_controls: 50
+    improvement_controls_are_runtime_features: false
+    improvement_acceptance_reference: "docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md#50-mejoras-de-configuración-y-aceptación--revisión-2"
+    existing_runtime_ack_required_per_version: true
+    operation_and_product_share_existing_prioritization: true
+    unverified_runtime_changes_activated_here: false
   specification: docs/product/TORO_AGENT_AND_SKILL_SYSTEM_V1.md
   eval_suite: data/toro_agent_eval_cases_v1.json
   eval_runbook: docs/runbooks/TORO_AGENT_RUNTIME_EVAL_V1.md
