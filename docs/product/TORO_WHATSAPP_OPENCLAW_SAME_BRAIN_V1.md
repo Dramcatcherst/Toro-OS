@@ -418,7 +418,7 @@ El inventario de Supabase y la inspección del código confirman piezas reutiliz
 
 La revisión encontró la proyección PMS fuera de vigencia, ausencia de sesiones y recibos en el diario canónico de canal consultado y una entrega manual al propietario documentada por separado. Esos hechos pueden coexistir: no implican que ningún mensaje llegue a AWS. Las cuentas observadas del Gateway requieren correspondencia explícita con los roles personal, interno y atención pública; dos cuentas enlazadas no prueban la cobertura del teléfono de recepción ni de sus grupos. La revisión productiva del Portal es distinta de los candidatos más recientes. Los números, identificadores privados, cortes y comprobantes se conservan en los checkpoints existentes de Supabase; el repositorio mantiene la arquitectura.
 
-La incidencia de recepción y el respaldo bloqueado ya registrados en el Plan General conservan prioridad. Esta planificación no instala versiones, reinicia, enlaza cuentas ni reproduce mensajes pendientes. La recuperación del Gateway, la disponibilidad del modelo, la identidad TORO y la ejecución empresarial se verifican de forma independiente.
+La incidencia de recepción y el estado de recuperación ya registrados en el Plan General conservan prioridad. Esta planificación no instala versiones, reinicia, enlaza cuentas ni reproduce mensajes pendientes. La recuperación del Gateway, la disponibilidad del modelo, la identidad TORO y la ejecución empresarial se verifican de forma independiente.
 
 #### 14.7.2. Canales y audiencia
 
@@ -445,6 +445,8 @@ En grupos distinguir observar una entrada pertinente, contestar cuando correspon
 7. **Responder y seguir:** comunicar resultado real, referencia, estado, pendiente y responsable. Distinguir aceptado por proveedor, entrega/lectura si existen, acuse humano y cumplimiento del negocio. Reanudar el mismo expediente desde otro canal.
 
 Las correcciones editan una revisión del hecho, no borran el historial. Conservar linaje desde original a dato extraído, interpretación, decisión, ejecución y resultado. El chat aporta contexto; la memoria duradera del caso vive en los objetos canónicos. La recuperación de información siempre filtra por ámbito antes de dar contexto al modelo.
+
+Aplicar, cuando su consumidor sea aceptado, la [matriz global de reanudación desde evidencia](TORO_CONTROL_PLANE_RUNTIME_V1.md#81-reanudación-desde-evidencia--propuesta-inactiva), todavía **PROPUESTA / INACTIVA**. Un efecto hotelero comprobado y una respuesta pendiente se recuperan por separado; este contrato no autoriza reenviar mensajes anteriores.
 
 #### 14.7.4. Datos existentes y autoridad por hecho
 
@@ -496,7 +498,7 @@ Conservar la navegación canónica vigente y el [candidato R3 del carril de inte
 
 La salud del canal muestra por separado transporte, entrada durable, modelo/herramientas, dato fuente, efecto verificado y salida. Un proceso activo sin recepción ni recibos queda identificado. El trabajador duradero permanece fuera de la visita al Portal; cerrar navegador/ChatGPT o apagar el PC no cancela una tarea admitida. Cola existente con límites, backpressure, plazo, cancelación, deduplicación, leasing y recuperación; ninguna segunda cola por canal.
 
-Si el modelo o proveedor falla, conservar el mensaje y estado, emitir solo el aviso operativo permitido y recuperar sin duplicar. El fallback requiere capacidad y cuota independientes verificadas; otro nombre de modelo del mismo proveedor no las garantiza. Respaldo verificable, restauración aislada y revisión de efectos pendientes preceden una actualización del Gateway. Un fallo de canal no debe depender exclusivamente de ese mismo canal para alertar.
+Si el modelo o proveedor falla, conservar el mensaje y estado, emitir solo el aviso operativo permitido y recuperar sin duplicar. El fallback requiere capacidad y cuota independientes verificadas; otro nombre de modelo del mismo proveedor no las garantiza. Una intervención del Gateway exige recuperación específica al alcance autorizado, revisión de efectos pendientes, reversión y conservación de las protecciones técnicas; el respaldo integral no es requisito para investigar el piloto según la decisión posterior del propietario. Un fallo de canal no debe depender exclusivamente de ese mismo canal para alertar.
 
 #### 14.7.8. Elección del transporte y compatibilidad
 
@@ -524,7 +526,7 @@ Medir por período y capacidades elegibles: porcentaje completado con prueba, pr
 
 | Secuencia | Responsable funcional y objeto existente | Criterio para avanzar |
 | --- | --- | --- |
-| 1. Recuperar entrada/respuesta | SOBRESITO; tarea de auditoría OpenClaw | Respaldo/restauración y recuperación pendientes resueltos; DM neutro, respuesta única, adjunto no sensible y recibos; cuotas diagnosticadas aparte |
+| 1. Recuperar entrada/respuesta | SOBRESITO; tarea de auditoría OpenClaw | El respaldo integral no es requisito para investigar el piloto, según la decisión posterior del Plan. Toda intervención conserva recuperación específica, originales, pendientes, reversión y protecciones técnicas; DM neutro, respuesta única, adjunto no sensible y recibos; cuotas diagnosticadas aparte |
 | 2. Identidad y continuidad | SOBRESITO/TORO; tarea de paridad de superficies | Cuenta/remitente/rol verificados, negativa de otro ámbito, revocación y mismo caso Portal/WhatsApp |
 | 3. Fuentes y correlación | SOBRESITO con TERE/FIONA; Comms y fuentes existentes | Correo/WhatsApp/Kross vinculados al mismo objeto; dato reciente, cobertura y conflicto visibles |
 | 4. Primera operación útil | TERE/RICO; piloto de recepción vigente | Lectura vigente y una acción reversible autorizada con readback; sin duplicado tras replay |
