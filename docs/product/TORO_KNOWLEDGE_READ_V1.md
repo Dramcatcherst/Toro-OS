@@ -46,7 +46,11 @@ La respuesta se valida contra un esquema estricto y se comprueba actor, organiza
 | Secciones por referencia | Ocho |
 | Elementos por sección | Veinte, hasta 500 caracteres cada uno |
 
-El RPC devuelve columnas explícitas y referencias curadas. No serializa `structured_content` completo ni utiliza el RPC legado de búsqueda. Los textos se presentan como texto React/JSON, sin HTML activo. Los recortes se indican; los identificadores de fuente no se convierten en enlaces externos arbitrarios.
+El RPC devuelve columnas explícitas y referencias curadas. No serializa `structured_content` completo ni utiliza el RPC legado de búsqueda. Los textos se presentan como texto React/JSON, sin HTML activo. Los recortes del cuerpo y de las referencias se indican; los identificadores de fuente no se convierten en enlaces externos arbitrarios.
+
+**Metadatos descriptivos acotados.** El SQL limita títulos, etiquetas de audiencia e identificadores de procedencia sin indicar si conservan toda la información original. Por ejemplo, un `source_record_id` de 201 caracteres llega con 200 y una audiencia de 33 elementos llega con 32. El consumidor no puede reconstruir esas longitudes ni deducir integridad a partir del resultado. Después de validar el contrato SQL, el adaptador añade siempre `metadataCompleteness: "bounded_not_guaranteed"` a su DTO; Portal muestra la limitación y MCP conserva ese campo explícito. Esta marca es independiente de `contentTruncated` y de la cobertura de filas.
+
+La política afecta a metadatos descriptivos y de procedencia, no a `actorId`, `orgId`, `propertyId`, `id` o `knowledgeKey`, que mantienen sus comprobaciones exactas de autorización y selección. `source.recordId` y `audience` no sirven como identidad exacta del original, como permisos, enlaces o claves de unión. La navegación utiliza la clave canónica del conocimiento. El contrato nativo y el SQL permanecen iguales.
 
 `effective_from`, `effective_to`, `last_verified` y `next_review` se conservan como fechas de calendario `YYYY-MM-DD`; el consumidor rechaza instantes y fechas imposibles en esos campos. La interfaz presenta las fechas declaradas y «Vigencia por comprobar». No deriva vencimiento, vigencia actual ni una fecha límite de revisión usando el día UTC del recibo. Hace falta una política explícita de calendario y zona para emitir esos estados.
 
