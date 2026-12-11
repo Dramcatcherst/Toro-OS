@@ -99,6 +99,14 @@ La estructura se explica con **tres componentes del mismo TORO**: método común
 
 **Cierre de diseño y publicación.** La continuación de Dirección habilita E1 sobre la propuesta revisada; las seis entregas conservan sus criterios y la aceptación real por rol. La implementación reutiliza autorización vigente en su alcance y no solicita permisos ya otorgados. Cada promoción conserva pruebas sobre el commit exacto, aceptación de rol y dato, reversión y comprobación en el dominio oficial. El diseño puede cerrarse mientras las condiciones concretas de conectores se resuelven en sus entregas; no inventar fuentes vigentes, envíos, pagos, reservas ni horarios para completar una pantalla.
 
+### Entrada al trabajo y aceptación del candidato — 11/12/2026
+
+**CURRENT.** La comprobación real del candidato de PR530 acredita el recorrido de Dirección: ingreso, contexto autorizado, Hoy/Trabajo/Gestión, búsqueda y ficha, retorno con filtro, cambio entre ámbitos propios y salida sin recuperar contenido privado al volver atrás o recargar. El recibo privado `TORO-PORTAL-PUBLICATION-20261211-R1` conserva revisión, artefacto, pruebas y límites. No acredita denegación con otro perfil, revocación, persistencia duradera ni publicación.
+
+**Corrección de entrada.** `/portal` es el espacio de trabajo; `/my-toro` conserva cuenta, consultas y selección de contexto. El ajuste de código añade «Abrir mi trabajo» a Mi espacio cuando existe contexto autorizado; su publicación requiere el recibo del destino. Se mantienen los enlaces de consultas, anclas y retorno; una redirección general perdería esos destinos. El acceso visible se revisa en la misma continuidad de Portal.
+
+**NEXT.** Completar el control real de perfil/ámbito del contrato de despliegue y verificar el artefacto exacto en el dominio oficial después de promoverlo. La autorización ya existe; la prueba pendiente no se sustituye por otra aprobación. E4b, Identity, People y ejecución IA conservan sus dependencias. El [relevo vigente](../runbooks/TORO_PORTAL_RELEVO_2026-12-08.md#comprobación-autenticada-y-entrada-al-trabajo--11122026) identifica qué está aceptado y qué falta, sin crear otro plan o seguimiento.
+
 ### Mapa de módulos y responsables
 
 Los doce módulos son capacidades internas del mismo trabajo, no doce aplicaciones ni pestañas obligatorias. La ficha autorizada del proyecto identifica al responsable vigente; el dueño del efecto conserva la tarea y las otras áreas aportan evidencia. El siguiente cruce orienta el diseño del Portal, no habilita rutas o capacidades nuevas.

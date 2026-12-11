@@ -2,6 +2,20 @@
 
 **Revisión R3 / E1–E3 y E4a local:** 10 de diciembre de 2026, Costa Rica. **Recibos:** `TORO-PORTAL-DISENO-20261210-R3`, `TORO-PORTAL-E1-20261210-R1`, `TORO-PORTAL-E2-20261210-R1`, `TORO-PORTAL-E3-20261210-R1` y `TORO-PORTAL-E4A-20261210-R1`. **Estado:** candidato E1/E2/E3 y continuidad local E4a; persistencia duradera pendiente; aceptación autenticada y publicación independientes. **Expediente:** carril existente `toro_executive_control`, tarea existente de contrato Portal y sección `portal_optimization_review_20261109` del contrato maestro. La fecha del nombre del archivo conserva enlaces anteriores.
 
+## Comprobación autenticada y entrada al trabajo — 11/12/2026
+
+Este corte sustituye las referencias históricas como punto de continuación; no cambia los controles de publicación ni el estado dinámico del dominio.
+
+- **Candidato de publicación:** PR530 ya integrada en `88cc36b53b27769e3fa37eabace90782e925f9a0`; artefacto de producción preparado `dpl_FcAC5A257hZ8yC2hfzXMxoNhgJdV`, READY, proyecto canónico existente. CI exacta: TORO Brain CI 48731158690 y Workstation 48731158740, ambas SUCCESS.
+- **Aceptación observada:** ingreso real de Dirección mediante el flujo protegido, selección autorizada, navegación Hoy/Trabajo/Gestión, búsqueda y ficha, retorno conservando filtro y enlace al Plan General. Cambiar entre los dos ámbitos propios retiró el trabajo del ámbito anterior. Cerrar sesión, volver atrás y recargar mantuvo el formulario de ingreso sin recuperar contenido privado.
+- **Límites:** no se probó una segunda identidad restringida, denegación de ámbito no autorizado ni expiración/revocación real. No cerrar esos controles con la selección de dos ámbitos propios o con pruebas sintéticas. No se activaron datos, pagos, envíos, horarios People, persistencia E4b ni IA operativa.
+- **Publicación al corte:** el dominio oficial seguía en `94f643610be39156e9d553f9fe64cbd288c2ed4c` / `dpl_3vtpW5r3i1ToE2bDQqfeizEcnVd2`, conservado como recuperación. Releer Vercel antes del efecto y después; READY y CI no cambian por sí solos el alias.
+- **Recibo existente:** `toro_master_execution_contract_v1.portal_optimization_review_20261109.new_portal_planning_20261210_r1.publication_20261211_r1.browser_acceptance_20261211`. Root realizó las pruebas de navegador; un revisor independiente contrastó alcance, autoridad y fuentes. El recibo no es un bloqueo distribuido.
+
+**Entrada clara:** `/portal` ofrece el espacio compacto; `/my-toro` mantiene cuenta, consultas y revisión de contexto. El enlace visible «Abrir mi trabajo» conserva los destinos de consulta, las anclas y la selección autorizada, con precarga desactivada. No redirigir indiscriminadamente Mi espacio. Verificar el cambio con teclado y a 320 px además de los controles existentes.
+
+**Siguiente unidad de aceptación:** usar una cuenta restringida ya habilitada mediante el flujo de acceso existente, comprobar la denegación aplicable y registrar su resultado en la misma publicación. No solicitar contraseñas en chat ni crear identidades o ampliar permisos para fabricar la prueba. La autorización de publicación permanece vigente; no se reactiva el temporizador histórico como requisito para el trabajo manual. E4b conserva su siguiente unidad de producto.
+
 ## Qué queda entregado
 
 La nueva propuesta compara tres arquitecturas y recomienda **Hoy, Trabajo y Gestión**, con jornada propia para colaboradores. La [especificación](../superpowers/specs/2026-12-08-portal-integral-design.md) cubre acceso completo, roles, estados, IA contextual, tres pilotos y D01–D20. El [plan técnico](../superpowers/plans/2026-12-08-portal-integral.md) organiza seis entregas y relaciona las nueve anteriores; no vuelve a contar T1/Personas como trabajo nuevo. Las [reglas visuales](../product/TORO_PORTAL_DESIGN_RULES.md) distinguen publicación observada y TARGET.
