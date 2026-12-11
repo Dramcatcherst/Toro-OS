@@ -495,13 +495,14 @@ it("does not read knowledge for contributor profiles or ambiguous query paramete
 
 
 it("queries users access only on an explicit administrator Systems request", async () => {
-  mocks.menu.mockResolvedValue(view());
+  const data=view(); data.context.membership!.roles=["ADMIN"];
+  mocks.menu.mockResolvedValue(data);
   const before = workspaceProps(await PortalPage({}))!;
   expect(mocks.usersAccess).not.toHaveBeenCalled();
   expect(before.usersAccessPanel).toBeDefined();
   const query = {view:"modules",usersAccess:"1"};
   const props = workspaceProps(await PortalPage({searchParams:Promise.resolve(query)}))!;
-  expect(mocks.usersAccess).toHaveBeenCalledExactlyOnceWith(view().context);
+  expect(mocks.usersAccess).toHaveBeenCalledExactlyOnceWith(data.context);
   expect(props.usersAccessPanel).toBeDefined();
 });
 
@@ -515,11 +516,11 @@ it.each(["EMPLEADO","GERENCIA","RRHH","AUDITOR"] as const)("never serializes adm
 });
 
 it("does not load administrative users for a contributor profile with an ADMIN role or ambiguous request", async () => {
-  const data=view(); data.context.membership!.positionCode="RECEPTION"; mocks.menu.mockResolvedValue(data);
+  const data=view(); data.context.membership!.roles=["ADMIN"]; data.context.membership!.positionCode="RECEPTION"; mocks.menu.mockResolvedValue(data);
   const query={view:"modules",usersAccess:"1"};
   const props=workspaceProps(await PortalPage({searchParams:Promise.resolve(query)}))!;
   expect(props.usersAccessPanel).toBeUndefined(); expect(mocks.usersAccess).not.toHaveBeenCalled();
-  mocks.menu.mockResolvedValue(view());
+  const administrator=view(); administrator.context.membership!.roles=["ADMIN"]; mocks.menu.mockResolvedValue(administrator);
   const duplicate={view:"modules",usersAccess:["1","1"]};
   await PortalPage({searchParams:Promise.resolve(duplicate)});
   expect(mocks.usersAccess).not.toHaveBeenCalled();

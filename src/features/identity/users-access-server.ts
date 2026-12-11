@@ -15,7 +15,7 @@ function resolveCurrent(client: SupabaseClient, scope: { orgId: string; actorId:
   // Reuse the deployed caller-only canonical membership reader. Its broader
   // knowledge eligibility never replaces this feature's independent ADMIN gate.
   return resolveToroContextWithSupabase(client, { mode: "organization", orgId: scope.orgId }, undefined, undefined,
-    { requireCanonicalMembership: true, knowledgeMembershipScope: scope });
+    { requireCanonicalMembership: true, knowledgeMembershipScope: { orgId: scope.orgId, actorId: scope.actorId } });
 }
 
 export async function readUsersAccessWithClient(context: ToroResolvedContext, client: SupabaseClient): Promise<UsersAccessView> {
