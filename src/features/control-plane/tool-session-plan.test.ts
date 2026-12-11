@@ -53,10 +53,42 @@ test("does not treat app scope as permission to run an action", () => {
   assert.equal(plan([make("1",{actionRef:"not-approved"})]).excluded[0]?.reason,"preflight_missing");
   assert.equal(plan([make("2",{effect:"write",authority:"L3"})]).excluded[0]?.reason,"not_read_only");
 });
-test("prioritizes safety, verified deadlines, priority and aging globally", () => {
+test("prioritizes safety, effective deadlines, priority and same-priority age globally", () => {
   const r=plan([make("new",{createdAtMs:1000}),make("old"),make("urgent",{deadlineAtMs:before+30}),
     make("life",{safetyCritical:true,...b}),make("p0",{priority:"P0"})]);
   assert.deepEqual(r.order,["run-life","run-urgent","run-p0","run-old","run-new"]);
+});
+test("a distant low-priority deadline does not consume the only slot ahead of undated P0 work", () => {
+  const r = plan([
+    make("p0", {priority:"P0"}),
+    make("next-year", {priority:"P3",deadlineAtMs:before+365*24*60*60*1000}),
+  ], {limits:{calls:10,durationMs:10_000,reservedCalls:1,reservedDurationMs:500,maxCandidates:1}});
+  assert.deepEqual(r.order,["run-p0"]);
+  assert.deepEqual(r.excluded,[{runRef:"run-next-year",reason:"capacity"}]);
+});
+test("a distant deadline does not starve older work of the same priority", () => {
+  const r = plan([
+    make("old", {createdAtMs:0}),
+    make("new", {createdAtMs:before-1,deadlineAtMs:before+365*24*60*60*1000}),
+  ], {limits:{calls:10,durationMs:10_000,reservedCalls:1,reservedDurationMs:500,maxCandidates:1}});
+  assert.deepEqual(r.order,["run-old"]);
+  assert.deepEqual(r.excluded,[{runRef:"run-new",reason:"capacity"}]);
+});
+test("deadline urgency uses the authorized session window and action duration instead of a fixed threshold", () => {
+  for (const [sessionDurationMs, actionDurationMs, deadlineAtMs, expected] of [
+    [1000,200,11_200,"run-deadline"],
+    [1000,200,11_201,"run-p0"],
+    [5000,200,15_200,"run-deadline"],
+    [5000,200,15_201,"run-p0"],
+    [1000,100,11_100,"run-deadline"],
+    [1000,100,11_101,"run-p0"],
+  ] as const) {
+    const r = plan([
+      make("p0", {priority:"P0"}),
+      make("deadline", {priority:"P3",deadlineAtMs,durationMs:actionDurationMs}),
+    ], {limits:{calls:10,durationMs:sessionDurationMs,reservedCalls:1,reservedDurationMs:500,maxCandidates:1}});
+    assert.deepEqual(r.order,[expected], `deadline ${deadlineAtMs}`);
+  }
 });
 test("applies shared ceilings and leaves room for verification", () => {
   const r=plan([make("1"),make("2",b),make("3")],{limits:{calls:3,reservedCalls:1,durationMs:1400,reservedDurationMs:1000,maxCandidates:30}});

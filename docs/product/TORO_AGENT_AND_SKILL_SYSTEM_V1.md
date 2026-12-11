@@ -686,6 +686,8 @@ Para capacitar: identificar competencia y brecha; explicar el procedimiento vige
 
 ### 18.4 Sesión compartida y autoridad efectiva
 
+El acceso habitual al Portal presenta usuario o correo y contraseña mediante el flujo existente. Evitar pantallas intermedias que solo repitan la invitación a entrar; conservar recuperación y selección de contexto cuando correspondan. Cambiar de especialista no abre otra sesión. La identificación, los permisos y la validez del contexto se comprueban en servidor; la conexión inicial o renovación autorizada de un proveedor externo conserva su consentimiento propio.
+
 Resolver identidad autenticada, membresías activas, ámbito seleccionado, rol, capacidades, fuentes pertinentes y estado de los conectores antes de consultar datos privados o actuar. Si hay varios negocios posibles, reutilizar una selección válida o pedir solo la elección que determina el acceso. No deducir identidad por el nombre escrito, el número de una conversación o una afirmación de ser dueño.
 
 Dirección recibe síntesis, riesgos y decisiones de su ámbito. Responsables reciben coordinación y excepciones de su equipo. Colaboradores reciben tareas, instrucciones, evidencia requerida y ayuda permitidas. Clientes o aliados reciben únicamente sus servicios y objetos autorizados. Estas descripciones son perfiles de experiencia, no nuevos roles de base de datos ni concesiones automáticas.
@@ -738,6 +740,19 @@ El nombre de un especialista puede mostrarse o invocarse cuando ayude a entender
 TORO conserva la responsabilidad de formación y organización. FIONA coordina registros y políticas de personas; el especialista del dominio explica, practica y comprueba la competencia correspondiente. RICO valida un procedimiento operativo, TERE uno de servicio, SKY uno comercial y SOBRESITO uno técnico. La evaluación humana o profesional exigida por el trabajo se mantiene.
 
 ### 19.2 Coordinación sin duplicar el trabajo
+
+La IA se incorpora a las etapas del mismo caso cuando aporta valor. Estas etapas no crean agentes, módulos ni tareas adicionales, ni obligan a invocar un modelo para un control exacto.
+
+| Etapa | Aporte de IA | Comprobación del ejecutor |
+| --- | --- | --- |
+| Comprender y decidir | Interpretar el objetivo, las alternativas y la información que falta. | Verificar identidad, fuente, facultad y condiciones; una propuesta no se convierte en decisión del dueño. |
+| Extraer y contrastar | Relacionar intenciones y hechos de texto, voz, imágenes o documentos. | Validar IDs, fechas, moneda, original y revisión; conservar desconocidos y evitar duplicados. |
+| Redactar | Preparar una respuesta o explicación apropiada al idioma y al caso. | Contrastar destinatario, política, hechos vigentes y respuesta humana; distinguir borrador, envío y resolución. |
+| Priorizar | Explicar impacto, urgencia y dependencias del siguiente trabajo. | Calcular plazos, capacidad y antigüedad con la política vigente; no inventar límites o cambiar fechas confirmadas. |
+| Preparar y actuar | Proponer pasos y la capacidad existente adecuada. | Revalidar autoridad, presupuesto, idempotencia y destino antes del efecto; seleccionar una herramienta no habilita su ejecución. |
+| Medir y aprender | Interpretar causas repetidas y proponer mejoras. | Usar métricas trazables y revisión independiente; conservar costo desconocido y separar beneficio estimado de observado. |
+
+Cada operación asistida material conserva etapa, motivo de inferencia, fuente y corte, modelo/configuración efectivamente utilizados, presupuesto y ejecutor, propuesta frente a efecto y recibo independiente. La aceptación une la sesión autorizada con una lectura real y el resultado permitido; no atribuye llamadas, ahorro ni disponibilidad continua a una prueba sintética. Reutilizar [el contrato de inferencia del runtime](TORO_CONTROL_PLANE_RUNTIME_V1.md#ai-inference-and-lease-observation--2026-12-10) y sus gates vigentes.
 
 - Reutilizar el dueño definido en [la matriz de capacidades](../../data/toro_agent_capability_ownership_v1.json). Un resultado tiene un responsable final; un efecto externo tiene un escritor activo. Los colaboradores aportan evidencias o entregas al mismo caso.
 - Cada delegación incluye objeto y ámbito, resultado esperado, fuente y corte, autoridad efectiva, siguiente acción, dependencia, límite de tiempo/costo/reintentos y prueba de aceptación. Los límites proceden de la política vigente; si faltan, se preparan antes de habilitar ejecución autónoma.

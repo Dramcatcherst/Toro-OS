@@ -131,10 +131,19 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
     if (!admittedActions.get(key(row))?.has(row.actionRef)) { reject(row,"preflight_missing"); continue; }
     ready.push(row);
   }
-  ready.sort((a,b) => Number(b.safetyCritical) - Number(a.safetyCritical) ||
-    (a.deadlineAtMs ?? Number.MAX_SAFE_INTEGER) - (b.deadlineAtMs ?? Number.MAX_SAFE_INTEGER) ||
-    priorities.indexOf(a.priority) - priorities.indexOf(b.priority) ||
-    a.createdAtMs - b.createdAtMs || textOrder(a.runRef,b.runRef));
+  // The authorized session window includes its reserved verification time.
+  // Only a deadline whose latest start falls within that window may outrank
+  // current priority. A distant date alone does not make work urgent.
+  const sessionEnd = BigInt(input.asOfMs) + BigInt(durationMs);
+  const effectiveDeadline = (row: ToolSessionCandidate) => row.deadlineAtMs !== undefined &&
+    BigInt(row.deadlineAtMs) - BigInt(row.durationMs) <= sessionEnd;
+  ready.sort((a,b) => {
+    const aDue = effectiveDeadline(a), bDue = effectiveDeadline(b);
+    return Number(b.safetyCritical) - Number(a.safetyCritical) || Number(bDue) - Number(aDue) ||
+      (aDue && bDue ? a.deadlineAtMs! - b.deadlineAtMs! : 0) ||
+      priorities.indexOf(a.priority) - priorities.indexOf(b.priority) ||
+      a.createdAtMs - b.createdAtMs || textOrder(a.runRef,b.runRef);
+  });
   const groups = new Map<string,Group>();
   for (const row of ready) {
     if (result.order.length >= maxCandidates ||
