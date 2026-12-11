@@ -43,6 +43,13 @@ declare
   v_receipt_key text;
   v_max_safe constant numeric := 9007199254740991;
 begin
+  -- Locking an unchanged parent does not refresh a REPEATABLE READ snapshot.
+  -- A second sibling could otherwise miss the first immutable receipt and
+  -- over-reserve the allocation. Require statement-fresh READ COMMITTED
+  -- snapshots; never downgrade the caller's transaction isolation here.
+  if current_setting('transaction_isolation') <> 'read committed' then
+    return null;
+  end if;
   if p_org_id is null or p_task_id is null or p_parent_run_id is null
      or p_run_id is null or p_parent_run_id=p_run_id
      or p_parent_fence is null or p_parent_fence<1 or p_parent_fence>v_max_safe
