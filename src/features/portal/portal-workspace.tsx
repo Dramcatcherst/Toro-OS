@@ -22,11 +22,12 @@ import type { PortalWorkProjection } from "./portal-case";
 import { PortalCaseWorkspace, notifyPortalCaseNavigation } from "./portal-case-workspace";
 import { PortalTodayWork, PortalWorkList } from "./portal-work-list";
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, ownScheduleView, initialView, navigation, work, planLink, hotelResourcesOpen = false, scopeLabel = "Organización activa" }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, ownScheduleView, initialView, navigation, work, planLink, knowledgePanel, hotelResourcesOpen = false, scopeLabel = "Organización activa" }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
   hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; ownScheduleView?: OwnScheduleView; initialView?: PortalView;
   navigation?: PortalNavigationPresentation; scopeLabel?: string;
   planLink?: {href:string; label:string};
+  knowledgePanel?: ReactNode;
   work?: PortalWorkProjection; hotelResourcesOpen?: boolean;
 }) {
   const searchParams = useSearchParams();
@@ -150,7 +151,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
         {catalogueVisited ? <PortalToolCatalogue items={catalogueItems} idPrefix="catalog" mode={catalogueMode} /> : null}
       </details> : <p className={styles.panelNote}>Los accesos del hotel no corresponden al contexto de esta cuenta.</p>}
     </PortalManagementPanel>)}
-    {panel("reports", <PortalPlanPanel allowedViews={managementViews} modules={modules} planLink={planLink} />)}
+    {panel("reports", <><PortalPlanPanel allowedViews={managementViews} modules={modules} planLink={planLink} />{knowledgePanel}</>)}
     {panel("modules", <PortalManagementPanel area="systems" allowedViews={managementViews} heading="Sistemas y capacidades">
       <p className={styles.sectionNote}>Revisa las consultas disponibles y su cobertura. Un enlace no confirma conexión ni sincronización.</p>
       <PortalCapabilityList modules={modulesFor(0, 11)} />

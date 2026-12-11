@@ -98,9 +98,12 @@ const handler = createMcpHandler((server) => {
     {
       title: "Search TORO",
       description:
-        "Search canonical TORO objects already visible in the authenticated user's current permission-filtered Brain scope.",
+        "Search canonical TORO objects in the authenticated user's current scope. The default brain domain preserves the status projection. Choose knowledge to search registered content and reviewed historical references with their own provenance and review state; propertyId selects an exact visible property, and knowledgeKey opens one document. Historical references never become approved policy.",
       inputSchema: z.object({
         query: z.string().trim().min(1).max(500),
+        searchDomain: z.enum(["brain", "knowledge"]).optional(),
+        propertyId: z.string().uuid().optional(),
+        knowledgeKey: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,239}$/).optional(),
         scopeRef,
         kinds: z.array(z.string().trim().min(1).max(80)).max(12).optional(),
         limit,

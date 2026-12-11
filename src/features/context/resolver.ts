@@ -96,22 +96,26 @@ async function readCanonicalMemberships(
   supabase: SupabaseClient,
   userId: string,
   diagnose?: (code: ToroContextFailure) => void,
+  knowledgeScope?: { orgId: string; actorId: string },
 ): Promise<Map<string, CanonicalMembership> | null> {
   const fail = (code: ToroContextFailure) => { diagnose?.(code); return null; };
   try {
-    // The narrow invoker RPC keeps identity out of the exposed Data API schemas.
-    // Its SQL binds auth.uid(), active status and the approved MCP client/resource.
-    const { data, error } = await supabase.rpc("toro_mcp_memberships_read_v1");
+    // Each invoker RPC keeps identity out of the exposed Data API schemas.
+    // MCP retains its OAuth boundary; knowledge opts into its exact actor/org.
+    const { data, error } = knowledgeScope
+      ? await supabase.rpc("toro_knowledge_membership_read_v1",{p_org_id:knowledgeScope.orgId,p_actor_id:knowledgeScope.actorId})
+      : await supabase.rpc("toro_mcp_memberships_read_v1");
     // A truncated, ambiguous or malformed membership set cannot grant a context.
     if (error) return fail(["42501", "42P01", "PGRST106", "PGRST202", "PGRST205"].includes(error.code)
       ? "membership_source" : "membership_transport");
-    if (!Array.isArray(data) || data.length > MAX_CONTEXT_MEMBERSHIPS) return fail("organization_membership");
+    if (!Array.isArray(data) || data.length > (knowledgeScope ? 1 : MAX_CONTEXT_MEMBERSHIPS)) return fail("organization_membership");
     const memberships = new Map<string, CanonicalMembership>();
     for (const value of data) {
       if (!value || typeof value !== "object" || Array.isArray(value)) return fail("organization_membership");
       const row = value as Record<string, unknown>;
       if (typeof row.id !== "string" || !row.id.trim() ||
           typeof row.org_id !== "string" || !row.org_id.trim() ||
+          (knowledgeScope && row.org_id !== knowledgeScope.orgId) ||
           row.user_id !== userId || row.status !== "active" ||
           typeof row.membership_type !== "string" ||
           !MEMBERSHIP_TYPES.has(row.membership_type as ToroMembershipType) ||
@@ -203,7 +207,7 @@ export async function resolveToroContextWithSupabase(
   request: ToroContextRequest = {},
   accessToken?: string,
   diagnose?: (code: ToroContextFailure) => void,
-  options: { requireCanonicalMembership?: boolean } = {},
+  options: { requireCanonicalMembership?: boolean; knowledgeMembershipScope?: { orgId: string; actorId: string } } = {},
 ) {
   if (isPublicDemo()) return null;
   const {
@@ -220,6 +224,11 @@ export async function resolveToroContextWithSupabase(
   }
 
   const mode = request.mode ?? "organization";
+  const knowledgeScope=options.knowledgeMembershipScope;
+  if (knowledgeScope && (!options.requireCanonicalMembership || mode!=="organization" ||
+    request.orgId!==knowledgeScope.orgId || user.id!==knowledgeScope.actorId)) {
+    diagnose?.("organization_membership");return null;
+  }
 
   // Organization-store transport must not become authority or deny an already
   // authenticated personal context. Auth/session failures above never fall back.
@@ -263,7 +272,7 @@ export async function resolveToroContextWithSupabase(
   if (!rolesByOrg) { diagnose?.("role_shape"); return null; }
 
   const canonicalMemberships = options.requireCanonicalMembership && mode === "organization"
-    ? await readCanonicalMemberships(supabase, user.id, diagnose)
+    ? await readCanonicalMemberships(supabase, user.id, diagnose, knowledgeScope)
     : undefined;
   if (canonicalMemberships === null) return null;
   const availableOrgIds = [...rolesByOrg.keys()]
