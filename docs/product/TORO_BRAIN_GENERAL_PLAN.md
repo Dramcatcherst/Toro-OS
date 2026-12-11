@@ -2,11 +2,26 @@
 
 **Status:** CURRENT MASTER PLAN
 **Fecha del corte base:** 2026-10-24
-**Revisión de acceso y uso diario:** 2026-12-11 · reconstrucción del Portal desde cero; estudio y diseño antes de implementación
+**Revisión de dirección:** 2026-12-11 · fundación única primero; reconstrucción de experiencias sobre capacidades verificadas
 **Master product:** TORO
 **Visible brand/product:** TORO
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
+
+<a id="fundacion-unica-20261211"></a>
+## Fundación única, reemplazable y mejora acumulativa — dirección 11/12/2026
+
+**Orden de construcción.** Consolidar primero los datos, identidades, fuentes, conocimiento, reglas, capacidades y ejecución del único TORO. El Índice Maestro y sus relaciones son una proyección navegable y comprobable de esos objetos, no otra autoridad. Diseñar después el Portal y la experiencia web sobre contratos funcionales comprobados; no extender el legado visual por inercia. Este orden prevalece sobre las siguientes unidades de diseño del Portal y de rediseño web, sin detener correcciones comerciales, de seguridad o de continuidad necesarias en producción.
+
+**Una versión oficial, componentes sustituibles.** El objetivo es un TORO, un núcleo Supabase de producción, un Portal oficial y un sitio oficial por negocio. Mantener separación por titular, ámbito y permisos; los sistemas transaccionales y custodios originales conservan autoridad por hecho. Reutilizar el repositorio, Plan y expedientes existentes. Una tabla, build, proveedor, interfaz, agente o decisión técnica anterior es reemplazable cuando una alternativa demuestra mayor utilidad, simplicidad, seguridad y costo total favorable. No crear otra base, registro maestro, cola o producto por conveniencia. Las pruebas aisladas, backups y trabajadores con fronteras técnicas justificadas no son autoridades de producción adicionales.
+
+**Criterio gerencial delegado.** Las preferencias anteriores de diseño e implementación son contexto importante, no obligaciones perpetuas: TORO puede revisarlas y sustituirlas razonadamente dentro de las facultades vigentes. Preservar objetivos, hechos, decisiones y procedencia; documentar qué se sustituye, motivo, alternativa, resultado esperado y prueba. La delegación de criterio no amplía permisos, presupuesto, compromisos financieros o jurídicos, derechos laborales ni facultades de publicación, borrado o acceso. Preguntar solo por incertidumbres materiales que no pueda resolver con evidencia o autorización vigente.
+
+**Control de cobertura y repetición.** Reutilizar el mapa del portafolio, la taxonomía, el registro de fuentes y la política de compactación existentes. Identificar por ID de origen, ámbito, versión, hash y efecto; comprobar el último recibo antes de volver a leer, crear, importar o ejecutar. Separar inventariado, leído, conciliado, incorporado, verificado y utilizado. Registrar cobertura con denominador, cursor, exclusiones y fecha, sin inferir equivalencias por nombre. Una regla, una identidad y un escritor por efecto; múltiples vistas y consumidores autorizados. Usar el dato vigente de su autoridad y conservar snapshots como historia.
+
+**Puertas de aceptación.** Primero inventario y recuperación; luego clasificación, relaciones y paridad; después consolidación reversible del núcleo y pruebas de identidad, aislamiento, integridad, autoridad, idempotencia y recuperación. Aceptar al menos un flujo de negocio completo con resultados y costos medidos antes de ampliar. Construir la nueva interfaz y web sobre las capacidades verificadas; preservar producción y su conversión hasta probar el sustituto, preparar reversión y realizar el único cambio de versión autorizado. No retirar fuentes o recursos por falta de uso declarada, tamaño, antigüedad o ausencia de filas sin verificar dependencias, contenido único, retención, exportación y restauración.
+
+**Aprendizaje acumulativo.** Cada mejora reutiliza el mismo caso, registra el problema y la causa, compara alternativas, mide antes/después, verifica en destino y promueve solo el aprendizaje validado al dato, proceso, skill, prueba o código que corresponde. Medir reducción de reproceso, costo por resultado aceptado, tiempo humano, calidad y valor neto; no confundir crecimiento de inventario o cantidad de tareas con avance. Conservar controles de regresión y reversión. Aplicar la política desde los coordinadores existentes, sin programador paralelo.
 
 <a id="portal-desde-cero-20261211"></a>
 ## Portal desde cero — mandato vigente del 11/12/2026
