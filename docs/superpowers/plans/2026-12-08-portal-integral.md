@@ -1,6 +1,6 @@
 # Portal TORO R3 — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Reutilizar el escritor y los carriles existentes. Dirección pidió continuar E1 tras el diseño R3. El candidato de código, el prototipo ficticio y la publicación tienen evidencias separadas.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Reutilizar el escritor y los carriles existentes. Dirección pidió continuar E1/E2 tras el diseño R3. El candidato de código, el prototipo ficticio y la publicación tienen evidencias separadas.
 
 **Goal:** entregar el nuevo acceso y tres destinos Hoy, Trabajo y Gestión, adaptados al rol, con continuidad de casos, fuentes honestas e IA contextual verificable.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Estado actual: **E1 en candidato de implementación sobre R3; E2–E6 conservan sus dependencias. No equivale a publicación ni aceptación por todos los roles**.
+- Estado actual: **E1/E2 en el mismo candidato de implementación sobre R3; E3–E6 conservan sus dependencias. No equivale a publicación ni aceptación por todos los roles**.
 - Tres destinos principales: **Hoy, Trabajo y Gestión**. Colaborador: **Hoy, Mi trabajo y Mi jornada**, por capacidades efectivas.
 - Compacidad global por instrucción de Dirección: separaciones base de 6 px, rellenos de 8 px, cabeceras breves, filtros agrupados y detalle progresivo. Aplicar al login y a todas las superficies. Medir altura del primer asunto y filas visibles con contenido idéntico, sin reducir controles, fuente/cobertura ni tamaño legible de entrada.
 - Un solo Portal oficial: `https://toro.dreamcatcherhotel.com/portal`; mismo repositorio `Dramcatcherst/Toro-OS`.
@@ -99,27 +99,32 @@ Existencia comprobada en el corte de main: `src/app/login/page.tsx`, `src/app/po
 **Resultado:** el usuario encuentra y recorre el mismo asunto, sin perder filas ni confundir trabajo con confianza del dato.
 
 **Files:**
-- Modify: `src/features/portal/hotel-operations.ts`, `hotel-task-list.tsx`, `portal-workspace.tsx`, `model.ts`.
-- Reutilizar/modificar: `src/features/portal/portal-attention-summary.tsx` y su prueba.
-- Crear: `src/features/portal/portal-case.ts`, `portal-case-panel.tsx`, `portal-case.test.ts`, `hotel-task-pagination.test.tsx`.
-- Modify: `src/app/brain/brain-explorer.tsx`, `src/app/my-toro/page.tsx` para usar el mismo marco/retorno, conservando lectores.
+- Modify: `src/features/portal/hotel-operations.ts`, `hotel-task-list.tsx`, `hotel-operations-panel.tsx`, `portal-workspace.tsx`, `src/app/portal/page.tsx` y sus pruebas pertinentes.
+- Crear: `src/features/portal/portal-case.ts`, `portal-case-panel.tsx`, `portal-case-workspace.tsx`, `portal-work-list.tsx`, `portal-work-state.ts`, `portal-work.module.css` y pruebas de caso, lista, selección y paginación.
+- Reutilizar sin otro modelo/lector: `model.ts`, `portal-attention-summary.tsx`, marco `PortalHeader` ya compartido por Cerebro y `src/app/my-toro/page.tsx`. Hoy consume la nueva proyección común; el componente anterior conserva compatibilidad. No se modifica `returnView` de Mi espacio para almacenar un caso: pertenece al retorno de identidad. La continuidad duradera entre documentos conserva su dependencia E4.
+- Corrección comprobada de lector: `src/features/attention/owner-attention-server.ts` y `src/app/api/brain/owner-attention/route.test.ts`. La lectura directa carecía de revalidación posterior; se reutiliza la política existente, sin ampliar autoridad ni duplicar la comprobación RPC.
 
 **Interfaces:**
 - Consume `HotelOperationsView`, `HotelTask`, `projectHotelTasks(input: unknown)` y `HotelTaskList({items})` existentes; preservar límites y validación.
 - Produce presentación nueva `DataConfidence = 'current'|'historical'|'partial'|'unavailable'|'unknown'`.
 - Produce `WorkCoverage = {rowsRead:number|null; visible:number; limitReached:boolean|null; total:number|null}` como DTO de presentación. No cambia el significado de los valores del lector.
-- `portal-case.ts` proyecta una referencia opaca, título, estado de trabajo, confianza, fechas conocidas, fuente y acciones disponibles desde objetos ya autorizados. No crea tabla ni identidad paralela de caso.
+- `portal-case.ts` proyecta una referencia estable por familia, título, estado de trabajo, confianza, fechas conocidas, fuente y evidencias desde objetos ya autorizados. No crea tabla ni identidad paralela de caso. El historial recibe solo un nonce opaco; las referencias y filtros permanecen en memoria del documento.
 
-- [ ] Escribir casos: coincidencia en posición 13 y 200; entrada 201 y corte 200; un lote sintético de40/visible5 con total desconocido; filtro antes de paginación; fila inválida y referencia duplicada.
-- [ ] Escribir `portal-case.test.ts`: trabajo realizado con evidencia pendiente; fuente septiembre consultada hoy; fuente caída; referencia del mismo objeto desde Hoy y Trabajo. Afirmar independencia entre estado del trabajo y confianza.
-- [ ] Ejecutar `npx vitest run src/features/portal/hotel-operations.test.tsx src/features/portal/hotel-task-pagination.test.tsx src/features/portal/portal-case.test.ts`; verificar fallo pertinente.
-- [ ] Retirar recorte prematuro a 12, conservar límite/validación de entrada y total desconocido, filtrar antes de paginar. Implementar lista/detalle y primera acción útil de Hoy; no añadir más KPIs para ocupar espacio.
-- [ ] Repetir pruebas y `npm run test:hotel-tools`. Probar teclado/Escape/retorno, texto largo y dato parcial a 390/1440. Una fuente caída ofrece continuidad, nunca “sin pendientes” por defecto.
-- [ ] Commit `feat(portal): unificar asuntos y cobertura de trabajo`; recibo identifica muestra leída/visible y límites, sin datos privados.
+- [x] Escribir casos: coincidencia en posición 13 y 200; entrada 201 y corte 200; un lote sintético de40/visible5 con total desconocido; filtro antes de paginación; fila inválida y referencia duplicada.
+- [x] Escribir `portal-case.test.ts`: trabajo realizado con evidencia pendiente; fuente septiembre consultada hoy; fuente caída; referencia del mismo objeto desde Hoy y Trabajo. Afirmar independencia entre estado del trabajo y confianza.
+- [x] Verificar RED pertinente de recorte a12 y presentación existente antes de corregirlos; la importación inicial del módulo todavía inexistente no ejecutó pruebas y no se acredita como fallo de comportamiento. Repetir suites focales de proyección, paginación y caso.
+- [x] Retirar recorte prematuro a 12, conservar límite/validación de entrada y total desconocido, filtrar antes de paginar. Implementar lista/detalle y primera acción útil de Hoy; no añadir más KPIs para ocupar espacio.
+- [x] Revalidar actor/organización/política después de las tres lecturas directas de atención; los seis escenarios negativos fallaban con200 antes de la corrección y ahora se rechazan. Las pruebas son sintéticas; no cierran revocación real de Identity.
+- [x] Corregir retorno desde fichas consecutivas y desplazamiento del panel: A→B reemplaza la entrada del detalle; Volver/Escape/Back retornan en un paso, Forward conserva B y el nuevo panel comienza arriba. Los filtros siguen en memoria; recargar exige nueva lectura.
+- [x] Unificar las opciones de estado por etiqueta equivalente: `pending`, `todo` y `Pendiente` comparten filtro; cada caso conserva su estado de origen. RED/GREEN de dos pruebas y verificación visual dirigida.
+- [x] Repetir pruebas y `npm run test:hotel-tools`:340/340. Probar teclado/Escape/retorno, texto largo y dato parcial a390/1440; cerrar desbordamiento, foco y texto del select a320px con ampliación200%. Una fuente caída ofrece continuidad, nunca “sin pendientes” por defecto. La auditoría conserva los cortes concretos y las rondas dirigidas, sin sumar grupos superpuestos.
+- [x] Implementar y registrar el delta E2 en la rama existente; recibo identifica muestra leída/visible, árbol fuente y límites, sin datos privados. La PR530 y el expediente registran el SHA remoto, CI y preview exactos; no son autorización productiva ni aceptación de usuarios reales.
 
 **DoD:** todas las coincidencias permitidas del lote son alcanzables; el asunto conserva referencia y explicación; los errores no falsifican métricas.  
 **Métrica:** tareas encontradas/intentadas, pasos, tiempo y errores en los tres escenarios acordados.  
 **D cubiertos:** D07, D08, D13; parte de D09/D20.
+
+**Corte E2:** parte de E1 `a15ac89` y conserva main `fff33ed` (PR546/548), conciliado antes de editar mediante `c6bdd5d`. La [auditoría E2](../../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md#implementación-e2--lista-común-y-ficha-continua) registra árboles, pruebas y límites. Reutilizar los marcos ya compartidos evita cambios redundantes en Cerebro/Mi espacio; no convierte el retorno entre documentos o dispositivos en una capacidad terminada. El despliegue autenticado y la aceptación real siguen en los carriles existentes.
 
 ## E3 · Gestión y Mi jornada con fuentes y permisos
 

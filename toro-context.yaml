@@ -197,8 +197,10 @@ finance_document_control:
 
 target_navigation:
   daily_navigation_authority: docs/superpowers/specs/2026-12-08-portal-integral-design.md
-  daily_navigation_target: [Hoy, Operación, Comunicación, Dinero]
-  additional_capabilities_by_role: Más
+  daily_navigation_target: [Hoy, Trabajo, Gestión]
+  daily_navigation_revision: "2026-12-10-R3"
+  daily_navigation_status: candidate_e1_e2_not_production_acceptance
+  additional_capabilities_by_role: Secciones autorizadas de Gestión o Mi jornada
   portfolio_axes_are_not_daily_navigation: true
   decision_date: "2026-10-10"
   visible_cross_cutting_module: "Cerebro"

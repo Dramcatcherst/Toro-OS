@@ -6,7 +6,7 @@ import { canReadHotelDirectory } from "@/features/tools/directory";
 import { loadHotelDirectory } from "@/features/tools/server";
 import { hasPortalOrganizationContext, resolvePortalModules, resolvePortalNavigation } from "@/features/portal/model";
 import { PortalWorkspace } from "@/features/portal/portal-workspace";
-import { PortalAttentionSummary, type PortalAttentionState } from "@/features/portal/portal-attention-summary";
+import type { PortalAttentionState } from "@/features/portal/portal-attention-summary";
 import { canViewOwnerAttention, type OwnerAttentionProjection } from "@/features/attention/owner-attention";
 import { loadOwnerAttentionProjection, ownerAttentionReadEnabled } from "@/features/attention/owner-attention-server";
 import { PortalConnectionNote, PortalHeader } from "@/features/portal/portal-header";
@@ -20,6 +20,7 @@ import { canReadHotelOperations } from "@/features/portal/hotel-operations";
 import { portalAvailableViews, resolvePortalView } from "@/features/portal/portal-navigation-state";
 import { checkWebsiteBookingStatus, loadHotelOperations } from "@/features/portal/hotel-operations-server";
 import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
+import { portalWorkProjection } from "@/features/portal/portal-case";
 
 export const dynamic = "force-dynamic";
 
@@ -70,14 +71,15 @@ async function PortalContent(query: PortalQuery) {
   const bookingStatus = operationsAllowed && operations && operations.state !== "denied" &&
     initialView === "operations" && query.checkBooking === "1"
     ? await checkWebsiteBookingStatus() : undefined;
+  const work = portalWorkProjection({ operations, attention: attentionAllowed ? attention : null });
   return <>
     <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} initialView={initialView} allowedViews={navigation.views} />
     <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content} data-portal-workspace>
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialView={initialView} navigation={navigation} scopeLabel={scopeLabel}
-        hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} /> : null}
-        attention={attentionAllowed ? <PortalAttentionSummary {...attention} /> : null} />
+        hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} includeTasks={false} /> : null}
+        work={work.sources.length ? work : undefined} hotelResourcesOpen={Boolean(bookingStatus)} attention={null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
         <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
         <p>Mi TORO es tu espacio personal dentro de este mismo Portal. Accesos según tu cuenta.</p>

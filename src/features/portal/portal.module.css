@@ -409,9 +409,11 @@
 .primaryNavigation button:hover { background:#244653; }
 .primaryNavigation button[aria-current="page"] { color:#ffe0a5; background:#254652; border-color:#c5a261; }
 .primaryNavigation button:focus-visible { outline-color:#f5cb76; outline-offset:1px; }
-.workspaceToolbar { min-height:44px; margin-bottom:4px; gap:8px; }
-.workspaceToolbar h1 { font-size:20px; color:#172d3b; margin:0; }
-.workspaceToolbar .searchEntry { width:min(48%,420px); min-width:140px; min-height:44px; padding:6px 8px; font-size:13px; background:#fffefa; border-color:#a6b8bf; }
+.workspaceToolbar { min-height:44px; min-width:0; flex-wrap:wrap; margin-bottom:4px; gap:8px; }
+.workspaceToolbar h1 { min-width:0; font-size:20px; color:#172d3b; margin:0; overflow-wrap:anywhere; }
+.workspaceToolbar .searchEntry { width:min(48%,420px); min-width:140px; max-width:100%; min-height:44px; padding:6px 8px; font-size:13px; background:#fffefa; border-color:#a6b8bf; }
+.workspaceToolbar .searchEntry span { min-width:0; overflow-wrap:anywhere; }
+.workspaceToolbar .searchEntry svg { flex-shrink:0; }
 .workspaceTabs { padding:0; margin:0 0 6px; gap:2px; border-color:#b9c6cb; }
 .workspaceTabs[hidden] { display:none; }
 .workspaceTabs button { padding:5px 9px; gap:5px; color:#405863; font-size:13px; }
@@ -457,7 +459,7 @@
   .primaryNavigation button { flex:1; justify-content:center; padding:5px 3px; gap:5px; font-size:13px; }
   .content[data-portal-workspace] { padding-bottom:calc(var(--toro-navigation-height,calc(56px + env(safe-area-inset-bottom))) + 8px); }
   .workspaceToolbar h1 { font-size:18px; }
-  .workspaceToolbar .searchEntry { min-width:0; width:auto; flex:0 1 210px; }
+  .workspaceToolbar .searchEntry { min-width:0; width:auto; flex:1 1 210px; }
   .page .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:360px) { .primaryNavigation button { font-size:12px; flex-direction:column; gap:2px; } .primaryNavigation button svg { width:17px; } .page .grid { grid-template-columns:minmax(0,1fr); } .workspaceToolbar .searchEntry { flex-basis:175px; } }

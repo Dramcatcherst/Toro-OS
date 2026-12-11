@@ -1,6 +1,6 @@
 # Portal TORO — Diseño integral R3
 
-**Estado:** TARGET R3 en ejecución · E1 candidato; aceptación y publicación independientes.
+**Estado:** TARGET R3 en ejecución · E1 y E2 en candidato; aceptación y publicación independientes.
 **Revisión:** 10 de diciembre de 2026, Costa Rica.  
 **Destino canónico:** revisión del documento existente `docs/superpowers/specs/2026-12-08-portal-integral-design.md`, subordinado al único Plan General.  
 **Responsable de producto:** TORO. **Ejecución técnica:** SOBRESITO / carril existente de Portal.  
@@ -12,7 +12,7 @@ Una persona debe entrar con facilidad, comprender qué necesita atención, abrir
 
 El propietario solicita una experiencia nueva desde el acceso, más útil, simple, profesional y adecuada a todos los dispositivos. Por ese mandato se revisan estructura, nombres, pantallas, estética e interacción. Las seis rutas históricas, doce módulos del catálogo, tokens y disposiciones anteriores son antecedentes de compatibilidad y diseño, no límites del nuevo TARGET. Identidad, privacidad, fuentes, datos, permisos y recuperación conservan sus garantías.
 
-La revisión de diseño entregó una especificación, un prototipo ficticio y un plan construible. Dirección pidió continuar con E1 y reforzó la compacidad de todo el Portal. El código candidato se valida por separado del prototipo; E2–E6 siguen sus dependencias. Ni esta especificación ni la maqueta demuestran una nueva IA instalada, integraciones activas, migración, acceso de nuevos usuarios o publicación. El prototipo muestra exclusivamente ejemplos sintéticos y no debe pedir contraseñas reales ni producir efectos externos.
+La revisión de diseño entregó una especificación, un prototipo ficticio y un plan construible. Dirección pidió continuar con E1, reforzó la compacidad de todo el Portal y continuó E2 sobre el mismo candidato. E2 incorpora lista común y ficha para las fuentes autorizadas existentes; E3–E6 conservan sus dependencias. El código candidato se valida por separado del prototipo. Ni esta especificación ni la maqueta demuestran una nueva IA instalada, integraciones activas, migración, acceso de nuevos usuarios o publicación. El prototipo muestra exclusivamente ejemplos sintéticos y no debe pedir contraseñas reales ni producir efectos externos.
 
 El alcance cubre el producto TORO y sus cinco vistas de portafolio, con Dreamcatcher como primera validación. Se conserva el mismo repositorio, Plan General, registros y dominio oficial. La flexibilidad para sustituir componentes no autoriza perder capacidades útiles ni duplicar identidades.
 
@@ -104,6 +104,8 @@ Lista, agenda o tablero son vistas del mismo conjunto permitido. Filtrar antes d
 Cada fila tiene asunto, etapa, responsable o falta de asignación, plazo real o “Sin fecha”, y señal breve si requiere revalidar información. Escritorio combina lista y detalle cuando hay selección. Móvil abre detalle con retorno y foco restaurado.
 
 El detalle reúne objetivo, próximos pasos, conversación, documentos/evidencia, historial, dependencias y acciones disponibles. Las listas y estados del sistema fuente se traducen a lenguaje humano sin alterar su significado. “Hecho” requiere el tipo de evidencia correspondiente al flujo.
+
+**Corte implementado E2:** la lista usa una proyección común de las tareas de la propiedad y de las prioridades de la organización que el servidor ya permitió. Las familias conservan referencias discriminadas y no se fusionan por título. La ficha ofrece estado, responsable, plazo, fuente, fechas y documentos disponibles; no inventa conversación, historial operativo ni una acción de completar cuando el lector no los entrega. El retorno y los filtros se conservan dentro del documento. Recargar vuelve a validar fuentes y presenta la lista; la restauración duradera y los enlaces de caso que requieren un binding propio siguen sujetos a E4/E5. Ningún dato privado del asunto se escribe en URL, historial o almacenamiento compartido por esta entrega.
 
 ### Gestión y Mi jornada
 

@@ -1,6 +1,6 @@
 # Relevo y cierre del trabajo de Portal
 
-**Revisión R3 / E1:** 10 de diciembre de 2026, Costa Rica. **Recibos:** `TORO-PORTAL-DISENO-20261210-R3` y `TORO-PORTAL-E1-20261210-R1`. **Estado:** candidato de implementación E1; aceptación autenticada y publicación independientes. **Expediente:** carril existente `toro_executive_control`, tarea existente de contrato Portal y sección `portal_optimization_review_20261109` del contrato maestro. La fecha del nombre del archivo conserva enlaces anteriores.
+**Revisión R3 / E1–E2:** 10 de diciembre de 2026, Costa Rica. **Recibos:** `TORO-PORTAL-DISENO-20261210-R3`, `TORO-PORTAL-E1-20261210-R1` y `TORO-PORTAL-E2-20261210-R1`. **Estado:** candidato de implementación E1/E2; aceptación autenticada y publicación independientes. **Expediente:** carril existente `toro_executive_control`, tarea existente de contrato Portal y sección `portal_optimization_review_20261109` del contrato maestro. La fecha del nombre del archivo conserva enlaces anteriores.
 
 ## Qué queda entregado
 
@@ -11,6 +11,8 @@ El [prototipo R3](../evidence/TORO_PORTAL_REDISENO_2026-12-08.html) utiliza dato
 Los 32 hallazgos del 8/12 permanecen históricos. El nuevo corte añade inspección autenticada y móvil emulado; un login completado no cierra la aceptación de todos los roles. Las cifras y estados privados no se copian al repositorio público. Las fuentes web documentan decisiones prácticas; no se instalaron servicios nuevos por investigarlas.
 
 **Continuación E1:** Dirección pidió seguir y aplicar mucha más compacidad en todo el Portal. El candidato introduce login/recuperación compactos, marco Hoy/Trabajo/Gestión y experiencia colaborador, retorno seguro al revisar/cambiar contexto, acuse optativo del POST existente e invalidación visual entre documentos/pestañas. La misma escala alcanza Mi espacio, Herramientas y Cerebro. Se conserva el parser único, People/T1 y la actualización concurrente de consentimiento MCP. Las [reglas visuales](../product/TORO_PORTAL_DESIGN_RULES.md) fijan la compacidad global y la [auditoría E1](../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md#implementación-e1--acceso-contexto-y-compacidad-global) conserva medidas con fixtures y límites.
+
+**Continuación E2:** Hoy y Trabajo comparten la proyección de asuntos y una ficha; búsqueda, estado, origen y responsable filtran el lote completo antes de paginar. Se conserva el límite autorizado de200 más el centinela201, sin ocultar coincidencias después de12 ni declarar total global. La ficha separa estado del trabajo, confianza, fecha de fuente y consulta; conserva monedas/documentos y enlaces válidos. La continuidad es del documento actual, con historial opaco, foco y desplazamiento recuperables. La lectura directa de atención revalida el ámbito al terminar. La [auditoría E2](../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md#implementación-e2--lista-común-y-ficha-continua) distingue mediciones, correcciones y aceptación real pendiente.
 
 ## Qué sigue publicado
 
@@ -28,11 +30,13 @@ Se conserva el trabajo de publicación única del 8/12 y su recuperación. El ar
 
 ## Próxima unidad concreta
 
-**Responsable técnico:** SOBRESITO / escritor existente de Portal. **Validación funcional:** Dirección y responsables de los tres pilotos. **Unidad siguiente de producto:** E2, continuidad de Hoy/Trabajo y expediente con cobertura honesta, sobre el mismo candidato. **Unidad de aceptación:** probar el candidato exacto E1 por rol y ámbito con el ejecutor Identity ya encargado; la revocación real y los datos actuales requieren ese recibo. Conservar permisos y componentes útiles. No pedir otra autorización de QA que el expediente ya considera satisfecha; distinguir autorización y ejecución pendiente.
+**Responsable técnico:** SOBRESITO / escritor existente de Portal. **Validación funcional:** Dirección y responsables de los tres pilotos. **Unidad siguiente de producto:** E3, Gestión/Mi jornada por capacidad sobre el mismo candidato; conservar People sin consumidor real hasta satisfacer contexto, vínculo, capacidad y vigencia. **Unidad de aceptación:** probar el candidato exacto E1/E2 por rol y ámbito con el ejecutor Identity ya encargado; la revocación real y los datos actuales requieren ese recibo. Conservar permisos y componentes útiles. No pedir otra autorización de QA que el expediente ya considera satisfecha; distinguir autorización y ejecución pendiente.
 
 Antes de implementar, releer main, PR535, PR530, recibos y escritor. El corte de integración de esta revisión parte de main `76c2efd6712d2bcbc5cfd42155c3c65f83c1333c` y cabeza de535 `ae48818ffb8506493e84eab7bf7522541547b0ee`; se conserva el núcleo de IA incorporado por543. La descripción de530 cita evidencia de `2e679fc20d726979077de78b5245cdc6befc77df`, mientras la cabeza leída era `b90b558b186bd2d6b0d6db2d882bd5eae6ca7b24`. Revisar ese delta; no repetir ciegamente T1 ni atribuir pruebas antiguas a otro commit.
 
 **Actualización E1 de esas referencias históricas:** el delta530 entre `2e679fc` y `b90b558` se revisó y era documental. La implementación concilia535 `f2fa84b`, main `f9f282f` y el avance posterior `bd967f3`/PR537. PR530 conserva el único candidato de implementación;535 conserva el diseño como antecedente integrado, sin otro despliegue. Al continuar, leer la cabeza y CI actuales de530; no volver a la evidencia antigua por encontrarla en una sección histórica.
+
+**Actualización E2:** el candidato E1 remoto era `a15ac89097e684ab73c3be7eded396de45853ab0`. Se concilió main `fff33ed7e9b58fb517b4bb775af73c1c5cc13a5d` (PR546/548) antes de implementar E2; el merge local fue `c6bdd5d`. Sus cambios de runtime/presupuesto y SQL se conservan. La PR530 y `implementation_e2` del expediente identifican el SHA remoto final, CI y preview; el árbol fuente y cortes locales quedan en la auditoría. Ningún resultado antiguo se traslada automáticamente a una revisión nueva.
 
 Una ausencia de dato actual se atiende en el lector y capacidad correspondientes. La arquitectura nueva no promete completar todas las integraciones para mostrar una primera entrega útil. Se puede terminar un piloto con pasos disponibles, condición explícita y fuente nativa; no inventar disponibilidad, confirmaciones o entregas.
 

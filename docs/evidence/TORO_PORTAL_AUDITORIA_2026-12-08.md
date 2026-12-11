@@ -226,3 +226,72 @@ Se verificaron navegación Next, Atrás/Adelante/recarga, URL histórica/duplica
 Estos recorridos no son autenticación de usuarios reales, RLS desplegada, revocación del proveedor ni aceptación laboral de People. La señal garantiza la continuidad visual observada con metadata válida; no ausencia de payload SSR, cobertura universal de transiciones RSC ni sincronización remota sin JavaScript o con storage bloqueado. La metadata futura, anómala o legacy no establece frescura. El modo nativo conserva los contratos de formulario y servidor; su disponibilidad visual se verifica por separado.
 
 Se mantiene el lector de horario sin consumidor real, las fuentes parciales explícitas y la calculadora local sin efectos contables. Consultar TORO reutiliza la entrada existente; no se presenta como instalación de un nuevo modelo o agente. E2 continúa la lista y el expediente de Hoy/Trabajo; Identity conserva la aceptación por rol/ámbito y el escritor existente conserva la promoción. El alias oficial se releyó y seguía apuntando a `dpl_3vtpW5r3i1ToE2bDQqfeizEcnVd2`; crear este candidato no sustituye ese despliegue.
+
+## Implementación E2 — lista común y ficha continua
+
+**Recibo:** `TORO-PORTAL-E2-20261210-R1`. **Fecha:** 10 de diciembre de 2026, Costa Rica. **Estado:** candidato en la PR530 existente; la aceptación autenticada y la promoción conservan sus responsables y controles. Se aplica el mandato de continuar y compactar todo el Portal. E2 reutiliza el diseño R3 y E1, sin otra aplicación, Plan General, tarea, esquema o escritor.
+
+### Cambios y alcance de la experiencia
+
+- Hoy y Trabajo reciben la misma proyección autorizada de asuntos y abren una ficha común. Las tareas y seguimientos mantienen referencias discriminadas; títulos iguales no crean una relación entre objetos. Hoy presenta tres prioridades del lote disponible, sin afirmar que representan todo el trabajo de la organización.
+- La búsqueda, prioridad, estado, origen y falta de responsable se aplican antes de paginar. Se elimina solamente el recorte anticipado a12 tareas: continúan el límite autorizado de200, la fila201 de control, las validaciones, el rechazo de ámbito ajeno y la exclusión de tareas terminales del lector. La página ordinaria muestra12 filas; las demás coincidencias siguen alcanzables.
+- El contador distingue coincidencias y asuntos del lote. La cobertura detalla filas leídas, visibles en esa página, límite y total desconocido por fuente. Una fuente no disponible no se convierte en cero pendientes. Estados con la misma etiqueta de presentación, como `pending`, `todo` y `Pendiente`, comparten una opción de filtro; cada objeto conserva el valor original.
+- La ficha distingue estado del trabajo y confianza del dato. Mantiene responsable o ausencia de asignación, vencimiento o ausencia de fecha, fecha de origen y fecha de consulta. Una consulta reciente no actualiza una fuente histórica. Sin política y evidencia suficientes, la confianza permanece por verificar; no se inventa un umbral de vigencia.
+- Se preservan documentos agrupados, importes y monedas originales, sin sumar monedas distintas ni presentar importes documentales como saldos confirmados. Los enlaces de origen se validan con el mecanismo existente. La siguiente acción es orientación o apertura de la fuente disponible; no hay una falsa operación de completar, pagar, enviar o ejecutar IA.
+- Lista y detalle comparten marco: panel lateral en escritorio y ficha completa en móvil. Filtros, página, desplazamiento y foco se conservan al cerrar dentro del documento. Lista→A agrega una entrada; A→B reemplaza el detalle para volver en un paso. La nueva ficha reinicia su desplazamiento interno y enfoca el título.
+- El historial contiene solo un nonce aleatorio. Referencias, filtros y contenido quedan en memoria de ese documento; una referencia eliminada, nonce ajeno o recarga no reconstruye un objeto. Recargar revalida y muestra la lista autorizada. La recuperación duradera entre documentos, sesiones o dispositivos sigue en E4.
+- Reservas y recursos del hotel conservan sus herramientas bajo un detalle ampliable; el resultado de una consulta de reservas mantiene abierto ese espacio. El marco compartido ya presente en Cerebro/Mi espacio se reutiliza sin otro lector, parser o modelo. People conserva su dependencia de aceptación.
+
+**Corrección del lector de atención.** La ruta directa carecía de una revalidación después de esperar sus tres lecturas. Ahora captura el actor y organización iniciales, vuelve a resolver contexto y aplica la política existente antes de proyectar. Rechaza sesión revocada, actor/organización distintos, pérdida de rol, mutación del contexto o error de comprobación. El camino RPC ya tenía su control y no recibe una comprobación duplicada. Esta corrección no amplía permisos, cancela consultas ya enviadas ni demuestra revocación real del proveedor.
+
+### Integración, revisión y pruebas
+
+Base E1 remota: `a15ac89097e684ab73c3be7eded396de45853ab0`. Se incorporó main `fff33ed7e9b58fb517b4bb775af73c1c5cc13a5d` (PR546/548) mediante merge normal `c6bdd5d` antes de editar. Sus nueve archivos de runtime, SQL y CI se conservan. No hubo cambio de dependencias ni lectores alternativos.
+
+**Árbol de fuente final (`src`):** `2b1ce4987c93ba13b1ec815911f56928f9243e03`, corte local `6508ac9`. El SHA remoto, CI y preview del mismo árbol se registran en la [PR530](https://github.com/Dramcatcherst/Toro-OS/pull/530) y `implementation_e2` del expediente existente. La revisión independiente de código y la QA funcional son evidencias distintas; ninguna revisión de selectores sustituye el resultado observado en navegador.
+
+| Comprobación | Resultado y corte |
+|---|---|
+| `npm test` completo | Exit0 en `82abe3c`; incluye338 pruebas de Portal y260 de acceso. Los bloques se superponen y no se suman como pruebas únicas. |
+| Portal después de filtros equivalentes |340/340 en21 archivos, `06960c7`. El delta posterior cambia solo la fecha sintética de un fixture para cumplir el tipo existente. |
+| Filtro localizado | RED: dos fallos de comportamiento y ocho pruebas previas aprobadas. GREEN:10/10; lint focal sin errores. |
+| Lectura directa/RPC/HotelOperations |132/132; seis escenarios nuevos devolvían200 indebidamente antes de corregir la revalidación. |
+| Lint completo | Exit0 en `318973b`, sin errores y un aviso previo de `request` sin usar. El delta TS/TSX posterior tuvo lint focal sin errores; ESLint no valida CSS en esta configuración. |
+| CSS | Ambas hojas afectadas se analizaron correctamente con PostCSS. La comprobación visual decide cascada, foco y desbordamiento; el análisis sintáctico no los certifica. |
+| Build local | Exit0 en `7bb6eb3`: compilación, TypeScript y rutas. El delta posterior `6508ac9` contiene solo el ajuste CSS móvil y tiene análisis sintáctico/QA dirigida; la compilación remota de la revisión final se registra en la PR. |
+| Contratos SQL de CI |94/94, PGlite0.5.8 local y fixtures, incluidos PR546/548; sin SQL remoto. |
+| Recuperación de archivos de comunicaciones |4/4 con fixtures; sin transporte real. |
+| Plan y árbol |12/12 pruebas del verificador; `--check-tree`: `UNICO_EN_DOCUMENTOS_TRACKED`,179 documentos, sin conflictos. `--documentos`: `DIFERENTE` respecto a main `fff33ed`, esperado por la propuesta R3/E1/E2; se conserva y no se etiqueta PASS. |
+
+Los RED pertinentes incluyeron el recorte a12, paginación/presentación, fuente caída convertida en un contador cero, revalidación y estados localizados. La primera importación del módulo de caso inexistente no ejecutó pruebas y no se cuenta como una prueba fallida del comportamiento. El build de `06960c7` detectó `updatedAt:null` en un fixture nuevo; se corrigió a una fecha ISO sintética sin ampliar el tipo de dominio.
+
+La revisión y el navegador detectaron retorno desde B que reabría A, desplazamiento heredado del panel, foco recortado, desbordamiento a320px con texto ampliado y dos filtros «Pendiente» indistinguibles. Una inspección posterior encontró texto seleccionado recortado aunque ya no había desbordamiento de página: se corrigió el ancho de los filtros móviles mediante apilado según el tamaño de letra. Los defectos se corrigieron dentro de la misma entrega; no se contabilizan como módulos o funciones nuevas.
+
+### Comparación visual y funcional
+
+La base E1 es `a15ac89`. El corte `318973b` aprobó28 de30 grupos de navegador y dejó dos fallos visuales identificados; los diez grupos afectados pasaron en `06960c7`. El cambio a `7bb6eb3` solo corrige una fecha de test: los210 archivos runtime cotejados eran idénticos. La inspección del select reabrió únicamente su legibilidad; los dos grupos dirigidos finales pasaron sobre `6508ac9`. Estos grupos se superponen y no se suman como pruebas únicas.
+
+| Mismo contenido y viewport | Base E1 | Candidato E2 | Resultado observado |
+|---|---:|---:|---|
+| Primera prioridad de Hoy,390×844 |161px,2 filas completas|163px,3 filas completas|Una prioridad completa adicional; no se atribuye ahorro de cabecera.|
+| Primera tarea de Trabajo,390×844 |519,5px,5 filas completas|380px,5 filas completas|139,5px más arriba, con estado, responsable, fecha y comprobación visibles.|
+| Primera tarea de Trabajo,1440×900 |387,5px,9 filas completas|330px,10 filas completas|57,5px más arriba y un asunto completo adicional.|
+| Altura de tarea en escritorio,1440px |54px|52px|Título y fuente comparten una línea; metadatos conservados en la siguiente.|
+
+La comparación de Hoy usa solo la familia de atención, y la de Trabajo solo tareas, con los mismos títulos y valores de E1. La ordenación nueva cambia empates de referencias sintéticas; todas las filas de esos lotes tienen altura uniforme en390/1440, por lo que ese cambio no explica las coordenadas ni los conteos. No se comparan datasets mixtos para atribuir densidad ni se extrapola esa equivalencia a320px. El candidato intermedio había reducido escritorio de9 a8 filas; la revisión compacta cerró en10, preservando campos y tamaño de letra.
+
+Se encontraron las posiciones13 y200; el recorrido de17 páginas llegó a200 referencias únicas y excluyó la fila201 de control. Un lote de40 con cinco sin responsable en posiciones posteriores devolvió las cinco coincidencias antes de paginar. Hoy y Trabajo abrieron la misma referencia; títulos iguales de familias distintas permanecieron separados. El filtro único «Pendiente» reunió16 de16 objetos en el ejemplo mixto y conservó el estado original.
+
+Se verificaron cierre, Escape, Atrás/Adelante, filtros, página2, foco y desplazamiento del documento en390/1440. A→B mantiene una entrada de detalle; el panel pasó de500px a0 al cambiar de ficha. El nonce desconocido y la recarga vuelven a la lista autorizada. Fuente inválida, duplicada o de ámbito ajeno invalida su familia; ausencia de fuente no afirma cero pendientes. La fecha de septiembre permanece distinta de una consulta de diciembre.
+
+Hoy y Trabajo no desbordan la página a320/390/768/1440 en tamaño normal. Los controles frecuentes conservan44px y las entradas16px. Texto ampliado al200% fue verificado en las superficies afectadas; a320px los filtros se apilan. En la última comprobación, cada select medía286px, con244px útiles conservadores: «Todos» ocupaba89,28px y «Pendiente»152,54px, ambos completos. La última línea móvil quedó en759,625px, antes de la barra inferior en768px. El foco interior de la fila permaneció visible en modo ordinario y de colores forzados.
+
+Los lotes finales conservaron hashes estables y registraron cero errores JavaScript de aplicación, solicitudes externas o llamadas a API/proveedores. Se cerraron los procesos de QA. Ampliar texto significa duplicar su tamaño calculado en el arnés; no es una certificación de zoom nativo, accesibilidad completa o dispositivo físico. La mejora de densidad observada no demuestra todavía ahorro de tiempo en la operación real.
+
+### Límites, recuperación y siguiente unidad
+
+La QA usa Next y componentes reales con datos ficticios; no acredita sesión real, revocación del proveedor, RLS desplegada, disponibilidad de Kross/WhatsApp/Alegra, publicación de horarios, integración IA ni uso de un dispositivo físico. La confianza del dato permanece explícita y la lista cubre solo el lote autorizado recibido. La apertura de caso no persiste datos sensibles en URL, historial, localStorage o sessionStorage.
+
+El alias oficial se releyó durante E2 y seguía asociado a `dpl_3vtpW5r3i1ToE2bDQqfeizEcnVd2`, proyecto `prj_nxerFw9ciNews6tUMAah3GAlAJzs`. Este recibo no promueve ni sustituye esa versión. Una reversión del candidato debe revertir el delta E2 revisado y conservar E1, R3 y los cambios concurrentes de main; no exige borrar datos ni cambiar el esquema. La promoción y recuperación productivas siguen el escritor existente y sus comprobaciones de identidad.
+
+**Siguiente unidad de producto:** E3, Gestión y Mi jornada por capacidad, dentro del plan existente. El lector People permanece sin montar hasta satisfacer sus contratos de contexto, vínculo, capacidad y vigencia. **Aceptación pendiente:** Identity debe ejecutar sus recorridos reales sobre la revisión exacta; la autorización ya registrada se conserva y no se solicita de nuevo. E4/E5 mantienen persistencia duradera y efectos IA con sus dependencias reales.
