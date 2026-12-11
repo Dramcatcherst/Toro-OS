@@ -73,8 +73,9 @@ export function safeEvidenceHref(value: string | null): string | null {
     if (!host.includes(".") || host === "localhost" || host.endsWith(".localhost") ||
         host.endsWith(".local") || host.endsWith(".internal") || host.startsWith("[") ||
         /^\d+(?:\.\d+){3}$/.test(host)) return null;
-    const riskyKey = /token|secret|password|signature|credential|authorization|authcode|accesskey/i;
-    if ([...url.searchParams.keys()].some((key) => riskyKey.test(key) || key === "code")) return null;
+    const riskyKey = /token|secret|password|signature|credential|authorization|authcode|access[_-]?key|api[_-]?key|session|jwt|^ses$|^auth$|^key$|^sig$|^code$/i;
+    const parameterKeys = [...url.searchParams.keys(), ...new URLSearchParams(url.hash.slice(1)).keys()];
+    if (parameterKeys.some((key) => riskyKey.test(key))) return null;
     if (/%0[ad]/i.test(value) || /(?:reset-password|reset_password|magic-link|magic_link|\/approve(?:\/|$)|\/delete(?:\/|$)|\/pay(?:\/|$))/i.test(url.pathname)) return null;
     // Return the exact source reference; normalizing it could alter its meaning.
     return value;
