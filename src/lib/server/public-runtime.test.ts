@@ -10,6 +10,8 @@ vi.mock("next/headers", () => ({ cookies: io.cookies }));
 
 import { createBearerSupabaseClient, verifySupabaseBearerToken } from "@/lib/supabase/bearer";
 import { createWorkerSupabaseClient } from "@/lib/supabase/worker";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createAlegraWriterRpcClient } from "@/lib/supabase/alegra-writer-rpc";
 import { resolveToroContextWithSupabase } from "@/features/context/resolver";
 import { loadCanonicalBrainReadSliceWithClient } from "@/features/brain/canonical-read";
 import { loadOwnerAttentionProjectionWithClient } from "@/features/attention/owner-attention-server";
@@ -139,8 +141,8 @@ it("internal MCP still requires its independent exact flag", () => {
   noIo();
 });
 
-it("internal bearer verification preserves verified identity and rejects provider denial", async () => {
-  vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
+it.each(["internal", "mcp"])("%s bearer verification preserves verified identity and rejects provider denial", async mode => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", mode);
   io.sdk.mockReturnValue(client);
   const user = { id: "synthetic-user" };
   io.getUser.mockResolvedValue({ data: { user }, error: null });
@@ -154,4 +156,38 @@ it("internal bearer verification preserves verified identity and rejects provide
   expect(await verifySupabaseBearerToken("synthetic-token")).toBeNull();
   expect(io.fetch).not.toHaveBeenCalled();
   expect(io.from).not.toHaveBeenCalled();
+});
+
+describe("MCP caller identity does not grant session or worker access", () => {
+  beforeEach(() => vi.stubEnv("TORO_DEPLOYMENT_MODE", "mcp"));
+
+  it.each([
+    ["worker factory", () => createWorkerSupabaseClient()],
+    ["session factory", () => createServerSupabaseClient()],
+    ["writer factory", () => createAlegraWriterRpcClient({ authenticatedRpc: io.rpc })],
+    ["injected worker claim", () => claimNextToroExecutionRun(client, {
+      orgId: "synthetic-org", workerId: "synthetic-worker",
+    })],
+  ] as const)("%s rejects before SDK, cookies or transport despite an inherited worker key", async (_name, call) => {
+    await expect(Promise.resolve().then(async () => { await call(); })).rejects.toThrow(/disabled/i);
+    noIo();
+  });
+
+  it("disables worker canary even with the correct canary token and inherited flag", async () => {
+    const response = await canaryPost(new Request("https://synthetic.invalid/api/system/worker-canary", {
+      method: "POST", headers: { authorization: "Bearer synthetic-never-use" },
+    }));
+    expect(response.status).toBe(404);
+    noIo();
+  });
+
+  it.each([
+    ["MCP GET", mcpGet, "GET"], ["MCP POST", mcpPost, "POST"],
+    ["metadata GET", metadataGet, "GET"], ["metadata OPTIONS", metadataOptions, "OPTIONS"],
+  ] as const)("keeps %s disabled before any identity or provider I/O when its flag is closed", async (_name, handler, method) => {
+    vi.stubEnv("TORO_MCP_ENABLED", "false");
+    const response = await handler(new Request("https://synthetic.invalid/api/mcp", { method }));
+    expect(response.status).toBe(404);
+    noIo();
+  });
 });

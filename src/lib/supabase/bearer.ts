@@ -1,5 +1,5 @@
 import "server-only";
-import { assertInternalRuntime, isPublicDemo } from "@/lib/server/public-demo";
+import { assertBearerReadRuntime, isPublicDemo } from "@/lib/server/public-demo";
 
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 
@@ -12,7 +12,7 @@ export type VerifiedBearerSupabase = {
 };
 
 export function createBearerSupabaseClient(accessToken: string): SupabaseClient {
-  assertInternalRuntime();
+  assertBearerReadRuntime();
   const token = accessToken.trim();
   if (!token) {
     throw new Error("A bearer access token is required.");

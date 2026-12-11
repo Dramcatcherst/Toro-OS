@@ -8,6 +8,7 @@ import {
   resolveToroMcpBearerRuntime,
   verifyToroMcpBearerToken,
 } from "@/features/mcp/auth";
+import { getToroMcpRuntimeConfig } from "@/features/mcp/config";
 import { runToroMcpReadTool } from "@/features/mcp/read-adapter-server";
 import {
   boundToroMcpRequest,
@@ -25,6 +26,12 @@ const readOnlyAnnotations = {
   idempotentHint: true,
   openWorldHint: false,
 } as const;
+
+// Business access is enforced by the caller's canonical membership and RLS;
+// no additional provider scope is invented for these tools.
+const oauthMetadata = {
+  securitySchemes: [{ type: "oauth2", scopes: [] }],
+};
 
 function toolResult(
   tool: ToroMcpCoreToolName,
@@ -51,6 +58,10 @@ async function executeTool(
   bearerToken?: string,
 ) {
   if (!bearerToken) {
+    const config = getToroMcpRuntimeConfig();
+    const resourceMetadataUrl = config
+      ? new URL("/.well-known/oauth-protected-resource", config.resourceUrl).href
+      : null;
     return {
       content: [
         {
@@ -59,6 +70,13 @@ async function executeTool(
         },
       ],
       isError: true,
+      ...(resourceMetadataUrl ? {
+        _meta: {
+          "mcp/www_authenticate": [
+            `Bearer resource_metadata="${resourceMetadataUrl}", error="invalid_token", error_description="An access token is required."`,
+          ],
+        },
+      } : {}),
     };
   }
 
@@ -88,6 +106,7 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_brain_status", args, ctx.http?.authInfo?.token),
@@ -110,6 +129,7 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("search_toro", args, ctx.http?.authInfo?.token),
@@ -128,6 +148,7 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_priorities", args, ctx.http?.authInfo?.token),
@@ -144,6 +165,7 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_business_status", args, ctx.http?.authInfo?.token),
@@ -161,6 +183,7 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_pending_decisions", args, ctx.http?.authInfo?.token),
@@ -183,6 +206,7 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_execution_receipts", args, ctx.http?.authInfo?.token),

@@ -3,13 +3,10 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { resolveSupabaseWorkerSecret } from "@/lib/supabase/worker-config";
 import { normalizeToroMcpResourceUrl } from "@/features/mcp/resource-url";
 
-export type ToroRuntimeHealthConfig = {
+type ToroReadHealthConfig = {
   enabled: boolean;
   authConfigured: boolean;
   supabasePublicConfigured: boolean;
-  workerSecretConfigured: boolean;
-  workerSecretSource: string | null;
-  workerSecretLegacy: boolean | null;
   mcpEnabled: boolean;
   mcpResourceConfigured: boolean;
   brainCanonicalReadEnabled: boolean;
@@ -19,6 +16,16 @@ export type ToroRuntimeHealthConfig = {
     gitCommitSha: string | null;
     productionUrl: string | null;
   };
+};
+
+export type ToroRuntimeHealthConfig = ToroReadHealthConfig & {
+  workerSecretConfigured: boolean;
+  workerSecretSource: string | null;
+  workerSecretLegacy: boolean | null;
+};
+
+export type ToroMcpRuntimeHealthConfig = ToroReadHealthConfig & {
+  privilegedCredentialsPresent: boolean;
 };
 
 function exactTrue(value: string | undefined) {
@@ -56,11 +63,9 @@ export function isToroRuntimeHealthAuthorized(
   return timingSafeEqual(digest(received), digest(expected));
 }
 
-export function buildToroRuntimeHealthConfig(
+function buildToroReadHealthConfig(
   env: Record<string, string | undefined>,
-): ToroRuntimeHealthConfig {
-  const workerSecret = resolveSupabaseWorkerSecret(env);
-
+): ToroReadHealthConfig {
   return {
     enabled: isToroRuntimeHealthEnabled(env),
     authConfigured: configured(env.TORO_RUNTIME_HEALTH_TOKEN),
@@ -68,9 +73,6 @@ export function buildToroRuntimeHealthConfig(
       configured(env.NEXT_PUBLIC_SUPABASE_URL) &&
       (configured(env.SUPABASE_PUBLISHABLE_KEY) ||
         configured(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)),
-    workerSecretConfigured: Boolean(workerSecret),
-    workerSecretSource: workerSecret?.source ?? null,
-    workerSecretLegacy: workerSecret?.legacy ?? null,
     mcpEnabled: exactTrue(env.TORO_MCP_ENABLED),
     mcpResourceConfigured: resourceUrlConfigured(env.TORO_MCP_RESOURCE_URL),
     brainCanonicalReadEnabled: exactTrue(
@@ -84,5 +86,29 @@ export function buildToroRuntimeHealthConfig(
       gitCommitSha: env.VERCEL_GIT_COMMIT_SHA?.trim() || null,
       productionUrl: env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || null,
     },
+  };
+}
+
+export function buildToroRuntimeHealthConfig(
+  env: Record<string, string | undefined>,
+): ToroRuntimeHealthConfig {
+  const workerSecret = resolveSupabaseWorkerSecret(env);
+  return {
+    ...buildToroReadHealthConfig(env),
+    workerSecretConfigured: Boolean(workerSecret),
+    workerSecretSource: workerSecret?.source ?? null,
+    workerSecretLegacy: workerSecret?.legacy ?? null,
+  };
+}
+
+export function buildToroMcpRuntimeHealthConfig(
+  env: Record<string, string | undefined>,
+): ToroMcpRuntimeHealthConfig {
+  return {
+    ...buildToroReadHealthConfig(env),
+    // Even a malformed secret bundle is forbidden configuration on this host.
+    // Presence inspection never parses, selects or uses a privileged credential.
+    privilegedCredentialsPresent: ["SUPABASE_SECRET_KEY", "SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY"]
+      .some(key => configured(env[key])),
   };
 }
