@@ -52,7 +52,7 @@ function simulatedHost(response, { serviceUser = "toro", duplicatedUnits = false
     "os.access=lambda p,m: p=='/usr/local/bin/openclaw'",
     "glob.glob=lambda p: []",
     "def fake_run(argv,**kwargs):",
-    "    if argv[0]=='/usr/bin/systemctl' and 'list-units' in argv: data='openclaw.service loaded active running Test\\n' * (2 if " + String(duplicatedUnits) + " else 1)",
+    "    if argv[0]=='/usr/bin/systemctl' and 'list-units' in argv: data='openclaw.service loaded active running Test\\n' * (2 if " + (duplicatedUnits ? "True" : "False") + " else 1)",
     "    elif argv[0]=='/usr/bin/systemctl': data='User=" + serviceUser + "\\nLoadState=loaded\\nActiveState=active\\nSubState=running\\n'",
     "    elif '--version' in argv: data='OpenClaw 2026.12.1\\n'",
     "    else: data=" + JSON.stringify(JSON.stringify(response)),
