@@ -3,6 +3,8 @@ type Scope = { orgId: string; scopeRef: string; actorRef: string };
 type SessionContext = Scope & {
   provider: string;
   bindingRef: string;
+  allocationRef: string;
+  quotaScopeRef: string;
   environment: "production" | "qa" | "preview" | "local";
   policyRevision: string;
   authorityRef: string;
@@ -33,6 +35,8 @@ type Limits = {
 };
 type Coverage = { kind: "bounded" | "partial"; scanned: number };
 export type ToolSessionPlanInput = Scope & {
+  // Caller supplies the verified allocation and strictest observed provider ceiling.
+  allocationRef: string;
   asOfMs: number;
   coverage: Coverage;
   limits: Limits;
@@ -60,7 +64,8 @@ const textOrder = (a: string,b: string) => a < b ? -1 : a > b ? 1 : 0;
 const scoped = (a: Scope,b: Scope) => a.orgId === b.orgId && a.scopeRef === b.scopeRef && a.actorRef === b.actorRef;
 const ctx = (a: SessionContext): SessionContext => ({
   orgId: a.orgId, scopeRef: a.scopeRef, actorRef: a.actorRef, provider: a.provider,
-  bindingRef: a.bindingRef, environment: a.environment, policyRevision: a.policyRevision,
+  bindingRef: a.bindingRef, allocationRef: a.allocationRef, quotaScopeRef: a.quotaScopeRef,
+  environment: a.environment, policyRevision: a.policyRevision,
   authorityRef: a.authorityRef, permissionRef: a.permissionRef, privacy: a.privacy,
 });
 const validContext = (a: SessionContext) => Object.values(ctx(a)).every(ref) &&
@@ -75,7 +80,7 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
     estimated:{calls:0,durationMs:0},
   };
   if (!input || !input.limits || !input.coverage || !nonnegative(input.asOfMs) ||
-      !ref(input.orgId) || !ref(input.scopeRef) || !ref(input.actorRef) ||
+      !ref(input.orgId) || !ref(input.scopeRef) || !ref(input.actorRef) || !ref(input.allocationRef) ||
       !Array.isArray(input.candidates) || !Array.isArray(input.attestations) ||
       !["bounded","partial"].includes(input.coverage.kind) ||
       !nonnegative(input.coverage.scanned) || input.coverage.scanned < input.candidates.length) return result;
@@ -88,7 +93,7 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
   result.coverage = {kind:input.coverage.kind,scanned:input.coverage.scanned};
   const admittedActions = new Map<string, Set<string>>();
   for (const row of input.attestations) {
-    if (!row || !scoped(row,input) || !validContext(row) ||
+    if (!row || !scoped(row,input) || row.allocationRef !== input.allocationRef || !validContext(row) ||
         !positive(row.expiresAtMs) || row.expiresAtMs <= input.asOfMs ||
         !Array.isArray(row.actions) || !row.actions.every(ref)) continue;
     const k = key(row);
@@ -122,6 +127,7 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
     if (row.effect !== "read" || (row.authority !== "L0" && row.authority !== "L1")) {
       reject(row,"not_read_only"); continue;
     }
+    if (row.allocationRef !== input.allocationRef) { reject(row,"allocation_mismatch"); continue; }
     if (!admittedActions.get(key(row))?.has(row.actionRef)) { reject(row,"preflight_missing"); continue; }
     ready.push(row);
   }
