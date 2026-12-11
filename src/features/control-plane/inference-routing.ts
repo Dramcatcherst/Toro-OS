@@ -78,7 +78,7 @@ const block = (reason: BlockReason): ToroInferencePlan => ({ state: "blocked", r
 function quoteMicros(m: ToroApprovedInferenceModel, request: ToroInferenceRequest): number | null {
   const numerator = BigInt(request.inputTokens) * BigInt(m.inputUsdMicrosPerMillion) +
     BigInt(request.maxOutputTokens) * BigInt(m.outputUsdMicrosPerMillion);
-  const roundedUp = (numerator + 999999n) / 1000000n;
+  const roundedUp = (numerator + BigInt(999999)) / BigInt(1000000);
   return roundedUp <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(roundedUp) : null;
 }
 
