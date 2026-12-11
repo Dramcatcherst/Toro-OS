@@ -131,6 +131,21 @@ describe("cash count", () => {
     expect(await copyCashSummary("conteo", vi.fn().mockRejectedValue(new Error("denied")))).toBe("manual");
     expect(await copyCashSummary("conteo")).toBe("manual");
   });
+
+  it("restores an exact pre-reset snapshot including zero and invalid expected input without mutating it", () => {
+    let previous = cashDraftReducer(createCashDraft(), { type: "quantity", id: "CRC-bill-100000", value: "0" });
+    previous = cashDraftReducer(previous, { type: "quantity", id: "USD-coin-1", value: "3" });
+    previous = cashDraftReducer(previous, { type: "expected", currency: "USD", value: "1.000" });
+    const reset = cashDraftReducer(previous, { type: "reset" });
+    const restored = cashDraftReducer(reset, { type: "restore", draft: previous });
+    expect(restored).toEqual(previous);
+    expect(restored).not.toBe(previous);
+    expect(getCashCount("CRC", restored)).toMatchObject({ started: true, totalMinor: 0 });
+    expect(getCashCount("USD", restored).error).toBeTruthy();
+    const edited = cashDraftReducer(restored, { type: "quantity", id: "USD-coin-1", value: "9" });
+    expect(previous.quantities["USD-coin-1"]).toBe("3");
+    expect(edited.quantities["USD-coin-1"]).toBe("9");
+  });
 });
 
 describe("calculator", () => {
@@ -149,7 +164,8 @@ it("renders both currencies, optional expectations and an honest local/manual wo
   expect(html).toContain("Monto esperado CRC"); expect(html).toContain("Monto esperado USD");
   expect(html).toContain('max="9999"'); expect(html).toContain('step="1"');
   expect(html).toContain("Copiar resumen"); expect(html).toContain("copiar manualmente");
-  expect(html).toContain("No guarda datos"); expect(html).toContain("Reiniciar");
+  expect(html).toContain("Solo en esta página"); expect(html).toContain("al recargar o salir");
+  expect(html).toContain("Reiniciar");
   expect(html).not.toContain("Resumen copiado al portapapeles.");
 });
 
@@ -160,4 +176,6 @@ it("renders unstarted currencies and disables copying rather than presenting a c
   expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Copiar resumen<\/button>/);
   expect(html).toContain("Ingresa una cantidad, incluido 0, para preparar el resumen.");
   expect(html).not.toMatch(/CRC: contado|USD: contado|diferencia -/);
+  expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reiniciar<\/button>/);
+  expect(html).not.toContain("Deshacer reinicio");
 });

@@ -29,6 +29,7 @@ export type CashCount = {
 export type CashDraftAction =
   | { type: "quantity"; id: string; value: string }
   | { type: "expected"; currency: CashCurrency; value: string }
+  | { type: "restore"; draft: CashDraft }
   | { type: "reset" };
 
 const knownDenominations = new Set(Object.values(CASH_DENOMINATIONS).flat().map(item => item.id));
@@ -38,6 +39,9 @@ export function createCashDraft(): CashDraft {
 
 export function cashDraftReducer(draft: CashDraft, action: CashDraftAction): CashDraft {
   if (action.type === "reset") return createCashDraft();
+  if (action.type === "restore") return {
+    quantities: { ...action.draft.quantities }, expected: { ...action.draft.expected },
+  };
   if (action.type === "expected") return { ...draft, expected: { ...draft.expected, [action.currency]: action.value } };
   if (!knownDenominations.has(action.id)) return draft;
   return { ...draft, quantities: { ...draft.quantities, [action.id]: action.value } };

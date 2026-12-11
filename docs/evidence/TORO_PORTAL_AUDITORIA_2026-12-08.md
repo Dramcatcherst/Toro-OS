@@ -394,3 +394,75 @@ Base remota E2 `c988f6cae746dd8dafcdfed9801fa9efa9662705`. Se incorporó main `2
 La implementación se ofrece en la misma PR530, con `implementation_e3` y siguiente unidad E4 en el expediente existente. E4 debe comprobar el binding canónico de preferencias/borradores por actor/ámbito, revisión de cambios, recuperación y limpieza de sesión; no convertir memoria de pestaña en persistencia acreditada. La aceptación auténtica de Identity y People conserva al responsable ya asignado y su autorización existente.
 
 El candidato no cambia `current_release`, escritor, reserva, RLS ni alias oficial. La reversión debe retirar el delta E3 necesario y conservar E1/E2/R3 y el avance concurrente de main; no requiere borrar datos ni cambiar un esquema. Publicar código en una rama y generar un preview no acredita promoción al dominio oficial.
+
+## Implementación E4a — continuidad local sin pérdida accidental
+
+**Recibo:** `TORO-PORTAL-E4A-20261210-R1`. **Unidad iniciada:** 10 de diciembre de 2026, Costa Rica. **Estado del corte:** candidato de continuidad local en la misma [PR530](https://github.com/Dramcatcherst/Toro-OS/pull/530). La entrega duradera E4 y su aceptación siguen abiertas. Esta sección distingue la corrección local, el contrato de ampliación y los mecanismos que aún no existen.
+
+### Base y diagnóstico reproducido
+
+Base remota E3 `6110f759afb7062755516118daa2601e58d33e23`. Preflight de documentos a las 23:46 del 10/12 Costa Rica: **DIFERENTE** frente a main `781eff17947824b17d25caba58c2263ddea9b9e1`; no PASS. Se concilió ese main mediante `b6af33ef0ab8849dedc3890d4bca377f2b04d3cf`, preservando PR550/552, gerencia adaptativa G101–G200, inventario de acceso Supabase y nueva prueba de lectura RPC. El único conflicto documental relevante era una inserción con lado candidato vacío; se mantuvo íntegra. En `package.json` se conservaron tanto la suite People del candidato como la prueba RPC de main. No se actualizaron dependencias.
+
+Un snapshot fijo de b6af33e reprodujo tres puntos de pérdida o confusión con datos ficticios: edición perdida al cambiar de plantilla o crear otra, acuse de Copiar recibido después de editar otro texto, y reinicio de caja sin recuperación local. El último es una carencia de recuperación ante un reinicio accidental; el botón sí ejecutaba su función original. Los tres son observaciones de comportamiento; no fallos de importación. La ejecución tuvo cero errores JavaScript y cero solicitudes a API o proveedores.
+
+### Persistencia real: resultado de la auditoría
+
+La inspección acotada del catálogo de datos, permisos, RPC, contrato maestro y código no encontró un binding de borradores privados del Portal con propietario, ámbito, revisión y retención. Un campo de idioma personal no cubre preferencias por organización; los almacenes y RPC de plantillas compartidas, conocimiento, feedback o cuestionario mantienen sus propósitos. No se reutilizan como almacén universal ni se usa una credencial privilegiada para saltar su contrato. La evidencia detallada de seguridad queda privada; la auditoría consultó metadatos y las referencias de continuidad necesarias, sin extraer mensajes ni filas personales.
+
+La especificación existente [§8.1–8.2](../superpowers/specs/2026-12-08-portal-integral-design.md#81-continuidad-local-e4a-y-límite-de-recuperación) fija la salida: E4a corrige pérdidas dentro del documento; E4b prepara una ampliación mínima de Identity/Datos/Comms con CAS, aislamiento propio, cuota, expiración, descarte y recuperación verificables. Sus plazos y tamaños son propuesta de diseño, no configuración aplicada. El conteo financiero permanece fuera de la primera persistencia. No se crea otro Plan, tarea, scheduler, esquema ni proveedor.
+
+### Comportamiento y revisión del candidato
+
+Implementación `6addf03aab405dde3ec166ed911d8baf699c14c2`; precisión posterior de dos notas de caja en `4c210d1a34d67df4a4d3bc98b45a5957c42049a6`, sin modificar conducta ni CSS. Árbol fuente de ese corte: `47da2deff1c4a9d549388dc6a1ca57742836c13b`. Siete archivos de producto/pruebas; el marco, la identidad, los permisos y las dependencias se conservan.
+
+| Cambio | Resultado y límite |
+|---|---|
+| Una edición por plantilla | Cambiar A→B→A o crear otra conserva nombre/texto. IDs locales estables; cuatro textos iniciales intactos; nombre 80 y mensaje 5.000. El botón Actualizar desaparece: la edición se mantiene directamente en memoria. |
+| Última eliminación recuperable | Deshacer restaura la plantilla exacta, identidad y posición, sin sustituir trabajo posterior. Una segunda eliminación reemplaza solo la recuperación anterior. |
+| Veinte espacios sin pérdida silenciosa | Las plantillas activas y la última recuperable comparten el límite. Con 19+1, Deshacer restaura 20 y un descarte explícito libera el espacio para Nueva. El control de descarte aparece solo en ese borde. |
+| Copia por versión | Una solicitud pendiente; editar/cambiar/crear/eliminar/restaurar invalida acuses antiguos. Desmontar el compositor impide actualizar su estado desde una respuesta tardía. Un fallo deja el texto seleccionable; Copiar no envía. |
+| Caja y calculadora recuperables | Deshacer reinicio restaura cantidades, esperados, operación, entradas y estado del resultado. Editar o calcular de nuevo invalida la recuperación para no pisar trabajo nuevo. Cero explícito sigue siendo contenido; vacío sigue sin iniciar. |
+| Menos controles permanentes | Un preparador, cinco acciones permanentes en vez de seis; recuperación contextual y foco en el control pertinente. No se añade otra pantalla ni módulo. |
+
+Revisión independiente de código en 6addf03: especificación PASS, calidad APPROVE, cero hallazgos Critical/Important/Minor. La posterior precisión de texto explicita que Calcular también invalida la recuperación; no se cuenta como otra función. Revisión independiente del diseño durable cerrada después de precisar la idempotencia del intento de creación. La aceptación de interfaz/teclado tiene su recibo separado.
+
+| Comprobación | Evidencia del corte |
+|---|---|
+| Pruebas dirigidas de implementación | **61/61**: 9 del estado por plantilla, 11 del compositor/copia y 41 de caja. El arnés de callbacks no sustituye un navegador real; el RED independiente preservado demuestra los comportamientos anteriores. |
+| Suite completa integrada sobre 6addf03 | `npm test`, salida **0**, incluidas **402/402** de Portal/herramientas y **260/260** de acceso/contexto; todas las cadenas terminaron. No sumar subconjuntos superpuestos como nuevos casos independientes. |
+| Calidad y compilación | Lint completo salida **0**, una advertencia preexistente de `request` sin usar en una ruta ajena a E4a. TypeScript focal e integración build salida **0**. La precisión 4c210d1 ejecutó caja **41/41**, sin repetir campañas generales por dos notas. CI y preview finales se vinculan al SHA remoto. |
+| Plan único | **12/12** del verificador; `UNICO_EN_DOCUMENTOS_TRACKED`, **179** documentos, sin conflictos. Las diferencias de contenido ante main se mantienen explícitas, no se etiquetan como PASS. |
+
+### Verificación visual y de uso
+
+Navegador y componentes Next reales, con lectores/datos ficticios y portapapeles controlado: **11/11 grupos funcionales** sobre 6addf03. El corte final 4c210d1 verificó de nuevo los **dos casos dirigidos de Deshacer con texto ampliado** y **10/10 geometrías**. Fuente estable, cero errores JavaScript y cero llamadas a API de negocio/proveedores. Los hashes confirman que auth, selección/logout, guardia privada, página/workspace, CSS y lockfile conservan la base; las dos notas finales son el único cambio desde el ensayo funcional.
+
+Los recorridos comprobaron edición A→B→A/Nueva, eliminación y recuperación exacta, cuota de veinte incluidos los recuperables, doble copia y acuses tardíos, tres ciclos de Reiniciar↔Deshacer, edición/Calcular que invalidan recuperación, navegación y Back/Forward dentro del documento, desmontaje e invalidación privados sintéticos y trabajo sin red limitado a esa página. Teclado y foco permiten recuperar sin introducir un diálogo. Recargar reinicia y el aviso lo explica.
+
+| Medida comparada con b6af33e | Resultado observado |
+|---|---|
+| Mensajes a 390 px | Primer campo 358,38→339,19 px; mensaje 534,38→515,19 px; **19,19 px antes**, por el aviso más breve. |
+| Mensajes a 768 px | Altura 460,38→409,38 px: **51 px menos**, por la distribución de cinco acciones. |
+| Mensajes a 320 px con texto al 200 % | Primer campo y mensaje **38,39 px antes**; conserva reflujo y undo legible. |
+| Mensajes a 320/1440 px y caja | Geometría conservada. Caja vacía deshabilita Reiniciar; no es una pérdida de capacidad ni una mejora de altura. |
+
+Ninguna de las diez geometrías presentó desbordamiento horizontal global. Campos de 16 px en tamaño normal y 32 px en el ensayo ampliado; controles nuevos con objetivos de al menos 44×44 en los casos comprobados. Se inspeccionaron capturas móviles del compositor y de Deshacer, incluida la nota completa «hasta editar o calcular de nuevo». No se afirma una ganancia universal ni certificación de accesibilidad.
+
+Dos correcciones del arnés afectaron únicamente el ensayo de texto ampliado: aplicar la ampliación también a controles creados después y comparar contra el doble del tamaño original, en lugar de suponer 14 px para un botón de 13 px. Se corrigieron y repitieron solo los dos casos pertinentes; no fueron defectos del producto. El ensayo no acredita un dispositivo físico, RLS, sesión real ni envío externo. Todos los procesos locales de QA quedaron cerrados.
+
+### Límites de aceptación y próxima unidad
+
+E4a conserva información únicamente en la página actual. Recargar, cambiar a otro documento, cerrar sesión o cambiar de identidad/ámbito elimina esa copia. La invalidación privada existente sigue siendo la frontera de la presentación. Pruebas con actores ficticios o señales del navegador no acreditan una sesión real de Supabase ni RLS.
+
+**Pendiente:** recuperación duradera tras reautenticación o cambio de dispositivo, preferencias persistentes, conflicto CAS entre revisiones almacenadas, sincronización offline elegible y seguimiento/cancelación de efectos externos. D02/D10 y E4 completo permanecen abiertos. El futuro mensaje de Guardado necesita acuse real; la pérdida de una respuesta no autoriza crear otro borrador ni repetir un envío.
+
+**Próxima unidad:** E4b en el mismo carril y tarea. Preparar migración y transporte revisables a partir de §8.2; probar propiedad/ámbito, revisión, expiración, idempotencia del intento de creación, descarte y recuperación antes de habilitar escritura. El ejecutor Identity conserva la aceptación autenticada por rol y revocación; su autorización de QA ya está satisfecha. People mantiene su lector sin montar hasta resolver sus dependencias anteriores.
+
+Reversión E4a: retirar solo el delta de componentes y sus pruebas correspondientes, conservando E1–E3 y el avance concurrente de main. No requiere borrar datos, cambiar permisos ni tocar el dominio oficial. La PR y el recibo del expediente identificarán la revisión remota, CI y preview; un preview no equivale a producción.
+
+### Prácticas aplicadas y fuentes
+
+- [OWASP, Storage APIs](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#storage-apis): contenido sensible fuera del almacenamiento compartido del navegador; no inferir confidencialidad a partir de una clave con userId.
+- [MDN, beforeunload](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event): un aviso de salida no garantiza recuperación, especialmente en móvil. No bloquear logout o invalidación para aparentar continuidad.
+- [Supabase, RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) y [PostgreSQL, políticas de fila](https://www.postgresql.org/docs/current/ddl-rowsecurity.html): separar concesiones efectivas, propiedad y ámbito; verificar USING/WITH CHECK y rechazos, sin trasladar privilegios de servidor al usuario.
+- La guía de seguridad incluida en Next 16.3.8 orienta la mínima proyección desde servidor y autorización explícita. No se actualiza el framework por consultar documentación ni se interpreta esta revisión como certificación.

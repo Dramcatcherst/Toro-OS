@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Estado actual: **E1–E3 en el mismo candidato de implementación sobre R3; E4–E6 conservan sus dependencias. No equivale a publicación ni aceptación por todos los roles**.
+- Estado actual: **E1–E3 y continuidad local E4a en el mismo candidato sobre R3; persistencia E4 y E5–E6 conservan sus dependencias. No equivale a publicación ni aceptación por todos los roles**.
 - Tres destinos principales: **Hoy, Trabajo y Gestión**. Colaborador: **Hoy, Mi trabajo y Mi jornada**, por capacidades efectivas.
 - Compacidad global por instrucción de Dirección: separaciones base de 6 px, rellenos de 8 px, cabeceras breves, filtros agrupados y detalle progresivo. Aplicar al login y a todas las superficies. Medir altura del primer asunto y filas visibles con contenido idéntico, sin reducir controles, fuente/cobertura ni tamaño legible de entrada.
 - Un solo Portal oficial: `https://toro.dreamcatcherhotel.com/portal`; mismo repositorio `Dramcatcherst/Toro-OS`.
@@ -170,15 +170,14 @@ Existencia comprobada en el corte de main: `src/app/login/page.tsx`, `src/app/po
 - Reutilizar limpieza de logout/selección existentes; modificar esas rutas solo si una prueba demuestra la necesidad.
 - Persistencia: seleccionar el mecanismo canónico elegible en el mismo proyecto; si hace falta una ampliación, documentar esquema/RLS/migración/reversión antes de implementarla. No usar `knowledge_items` como almacén universal ni inventar un endpoint.
 
-**Interfaces propuestas, no APIs ya disponibles:**
-- `PortalDraftKey = {caseRef:string; purpose:'message'|'note'|'count'}`; contexto/actor se resuelven por el binding del servidor, no por confiar en el payload.
-- `PortalDraftRecord = {key:PortalDraftKey; text:string; revision:string; savedAt:string}`.
-- `PortalDraftStore.read(key): Promise<PortalDraftRecord|null>`.
-- `PortalDraftStore.save(key,text,expectedRevision): Promise<{state:'saved'|'conflict';record:PortalDraftRecord}>`; expectedRevision admite null al crear.
-- `PortalDraftStore.discard(key,expectedRevision): Promise<{state:'discarded'|'conflict'}>`.
-- El adaptador en memoria es solo para pruebas/prototipo. No satisface persistencia tras sesión/dispositivo. El binding real es condición de cierre de D02/D10.
+**Contrato propuesto, no API ya disponible; sustituye las interfaces iniciales y se rige por el diseño §8.2:**
+- Clave de borrador: ID/slot opaco y finalidad tipada. La primera entrega duradera se acota a mensajes y preferencias mínimas; no exige ni fabrica un `caseRef` para las plantillas actuales. Contexto y actor se resuelven mediante el binding del servidor, no por confiar en el payload.
+- Lectura: devuelve solo el contenido elegible de la identidad/ámbito vigentes, generación/revisión, fecha de guardado y expiración. El registro mínimo y su custodia se fijan en la migración revisada.
+- Creación explícita: ID/generación nuevos por nueva intención y un ID de intento estable ante timeout/reintento, con unicidad por actor/organización/ámbito/slot. Consultar ese intento antes de generar otra intención.
+- Edición y descarte: exigen la revisión esperada y una operación atómica; una ausencia no se convierte en creación ni upsert. El conflicto conserva el texto local y solo presenta una revisión que el actor todavía pueda leer.
+- Los nombres de métodos se fijarán con el transporte real. El adaptador en memoria es solo para pruebas/prototipo: no satisface recuperación tras sesión/dispositivo. El binding real es condición de cierre de D02/D10.
 
-- [ ] Resolver un binding existente o una ampliación mínima revisable de persistencia con aislamiento. Registrar responsable, retención, exclusiones de sensibilidad y prueba; no conectar una tabla porque “parece privada”.
+- [x] Auditar mecanismos existentes de persistencia, identidad y permisos. El corte E4 no encontró un binding elegible de borradores privados. Registrar responsable, retención propuesta, exclusiones y pruebas en la ampliación mínima del [diseño §8.2](../specs/2026-12-08-portal-integral-design.md#82-ampliación-mínima-para-recuperación-duradera--propuesta-revisable); la revisión de migración y el binding real siguen pendientes.
 - [ ] Escribir `portal-draft-store.test.ts`: expirar/reautenticar misma identidad conserva texto elegible; otra identidad no lo lee; cambiar ámbito invalida estado; dos revisiones generan conflicto sin perder borrador; logout no deja contenido ajeno.
 - [ ] Escribir `portal-action-status.test.tsx`: timeout produce pendiente/por comprobar, no reenvío; cancelación solicitada espera acuse; éxito confirmado y compensación tienen mensajes distintos.
 - [ ] Ejecutar esas pruebas con `npx vitest run src/features/portal/portal-draft-store.test.ts src/features/portal/portal-action-status.test.tsx`; comprobar fallo pertinente.
@@ -188,6 +187,16 @@ Existencia comprobada en el corte de main: `src/app/login/page.tsx`, `src/app/po
 **DoD:** persistencia real y limpieza verificadas donde se prometen; conflicto y cancelación son honestos; ningún envío automático al recuperar sesión. Si falta binding, la UI temporal se puede revisar, pero D02/D10 y esta aceptación permanecen abiertas.  
 **Métrica:** borradores recuperados/ensayos, conflictos resueltos, efectos duplicados y recuperación tras interrupción.  
 **D cubiertos:** D01, D02, D03, D04, D05, D06, D10, D12; parte de D14/D20.
+
+### Corte E4: continuidad local y ampliación duradera separadas
+
+**E4a**, dentro de esta misma entrega, corrige pérdidas de edición al cambiar de plantilla/crear/eliminar, incorpora recuperación del último borrado o reinicio local y evita acuses de portapapeles tardíos sobre otro texto. Reutiliza el compositor, el conteo y la invalidación privada existentes; no añade módulos, un falso guardado, endpoints ni almacenamiento del navegador. La aceptación de E4a es local al documento y se registra separada de D02/D10.
+
+- [x] Implementar E4a local y verificar sus límites: 61 pruebas dirigidas, suite integrada completa, revisión de código independiente y 11 grupos de navegador; el corte final de dos notas recibió 2 comprobaciones dirigidas y 10 geometrías. Evidencia y límites en [TORO-PORTAL-E4A-20261210-R1](../../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md#implementación-e4a--continuidad-local-sin-pérdida-accidental). La publicación del candidato se vincula a su SHA/CI/preview; no cierra persistencia ni aceptación productiva.
+
+**E4b** será la ampliación mínima de Identity/Datos/Comms descrita en §8.2: propietario/ámbito, revisión atómica, sensibilidad, retención y recuperación. Los nombres de archivos/API de la lista original son propuesta, no una obligación de crear código sin consumidor. No añadir `portal-draft-store` ni `response-draft-context` para envolver memoria y presentarla como persistencia. Tampoco instalar un `portal-action-status` con operaciones ficticias; conectarlo al contrato y recibo reales al implementar el consumidor correspondiente de E5. Las pruebas de autorización y migración pertenecen al binding real.
+
+Los favoritos y filtros continúan en memoria. Un campo de idioma existente no almacena preferencias por organización ni mensajes. Antes de implementar E4b, revisar el esquema/migración/reversión y un recorrido de guardado→acuse→recarga→lectura, con dos identidades, ámbitos diferentes, revocación, conflicto y timeout. Una prueba sintética de componente no cierra esa dependencia. No volver a investigar desde cero los mecanismos ya descartados, salvo que el esquema o contrato hayan cambiado.
 
 ## E5 · Búsqueda, IA contextual y acciones comprobables
 
