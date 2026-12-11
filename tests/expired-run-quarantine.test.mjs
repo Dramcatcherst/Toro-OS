@@ -22,7 +22,7 @@ const receipts=async id=>(await db.query("select * from public.toro_execution_re
 let n=0;
 async function seed({authority="L1",risk="Low",status="running",verification="pending",lease=expiry,owner="old-worker",fence=1,orgId=org,taskId=task}={}){
   const id=makeId(++n);
-  await db.query("insert into public.toro_execution_runs(id,org_id,task_id,run_key,idempotency_key,correlation_id,actor_kind,actor_ref,action_key,target_system,execution_authority_level,business_risk,status,verification_status,attempt_count,max_attempts,lease_owner,fencing_token,lease_expires_at,updated_at,safe_metadata) values($1,$2,$3,$1::text,$1::text,$1::text,'agent','original-agent',$4,'synthetic',$5,$6,$7,$8,1,3,$9,$10,$11,$12,'{\"preserve\":true}'::jsonb)",[id,orgId,taskId,action,authority,risk,status,verification,owner,fence,lease,updated]);
+  await db.query("insert into public.toro_execution_runs(id,org_id,task_id,run_key,idempotency_key,correlation_id,actor_kind,actor_ref,action_key,target_system,execution_authority_level,business_risk,status,verification_status,attempt_count,max_attempts,lease_owner,fencing_token,lease_expires_at,updated_at,safe_metadata) values($1::uuid,$2::uuid,$3::uuid,$1::uuid::text,$1::uuid::text,$1::uuid::text,'agent','original-agent',$4,'synthetic',$5,$6,$7,$8,1,3,$9,$10,$11,$12,'{\"preserve\":true}'::jsonb)",[id,orgId,taskId,action,authority,risk,status,verification,owner,fence,lease,updated]);
   return id;
 }
 const args=id=>[org,task,id,action,1,"running","old-worker",expiry,updated,"recovery-agent",ref];
@@ -69,9 +69,9 @@ test("never quarantines a live, unleased, high-risk, terminal, or L3 attempt",as
 });
 test("a previous receipt or exact-key collision requires reconciliation rather than a new receipt",async()=>{
  const id=await seed();
- await db.query("insert into public.toro_execution_receipts(org_id,run_id,task_id,receipt_type,status,action_key,actor_kind,actor_ref,execution_authority_level,business_risk,correlation_id,idempotency_key,verification_status) values($1,$2,$3,'observation','prepared',$4,'agent','fixture','L1','Low',$2::text,$2::text||':prior','pending')",[org,id,task,action]);
+ await db.query("insert into public.toro_execution_receipts(org_id,run_id,task_id,receipt_type,status,action_key,actor_kind,actor_ref,execution_authority_level,business_risk,correlation_id,idempotency_key,verification_status) values($1::uuid,$2::uuid,$3::uuid,'observation','prepared',$4,'agent','fixture','L1','Low',$2::uuid::text,$2::uuid::text||':prior','pending')",[org,id,task,action]);
  await assertNoChange(id,args(id));
- const other=await seed();await db.query("insert into public.toro_execution_receipts(org_id,run_id,task_id,receipt_type,status,action_key,actor_kind,actor_ref,execution_authority_level,business_risk,correlation_id,idempotency_key,verification_status) values($1,$2,$3,'observation','prepared',$4,'agent','fixture','L1','Low',$2::text,$5::text||':expired_lease_quarantine_v1','pending')",[org,id,task,action,other]);await assertNoChange(other,args(other));
+ const other=await seed();await db.query("insert into public.toro_execution_receipts(org_id,run_id,task_id,receipt_type,status,action_key,actor_kind,actor_ref,execution_authority_level,business_risk,correlation_id,idempotency_key,verification_status) values($1::uuid,$2::uuid,$3::uuid,'observation','prepared',$4,'agent','fixture','L1','Low',$2::uuid::text,$5::text||':expired_lease_quarantine_v1','pending')",[org,id,task,action,other]);await assertNoChange(other,args(other));
 });
 test("old fence cannot renew, transition, complete or claim a quarantined attempt",async()=>{
  const id=await seed();await call(args(id));
