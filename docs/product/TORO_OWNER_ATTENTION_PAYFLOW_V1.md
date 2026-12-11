@@ -85,7 +85,26 @@ Still gated:
 
 **Decisión adoptada.** Hoy presenta las preguntas que necesitan realmente a la persona autorizada, dentro del límite total de tres prioridades; Trabajo permite filtrar «Necesita mi respuesta» y Dinero abre el mismo `PortalCase`. No se añade otra bandeja ni se copia una tarea para convertirla en decisión. El dueño resuelve información o facultades que le corresponden; la rutina elegible continúa con su responsable y el seguimiento existente.
 
-Cada pregunta pertenece a uno de cuatro tipos: **dato, evidencia, propuesta o excepción**. Mostrar qué falta, por qué importa, quién continuará y qué cambia al responder. Ofrecer hasta tres opciones útiles, una recomendación con razón y evidencia cuando proceda, y entrada libre, «No sé» o asignación a una persona permitida según el tipo. No preseleccionar una recomendación ni inventarla cuando falta prueba. Asignar trabajo no concede acceso, y la persona se resuelve por identidad canónica, no por un nombre escrito. Una respuesta ya vigente se reutiliza; un cambio material de objeto, revisión o efecto exige volver a comprobarla.
+Cada pregunta pertenece internamente a uno de cuatro tipos: **dato, evidencia, propuesta o excepción**. La persona ve una pregunta en lenguaje cotidiano, qué falta y qué ocurrirá al responder. Ofrecer hasta tres opciones útiles, una recomendación con razón y evidencia cuando proceda, y entrada libre, «No sé» o asignación a una persona permitida según el tipo. No preseleccionar una recomendación ni inventarla cuando falta prueba. Asignar trabajo no concede acceso, y la persona se resuelve por identidad canónica, no por un nombre escrito. Una respuesta ya vigente se reutiliza; un cambio material de objeto, revisión o efecto exige volver a comprobarla.
+
+### Preguntas cortas y respuestas claras
+
+**Ajuste de Dirección, 11/12/2026.** Antes de preguntar, TORO busca en las fuentes autorizadas y en las respuestas vigentes del mismo caso. Si el personal puede comprobarlo, lo encamina a ese responsable cuando la capacidad exista. Al dueño le llega la información o decisión que solo él puede aportar. Una pregunta por asunto; importe, moneda, fecha o reserva solo si están comprobados. Evitar pedir otra vez un archivo ya localizado: abrir su referencia y continuar desde la revisión pendiente.
+
+La ficha normal tiene cinco partes breves: **qué falta, pregunta, opciones, qué pasará y siguiente responsable**. La fuente y la fecha se amplían cuando hagan falta para decidir. El diagnóstico técnico queda en el detalle autorizado. «Vinculación candidata», «binding», «payload», «idempotencia» y nombres de tablas no forman parte de la pregunta.
+
+| Situación | Pregunta visible | Opciones de ejemplo | Qué se explica antes de responder |
+| --- | --- | --- | --- |
+| Falta el uso de un gasto | ¿De qué fue este gasto? | Del hotel · Personal · Otro uso | Guardaremos tu respuesta para revisar dónde corresponde el gasto. |
+| Falta relacionar un cobro | ¿A qué reserva corresponde este pago? | Hasta tres reservas comprobadas y distinguibles; «Otra respuesta» y «No sé» disponibles | Revisaremos la reserva y el comprobante antes de darlo por confirmado. |
+| Falta un documento | ¿Dónde está el comprobante? | Lo adjunto · Lo tiene recepción · No lo sé | «Lo tiene recepción» informa dónde buscar; no prueba que se haya enviado una solicitud. Adjuntar requiere la función disponible. |
+| Falta comprobar una entrega | ¿Llegó todo el pedido? | Llegó completo · Falta una parte · No ha llegado | Registraremos lo que informas; quien recibió el pedido comprobará cantidades y estado. |
+| Puede haber un traspaso interno | ¿Esta transferencia fue entre las cuentas indicadas? | Sí · No · No lo sé | Comprobaremos ambas cuentas y movimientos antes de tratarla como traspaso. |
+| Falta una decisión sobre una propuesta | ¿Qué opción prefieres? | Hasta tres opciones concretas con importe y consecuencia comprobados | Mostraremos qué cambia y si después hace falta autorizar un pago u otra acción. |
+
+Estos ejemplos definen el diseño; no son preguntas activas ni controles ya disponibles. «Otra respuesta» permite escribir y «No sé» conserva lo que falta. «Pedir a recepción» o «Adjuntar comprobante» solo aparecen como acciones cuando su permiso, transporte y resultado estén aceptados. Una recomendación explica el motivo en una frase. No mostrar «Sí» aislado para una autorización sensible: el botón debe nombrar el efecto concreto.
+
+El botón informativo será **«Guardar respuesta»**. Tras confirmar la persistencia: **«Recibimos tu respuesta»**, seguido del próximo paso real, por ejemplo **«Falta comprobar el pago»**. Si solo se guardó una declaración, no mostrar «Pago confirmado». Con fecha o alcance incompletos, usar «Puede faltar información» y explicar qué falta; no esconder la limitación para acortar el texto. Portal y WhatsApp aplican estas mismas frases al mismo caso, sin duplicar preguntas.
 
 | Etapa | Qué acredita | Qué permanece separado |
 | --- | --- | --- |
@@ -119,7 +138,7 @@ La revisión utiliza precisión nativa y un binding de integridad verificable; n
 
 ### Interacción, prueba y continuidad
 
-Estados visibles: «Por responder», «Guardando», «Respuesta recibida», «El asunto cambió», «No se pudo comprobar el guardado» y falta de permiso/sesión. Mantener la entrada editable cuando sea seguro; una pérdida de sesión o cambio de ámbito invalida contenido del contexto anterior. Sin binding durable, no mostrar «Guardado» ni conservar datos sensibles en URL, historial o almacenamiento compartido. La continuidad local no acredita recuperación entre dispositivos.
+Estados visibles: «Falta tu respuesta», «Guardando», «Recibimos tu respuesta», «La información cambió: revísala» y «Aún no sabemos si se guardó. No la envíes otra vez todavía». Si falta permiso, «No tienes acceso a este asunto»; si venció la sesión, «Vuelve a iniciar sesión para continuar». Mantener la entrada editable cuando sea seguro; una pérdida de sesión o cambio de ámbito invalida contenido del contexto anterior. Sin binding durable, no mostrar «Guardado» ni conservar datos sensibles en URL, historial o almacenamiento compartido. La continuidad local no acredita recuperación entre dispositivos. El estado incierto inicia la comprobación del mismo envío conforme al contrato; no puede quedar indefinidamente sin resultado, responsable o siguiente paso.
 
 Probar doble pulsación/replay, dos respuestas concurrentes, cambio de fuente/propuesta, respuesta tardía, sesión revocada, otro ámbito, asignación no autorizada, texto hostil y falta de IA. Una caída después de guardar se recupera consultando el mismo identificador; no reintentar ciegamente. Portal y WhatsApp resuelven el mismo caso y revisión mediante sus contratos de canal; ninguna respuesta por chat amplía la facultad del actor.
 

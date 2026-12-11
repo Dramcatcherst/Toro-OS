@@ -806,3 +806,48 @@ Las fechas son objetivos operativos, no vencimientos fiscales ni prueba de cumpl
 
 **Medición propuesta.** Cobertura de procesos con control y responsable sobre el universo inventariado; captura con excepciones registradas; vínculos y documentos/importe con trazabilidad comprobada por moneda/período; conciliación; preguntas resueltas que desbloquearon trabajo; correcciones y reaperturas; autonomía ponderada y horas rutinarias según la definición anterior; costo y tiempo humano por rol. Capturar el 100 % con campos pendientes no acredita el 100 % de evidencia, vínculos o conciliación. Exponer los pendientes y excluidos junto al denominador. Diseño registrado, código probado, servicio publicado, uso aceptado y autonomía medida se acreditan por separado.
 
+### 15.13. Mapa de fuentes y qué falta por recuperar
+
+**Dirección del 11/12/2026.** Detectar las fuentes que puedan explicar ingresos, gastos, saldos, compromisos y diferencias. La unidad del inventario es una fuente concreta por cuenta, entidad, custodio y período; una aplicación puede contener varias. Ampliar el mapa privado del expediente `finance_controls`, enlazado a los directorios, contratos y manifiestos existentes. No crear una base de documentos o una contabilidad adicional. Esta sección fija el método; los hallazgos, cuentas, ubicaciones privadas y recibos de cada lectura se mantienen en su ámbito autorizado.
+
+| Familia que se debe investigar | Información que puede aportar |
+| --- | --- |
+| Reservas, recepción y servicios | Reservas/folios, noches, cargos, anticipos, cobros, saldos operativos, extras, anulaciones, devoluciones, cierres y cambios. Conservar la diferencia entre fecha de estancia y de cobro. |
+| Caja y comprobantes físicos | Arqueos, cierres de turno, fondos, recibos, vales, depósitos, faltantes/sobrantes y persona que verificó el efectivo. Una foto de caja no demuestra por sí sola el saldo. |
+| Bancos y transferencias | Estados completos, movimientos, saldos inicial/final, SINPE, depósitos, cargos, intereses, moneda y titularidad; ambas partes de un traspaso interno. |
+| Tarjetas y financiamiento | Estados y cortes, compras, cuotas, intereses, comisiones, pagos de tarjeta, contratos de crédito, principal, garantías y calendario documentado. Pagar la tarjeta no repite el gasto de la compra. |
+| Datáfonos y procesadores | Transacciones, vouchers, lotes, liquidaciones, bruto/neto, comisiones, retenciones, reservas, liberaciones, reversos, contracargos y abonos bancarios. |
+| Canales de venta y agencias | Reservas, liquidaciones, facturas de comisión, promociones, cancelaciones, tarjetas virtuales, reembolsos, contratos y cobros de agencias, grupos o retiros. Su reporte de venta no confirma banco. |
+| Emisión, impuestos y contabilidad | Originales XML/PDF, aceptaciones/rechazos, notas, recibos, libros, asientos, saldos, aperturas, declaraciones y pagos fiscales. Emisor, autoridad fiscal y sistema contable conservan pruebas diferentes. |
+| Compras, proveedores y envíos | Cotizaciones, pedidos, autorizaciones, facturas/notas, estados del proveedor, guías, fletes, aduanas, entregas, cantidades recibidas, daños, devoluciones y descuentos. |
+| Inventario, activos y obras | Conteos físicos, movimientos, consumos, mermas, activos, facturas de adquisición, reparaciones, mejoras, contratos y soporte para valoración/depreciación revisada. |
+| Personal y servicios independientes | Contratos, asistencia/turnos, novedades, planilla, comprobantes de pago, cargas sociales, seguros, vacaciones, liquidaciones y facturas de prestadores. No confundir una persona en el directorio con una relación laboral. |
+| Contratos, permisos y obligaciones | Alquileres, servicios públicos, pólizas, créditos, licencias, concesiones, tasas, municipalidad, obligaciones turísticas y vencimientos con soporte. El importe presupuestado no demuestra deuda exigible. |
+| Socios y otras entidades | Aportes, retiros, préstamos, reembolsos, gastos personales pagados por la empresa y operaciones entre entidades, con titularidad, propósito y autorización propios. |
+| Ventas adicionales y operadores | Restauración, experiencias, transporte, actividades y terceros; prestación, precio, costo, comisión, reparto y liquidación al operador. |
+| Tecnología y crecimiento | Suscripciones, nube/IA, telefonía, plataformas, dominios, publicidad y facturación por uso; contrato, consumo, centro de costo, renovación y soporte de pago. |
+| Custodia y archivos históricos | Correo, WhatsApp, Dropbox, Airtable, Drive, archivos del contador, hojas de cálculo y papel pueden custodiar originales o copias de las familias anteriores. Su canal de llegada no cambia la autoridad del hecho. |
+
+No se presupone que cada familia tenga una cuenta activa, ni se accede a un ámbito personal por descubrir allí un posible soporte del negocio. Si una fuente no aplica, justificarlo con la comprobación correspondiente; conservar «Por comprobar» cuando solo exista una posibilidad. Datos bancarios completos, nómina, identificaciones, mensajes y adjuntos quedan fuera del Plan público y de las vistas generales.
+
+#### Lo mínimo que debe decir cada fuente
+
+Conservar identidad de origen y ubicación autorizada; entidad/titular/negocio; qué hecho acredita; sistema original, custodio, copia y destino normalizado; tipos de información; períodos extremos y huecos; fecha de consulta y de los datos; moneda; acceso observado y límite/paginación; última revisión/hash/recibo; responsable; siguiente acción concreta. Una fuente de saldos puede necesitar varias cuentas/períodos, sin duplicar el documento al que apuntan. Los campos desconocidos quedan pendientes, no se completan por suposición.
+
+| Estado visible | Qué se ha comprobado | Qué sigue pendiente |
+| --- | --- | --- |
+| Consultada | Se leyó contenido de la fuente identificada en el corte indicado | La lectura puede ser una muestra; cobertura, extracción, conciliación y aceptación se acreditan aparte. |
+| Localizada | Existe un archivo, mensaje, cuenta o referencia identificable | Abrir el original permitido y comprobar qué contiene y qué período cubre. |
+| Por comprobar | La fuente es una posibilidad o una referencia histórica sin revalidar | Comprobar existencia, titularidad, pertinencia y acceso antes de usarla. |
+| No disponible | Una lectura intentada quedó impedida, con causa observada | Resolver solo la dependencia necesaria y continuar otras fuentes. No significa que el dato o saldo no exista. |
+
+El estado siempre lleva fecha y alcance. Por separado registrar si el acceso fue probado ahora, solo consta históricamente o aún no se intentó. Una herramienta expuesta, una cuenta configurada y un documento legible son pruebas distintas. Un resultado vacío conserva consulta, filtros, límites y cobertura; no prueba inexistencia ni monto cero.
+
+#### Recuperación y preguntas que sí ayudan
+
+Priorizar el original que permita resolver una diferencia o preparar cierre/apertura. Retomar el cursor y la revisión ya guardados, buscar el faltante en los custodios autorizados y contrastar duplicados por identidad/versiones antes de volver a importar. Un PDF enviado por correo y guardado en Dropbox es un mismo soporte con dos ubicaciones, no dos movimientos. Un total del procesador se relaciona con sus transacciones y banco; no se suma otra vez como venta.
+
+La IA propone dónde buscar, extrae campos, agrupa copias y formula la pregunta pendiente. Los importes y vínculos financieros se comprueban con originales y reglas reproducibles. La fila visible responde **«Qué tenemos», «Qué falta» y «Siguiente paso»**; el usuario puede ampliar período y fuente. Aplicar el [lenguaje de preguntas cortas](TORO_OWNER_ATTENTION_PAYFLOW_V1.md#preguntas-cortas-y-respuestas-claras): «¿Dónde está el comprobante?» solo después de buscarlo, o «¿De qué fue este gasto?» cuando el origen no permite saberlo. Pedir lo mínimo al responsable capaz de resolverlo; no repetir preguntas vigentes ni presentar envío, reasignación o guardado que aún no existen.
+
+**Aceptación.** Otra persona autorizada puede abrir la referencia, distinguir original/copia/cálculo, explicar el período disponible y el faltante, y continuar desde el mismo caso sin repetir el barrido. Informar número de fuentes consultadas/localizadas/pendientes dentro del universo inventariado, con cuentas y períodos cubiertos; no declarar «todas las finanzas detectadas» o «todo conciliado» por tener un catálogo amplio. El diseño del mapa, su lector en el Portal, la recuperación de originales y el uso contable tienen estados propios.
+

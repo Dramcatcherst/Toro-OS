@@ -18,10 +18,10 @@ it("keeps a two-item summary with critical signal, cutoff and explicit partial c
   expect(html).toContain("Revisar relevo");
   expect(html).toContain("Revisar mantenimiento");
   expect(html).not.toContain("Tercer detalle privado");
-  expect(html).toContain("1 señales críticas · por verificar");
+  expect(html).toContain("Avisos urgentes por comprobar: 1");
   expect(html).toContain("2 de 3 disponibles");
   expect(html).toContain("Costa Rica");
-  expect(html).toContain("Total de la organización no verificado");
+  expect(html).toContain("Total de asuntos sin confirmar");
   expect(html).not.toContain("token=secret");
   expect(html).not.toContain("checkbox");
 });
@@ -34,21 +34,21 @@ it.each(["disabled", "unavailable"] as const)("does not expose supplied rows whe
 
 it("does not interpret an empty partial read as absence of work", () => {
   const html = renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={{ ...projection, items: [], critical: 0 }} />);
-  expect(html).toContain("no confirma ausencia de pendientes");
+  expect(html).toContain("Puede haber pendientes que no aparecen");
 });
 
 it("preserves the signal when the full view is also truncated", () => {
   const html = renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={{ ...projection,
     selection: { matchedInReadBatch: 145, displayedCount: 3, truncated: true },
   }} />);
-  expect(html).toContain("145 coincidencias en el lote leído");
-  expect(html).toContain("la vista completa también está limitada");
+  expect(html).toContain("145 coincidencias entre los registros consultados");
+  expect(html).toContain("tampoco se muestran todas al abrir el detalle");
 });
 
 it("labels invoice total without pretending it is an unpaid balance", () => {
   const items=[{...projection.items[0],kind:"invoice" as const,amount:180,currency:"USD"},...projection.items.slice(1)];
   const html=renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={{...projection,items}} />);
-  expect(html).toContain("Total de factura (no es saldo pendiente confirmado): USD");
+  expect(html).toContain("Total de la factura (falta confirmar lo que queda pendiente): USD");
   expect(html).not.toContain("Saldo pendiente: USD");
 });
 

@@ -35,11 +35,11 @@ function AttentionRow({ item }: { item: OwnerAttentionItem }) {
     </summary>
     <div className="space-y-2 pb-2 text-xs leading-5 text-slate-300">
       {item.kind !== "communication" || item.amount !== null ? <p>{formatAttentionAmountWithBasis(item.kind, item.amount, item.currency)}</p> : null}
-      <p className="break-words">Estado de origen: {item.state} · Fuente: {item.sourceSystem}</p>
-      <p className="break-words">Responsable registrado: {item.humanOwner ?? item.ownerAgent ?? "Sin asignación verificada"}</p>
+      <p className="break-words">Estado en la fuente: {item.state} · Fuente: {item.sourceSystem}</p>
+      <p className="break-words">Responsable: {item.humanOwner ?? item.ownerAgent ?? "Responsable sin confirmar"}</p>
       {evidenceHref ? <a href={evidenceHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
-        className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-3 text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200">Abrir origen ↗</a>
-        : <p className="text-slate-400">Enlace de origen no disponible o no apto para apertura directa.</p>}
+        className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-3 text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200">Abrir fuente ↗</a>
+        : <p className="text-slate-400">No hay un enlace seguro para abrir esta fuente.</p>}
       {item.sources && item.sources.length > 1 ? <OwnerAttentionEvidence sources={item.sources} /> : null}
     </div>
   </details>;
@@ -58,7 +58,7 @@ function Unavailable({ message }: { message: string }) {
 export async function OwnerAttentionPanel({ context }: { context: ToroResolvedContext }) {
   if (!canViewOwnerAttention(context)) return null;
   if (!ownerAttentionReadEnabled()) {
-    return <Unavailable message="Prioridades no habilitadas. Fuente pendiente." />;
+    return <Unavailable message="Las prioridades todavía no están disponibles aquí." />;
   }
 
   let projection: OwnerAttentionProjection;
@@ -66,7 +66,7 @@ export async function OwnerAttentionPanel({ context }: { context: ToroResolvedCo
     projection = await loadOwnerAttentionProjection(context);
   } catch {
     // Do not leak connector diagnostics or replace a source failure with zero items.
-    return <Unavailable message="No disponible. No se pudieron comprobar las fuentes." />;
+    return <Unavailable message="No pudimos consultar las fuentes. Puede haber pendientes que no aparecen." />;
   }
 
   const report = projection.reportContext;
@@ -75,7 +75,7 @@ export async function OwnerAttentionPanel({ context }: { context: ToroResolvedCo
   if (!report || !selection || !coverage || coverage.scope.orgId !== context.orgId ||
     report.timeZone !== TORO_TIME_ZONE || report.asOf !== projection.generatedAt ||
     selection.displayedCount !== projection.items.length) {
-    return <Unavailable message="No disponible. No se pudo comprobar el ámbito de esta consulta." />;
+    return <Unavailable message="No pudimos comprobar los datos de esta consulta." />;
   }
 
   return (
@@ -83,27 +83,27 @@ export async function OwnerAttentionPanel({ context }: { context: ToroResolvedCo
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 id="owner-attention-heading" tabIndex={-1}>Hoy</h2>
-          <p className="mt-1 text-xs text-slate-300">Prioridades y Finance · lectura acotada</p>
+          <p className="mt-1 text-xs text-slate-300">Prioridades y dinero</p>
           <p className="mt-1 text-xs text-slate-300">
-            Organización activa · {formatAttentionCut(projection.reportContext?.asOf)}
+            Consulta de la organización activa · {formatAttentionCut(projection.reportContext?.asOf)}
           </p>
           <p className="mt-1 text-xs text-slate-400">
             Fecha de referencia: {formatAttentionDate(projection.reportContext?.reportingDate ?? null)}
             {projection.reportContext?.dateBasis === "legacy_explicit_date" ? " · fecha interna indicada" : ""}
           </p>
         </div>
-        <p className="text-xs text-amber-100">Cobertura parcial · No verificado</p>
+        <p className="text-xs text-amber-100">Puede faltar información</p>
       </header>
 
       <p className="mt-3 text-sm text-slate-200">
         {projection.items.length} disponibles en esta vista
-        {projection.selection?.truncated ? ` · ${projection.selection.matchedInReadBatch} seleccionados del lote leído` : ""}
+        {projection.selection?.truncated ? ` · ${projection.selection.matchedInReadBatch} encontrados entre los registros consultados` : ""}
       </p>
-      <p className="mt-1 text-xs text-slate-400">Total de la organización: no verificado.</p>
+      <p className="mt-1 text-xs text-slate-400">Aún no sabemos cuántos asuntos hay en total.</p>
 
       <div className={styles.sources} aria-label="Lecturas por fuente">
         {coverage.sources.map(source => <div key={source.source} className={styles.source}>
-          <strong>{source.rowsRead}</strong><span>{sourceLabels[source.source]}</span><span>registros leídos · tope {source.limit}</span>
+          <strong>{source.rowsRead}</strong><span>{sourceLabels[source.source]}</span><span>registros consultados · límite {source.limit}</span>
         </div>)}
       </div>
 
@@ -121,25 +121,25 @@ export async function OwnerAttentionPanel({ context }: { context: ToroResolvedCo
         </>
       ) : (
         <p role="status" className="mt-3 text-sm text-slate-300">
-          Sin coincidencias en esta consulta. La cobertura parcial no confirma ausencia de pendientes.
+          No encontramos asuntos en esta consulta. Puede haber pendientes que no aparecen.
         </p>
       )}
 
       <details className={styles.scope}>
         <summary className="min-h-11 cursor-pointer content-center text-sm text-slate-300 focus-visible:outline-2 focus-visible:outline-cyan-200">
-          Fuentes y alcance
+          Qué consultamos y qué falta
         </summary>
         <table className={styles.sourceTable}>
-          <caption className="sr-only">Cobertura del lote por fuente</caption>
-          <thead><tr><th scope="col">Fuente</th><th scope="col">Leídos / tope</th><th scope="col">Cobertura</th></tr></thead>
+          <caption className="sr-only">Registros consultados por fuente</caption>
+          <thead><tr><th scope="col">Fuente</th><th scope="col">Consultados / límite</th><th scope="col">Alcance</th></tr></thead>
           <tbody>{coverage.sources.map(source => <tr key={source.source}>
             <th scope="row">{sourceLabels[source.source]}</th><td>{source.rowsRead} / {source.limit}</td>
-            <td>{source.limitReached ? "Límite alcanzado" : "Parcial"}</td>
+            <td>{source.limitReached ? "Límite alcanzado" : "Puede faltar información"}</td>
           </tr>)}</tbody>
         </table>
         <p className="text-xs leading-5 text-slate-400">
-          Lecturas acotadas, no un censo ni una instantánea simultánea. Los estados conservan lo informado por cada fuente.
-          Abrir un origen puede requerir su propia sesión. Esta vista no modifica datos.
+          Consultamos una parte de los registros. Las fuentes pueden haberse leído en momentos distintos y muestran sus propios estados.
+          Para abrir una fuente, quizá debas iniciar sesión. Aquí solo puedes consultar.
         </p>
       </details>
     </section>

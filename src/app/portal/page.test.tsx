@@ -417,7 +417,7 @@ it("sanitizes priority read failures instead of presenting zero pending tasks", 
   mocks.attentionEnabled.mockReturnValue(true);
   mocks.attention.mockRejectedValue(new Error("private diagnostic"));
   const html = renderToStaticMarkup(await PortalPage({}));
-  expect(html).toContain("No se pudieron comprobar las prioridades");
+  expect(html).toContain("No pudimos consultar las prioridades");
   expect(html).not.toContain("private diagnostic");
   expect(html).not.toContain("0 pendientes");
 });
