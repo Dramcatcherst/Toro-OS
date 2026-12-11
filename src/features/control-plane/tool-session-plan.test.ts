@@ -5,7 +5,7 @@ import { buildToolSessionPlan, type ToolSessionPlanInput, type ToolSessionCandid
 const before = 10_000;
 const scope = { orgId: "org-test", scopeRef: "site-test", actorRef: "actor-test" };
 const a = {
-  ...scope, provider: "alegra", bindingRef: "read-account-a", environment: "qa" as const,
+  ...scope, allocationRef: "allocation-a", quotaScopeRef: "quota-native-a", provider: "alegra", bindingRef: "read-account-a", environment: "qa" as const,
   policyRevision: "policy-1", authorityRef: "verified-authority-1", permissionRef: "read-invoices",
   privacy: "restricted" as const,
 };
@@ -18,7 +18,7 @@ const make = (id: string, changes: Partial<ToolSessionCandidate> = {}): ToolSess
 });
 const plan = (items: ToolSessionCandidate[], changes: Partial<ToolSessionPlanInput> = {}) =>
   buildToolSessionPlan({
-    ...scope, asOfMs: before, coverage: { kind: "bounded", scanned: items.length },
+    ...scope, allocationRef: "allocation-a", asOfMs: before, coverage: { kind: "bounded", scanned: items.length },
     limits: { calls: 10, durationMs: 10_000, reservedCalls: 1, reservedDurationMs: 500, maxCandidates: 30 },
     attestations: [a,b,c].map(x => ({ ...x, expiresAtMs: before + 1000, actions: ["read"] })),
     candidates: items, ...changes,
@@ -94,4 +94,15 @@ test("overlapping preflights can never union incompatible actions", () => {
   });
   assert.deepEqual(r.order,[]);
   assert.equal(r.excluded[0]?.reason,"preflight_missing");
+});
+
+test("uses one allocation and separates independent quota contexts", () => {
+  const otherQuota = {...a,quotaScopeRef:"quota-native-b"};
+  const otherAllocation = {...a,allocationRef:"allocation-b"};
+  const r = plan([make("1"),make("2",otherQuota),make("3",otherAllocation)], {
+    attestations:[a,otherQuota,otherAllocation].map(x=>({...x,expiresAtMs:before+1000,actions:["read"]})),
+  });
+  assert.equal(r.groups.length,2);
+  assert.deepEqual(r.order,["run-1","run-2"]);
+  assert.equal(r.excluded[0]?.reason,"allocation_mismatch");
 });
