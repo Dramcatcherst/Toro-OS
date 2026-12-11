@@ -99,10 +99,10 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
     const k = key(row);
     // Conflicting observations of the same preflight cannot widen action scope.
     const prev = admittedActions.get(k);
-    admittedActions.set(k, new Set(row.actions.filter(action => !prev || prev.has(action))));
+    admittedActions.set(k, new Set(row.actions.filter((action: string) => !prev || prev.has(action))));
   }
 
-  const scopedRows = input.candidates.filter(row => {
+  const scopedRows: ToolSessionCandidate[] = input.candidates.filter((row: ToolSessionCandidate) => {
     if (!row) { result.excluded.push({reason:"invalid"}); return false; }
     if (!scoped(row,input)) { result.outsideScope++; return false; }
     return true;
@@ -144,7 +144,7 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
       continue;
     }
     const k = key(row);
-    const group = groups.get(k) ?? {context:ctx(row),items:[]};
+    const group: Group = groups.get(k) ?? {context:ctx(row),items:[]};
     group.items.push({
       taskRef:row.taskRef,runRef:row.runRef,actionRef:row.actionRef,createdAtMs:row.createdAtMs,
       ...(row.deadlineAtMs === undefined ? {} : {deadlineAtMs:row.deadlineAtMs}),
