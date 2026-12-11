@@ -53,14 +53,20 @@ it("distinguishes denied access from an unavailable source and never presents ei
   }
 });
 
-it("keeps a verified empty read separate from missing data and does not certify sign-in", () => {
-  const html = renderToStaticMarkup(<PortalUsersAccessPanel view={ready([])} />);
-  expect(html).toContain("0 cuentas en esta consulta");
-  expect(html).toContain("No hay cuentas visibles en esta consulta");
+it("shows the read date for a verified account without certifying sign-in", () => {
+  const html = renderToStaticMarkup(<PortalUsersAccessPanel view={ready([entry(1)])} />);
+  expect(html).toContain("1 cuenta en esta consulta");
+  expect(html).toContain("Persona sintética 1");
   expect(html).toMatch(/datetime="2026-12-11T19:00:00Z"/i);
   expect(html).toContain("no confirma el ingreso");
   expect(html).not.toContain("No pudimos cargar");
   expect(html).not.toMatch(/Invitar usuario|Cambiar permisos|Suspender cuenta|Enviar recuperación/);
+});
+
+it("treats an impossible empty administrative envelope as unavailable instead of zero accounts", () => {
+  const html = renderToStaticMarkup(<PortalUsersAccessPanel view={ready([])} />);
+  expect(html).toContain("No pudimos cargar los accesos ahora");
+  expect(html).not.toMatch(/0 cuentas|Sin usuarios|No hay cuentas|<input\b|<select\b/);
 });
 
 it("renders a bounded first page, named role filters and honest source coverage without identity IDs", () => {

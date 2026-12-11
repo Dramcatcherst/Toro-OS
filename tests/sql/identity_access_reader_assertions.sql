@@ -62,6 +62,30 @@ SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001'
 SELECT public.test_access_expect_denied('10000000-0000-0000-0000-000000000001');
 RESET ROLE;
 
+-- RLS allows an ADMIN to read both organizations. The RPC argument must still
+-- restrict every projection to the requested one when both are authorized.
+BEGIN;
+INSERT INTO public.user_roles (id,org_id,user_id,role_id,status,revoked_at)
+VALUES ('40000000-0000-0000-0000-000000000201','10000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','active',NULL);
+INSERT INTO identity.organization_memberships (id,org_id,user_id,status,joined_at)
+VALUES ('50000000-0000-0000-0000-000000000201','10000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','active',statement_timestamp()-interval '1 day');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+DO $test$
+DECLARE result jsonb;
+BEGIN
+  result:=public.toro_identity_access_read_v1('10000000-0000-0000-0000-000000000001');
+  PERFORM public.test_access_assert(jsonb_array_length(result->'entries')=8,'A multi-organization ADMIN must see only the requested organization');
+  PERFORM public.test_access_assert(result->>'actor_membership_id'='50000000-0000-0000-0000-000000000001','Actor membership must belong to the requested organization');
+  PERFORM public.test_access_assert(NOT EXISTS(SELECT 1 FROM jsonb_array_elements(result->'entries') e WHERE e->>'user_id' IN ('30000000-0000-0000-0000-000000000101','30000000-0000-0000-0000-000000000102')),'A second authorized organization must not leak its identities');
+  PERFORM public.test_access_assert(position('Persona de otro ámbito' in result::text)=0,'A second authorized organization must not leak its employee labels');
+  result:=public.toro_identity_access_read_v1('10000000-0000-0000-0000-000000000002');
+  PERFORM public.test_access_assert(jsonb_array_length(result->'entries')=3 AND result->>'actor_membership_id'='50000000-0000-0000-0000-000000000201','Requested organization must select its own canonical membership and directory');
+  PERFORM public.test_access_assert(NOT EXISTS(SELECT 1 FROM jsonb_array_elements(result->'entries') e WHERE e->>'user_id' IN ('30000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000003','30000000-0000-0000-0000-000000000004','30000000-0000-0000-0000-000000000005','30000000-0000-0000-0000-000000000006','30000000-0000-0000-0000-000000000007','30000000-0000-0000-0000-000000000008')),'First organization must not leak into the second authorized scope');
+END;
+$test$;
+ROLLBACK;
+
 -- Actual role revocation must deny the next request, even with a stale subject.
 BEGIN;
 UPDATE public.user_roles SET revoked_at=statement_timestamp()

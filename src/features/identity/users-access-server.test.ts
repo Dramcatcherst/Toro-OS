@@ -105,9 +105,9 @@ describe("organization users and permissions reader", () => {
     expect(await readUsersAccessWithClient(context(), asClient(client(null, { code: "42501", message: "private detail" })))).toEqual({ state: "denied" });
     expect(await readUsersAccessWithClient(context(), asClient(client(null, { code: "XX000", message: "private detail" })))).toEqual({ state: "unavailable" });
   });
-  it("preserves a genuinely empty authorized read", async () => {
+  it("rejects an empty unfiltered directory because the verified administrator must belong to its population", async () => {
     const data = envelope(); data.entries = [];
-    expect(await readUsersAccessWithClient(context(), asClient(client(data)))).toEqual({ state: "ready", data });
+    expect(await readUsersAccessWithClient(context(), asClient(client(data)))).toEqual({ state: "unavailable", reason: "response_unverified" });
   });
   it("obtains canonical membership before any directory call using the cookie-bound client", async () => {
     const c = client(); mocks.create.mockResolvedValue(asClient(c));
