@@ -21,7 +21,7 @@ test("SSM document has no parameters, remote shell input, or send capability", (
   assert.equal(step.inputs.timeoutSeconds, "35");
   assert.equal(step.inputs.runCommand.length, 1);
   assert.ok(py.length > 1000 && py.length < 30000);
-  assert.ok(py.includes('["channels","status","--probe","--json"]'));
+  assert.ok(py.includes('run([cli,"channels","status","--probe","--json"],timeout=14,user=user)'));
   for (const forbidden of ["message send", "channels login", "channels logout", "sudo ", "aws ssm", "shell=True", "curl ", "wget ", "rm -rf"]) {
     assert.equal(py.includes(forbidden), false, forbidden);
   }
