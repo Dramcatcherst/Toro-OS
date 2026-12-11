@@ -213,7 +213,7 @@ async function readCanonicalLedger(
   const source = tool === "get_pending_decisions"
     ? "operations.executive_decisions" : "public.toro_execution_receipts";
   const unavailable = (code?: string) => {
-    if (code === "42501" || code === "PGRST106" || code === "PGRST205") {
+    if (code === "42501" || code === "PGRST106" || code === "PGRST202" || code === "PGRST205") {
       return errorResponse(tool, request, "capability_unavailable",
         "The canonical ledger is unavailable to this authenticated read client. Scoped data-plane access must be verified.", false);
     }
@@ -224,7 +224,7 @@ async function readCanonicalLedger(
     tool,
     correlationId,
     generatedAt: asOf.toISOString(),
-    context: { mode: "organization" as const, scopeRef },
+    context: { mode: "organization" as const, scopeRef, actorRef: `auth.users/${context.userId}` },
     sources: [{ sourceSystem: source, authoritySystem: source, freshness: "unknown" as const,
       verification: "unverified" as const, authoritative: true, observedAt: asOf.toISOString() }],
     partial: true,
@@ -232,17 +232,11 @@ async function readCanonicalLedger(
 
   try {
     if (tool === "get_pending_decisions") {
-      // Preserve the existing list_my_decisions pending/supersession semantics,
-      // adding an explicit filter for the selected organization.
-      const result = await client.schema("operations").from("executive_decisions")
-        .select("id,org_id,decision_title,recommendation,status,updated_at")
-        .eq("org_id", context.orgId)
-        .is("superseded_by", null)
-        .or("status.is.null,status.not.in.(Respondida,Archivada,Archive,Historical)")
-        .order("priority", { ascending: true, nullsFirst: false })
-        .order("updated_at", { ascending: false })
-        .order("id", { ascending: true })
-        .limit(limit);
+      // The narrow invoker RPC preserves canonical pending/supersession ordering
+      // and the caller's RLS without exposing the entire operations schema.
+      const result = await client.rpc("toro_mcp_pending_decisions_read_v1", {
+        p_org_id: context.orgId, p_limit: limit,
+      });
       if (result.error) return unavailable(result.error.code);
       if (!Array.isArray(result.data)) return unavailable();
       if (result.data.some(row => row.org_id !== context.orgId)) return denied();
@@ -375,6 +369,7 @@ export async function runToroMcpReadTool(
         context: {
           mode: "organization",
           scopeRef: canonicalScopeRefForOrgId(resolved.context.orgId),
+          actorRef: `auth.users/${resolved.context.userId}`,
         },
         sources: (attention.coverage?.sources ?? []).map(source => ({
           sourceSystem: source.source,
@@ -438,6 +433,7 @@ export async function runToroMcpReadTool(
     context: {
       mode: "organization" as const,
       scopeRef: projection.context.scopeRef,
+      actorRef: `auth.users/${resolved.context.userId}`,
       organizationRef: projection.context.organizationRef,
       workspaceRef: projection.context.workspaceRef,
     },

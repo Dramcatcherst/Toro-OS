@@ -62,6 +62,7 @@ const invoice: InvoiceRow = {
 type Query = { source: string; filters: Array<[string, unknown]>; limit?: number };
 let queries: Query[];
 let failingSource: string | undefined;
+let invoiceRows: InvoiceRow[];
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -72,6 +73,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", () => { throw new Error("Unexpected external request in synthetic test"); });
   queries = [];
   failingSource = undefined;
+  invoiceRows = [invoice];
   resolveContext.mockResolvedValue(ownerContext());
   loadBrainView.mockResolvedValue({
     runtime: { realData: true },
@@ -89,7 +91,7 @@ beforeEach(() => {
         const rows = new Map<string, unknown[]>([
           ["operations.communication_followups", []],
           ["operations.obligations", []],
-          ["finance.invoices", [invoice]],
+          ["finance.invoices", invoiceRows],
         ]);
         if (!rows.has(source)) throw new Error(`Unexpected synthetic source: ${source}`);
         const query: Query = { source, filters: [] };
@@ -295,6 +297,28 @@ describe("Owner Attention enabled path still enforces authorization", () => {
       { source: "operations.obligations", filters: [["org_id", "synthetic-org"], ["active", true]], limit: 150 },
       { source: "finance.invoices", filters: [["org_id", "synthetic-org"], ["active", true]], limit: 200 },
     ]);
+  });
+
+  it("carries every grouped source through the HTTP projection and MCP without a new reader", async () => {
+    invoiceRows = [
+      { ...invoice, invoice_key: "nov", document_number: "NOV-1", obligation_key: "shared-obligation", source_url: "https://example.invalid/nov" },
+      { ...invoice, invoice_key: "dec", document_number: "DEC-2", obligation_key: "shared-obligation", currency: "CRC", total: 12500, source_url: "https://example.invalid/dec" },
+    ];
+    const response = await GET();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toContain("private, no-store");
+    const payload = await response.json();
+    expect(payload.projection.items).toHaveLength(1);
+    expect(payload.projection.items[0].sources).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: "nov", documentNumber: "NOV-1", amount: 25.5, currency: "USD", periodLabel: null }),
+      expect.objectContaining({ key: "dec", documentNumber: "DEC-2", amount: 12500, currency: "CRC", periodLabel: null }),
+    ]));
+    const result = await runToroMcpReadTool("get_priorities");
+    expect(result.error).toBeUndefined();
+    expect(result.data).toMatchObject({ items: [{ evidenceRefs: expect.arrayContaining([
+      "https://example.invalid/nov", "https://example.invalid/dec",
+    ]) }] });
+    expect(queries.every(query => query.filters.some(([key, value]) => key === "org_id" && value === "synthetic-org"))).toBe(true);
   });
 
   it.each(["operations.communication_followups", "operations.obligations", "finance.invoices"])("fails closed without partial data or diagnostics when %s fails", async source => {

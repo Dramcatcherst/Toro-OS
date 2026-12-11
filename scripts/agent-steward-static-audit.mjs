@@ -22,6 +22,10 @@ const EXPECTED_AGENT_SKILLS = Object.freeze({
 function unique(values) {
   return [...new Set(values)];
 }
+const textList = (values) => Array.isArray(values) && values.length > 0 &&
+  values.every((v) => typeof v === "string" && v.trim().length > 0);
+const sameSet = (a, b) => Array.isArray(a) && Array.isArray(b) &&
+  a.length === b.length && new Set(a).size === a.length && a.every((v) => b.includes(v));
 
 export function auditAgentSkillArchitecture({
   catalog,
@@ -36,6 +40,28 @@ export function auditAgentSkillArchitecture({
   const ownershipByKey = new Map(
     (ownership.capabilities ?? []).map((item) => [item.key, item]),
   );
+  if (catalogKeys.size !== catalog.length) errors.push("duplicate catalog capability");
+  if (ownershipByKey.size !== (ownership.capabilities ?? []).length) errors.push("duplicate ownership capability");
+  const catalogByKey = new Map(catalog.map((item) => [item.key, item]));
+  for (const owned of ownership.capabilities ?? []) {
+    const source = catalogByKey.get(owned.key);
+    if (!EXPECTED_CANONICAL_AGENTS.includes(owned.primary_agent)) errors.push("unknown primary agent for " + owned.key);
+    if (!Array.isArray(owned.support_agents) || owned.support_agents.some(a => !EXPECTED_CANONICAL_AGENTS.includes(a))) {
+      errors.push("unknown support agent for " + owned.key);
+    } else {
+      if (owned.support_agents.includes(owned.primary_agent)) errors.push("primary agent also listed as support for " + owned.key);
+      if (new Set(owned.support_agents).size !== owned.support_agents.length) errors.push("duplicate support agent for " + owned.key);
+    }
+    if (!source) continue;
+    if (!sameSet(owned.contexts, source.context)) errors.push("context drift for " + owned.key);
+    if (owned.catalog_status !== source.status) errors.push("catalog status drift for " + owned.key);
+    if (owned.subsystem_owner !== source.owner) errors.push("subsystem owner drift for " + owned.key);
+    if (owned.risk !== source.risk) errors.push("risk drift for " + owned.key);
+  }
+  const playbookIds = new Set();
+  for (const agent of Object.keys(playbooks.agents ?? {})) {
+    if (!EXPECTED_CANONICAL_AGENTS.includes(agent)) errors.push("unknown canonical playbook agent " + agent);
+  }
 
   for (const key of catalogKeys) {
     if (!ownershipByKey.has(key)) {
@@ -76,6 +102,11 @@ export function auditAgentSkillArchitecture({
     }
 
     for (const playbook of contract.playbooks ?? []) {
+      if (typeof playbook.id !== "string" || !playbook.id.trim() || playbookIds.has(playbook.id)) errors.push("invalid or duplicate playbook id " + playbook.id);
+      playbookIds.add(playbook.id);
+      if (!textList(playbook.triggers)) errors.push("missing triggers in " + playbook.id);
+      if (!textList(playbook.negative_triggers)) errors.push("missing negative triggers in " + playbook.id);
+      if (!textList(playbook.method) || typeof playbook.output !== "string" || !playbook.output.trim()) errors.push("missing method or output in " + playbook.id);
       if (/\bL[0-5]\b/i.test(String(playbook.default_action_ceiling ?? ""))) {
         errors.push(
           `legacy autonomy label in canonical playbook ${playbook.id}: ${playbook.default_action_ceiling}`,

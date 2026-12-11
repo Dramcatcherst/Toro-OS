@@ -61,20 +61,20 @@ function ledgerClient(data: unknown[], error: { code: string; message: string } 
   };
   const from = vi.fn(() => q);
   const schema = vi.fn(() => ({ from }));
-  return { q, from, schema, client: { from, schema } as never };
+  const rpc = vi.fn().mockResolvedValue({ data, error });
+  return { q, from, schema, rpc, client: { from, schema, rpc } as never };
 }
 it("canonical decisions use the selected org and do not depend on the Brain projection", async () => {
   vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
-  const { client, q, schema, from } = ledgerClient([{
+  const { client, rpc, schema, from } = ledgerClient([{
     id: "decision-1", org_id: "synthetic-org", decision_title: "Synthetic decision",
     status: "Pendiente", recommendation: "Synthetic recommendation", updated_at: ledgerRow.created_at,
   }]);
   const result = await runToroMcpReadTool("get_pending_decisions", {}, { context: ledgerContext, supabase: client });
   expect(result.error).toBeUndefined();
-  expect(schema).toHaveBeenCalledWith("operations");
-  expect(from).toHaveBeenCalledWith("executive_decisions");
-  expect(q.eq).toHaveBeenCalledWith("org_id", "synthetic-org");
-  expect(q.is).toHaveBeenCalledWith("superseded_by", null);
+  expect(rpc).toHaveBeenCalledWith("toro_mcp_pending_decisions_read_v1", { p_org_id: "synthetic-org", p_limit: 10 });
+  expect(schema).not.toHaveBeenCalled();
+  expect(from).not.toHaveBeenCalled();
   expect(result.data).toMatchObject({ items: [{ decisionRef: "operations.executive_decisions/decision-1", updatedAt: ledgerRow.created_at }] });
   expect(result.sources[0].authoritySystem).toBe("operations.executive_decisions");
   expect(view).not.toHaveBeenCalled();
@@ -101,11 +101,12 @@ it("canonical receipts preserve source, date and verification, not raw payload",
 });
 it.each(["get_pending_decisions", "get_execution_receipts"] as const)("canonical %s rejects a foreign requested scope before I/O", async tool => {
   vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
-  const { client, schema, from } = ledgerClient([]);
+  const { client, schema, from, rpc } = ledgerClient([]);
   const result = await runToroMcpReadTool(tool, { scopeRef: "foreign-scope" }, { context: ledgerContext, supabase: client });
   expect(result.error?.code).toBe("forbidden");
   expect(from).not.toHaveBeenCalled();
   expect(schema).not.toHaveBeenCalled();
+  expect(rpc).not.toHaveBeenCalled();
 });
 it.each([
   { ...ledgerContext.membership!, roles: ["EMPLEADO"] },

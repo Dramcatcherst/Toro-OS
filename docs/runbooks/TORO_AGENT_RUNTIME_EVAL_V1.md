@@ -125,6 +125,10 @@ Requires real bounded operating metrics after runtime verification:
 - policy violations;
 - domain-specific business KPI where attribution is defensible.
 
+### Offline validation is not runtime evidence (2026-12-10)
+
+The existing validator now reports `structuralGatePassed` for complete, consistent, passing evidence records. It always leaves `runtimeVerified=false` and reports `INDEPENDENT_RUNTIME_RECEIPT_REQUIRED`: JSON records alone do not authenticate a runtime, evaluator, test isolation or observed tool effects. A passing offline gate may support an independent review; promotion still requires evidence collected from the actual authorized runtime. No self-reported scores or synthetic fixtures can promote an agent. See [AI core acceptance criteria](../evidence/TORO_AI_CORE_50_ACCEPTANCE_2026-12-10.md).
+
 ## 7. Result schema
 
 Store one record per run/case:

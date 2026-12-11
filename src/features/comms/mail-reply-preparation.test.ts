@@ -264,6 +264,44 @@ describe("server-only R1-R3 preparation, without a dispatcher", () => {
     expectReason(value, "reply_outside_delegated_classes");
   });
 
+  it("consumes all intents from the same verified message readback before preparing a reply", () => {
+    const value = input();
+    value.message.metadata = { subject: "Cancellation of my reservation", snippet: "I also need a refund." };
+    const result = prepareToroMailReply(value);
+    expect(result).toMatchObject({ state: "review", canSend: false, actionKey: null,
+      sourceIntents: ["reservation_change_candidate", "payment_review"] });
+    expect(result.blockers).toContain("source_metadata_requires_review");
+    expect(result.messageKey).toBe(value.caseState.sourceMessageKey);
+    expect(JSON.stringify(result)).not.toContain("Cancellation of my reservation");
+  });
+
+  it("keeps metadata as a restriction and cannot bypass missing source readback or declared intent", () => {
+    const value = input();
+    value.message.metadata = { subject: "General hotel information" };
+    value.content.restrictedIntent = "money";
+    expectReason(value, "reply_outside_delegated_classes");
+    value.content.restrictedIntent = "none";
+    value.message.receiptRef = "";
+    expectReason(value, "message_readback_missing_or_stale");
+  });
+
+  it("preserves a permitted preparation and its replay identity for benign metadata", () => {
+    const value = input();
+    value.message.metadata = { subject: "General hotel information" };
+    const first = prepareToroMailReply(value);
+    expect(first).toMatchObject({ state: "prepared", canSend: false, sourceIntents: ["unclassified"] });
+    expect(prepareToroMailReply(value)).toEqual(first);
+    expect(first.actionKey).toBe(prepareToroMailReply(input()).actionKey);
+  });
+
+  it.each([null, { subject: 4 }, { subject: "Info", labels: [4] }, { subject: "Info", snippet: {} }])(
+    "blocks malformed metadata instead of bypassing inspection: %o", (metadata) => {
+      const value = input();
+      value.message.metadata = metadata as never;
+      expectReason(value, "invalid_message_metadata");
+    },
+  );
+
   it("fails closed with incomplete input and grants", () => {
     expect(prepareToroMailReply(null as never)).toMatchObject({ state: "blocked", canSend: false, actionKey: null });
     const value = input(); value.context.allowedTools = [];

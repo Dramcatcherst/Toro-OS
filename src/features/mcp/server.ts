@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { McpServerOptions } from "@modelcontextprotocol/server";
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import { z } from "zod";
 
@@ -8,6 +9,10 @@ import {
   verifyToroMcpBearerToken,
 } from "@/features/mcp/auth";
 import { runToroMcpReadTool } from "@/features/mcp/read-adapter-server";
+import {
+  boundToroMcpRequest,
+  TORO_MCP_MAX_TOOL_INPUT_ELEMENTS,
+} from "@/features/mcp/request-limits";
 import type { ToroMcpCoreToolName } from "@/lib/toro-mcp-contracts";
 
 const scopeRef = z.string().min(1).max(240).optional();
@@ -64,6 +69,12 @@ async function executeTool(
   const response = await runToroMcpReadTool(tool, args, runtime);
   return toolResult(tool, response);
 }
+
+// mcp-handler forwards these options to McpServer, although its 2.1.1 type
+// declaration still names the narrower ServerOptions. Type against the SDK.
+const serverOptions: McpServerOptions = {
+  maxToolInputElements: TORO_MCP_MAX_TOOL_INPUT_ELEMENTS,
+};
 
 const handler = createMcpHandler((server) => {
   server.registerTool(
@@ -140,7 +151,7 @@ const handler = createMcpHandler((server) => {
     {
       title: "TORO pending decisions",
       description:
-        "Read decisions or approvals only when the current canonical Brain projection exposes their verified source. Does not approve or reject anything.",
+        "Read pending decisions from the authorized canonical ledger with an active organization membership and an executive role. Does not approve or reject anything.",
       inputSchema: z.object({
         scopeRef,
         limit,
@@ -173,10 +184,13 @@ const handler = createMcpHandler((server) => {
     async (args, ctx) =>
       executeTool("get_execution_receipts", args, ctx.http?.authInfo?.token),
   );
-}, {});
+}, serverOptions);
 
 export const toroMcpAuthHandler = withMcpAuth(
-  handler,
+  async (request) => {
+    const bounded = await boundToroMcpRequest(request);
+    return bounded instanceof Response ? bounded : handler(bounded);
+  },
   verifyToroMcpBearerToken,
   {
     required: true,
