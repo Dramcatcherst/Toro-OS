@@ -46,7 +46,7 @@ export type ToolSessionPlanInput = Scope & {
 type AgendaItem = Pick<ToolSessionCandidate, "taskRef" | "runRef" | "actionRef" | "createdAtMs" | "deadlineAtMs" | "calls" | "durationMs">;
 type Group = { context: SessionContext; items: AgendaItem[] };
 type Reason = "invalid" | "duplicate_run" | "already_verified" | "uncertain" | "blocked" |
-  "dependency" | "not_read_only" | "preflight_missing" | "capacity";
+  "dependency" | "not_read_only" | "preflight_missing" | "allocation_mismatch" | "capacity";
 export type ToolSessionPlanResult = {
   status: "planned" | "invalid_input";
   coverage: Coverage | null;
