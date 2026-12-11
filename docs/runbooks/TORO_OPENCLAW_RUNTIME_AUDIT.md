@@ -716,3 +716,64 @@ Completar en el checkpoint privado de la auditoría actual, con alias y referenc
 **Lectura del resultado:** generado no significa enviado; el ID del proveedor acredita aceptación de transporte, no lectura humana ni finalización del negocio. Para respuestas con varios fragmentos, contar los previstos y aceptados; no promover todo el mensaje por el primer ID. La aceptación de un usuario o una cuenta no acredita otra. El paquete de evidencia existente sigue sin poder certificar por sí solo un runtime vivo.
 
 **Referencias de compatibilidad consultadas:** [canal WhatsApp](https://docs.openclaw.ai/channels/whatsapp), [modelo de confianza](https://docs.openclaw.ai/gateway/security/trust-model) y [controles base](https://docs.openclaw.ai/gateway/security/hardened-baseline). Releer el contrato de la versión instalada antes de copiar nombres de opciones. No se proporciona aquí un `openclaw.json` listo para producción porque la configuración observada del host aún no está acreditada en esta revisión.
+
+## Conciliación del caller y manifiesto pendiente — 11/12/2026
+
+**Estado: Task 1 parcial; Task 2 BLOQUEADO por manifiesto y admisión no
+acreditados.** Esta revisión de código y recibos no es un manifiesto firmado,
+una conexión nueva al host ni una aceptación de runtime. Reutilizar las
+[Tasks 1–2 del plan Same-Brain](../superpowers/plans/2026-09-23-toro-whatsapp-openclaw-same-brain.md)
+y los expedientes #170/#209, sin crear otra cola o diagnóstico paralelo.
+
+**Corte del repositorio:** `main@e28aaf5099dd6fa55e009ffe23eb9d17b825bc85`.
+El preflight `plan:verificar -- --documentos` coincidió para Plan, catálogo e
+instrucción. La búsqueda de consumidores en `src`, `scripts` y `tests`
+encontró `runSsmDiagnostics` en el adaptador y sus pruebas; no encontró un
+caller de producción en ese checkout. Esta búsqueda no constituye un inventario
+de otros worktrees ni del bridge privado del host.
+
+| Pieza existente | Estado observado y consecuencia |
+| --- | --- |
+| [PR409](https://github.com/Dramcatcherst/Toro-OS/pull/409) | Integrada. `scripts/openclaw-ssm-diagnostics.mjs` fija cuenta/rol/nodo/documento/versión/hash; `execute=false` por defecto. El caller debe acreditar política y claim/lease antes de ejecutarla. `executionRunId` solo correlaciona. |
+| [PR391](https://github.com/Dramcatcherst/Toro-OS/pull/391) | Abierta como borrador, head `adb011f914a4911acc51c4bde5b3efdf5950c912`: worker acotado para un run L0/L1 ya admitido. No está integrado en el `main` inspeccionado ni concede admisión. |
+| [PR121](https://github.com/Dramcatcherst/Toro-OS/pull/121) | Abierta, head `5b1607dda66513c179ac7cd21c12e89f45bb38f2`: capacidad/contexto/política; sigue siendo una dependencia separada. No reemplazarla por un booleano `authorized` suministrado en la petición. |
+| [PR206](https://github.com/Dramcatcherst/Toro-OS/pull/206) y [PR210](https://github.com/Dramcatcherst/Toro-OS/pull/210) | Abiertas como borradores: identidad/lectura y continuidad de canal. Conciliar sus contratos antes de crear un equivalente; las descripciones de las PR no prueban consumo desde el Gateway. |
+| [PR541](https://github.com/Dramcatcherst/Toro-OS/pull/541) | Integrada; protocolo documental de consulta/entrega. No activa caller, IAM ni runtime. |
+
+**Evidencia privada que debe conservar su alcance:**
+`openclaw_whatsapp_runtime_audit_2026_09_v1` contiene
+`OPENCLAW-AWS-SSM-20261210-R5` (servicio observado manualmente),
+`OPENCLAW-AWS-OIDC-20261210-R6` (proveedor registrado, rol caller bloqueado),
+`OPENCLAW-DUAL-DELIVERY-20261211-R10` (dos entregas manuales confirmadas por
+Dirección) y los cortes R11/R12 de recursos y recuperación parcial de recibos.
+Estos avances superan partes del diagnóstico histórico, sin acreditar el
+SHA/entrypoint consumido, un caller remoto autorizado o continuidad autónoma.
+No repetir los envíos manuales para producir otro comprobante.
+
+### Faltantes del mismo manifiesto privado
+
+| Campo por acreditar | Evidencia mínima para levantar ese bloqueo |
+| --- | --- |
+| Host y proceso | Correspondencia del nodo administrado con host, unidad, usuario/perfil y ejecutables/versiones observados; un servicio `running` por sí solo no basta. |
+| Entry point y revisión | Ruta protegida del bridge existente, worktree, commit/artefacto y entry point realmente cargados por el proceso. Comparar con el repositorio antes de editar. |
+| Caller y entorno | Identidad del ejecutor interno, revisión desplegada y mecanismo autenticado hasta el nodo/documento exactos; separar rol del host y rol solicitante. |
+| Identidad y ámbito | Binding canónico vigente de persona/cuenta/organización/capacidad y frontera owner/equipo/huésped. Comprobar revocación y denegación de otro ámbito. |
+| Política y admisión | Contrato efectivo de task/run, política, claim, leaseOwner, fencingToken y vigencia antes del despacho; reutilizar y conciliar PR121/PR391. |
+| Configuración consumida | Referencia protegida, versión/hash aprobado frente a cargado y ACK del consumidor; documento SSM exacto y rollback. No copiar valores sensibles a Git. |
+| Fuente y recibo | Referencia privada de observación original, autor/operador, fecha con zona, alcance, revisión y resultado verificable; distinguir captura del dueño de lectura independiente del ejecutor. |
+
+**Siguiente unidad:** recuperar esos campos mediante el operador o caller
+existente y conciliar los candidatos de identidad/admisión. Si Task 1 confirma
+que no hay equivalente, componer el mínimo caller previsto por Task 2; no
+inventar autorización ni duplicar el worker pendiente. Hasta entonces avanzar
+solo las unidades independientes. La aceptación posterior exige una lectura
+autorizada y una negativa con recibo durable; `service_observed` conserva
+`whatsapp:not_checked`. Ante `dispatch_unknown`, conciliar run/CommandId antes
+de otro despacho.
+
+**Verificación de esta revisión:** `npm run test:openclaw-host`: 68/68 pruebas
+existentes aprobadas en el corte indicado, con AWS/systemctl simulados. Prueba
+del código disponible, no del host ni de nuevas funciones. No se añadió
+caller, endpoint, migración, permiso, servicio o dependencia. Reversión de esta
+nota: retirar solo esta sección, preservando los recibos privados y el resto
+del runbook.
