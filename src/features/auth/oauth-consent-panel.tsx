@@ -6,8 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import { LoginForm } from "./login-form";
 import {
-  decideOAuthConsent, loadOAuthConsent, parseAuthorizationId,
-  type ConsentDecision, type ConsentState,
+  decideOAuthConsent, loadOAuthConsent, parseAuthorizationId, parseOAuthConsentBinding,
+  type ConsentDecision, type ConsentState, type OAuthConsentBinding,
 } from "./oauth-consent";
 
 const scopeLabels: Record<string, string> = {
@@ -20,7 +20,31 @@ const messages = {
   unavailable: "No pudimos verificar la conexión. Inténtalo de nuevo en unos minutos.",
   callback_unverified: "No pudimos verificar el regreso a la aplicación. La configuración de esta conexión necesita revisión.",
   session_changed: "Tu sesión cambió. Vuelve a entrar antes de conectar la aplicación.",
+  already_started: "Esta solicitud de conexión ya se inició. Abre una conexión nueva desde ChatGPT para continuar.",
 };
+
+type LoadedConsent = ConsentState | { status: "already_started" };
+// Memory belongs to this document only. Retain identifiers, never codes, return
+// URLs or resolved results. Do not evict an ID that Supabase may have consumed.
+const attemptedAuthorizations = new Set<string>();
+const maxAuthorizationAttempts = 32;
+
+function startConsentLoad(authorizationId: string, configuredBinding: OAuthConsentBinding | null): Promise<LoadedConsent> {
+  const binding = parseOAuthConsentBinding(configuredBinding);
+  if (!binding) return Promise.resolve({ status: "callback_unverified" });
+  const key = `${binding.issuer}:${authorizationId}`;
+  if (attemptedAuthorizations.has(key) || attemptedAuthorizations.size >= maxAuthorizationAttempts) {
+    return Promise.resolve({ status: "already_started" });
+  }
+  attemptedAuthorizations.add(key);
+  return Promise.resolve().then(() =>
+    loadOAuthConsent(createBrowserSupabaseClient().auth, authorizationId, binding),
+  ).then(result => {
+    // No authorization GET was issued when there was no authenticated session.
+    if (result.status === "login") attemptedAuthorizations.delete(key);
+    return result;
+  }).catch(() => ({ status: "unavailable" as const }));
+}
 
 function ConsentMessage({ status }: { status: keyof typeof messages }) {
   return <div className="space-y-3">
@@ -29,49 +53,61 @@ function ConsentMessage({ status }: { status: keyof typeof messages }) {
   </div>;
 }
 
-export function LoginAccess({ dreamTeamAccess = false }: { dreamTeamAccess?: boolean }) {
+export function LoginAccess({ dreamTeamAccess = false, binding = null }: { dreamTeamAccess?: boolean; binding?: OAuthConsentBinding | null }) {
   const searchParams = useSearchParams();
   const ids = searchParams.getAll("authorization_id");
   if (!ids.length) return <LoginForm dreamTeamAccess={dreamTeamAccess} />;
   const authorizationId = ids.length === 1 ? parseAuthorizationId(ids[0]) : null;
   if (!authorizationId) return <ConsentMessage status="invalid" />;
-  return <OAuthConsentPanel key={authorizationId} authorizationId={authorizationId} dreamTeamAccess={dreamTeamAccess} />;
+  if (!parseOAuthConsentBinding(binding)) return <ConsentMessage status="callback_unverified" />;
+  return <OAuthConsentPanel key={`${authorizationId}:${binding!.clientId}:${binding!.redirectUri}:${binding!.issuer}`}
+    authorizationId={authorizationId} dreamTeamAccess={dreamTeamAccess} binding={binding} />;
 }
 
-export function OAuthConsentPanel({ authorizationId, dreamTeamAccess }: { authorizationId: string; dreamTeamAccess?: boolean }) {
-  const [state, setState] = useState<ConsentState | { status: "loading" | "redirecting" }>({ status: "loading" });
+export function OAuthConsentPanel({ authorizationId, dreamTeamAccess, binding = null }: { authorizationId: string; dreamTeamAccess?: boolean; binding?: OAuthConsentBinding | null }) {
+  const [state, setState] = useState<Exclude<LoadedConsent, { status: "redirect" }> | { status: "loading" | "redirecting" }>({ status: "loading" });
   const [busy, setBusy] = useState(false);
-  const pending = useRef<Promise<ConsentState> | null>(null);
+  const pending = useRef<Promise<LoadedConsent> | null>(null);
   const inFlight = useRef(false);
   const mounted = useRef(false);
+  const navigated = useRef(false);
 
   useEffect(() => {
     let active = true;
     mounted.current = true;
-    // React may replay effects. Reuse this component's bounded SDK request;
-    // the route keys the component by authorization ID when the URL changes.
-    if (!pending.current) pending.current = Promise.resolve().then(() =>
-      loadOAuthConsent(createBrowserSupabaseClient().auth, authorizationId),
-    ).catch(() => ({ status: "unavailable" as const }));
-    void pending.current.then(result => { if (active) setState(result); });
+    // StrictMode reuses this attempt. A genuine remount cannot repeat the
+    // consumable GET; it must recover through a new authorization request.
+    if (!pending.current) pending.current = startConsentLoad(authorizationId, binding);
+    void pending.current.then(result => {
+      if (!active || navigated.current) return;
+      if (result.status === "redirect") {
+        navigated.current = true;
+        setState({ status: "redirecting" });
+        try { window.location.replace(result.url); }
+        catch { setState({ status: "unavailable" }); }
+      } else setState(result);
+    });
     return () => { active = false; mounted.current = false; };
-  }, [authorizationId]);
+  }, [authorizationId, binding]);
 
   async function decide(decision: ConsentDecision) {
-    if (inFlight.current || state.status !== "ready") return;
+    if (inFlight.current || !mounted.current || navigated.current || state.status !== "ready") return;
     inFlight.current = true;
     setBusy(true);
     try {
-      const result = await decideOAuthConsent(createBrowserSupabaseClient().auth, state.details, decision);
+      const result = await decideOAuthConsent(createBrowserSupabaseClient().auth, state.details, decision, binding);
       if (!mounted.current) return;
       if (result.status === "redirect") {
+        if (navigated.current) return;
+        navigated.current = true;
         setState({ status: "redirecting" });
         window.location.replace(result.url);
       } else setState(result);
     } catch {
       if (mounted.current) setState({ status: "unavailable" });
     } finally {
-      inFlight.current = false;
+      // A consent POST may already have consumed the request even if its
+      // response was lost. Never re-enable an old decision callback.
       if (mounted.current) setBusy(false);
     }
   }

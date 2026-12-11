@@ -28,18 +28,23 @@ vi.mock("./login-form", () => ({ LoginForm: (props: { authorizationId?: string; 
   <form data-login="existing" data-authorization={props.authorizationId} data-dream-team={props.dreamTeamAccess} />,
 }));
 
-import { LoginAccess, OAuthConsentPanel } from "./oauth-consent-panel";
+let LoginAccess: typeof import("./oauth-consent-panel")["LoginAccess"];
+let OAuthConsentPanel: typeof import("./oauth-consent-panel")["OAuthConsentPanel"];
 
 const id = "f54b6a70-920d-4cec-8b36-7117b455c801";
 const userId = "2605a82a-c424-476c-8152-c8c1a4b5f253";
 const callback = "https://chatgpt.com/connector/oauth/synthetic-callback";
 const details = { authorization_id: id, redirect_uri: callback,
-  client: { id: "synthetic-client", name: "TORO de prueba" },
+  client: { id: "37daa61f-0ca8-4f43-b12b-f45e8f437a08", name: "TORO de prueba" },
   user: { id: userId, email: "synthetic@example.invalid" }, scope: "openid email",
 };
 
-beforeEach(() => {
+const binding = { clientId: details.client.id, redirectUri: callback, issuer: "https://synthetic.supabase.invalid/auth/v1" };
+
+beforeEach(async () => {
   vi.resetAllMocks();
+  vi.resetModules();
+  ({ LoginAccess, OAuthConsentPanel } = await import("./oauth-consent-panel"));
   mocks.query = ""; mocks.states = []; mocks.refs = []; mocks.effects = [];
   mocks.stateIndex = 0; mocks.refIndex = 0;
   mocks.getUser.mockResolvedValue({ data: { user: { id: userId } }, error: null });
@@ -50,9 +55,9 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 
-function panel() {
+function panel(configuredBinding: typeof binding | null = binding) {
   mocks.stateIndex = 0; mocks.refIndex = 0; mocks.effects = [];
-  return OAuthConsentPanel({ authorizationId: id, dreamTeamAccess: true });
+  return OAuthConsentPanel({ authorizationId: id, dreamTeamAccess: true, binding: configuredBinding });
 }
 async function load(status: string) {
   panel();
@@ -69,6 +74,14 @@ function buttons(node: ReactNode): ReactElement<{ children?: ReactNode; onClick:
 }
 
 describe("login route consent view", () => {
+  it("keeps an unconfigured connection closed before authentication or authorization reads", async () => {
+    mocks.query = `authorization_id=${id}`;
+    const html = renderToStaticMarkup(LoginAccess({ dreamTeamAccess: true, binding: null }));
+    expect(html).toContain("configuración");
+    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.details).not.toHaveBeenCalled();
+  });
+
   it("keeps the normal login without reading OAuth when authorization_id is absent", () => {
     expect(renderToStaticMarkup(LoginAccess({ dreamTeamAccess: true }))).toContain('data-login="existing"');
     expect(mocks.getUser).not.toHaveBeenCalled();
@@ -109,7 +122,7 @@ describe("login route consent view", () => {
   it("accepts only one explicit approval while pending and navigates only after provider verification", async () => {
     await load("ready");
     let finish!: (result: unknown) => void;
-    mocks.approve.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    mocks.approve.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
     const approve = buttons(panel()).find(button => button.props.children === "Autorizar conexión")!;
     const first = approve.props.onClick();
     const second = approve.props.onClick();
@@ -118,7 +131,87 @@ describe("login route consent view", () => {
     expect(mocks.replace).not.toHaveBeenCalled();
     finish({ data: { redirect_url: `${callback}?code=synthetic-code&state=opaque` }, error: null });
     await Promise.all([first, second]);
+    await approve.props.onClick();
+    expect(mocks.approve).toHaveBeenCalledOnce();
     expect(mocks.replace).toHaveBeenCalledExactlyOnceWith(`${callback}?code=synthetic-code&state=opaque`);
+  });
+
+  it("reuses a StrictMode effect's pending read and redirects only once after prior consent", async () => {
+    mocks.details.mockResolvedValue({ data: { redirect_url: `${callback}?code=synthetic-code&state=opaque` }, error: null });
+    panel();
+    const effect = mocks.effects[0];
+    const cleanup = effect();
+    if (typeof cleanup === "function") cleanup();
+    effect();
+    await vi.waitFor(() => expect(mocks.replace).toHaveBeenCalledOnce());
+    effect();
+    await Promise.resolve();
+    expect(mocks.details).toHaveBeenCalledExactlyOnceWith(id);
+    expect(mocks.approve).not.toHaveBeenCalled();
+    expect(mocks.deny).not.toHaveBeenCalled();
+    expect(mocks.states[0]).toEqual({ status: "redirecting" });
+    expect(JSON.stringify(mocks.states)).not.toContain("synthetic-code");
+    expect(mocks.replace).toHaveBeenCalledExactlyOnceWith(`${callback}?code=synthetic-code&state=opaque`);
+  });
+
+  it("does not consume the same authorization again after a real remount", async () => {
+    let finish!: (result: unknown) => void;
+    mocks.details.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    panel();
+    const cleanup = mocks.effects[0]();
+    await vi.waitFor(() => expect(mocks.details).toHaveBeenCalledOnce());
+    if (typeof cleanup === "function") cleanup();
+    mocks.states = []; mocks.refs = [];
+    await load("already_started");
+    expect(mocks.details).toHaveBeenCalledOnce();
+    finish({ data: { redirect_url: `${callback}?code=do-not-reuse&state=opaque` }, error: null });
+    await Promise.resolve(); await Promise.resolve();
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(JSON.stringify(mocks.states)).not.toContain("do-not-reuse");
+  });
+
+  it("shows a sanitized recovery if auto-navigation fails without consuming or navigating twice", async () => {
+    mocks.details.mockResolvedValue({ data: { redirect_url: `${callback}?code=do-not-display&state=opaque` }, error: null });
+    mocks.replace.mockImplementation(() => { throw new Error(`${callback}?code=do-not-display`); });
+    panel();
+    const effect = mocks.effects[0];
+    effect();
+    await vi.waitFor(() => expect(mocks.states[0]).toEqual({ status: "unavailable" }));
+    effect();
+    await Promise.resolve();
+    expect(mocks.details).toHaveBeenCalledExactlyOnceWith(id);
+    expect(mocks.replace).toHaveBeenCalledOnce();
+    expect(mocks.approve).not.toHaveBeenCalled();
+    expect(mocks.deny).not.toHaveBeenCalled();
+    const html = renderToStaticMarkup(panel());
+    expect(html).toContain("No pudimos verificar");
+    expect(html).not.toContain("do-not-display");
+    expect(html).not.toContain(callback);
+  });
+
+  it("does not re-approve an ambiguous failed decision through an old callback", async () => {
+    await load("ready");
+    mocks.approve.mockRejectedValue(new Error("private transport detail"));
+    const approve = buttons(panel()).find(button => button.props.children === "Autorizar conexión")!;
+    await approve.props.onClick();
+    await approve.props.onClick();
+    expect(mocks.approve).toHaveBeenCalledOnce();
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  it("does not navigate or update a component unmounted during approval", async () => {
+    const cleanup = await load("ready");
+    let finish!: (result: unknown) => void;
+    mocks.approve.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    const approve = buttons(panel()).find(button => button.props.children === "Autorizar conexión")!;
+    const pending = approve.props.onClick();
+    await vi.waitFor(() => expect(mocks.approve).toHaveBeenCalledOnce());
+    if (typeof cleanup === "function") cleanup();
+    const previous = [...mocks.states];
+    finish({ data: { redirect_url: `${callback}?code=do-not-navigate&state=opaque` }, error: null });
+    await pending;
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.states).toEqual(previous);
   });
 
   it("sends an explicit rejection and never calls approval", async () => {
