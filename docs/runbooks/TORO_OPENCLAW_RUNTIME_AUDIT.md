@@ -786,4 +786,17 @@ AWS_MAX_ATTEMPTS=1 aws ssm describe-document \
 Ocultar ID de cuenta en ARN. AccessDenied significa revisar permiso IAM concreto; lista SSM vacía no prueba host apagado; nodo Online y documento Active solo permiten planificar siguiente diagnóstico, NO certifican Gateway/WhatsApp. No tratar CloudShell como una sesión de OpenClaw.
 
 **Aceptación por orden:** (1) host/caller y versión/plugin/cuenta; (2) identidad verificada y pruebas de scope negativo; (3) caso autorizado recorroborado; (4) envío único con recibo proveedor + entrega + respuesta; (5) extensión gradual a operaciones, huéspedes en su carril oficial y continuidad. Si el pago INS ya fue resuelto, suprimir el mensaje en vez de enviarlo como demostración. No cambiar credenciales/seguridad sin backup cifrado, diff, prueba y reversión.
+
+### R14 — SSM inventario verificado, Gateway todavía pendiente
+
+Lectura de CloudShell de Dirección, contrastada nuevamente con la pestaña AWS conectada desde el navegador autorizado el 10/12/2026: la consulta **sí funcionó**, con filtro InstanceIds y CLI JSON; no hay error reproducido de sintaxis en la salida revisada. SSM confirmó el nodo existente Online, SSM Agent 3.3.4793.0, LastPing 2026-12-11T01:11:34.342Z; documento TORO-OpenClaw-ServiceRead-v1 Active, versión 1 y HashType Sha256. Una observación de nodo y documento **no** prueba Gateway, WhatsApp ni permiso del caller OIDC de producción. No repetir describe-instance-information ni describe-document sin un cambio material. El siguiente diagnóstico debe observar el plugin y la cuenta OpenClaw **desde el contexto del servicio**, usando un documento SSM fijo y revisado o una sesión de host autenticada; nunca AWS-RunShellScript con shell arbitrario desde ChatGPT y nunca copiar JIDs, sesiones, QR, rutas de auth o tokens.
+
+Para un inventario de contingencia si AWS devolviese error de parseo de filtros en otra versión, este equivalente utiliza únicamente --query (filtrado en cliente) y no cambia el host:
+
+~~~bash
+aws ssm describe-instance-information --region us-east-1 --query "InstanceInformationList[?InstanceId=='mi-05484739d43dc8806'].{Id:InstanceId,Ping:PingStatus,Agent:AgentVersion,LastPing:LastPingDateTime}" --output json
+~~~
+
+**Estado:** SSM_NODE_ONLINE_DOCUMENT_ACTIVE_VERIFIED; GATEWAY_NOT_CHECKED; WHATSAPP_NOT_CHECKED; CALLER_ROLE_BLOCKED; OUTBOUND_NOT_SENT. Referencia privada: TORO-OPENCLAW-SSM-VERIFY-20261210-R14.
+
 <!-- END:TORO_OPENCLAW_WHATSAPP_R13_20261210 -->
