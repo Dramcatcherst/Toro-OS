@@ -77,8 +77,8 @@ export function portalCaseFromTask(task: HotelTask, readAt: string | null): Port
     title: task.title, workState: task.status, priority: task.priority, owner: task.owner,
     area: task.area, dueDate: task.dueDate, confidence: "unknown",
     confidenceNote: task.needsRevalidation
-      ? "Requiere revalidación. El estado registrado no confirma la situación física actual."
-      : "Estado registrado en TORO; la consulta no certifica ejecución o inspección física.",
+      ? "Hace falta comprobar el estado actual de este asunto."
+      : "Este es el estado registrado. Aquí no se comprueba si el trabajo se hizo.",
     sourceSystem: task.sourceSystem, sourceUpdatedAt: task.updatedAt, readAt,
     sourceHref: null, evidence: [],
   };
@@ -105,7 +105,7 @@ export function portalCaseFromAttention(item: OwnerAttentionItem, readAt: string
     ref: `attention:${item.dedupeRef}`, kind: "attention", canonicalRef: item.dedupeRef,
     title: item.title, workState: item.state, priority: item.priority,
     owner: item.humanOwner ?? item.ownerAgent, area: null, dueDate: item.dueDate,
-    confidence: "unknown", confidenceNote: "Fecha de fuente no informada; la consulta no confirma vigencia.",
+    confidence: "unknown", confidenceNote: "Falta la fecha de actualización. La información puede haber cambiado.",
     // The authorized attention contract has deadlines, but no source update date.
     sourceSystem: item.sourceSystem, sourceUpdatedAt: null, readAt,
     sourceHref: safeEvidenceHref(item.sourceUrl), evidence,
@@ -152,10 +152,10 @@ export function portalWorkProjection({ operations, attention }: PortalWorkInput)
       kind: "task", label: "Trabajo registrado", state,
       readAt: state === "disabled" ? null : operations.readAt,
       coverage: state === "ready" ? hotelTaskCoverage(operations.tasks, projected.length) : unknownCoverage(),
-      note: state === "disabled" ? "La lectura de tareas no está habilitada en este entorno."
-        : inconsistent ? "La muestra de tareas es inconsistente. Actualiza la consulta o revisa la fuente."
-        : state !== "ready" ? "No se pudieron verificar las tareas. La ausencia de lectura no significa cero pendientes."
-        : "Búsqueda y orden dentro del lote leído; total del hotel no verificado.",
+      note: state === "disabled" ? "Las tareas todavía no están disponibles aquí."
+        : inconsistent ? "Los datos de tareas no coinciden. Vuelve a consultar o revisa la fuente."
+        : state !== "ready" ? "No pudimos consultar las tareas. Puede haber pendientes que no aparecen."
+        : "Buscamos y ordenamos los asuntos recibidos. Puede haber más tareas fuera de esta consulta.",
     });
   }
 
@@ -173,10 +173,10 @@ export function portalWorkProjection({ operations, attention }: PortalWorkInput)
       kind: "attention", label: "Prioridades registradas", state,
       readAt: state === "ready" && projection ? projection.generatedAt : null,
       coverage: state === "ready" && projection ? attentionCoverage(projection, projected.length) : unknownCoverage(),
-      note: state === "disabled" ? "La lectura de prioridades no está habilitada en este entorno."
-        : inconsistent ? "La proyección de prioridades es inconsistente. Actualiza la consulta o revisa la fuente."
-        : state !== "ready" ? "No se pudieron verificar las prioridades. La ausencia de lectura no significa cero pendientes."
-        : `Cobertura parcial; total de la organización no verificado.${projection?.selection?.truncated ? " La proyección también está limitada; hay coincidencias del lote fuera de esta muestra." : ""}`,
+      note: state === "disabled" ? "Las prioridades todavía no están disponibles aquí."
+        : inconsistent ? "Los datos de prioridades no coinciden. Vuelve a consultar o revisa la fuente."
+        : state !== "ready" ? "No pudimos consultar las prioridades. Puede haber pendientes que no aparecen."
+        : `Puede haber más asuntos fuera de esta consulta.${projection?.selection?.truncated ? " Encontramos más coincidencias de las que esta vista puede mostrar." : ""}`,
     });
   }
 

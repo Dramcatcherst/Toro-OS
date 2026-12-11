@@ -34,7 +34,7 @@ it("keeps completed work separate from pending evidence rather than reopening or
   const item = portalCaseFromTask(task({ status: "completed" }), readAt);
   expect(item.workState).toBe("completed");
   expect(item.confidence).toBe("unknown");
-  expect(item.confidenceNote).toMatch(/revalid/i);
+  expect(item.confidenceNote).toMatch(/hace falta comprobar el estado actual de este asunto/i);
   expect(item.sourceHref).toBeNull();
 });
 
@@ -120,7 +120,7 @@ it("retains limit and projection truncation as separate facts about the availabl
   const result = portalWorkProjection({ operations: null, attention: { state: "ready", projection: data } });
   expect(result.sources[0].coverage.limitReached).toBe(true);
   expect(result.sources[0].coverage.total).toBeNull();
-  expect(result.sources[0].note).toMatch(/proyección.*limitada/i);
+  expect(result.sources[0].note).toMatch(/más coincidencias de las que esta vista puede mostrar/i);
 });
 
 it("preserves the representative's amount and original kind when older producers omit evidence", () => {
