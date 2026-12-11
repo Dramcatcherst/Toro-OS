@@ -3,12 +3,17 @@ import { NextResponse } from "next/server";
 
 /** Fail closed. This is deployment policy, never a cookie, query or user preference. */
 export function isPublicDemo(): boolean {
-  return process.env.TORO_DEPLOYMENT_MODE !== "internal" && !isPortalDeployment();
+  return process.env.TORO_DEPLOYMENT_MODE !== "internal" && !isPortalDeployment() && !isMcpDeployment();
 }
 
 /** A public hostname may expose only the existing authenticated read surface. */
 export function isPortalDeployment(): boolean {
   return process.env.TORO_DEPLOYMENT_MODE === "portal";
+}
+
+/** A separate MCP ingress has caller reads, never session or worker authority. */
+export function isMcpDeployment(): boolean {
+  return process.env.TORO_DEPLOYMENT_MODE === "mcp";
 }
 
 export function internalCapabilityEnabled(name: string): boolean {
@@ -18,11 +23,20 @@ export function internalCapabilityEnabled(name: string): boolean {
   if (isPortalDeployment()) {
     return name === "TORO_BRAIN_CANONICAL_READ_ENABLED" || name === "TORO_OWNER_ATTENTION_READ_ENABLED";
   }
+  if (isMcpDeployment()) {
+    return name === "TORO_MCP_ENABLED" || name === "TORO_RUNTIME_HEALTH_ENABLED" ||
+      name === "TORO_BRAIN_CANONICAL_READ_ENABLED" || name === "TORO_OWNER_ATTENTION_READ_ENABLED";
+  }
   return true;
 }
 
-export function assertInternalRuntime(): void {
+export function assertBearerReadRuntime(): void {
   if (isPublicDemo()) throw new Error("Public demo: operational access is disabled.");
+}
+
+export function assertInternalRuntime(): void {
+  assertBearerReadRuntime();
+  if (isMcpDeployment()) throw new Error("MCP deployment: session and worker access is disabled.");
 }
 
 export function assertLegacyOperationsEnabled(): void {

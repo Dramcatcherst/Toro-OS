@@ -3,13 +3,13 @@
 **Status:** PREPARED / NOT ACTIVATED  
 **Date:** 2026-10-01  
 **Owners:** TORO Governance + TORO Agents + SOBRESITO  
-**Prerequisite sequence:** canonical Vercel -> runtime health -> Worker canary -> MCP read QA -> PUMBA bridge
+**Prerequisite sequence for the full bridge:** canonical Vercel -> runtime health -> Worker canary -> MCP read QA -> PUMBA bridge. Dedicated read-ingress preparation and acceptance are distinguished in section 12.
 
 ## 1. Purpose
 
 Activate ChatGPT/Work/Dot access to TORO without creating a second Brain, bypassing tenant isolation, or exposing Control Plane writes before read-path isolation is proven.
 
-This runbook begins only after the canonical Vercel project sourced from `Dramcatcherst/Toro-OS` passes:
+Full MCP/PUMBA execution activation begins only after the canonical Vercel project sourced from `Dramcatcherst/Toro-OS` passes:
 - exact commit verification;
 - protected runtime-health = ready;
 - MCP still disabled;
@@ -220,6 +220,13 @@ aplicaciones ni permisos. Las capturas del dueño sobre la ausencia de variables
 en Project y Shared del Portal ya están aceptadas; no pedirlas otra vez. El403 del
 conector Vercel describe esa herramienta, no la cuenta del dueño ni otro runtime.
 
+La relectura administrativa del 11/12 confirmó OAuth apagado, Site URL en
+`http://localhost:3000`, ninguna redirección y ningún hook. La pantalla JWT Keys
+identificó la firma actual como ECC (P-256). No se cambiaron claves ni ajustes;
+esto acredita el algoritmo configurado, no la emisión de un ID token OAuth ni
+la aceptación por ChatGPT. Los identificadores privados y el corte de observación
+se conservan en el expediente existente.
+
 ### Correcciones de código y comprobación
 
 - El resolver MCP consulta `identity.organization_memberships` mediante
@@ -311,11 +318,32 @@ solicitados y exige aceptar o rechazar. Usa el SDK contra Supabase y la sesión
 del usuario, sin nuevas rutas POST del Portal. La continuación debe coincidir con
 el callback HTTPS verificado del proveedor. Un cambio de usuario invalida la
 decisión; los errores no exponen tokens ni respuestas privadas del proveedor.
-El caso de consentimiento previo que entrega solo `redirect_url` sin permitir
-verificar el callback queda cerrado con `callback_unverified`; requiere completar
-esa verificación antes de aceptar una reconexión real. Login normal, cookies,
-logout, renovación y continuidad se verifican de nuevo con la configuración alojada.
-Las pruebas locales no acreditan publicación ni una autorización OAuth real.
+El binding se configura en el host de identidad con `TORO_MCP_OAUTH_CLIENT_ID`
+y `TORO_MCP_OAUTH_REDIRECT_URI`, tomados del cliente registrado y del callback
+literal de la conexión real. Son identificadores públicos; no sustituirlos por
+una clave administrativa ni deducirlos del nombre del complemento. El emisor se
+deriva del proyecto Supabase configurado. El servidor entrega este contrato mínimo
+a la pantalla; su ausencia o invalidez cierra el intento antes de consultar detalles.
+La respuesta completa debe coincidir con el UUID y callback registrados.
+El callback estable nuevo exige `iss` exactamente igual al emisor; el callback
+específico valida también `iss` cuando está presente. Comprobar el modo realmente
+anunciado por el proveedor y mostrado por ChatGPT antes de registrar la dirección;
+no añadir una compatibilidad imaginaria para superar el control.
+
+Cuando Supabase devuelve solo `redirect_url` por consentimiento previo, no incluye
+un client_id que TORO pueda comparar independientemente: la asociación queda bajo
+confianza explícita en el endpoint autenticado del proveedor. TORO verifica el
+destino literal permitido, parámetros de código/estado/emisor según el callback y
+la misma identidad antes y después; rechaza destinos ajenos y respuestas ambiguas.
+Consultar detalles puede autorizar y consumir el intento. No repetir el GET para
+buscar más datos ni llamar a approve después de recibir la redirección. Controlar
+montaje repetido, doble clic y navegación única, sin persistir códigos, bearer ni
+URLs de autorización. La deduplicación de identificadores está acotada al documento;
+una recarga o pestaña nueva depende también del rechazo del proveedor a una solicitud
+consumida y requiere iniciar una nueva conexión cuando corresponda.
+Login normal, cookies, logout, renovación y continuidad se
+verifican de nuevo con la configuración alojada. Las pruebas locales no acreditan
+publicación ni una autorización OAuth real.
 
 El token debe quedar ligado al recurso. Los scopes OIDC estándar no conceden acceso
 a tablas ni sustituyen membresías. El segundo borrador,
@@ -327,56 +355,121 @@ Conserva `role=authenticated`: revisar el JWT/Data API real y los permisos previ
 aplicables al cliente antes de activarlo. La audiencia no demuestra aislamiento
 global ni acceso exclusivamente de lectura. No inventar un scope empresarial,
 relajar el verificador, alterar políticas globales ni rotar claves como efecto lateral.
-Si se solicita `openid`, verificar la firma asimétrica requerida, aún no acreditada.
+Si el discovery anuncia `openid`, comprobar la firma asimétrica y la compatibilidad
+real: ChatGPT puede solicitar los scopes OIDC anunciados por defecto. La relectura
+del 11/12 acredita ECC (P-256) configurado; falta probar la emisión OAuth real.
 
 Referencias primarias: [OAuth Supabase](https://supabase.com/docs/guides/auth/oauth-server/getting-started),
 [seguridad de tokens](https://supabase.com/docs/guides/auth/oauth-server/token-security),
 [SDK2.120.0](https://github.com/supabase/supabase-js/releases/tag/v2.120.0),
 [ruta de autorización](https://github.com/supabase/auth/blob/master/internal/api/oauthserver/authorize.go).
 
-### Decisión de destino si el inventario no acredita un runtime MCP
+### Ingreso exclusivo y destino de aceptación — 11/12/2026
 
-**Propuesta, no creada ni autorizada por este documento:** `toro-mcp-acceptance`,
-destino técnico temporal en el equipo Vercel existente, desde la revisión exacta
-aprobada de `Dramcatcherst/Toro-OS` y el Supabase canónico. Su único consumidor es
-el complemento TORO mediante OAuth del usuario. Conserva la identidad de producto,
-los datos, el Plan y este expediente. La disponibilidad del nombre y el host no
-están comprobadas; usar como recurso únicamente la dirección realmente asignada
-y releída. No mover los alias del Portal ni del backend REST legado.
+La continuación de Dirección permite preparar el acceso restante sin volver a
+pedir la investigación ya realizada. El candidato técnico `toro-mcp-acceptance`
+utiliza el equipo Vercel existente, la revisión exacta revisada de
+`Dramcatcherst/Toro-OS` y el Supabase canónico. Su consumidor es el complemento
+TORO con la identidad del usuario. La creación, disponibilidad y dirección real
+solo se acreditan con el recibo y la relectura de Vercel; no inferirlas del nombre.
+Conservar el dominio y despliegue del Portal y el backend REST histórico.
 
-Esta decisión es adicional al mantenimiento autorizado: habilita otro ingreso
-privilegiado que el inventario actual no pudo atribuir a un servicio existente.
-El [contrato de despliegue](../product/TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md#3-canonical-target)
-exige consumidor, frontera y plan de liberación explícitos para ese destino.
-La petición vigente de reutilizar un servicio existente no resuelve por sí sola
-su creación. La propuesta está preparada para que Dirección decida el destino,
-sin pedirle repetir la búsqueda de variables ni crear el proyecto manualmente.
+El perfil exacto `TORO_DEPLOYMENT_MODE=mcp` implementa la frontera preparada:
 
-Antes de abrir ese ingreso, implementar y comprobar una frontera que admita solo
-la metadata del recurso, `/api/mcp` y, si corresponde, la salud autenticada vigente.
-Excluir las otras páginas y API. El perfil `internal` actual permite pasar las
-rutas en el proxy: cambiar una variable y apagar algunos flags no implementa esa
-frontera. Mantener MCP inicialmente deshabilitado, despliegue automático desactivado
-y las capacidades de escritura/operaciones legadas apagadas. El lector usa la clave
-publicable y el bearer del usuario; no recibe credenciales de worker o `service_role`.
+| Superficie | Métodos | Comprobación |
+| --- | --- | --- |
+| `/api/mcp` | GET, POST | Flag independiente; OAuth obligatorio y límites de cuerpo vigentes |
+| `/.well-known/oauth-protected-resource` | GET, HEAD, OPTIONS | Metadata del recurso y emisor exactos |
+| `/api/system/runtime-health` | GET, HEAD | Flag y token dedicado; diagnóstico de configuración |
+| Otras rutas y métodos que alcanzan el proxy | Ninguno | 404; sin Portal, login, activos, APIs legadas ni worker |
 
-Los gates existentes de salud y canary siguen pendientes. La salud actual requiere
-configuración de worker, mientras el lector no debe recibirla. Acreditar ese gate
-por el carril autorizado o revisar explícitamente su relación con la aceptación
-del lector antes de activar; no cambiar el gate para obtener una prueba positiva.
-Cliente/callback OAuth, Site URL y sus consumidores, claims reales, SQL poblado,
-firma requerida y permisos Data API conservan sus revisiones independientes.
+El proxy rechaza Next Actions, rutas de datos del framework y codificaciones
+ambiguas que recibe. Next puede redirigir una variante de ruta antes del proxy;
+en la prueba alojada comprobar el destino canónico, su misma frontera y OAuth,
+sin confundir esa redirección con acceso a una función privada. No cambiar las
+reglas globales de Next ni del Portal para corregir la expectativa de un test.
 
-La recuperación propuesta cierra el ingreso y deshabilita MCP, conservando artefacto
-y evidencia. Emisor, hook y SQL usan sus recuperaciones propias si se aplican.
-Un READY temporal no promueve ese destino a servicio permanente ni acepta la
-lectura del negocio. Esta propuesta no crea otro proyecto, scheduler o expediente.
+Solo pueden habilitarse MCP, Brain read, Owner Attention read y el diagnóstico.
+Los flags heredados de escritura no conceden capacidad. El cliente bearer usa
+la clave publicable y el token del llamante; los factories de sesión, worker y
+writer y los entry points privilegiados rechazan el perfil antes de I/O.
+No configurar claves worker/service_role ni credenciales de proveedores.
+
+El diagnóstico MCP devuelve `configuration_only`, `runtimeVerified=false` y
+comprobaciones de conectividad/lectura en false. No consulta Control Plane, no
+construye un worker y nunca entrega `ready`. La falta de configuración pública,
+recurso inválido o presencia de secreto privilegiado devuelve503. Este diagnóstico
+puede operar con MCP y lecturas apagados. La preparación y prueba de lectura
+separadas no aceptan los gates de worker/canary ni la activación integral PUMBA.
+Sus pruebas y recibos siguen siendo requisitos del carril de ejecución.
+
+Mantener los despliegues automáticos, MCP y lecturas apagados al crear el destino;
+verificar protección de candidatos y SHA. Publicar discovery y abrir la prueba
+OAuth solo cuando sus dependencias estén concretas y revisadas. El transporte
+conserva `required: true`; las seis herramientas declaran `_meta.securitySchemes`
+y ausencia de credencial produce el challenge MCP. La denegación de permisos no
+se transforma en solicitud de login. No inventar un scope empresarial ni anunciar
+que la credencial completa es de lectura por las anotaciones de seis herramientas.
+
+### Orden de configuración, aceptación y recuperación
+
+**Estado comprobado R5 — 11/12/2026, 14:26 Costa Rica.** PR566 integrada y CI del
+merge `83f53b9eb10ac07b61874ff7627d26e48ff8c362` aprobada. Proyecto
+`prj_orIwW61MAOUAlt21JHVw89IncO8q`, despliegue
+`dpl_oyQ4STDijtEHTmdhqFpbb8MQ7Yrq` READY, alias
+`toro-mcp-acceptance.vercel.app` y recurso `/api/mcp` comprobados. Cinco GET
+autorizados por Vercel devolvieron404 con esa revisión: MCP, metadata, login,
+runtime-health y worker-canary. SSO sigue activo y los cuatro flags apagados;
+estas consultas no prueban acceso público, autenticación OAuth ni lectura de datos.
+El build alojado inicial falló en `/onboarding`; la corrección evita el bootstrap
+de sesión del Portal en modo MCP sin relajar el cliente bearer. Recibo privado
+`TORO-KNOWLEDGE-READER-20261211-R5` guardado y releído; conservarlo como reanudación,
+sin volver a crear el proyecto ni repetir su inventario. El cambio no promovió
+el Portal ni alteró el backend REST histórico. La activación restante empieza
+en la configuración de identidad y cliente de los pasos siguientes.
+
+1. Acreditar host y recurso HTTPS exactos, revisión y frontera del candidato.
+2. Releer Site URL, Authorization Path, callbacks, hook existente, algoritmo de
+   firma y discovery. Conservar el estado previo y revisar consumidores antes
+   de cambiar configuración global. La pantalla de consentimiento continúa en
+   el host de identidad; el host MCP no añade otra pantalla de acceso.
+3. Completar el consentimiento existente, incluidas sesión cambiada, rechazo y
+   reconexión. Obtener el callback literal de la conexión real de ChatGPT y
+   registrar un único cliente compatible; DCR no es necesario para ese cliente.
+4. Poblar y revisar el hook con UUID/recurso reales; preservar el hook anterior.
+   Instalar una función no la activa como hook. Comprobar firma y métodos antes
+   de habilitar el emisor. No emitir ni fabricar tokens administrativos para QA.
+5. El usuario se autentica y concede el consentimiento del cliente concreto.
+   Comprobar flujo de código y refresh, issuer, client, audience, expiración y
+   role, sin almacenar tokens. Verificar que login y otros consumidores conservan
+   su comportamiento y que el caso de consentimiento previo reconecta realmente.
+6. Revisar los permisos efectivos de esa credencial en Data API. Las tablas con
+   RLS, funciones ejecutables y scopes OIDC se evalúan según sus controles; ni
+   la audiencia ni las seis herramientas prueban aislamiento global. No ampliar
+   ni reescribir permisos globales para acelerar esta comprobación.
+7. Aplicar el borrador de lectura poblado solo tras sus prerrequisitos, revisión
+   y recuperación; releer funciones, política y columnas. Probar lecturas y
+   rechazos con el bearer real, incluidos cliente/ámbito ajenos y membresía sin
+   vigencia. Una llamada administrativa no reemplaza la aceptación del usuario.
+8. Registrar identidad, ámbito, revisión, fuente y resultado de una lectura real
+   en el expediente existente. Un trace de consulta no es un recibo de ejecución.
+
+La recuperación cierra el ingreso/MCP y revoca el cliente o consentimiento concreto
+con comprobación del proveedor. Restaurar el hook no invalida JWT ya emitidos;
+cerrar MCP tampoco impide por sí mismo usar un bearer contra Data API. Conservar
+expiración y efecto de revocación como evidencia; no rotar claves globales ni cerrar
+sesiones ajenas. Restaurar solo los objetos y configuración introducidos, después
+de comprobar que no se sobrescribe otro cambio. Conservar los artefactos y el
+expediente. Un READY no convierte el candidato en servicio permanente ni prueba
+la lectura del negocio.
+
+Referencia actual de integración: [autenticación OpenAI](https://developers.openai.com/plugins/build/auth).
 
 ### Reanudación y aceptación operativa
 
-1. Acreditar el servicio interno existente: proyecto/host, consumidor, revisión,
-   configuración e ingreso. Conservar los gates de salud/canary vigentes. No publicar
-   otro servicio ni cambiar el perfil del Portal para satisfacer una prueba.
+1. Acreditar el destino e ingreso exclusivos mediante la secuencia anterior,
+   conservando los gates independientes de salud/canary del worker. No cambiar
+   el perfil del Portal ni sustituir el backend legado para satisfacer una prueba.
 2. Completar las piezas de consentimiento, emisor y transporte mínimo preparadas;
    separar integración de código de habilitación de acceso. Antes de una intervención
    humana, dejar el cambio exacto y su recuperación preparados.

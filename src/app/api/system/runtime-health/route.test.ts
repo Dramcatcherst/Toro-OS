@@ -232,3 +232,98 @@ it.each([6, null])("does not label runtime healthy with invalid or unknown activ
   expect(inFilter).toHaveBeenCalledWith("status", ["claimed", "running", "verifying"]);
   expect(or).toHaveBeenCalledWith(expect.stringMatching(/^lease_expires_at\.is\.null,lease_expires_at\.lte\./));
 });
+
+describe("MCP configuration health is separate from verified internal worker health", () => {
+  const network = vi.fn();
+  const request = (authorization = "Bearer synthetic-health-token") => new Request(
+    "https://mcp.invalid/api/system/runtime-health", { headers: { authorization } },
+  );
+
+  beforeEach(() => {
+    vi.stubEnv("TORO_DEPLOYMENT_MODE", "mcp");
+    for (const key of ["SUPABASE_SECRET_KEY", "SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY",
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]) vi.stubEnv(key, undefined);
+    vi.stubEnv("TORO_MCP_RESOURCE_URL", "https://mcp.invalid/api/mcp");
+    vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "true");
+    vi.stubEnv("TORO_OWNER_ATTENTION_READ_ENABLED", "true");
+    network.mockImplementation(() => { throw new Error("unexpected network access"); });
+    vi.stubGlobal("fetch", network);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each(["false", "true"])("reports configuration only with MCP enabled=%s and no worker credential", async enabled => {
+    vi.stubEnv("TORO_MCP_ENABLED", enabled);
+    const response = await GET(request());
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    const body = await response.json();
+    expect(body).toMatchObject({
+      state: "configuration_only", profile: "mcp", runtimeVerified: false,
+      mcp: { connectivityVerified: false, authenticatedReadVerified: false },
+      config: {
+        enabled: true, authConfigured: true, supabasePublicConfigured: true,
+        mcpEnabled: enabled === "true", mcpResourceConfigured: true,
+        privilegedCredentialsPresent: false,
+      },
+    });
+    expect(body).not.toHaveProperty("controlPlane");
+    expect(JSON.stringify(body)).not.toMatch(/runCount|receiptCount|workerSecret|synthetic-health-token|sb_publishable_synthetic/);
+    expect(createWorkerClient).not.toHaveBeenCalled();
+    expect(network).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["SUPABASE_SECRET_KEY", "synthetic-private-worker"],
+    ["SUPABASE_SERVICE_ROLE_KEY", "synthetic-private-legacy"],
+    ["SUPABASE_SECRET_KEYS", '{"default":"synthetic-private-bundle"}'],
+    ["SUPABASE_SECRET_KEYS", "synthetic-private-malformed-bundle"],
+  ])("rejects inherited privileged configuration %s without constructing a worker", async (key, value) => {
+    vi.stubEnv(key, value);
+    const response = await GET(request());
+    expect(response.status).toBe(503);
+    const body = await response.json();
+    expect(body).toMatchObject({
+      state: "unconfigured", profile: "mcp", runtimeVerified: false,
+      mcp: { connectivityVerified: false, authenticatedReadVerified: false },
+      config: { privilegedCredentialsPresent: true },
+    });
+    expect(body).not.toHaveProperty("controlPlane");
+    expect(JSON.stringify(body)).not.toContain("synthetic-private");
+    expect(createWorkerClient).not.toHaveBeenCalled();
+    expect(network).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["NEXT_PUBLIC_SUPABASE_URL", undefined],
+    ["SUPABASE_PUBLISHABLE_KEY", undefined],
+    ["TORO_MCP_RESOURCE_URL", "https://mcp.invalid/api/other"],
+  ])("reports incomplete configuration for %s without claiming connectivity", async (key, value) => {
+    vi.stubEnv(key, value);
+    const response = await GET(request());
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({
+      state: "unconfigured", profile: "mcp", runtimeVerified: false,
+      mcp: { connectivityVerified: false, authenticatedReadVerified: false },
+    });
+    expect(createWorkerClient).not.toHaveBeenCalled();
+    expect(network).not.toHaveBeenCalled();
+  });
+
+  it.each(["", "Bearer wrong", "Bearer synthetic-user-oauth-token"])(
+    "denies health authorization %s before returning configuration", async authorization => {
+      const response = await GET(request(authorization));
+      expect(response.status).toBe(401);
+      expect(await response.json()).toEqual({ state: "unauthorized" });
+      expect(createWorkerClient).not.toHaveBeenCalled();
+      expect(network).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([undefined, "false", "TRUE", " true "])("keeps health disabled for flag %s", async flag => {
+    vi.stubEnv("TORO_RUNTIME_HEALTH_ENABLED", flag);
+    const response = await GET(request());
+    expect(response.status).toBe(404);
+    expect(createWorkerClient).not.toHaveBeenCalled();
+    expect(network).not.toHaveBeenCalled();
+  });
+});

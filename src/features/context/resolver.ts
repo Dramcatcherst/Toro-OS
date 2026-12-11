@@ -1,5 +1,5 @@
 import "server-only";
-import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
+import { isMcpDeployment, isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { portalSessionAllowed } from "@/features/auth/portal-session";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -378,7 +378,9 @@ export async function resolveToroContextWithSupabase(
 export const resolveToroContext: ResolveToroContext = async (
   request: ToroContextRequest = {},
 ) => {
-  if (isPublicDemo()) return null;
+  // MCP has no browser session, including during page prerender. Its explicit
+  // bearer path uses resolveToroContextWithSupabase without this session factory.
+  if (isPublicDemo() || isMcpDeployment()) return null;
   const supabase = await createServerSupabaseClient();
   const mode = request.mode ?? "organization";
   const cookiePreference =
