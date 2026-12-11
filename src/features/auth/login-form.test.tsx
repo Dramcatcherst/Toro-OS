@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   router: { replace: vi.fn(), refresh: vi.fn() },
   documentReplace: vi.fn(),
   search: vi.fn(),
+  searchValues: null as string[] | null,
   fetch: vi.fn(),
   browser: vi.fn(),
   signIn: vi.fn(),
@@ -38,7 +39,7 @@ vi.mock("react", async () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => mocks.router,
-  useSearchParams: () => ({ get: mocks.search }),
+  useSearchParams: () => ({ get: mocks.search, getAll: () => mocks.searchValues ?? [mocks.search()].filter(value => value != null) }),
 }));
 vi.mock("@/lib/supabase/browser", () => ({
   createBrowserSupabaseClient: mocks.browser,
@@ -54,6 +55,7 @@ beforeEach(() => {
   mocks.states = [" qa.operator ", "synthetic-password", null, false, false];
   mocks.setters = [];
   mocks.search.mockReturnValue("/portal");
+  mocks.searchValues = null;
   mocks.browser.mockReturnValue({ auth: { signInWithPassword: mocks.signIn } });
   mocks.signIn.mockResolvedValue({ error: null });
   vi.stubGlobal("fetch", mocks.fetch);
@@ -76,6 +78,14 @@ function noNavigation() {
 }
 
 describe("DreamTeam login navigation", () => {
+  it("uses the original fallback when a login URL supplies duplicate next values", async () => {
+    mocks.searchValues = ["/portal?view=people", "https://outside.invalid"];
+    mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: "/my-toro" }));
+    await submit();
+    expect(JSON.parse(mocks.fetch.mock.calls[0][1].body).nextPath).toBe("/my-toro");
+    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith("/my-toro");
+  });
+
   it("loads a fresh document after successful sign-in instead of reusing anonymous router state", async () => {
     mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: "/portal" }));
 

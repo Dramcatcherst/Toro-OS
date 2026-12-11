@@ -243,8 +243,20 @@ finance_document_control:
 
 target_navigation:
   daily_navigation_authority: docs/superpowers/specs/2026-12-08-portal-integral-design.md
-  daily_navigation_target: [Hoy, Operación, Comunicación, Dinero]
-  additional_capabilities_by_role: Más
+  daily_navigation_target: [Hoy, Trabajo, Gestión]
+  daily_navigation_revision: "2026-12-10-R3"
+  daily_navigation_status: candidate_e1_e2_e3_e4a_durable_and_production_acceptance_pending
+  management_areas: [Dinero, Equipo, Negocio, Plan, Sistemas]
+  contributor_module_projection: personal_only_before_client_serialization
+  full_tool_catalogue: mount_on_first_request_keep_document_state
+  people_schedule_reader: pending_capability_property_timezone_and_source_acceptance
+  cash_count: local_unknown_until_explicit_quantity_per_currency
+  response_drafts: per_template_document_state_last_delete_recoverable
+  cash_reset: last_snapshot_recoverable_until_new_edit_or_calculation
+  durable_drafts: no_eligible_binding_observed_minimal_extension_proposed
+  browser_content_persistence: not_added
+  plan_panel: links_only_or_unavailable_no_inferred_progress
+  additional_capabilities_by_role: Secciones autorizadas de Gestión o Mi jornada
   portfolio_axes_are_not_daily_navigation: true
   decision_date: "2026-10-10"
   visible_cross_cutting_module: "Cerebro"

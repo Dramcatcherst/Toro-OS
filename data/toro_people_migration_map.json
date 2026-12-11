@@ -2,6 +2,79 @@
   "version": "2026-09-23-v1",
   "source_repo": "Dramcatcherst/dream-team",
   "canonical_repo": "Dramcatcherst/Toro-OS",
+  "portal_integration": {
+    "owner_directive_date": "2026-12-10",
+    "authority": "docs/product/TORO_BRAIN_GENERAL_PLAN.md#dirección-vigente-dreamteam-dentro-del-módulo-personas--10122026",
+    "module_key": "people_hr",
+    "portal_ordinal": 6,
+    "portal_label": "Personas",
+    "canonical_subsystem": "TORO People",
+    "entry": "/portal?tab=people",
+    "state": "prepared_shell_integration_not_functional_cutover",
+    "inspected_main": "904f7ae5bc16bc353653e3714cc1cbd2d19a907d",
+    "separate_master_plan": false,
+    "separate_product": false,
+    "legacy_runtime_retired": false,
+    "legacy_auth_dependency": "src/features/auth/dreamteam-login.ts",
+    "legacy_entry_id": "LINK-086",
+    "navigation_grants_hr_access": false,
+    "cross_origin_sso_verified": false,
+    "historical_reuse_sources": {
+      "base": "feat/toro-os-phase-1-executive-shell-20260914",
+      "pull_requests": [
+        84,
+        87,
+        97
+      ],
+      "available_on_inspected_main": false
+    },
+    "next_functional_slice": "own_published_schedule_bounded_read_only",
+    "acceptance": [
+      "current_identity_membership_employee_eligibility_and_session",
+      "own_data_and_wrong_scope_denial",
+      "bounded_period_freshness_and_coverage",
+      "legacy_parity_mobile_and_recovery"
+    ],
+    "revalidated_main": "cf6b25b7483a5cf19f3b9da9eeb67a70478e5aa0",
+    "metadata_registration": "verified_four_existing_objects_20261210",
+    "r2_metadata_registration": "verified_three_existing_objects_20261210T220011Z",
+    "navigation_convergence": {
+      "pull_requests": [
+        515,
+        530
+      ],
+      "state": "prepared_combined_candidate_authenticated_acceptance_pending",
+      "owner": "existing_portal_writer",
+      "source_commit_515": "650346199d17cbc97588249db1dcf194dcf2934a",
+      "canonical_query_key": "view",
+      "legacy_query_key": "tab",
+      "portal_tests_passed": 277,
+      "synthetic_browser_combinations_passed": 4,
+      "receipt": "docs/evidence/TORO_PEOPLE_PORTAL_INTEGRATION_2026-12-10.md"
+    },
+    "own_schedule_reader": {
+      "state": "prepared_source_only_not_mounted",
+      "files": [
+        "src/features/people/own-schedule.ts",
+        "src/features/people/own-schedule-server.ts"
+      ],
+      "max_period_days": 31,
+      "visible_row_limit": 60,
+      "publication_timestamp_required": true,
+      "runtime_enabled": false,
+      "source_freshness": "unverified",
+      "hosted_acceptance": "pending",
+      "mounting_dependencies": [
+        "CANONICAL_READ_context_and_people.my_schedule_READ_ONLY_and_permitted_focus",
+        "authorized_property_binding_and_timezone_under_employee_session_rls",
+        "data_loading_when_entering_people_from_client_navigation",
+        "current_source_coverage_and_restricted_identity_acceptance"
+      ],
+      "presentation": "prepared_read_only_component_optional_slot_no_live_caller",
+      "presentation_file": "src/features/people/own-schedule-panel.tsx",
+      "presentation_tests_passed": 8
+    }
+  },
   "modules": [
     {
       "slug": "empleados",

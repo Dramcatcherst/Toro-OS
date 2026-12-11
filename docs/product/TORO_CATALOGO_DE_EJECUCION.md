@@ -1,6 +1,6 @@
 # TORO · Catálogo de ejecución
 
-Documento subordinado a la [guía de dirección y ejecución del Plan General](TORO_BRAIN_GENERAL_PLAN.md#guía-de-dirección-y-ejecución-de-toro). Las familias se consultan según el asunto y su ámbito. La matriz prioritaria reúne criterios existentes para el trabajo de hoy. El registro de estado y el resultado de cada aplicación permanecen en el expediente autorizado.
+Documento subordinado a la [guía de dirección y ejecución del Plan General](TORO_BRAIN_GENERAL_PLAN.md#guía-de-dirección-y-ejecución-de-toro). Las familias se consultan según el asunto y su ámbito. La matriz prioritaria reúne criterios existentes para el trabajo de hoy. El registro de estado y el resultado de cada aplicación permanecen en el expediente autorizado. No sumar familias H, EJEC/M, S, T, IP o UX como tareas distintas ni crear una tarea por fila: varias referencias pueden servir a un único resultado. La propuesta Portal R3 agrupa la entrada en Hoy, Trabajo y Gestión según rol; operación, mensajes y dinero siguen accediendo al mismo expediente. El catálogo aporta el criterio, no otra cola ni un permiso. El diseño anterior conserva su fecha y la nueva navegación requiere aceptación e implementación.
 
 | Buscar | Qué contiene | Cuándo usarlo |
 | --- | --- | --- |
