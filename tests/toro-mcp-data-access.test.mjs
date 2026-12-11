@@ -91,7 +91,7 @@ test("TORO MCP data access draft — local PostgreSQL acceptance", { timeout: 18
       "create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;",
       "create table public.fixture_roles(user_id uuid,org_id uuid,role_code text,active boolean);",
       "create function private.has_org_role(target_org uuid,allowed_roles text[]) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.fixture_roles r where r.user_id=auth.uid() and r.org_id=target_org and r.active and r.role_code=any(allowed_roles)) $$;",
-      "create table identity.organization_memberships(id uuid primary key,org_id uuid,user_id uuid,membership_type text,status text,primary_employee_id uuid);",
+      "create table identity.organization_memberships(id uuid primary key,org_id uuid,user_id uuid,membership_type text,status text not null,primary_employee_id uuid,joined_at timestamptz,offboarded_at timestamptz,check((status='offboarded' and offboarded_at is not null) or (status<>'offboarded' and offboarded_at is null)));",
       "alter table identity.organization_memberships enable row level security;",
       "create function private.has_active_membership(target_org uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from identity.organization_memberships m where m.user_id=auth.uid() and m.org_id=target_org and m.status='active') $$;",
       "create policy fixture_membership_self on identity.organization_memberships for select to authenticated using(user_id=(select auth.uid()));",
@@ -116,7 +116,7 @@ test("TORO MCP data access draft — local PostgreSQL acceptance", { timeout: 18
       [OWNER_B,"ADMIN",true,"active",ORG_B]
     ]) {
       await db.query("insert into public.fixture_roles values($1,$2,$3,$4)",[user,org,role,active]);
-      if (status) await db.query("insert into identity.organization_memberships values($1,$2,$3,'owner',$4,null)",[user,org,user,status]);
+      if (status) await db.query("insert into identity.organization_memberships values($1,$2,$3,'owner',$4,null,statement_timestamp()-interval '1 day',case when $4='offboarded' then statement_timestamp() else null end)",[user,org,user,status]);
     }
     for (const [n,org,status] of [[20,ORG_A,"verified"],[21,ORG_B,"verified"],[22,ORG_A,"prepared"]]) {
       await db.query("insert into public.toro_execution_receipts values($1,$2,$3,'verification',$4,'synthetic.verify','historical-worker','synthetic-correlation','passed','synthetic-source','2026-12-10T20:00:00Z','synthetic-private-payload')",[uid(n),org,uid(30),status]);
@@ -198,6 +198,37 @@ test("TORO MCP data access draft — local PostgreSQL acceptance", { timeout: 18
       assert.equal(rows.length,1); assert.equal(rows[0].user_id,OWNER); assert.equal(rows[0].org_id,ORG_A);
       assert.deepEqual(Object.keys(rows[0]).sort(),["id","org_id","user_id","membership_type","status","primary_employee_id"].sort());
     });
+    // Exercise the draft's lifecycle boundary with the existing source RLS.
+    for (const [name,joinedAtSql] of [
+      ["Future join date", "statement_timestamp()+interval '1 day'"],
+      ["Unknown join date", "null"],
+    ]) {
+      await check(name+" blocks memberships, decisions and receipts",async()=>{
+        const prior=(await db.query("select joined_at from identity.organization_memberships where user_id=$1 and org_id=$2",[OWNER,ORG_A])).rows[0].joined_at;
+        await db.query("update identity.organization_memberships set joined_at="+joinedAtSql+" where user_id=$1 and org_id=$2",[OWNER,ORG_A]);
+        try {
+          const visible={
+            memberships:(await memberships(claims())).length,
+            decisions:(await decisions(claims())).length,
+            receipts:(await receiptRows(claims())).length,
+          };
+          assert.deepEqual(visible,{memberships:0,decisions:0,receipts:0});
+        } finally {
+          await db.query("update identity.organization_memberships set joined_at=$1 where user_id=$2 and org_id=$3",[prior,OWNER,ORG_A]);
+        }
+      });
+    }
+    await check("Current joined membership retains all three authorized reads",async()=>{
+      const prior=(await db.query("select joined_at from identity.organization_memberships where user_id=$1 and org_id=$2",[OWNER,ORG_A])).rows[0].joined_at;
+      await db.query("update identity.organization_memberships set joined_at=statement_timestamp() where user_id=$1 and org_id=$2",[OWNER,ORG_A]);
+      try {
+        assert.equal((await memberships(claims())).length,1);
+        assert.equal((await decisions(claims())).length,7);
+        assert.deepEqual((await receiptRows(claims())).map(row=>row.id),[uid(20)]);
+      } finally {
+        await db.query("update identity.organization_memberships set joined_at=$1 where user_id=$2 and org_id=$3",[prior,OWNER,ORG_A]);
+      }
+    });
     await check("Audience list also works for both RPCs and receipts", async () => {
       const token = claims({aud:["authenticated",RESOURCE]});
       assert.equal((await memberships(token)).length,1);
@@ -258,7 +289,7 @@ test("TORO MCP data access draft — local PostgreSQL acceptance", { timeout: 18
       } finally { await db.exec("delete from operations.executive_decisions where decision_title='Synthetic overflow'"); }
     });
     await check("Membership RPC is bounded to the resolver's 101-row overflow sentinel",async()=>{
-      await db.query("insert into identity.organization_memberships select md5('membership-overflow-'||n)::uuid,md5('org-overflow-'||n)::uuid,$1,'owner','active',null from generate_series(1,102) n",[OWNER]);
+      await db.query("insert into identity.organization_memberships select md5('membership-overflow-'||n)::uuid,md5('org-overflow-'||n)::uuid,$1,'owner','active',null,statement_timestamp()-interval '1 day',null from generate_series(1,102) n",[OWNER]);
       try { assert.equal((await memberships(claims())).length,101); }
       finally { await db.exec("delete from identity.organization_memberships where id in(select md5('membership-overflow-'||n)::uuid from generate_series(1,102) n)"); }
     });

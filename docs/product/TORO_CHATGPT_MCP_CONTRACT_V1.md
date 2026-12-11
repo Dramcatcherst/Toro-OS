@@ -170,6 +170,13 @@ failure is distinct from a denied membership or requested scope. The authenticat
 reader may be identified by `context.actorRef`; a returned receipt's `actorRef`
 continues to identify the historical executor, not the reader.
 
+The pending SQL uses the same membership lifecycle boundary as the Knowledge
+readers: `status = 'active'`, `offboarded_at IS NULL` and
+`joined_at <= statement_timestamp()`. It applies to the membership RPC, decisions
+RPC and receipt policy. A future or unknown join date cannot establish a current
+membership; no date is inferred or backfilled by these readers. This draft
+alignment does not install the functions, activate OAuth or broaden source grants.
+
 The decisions and receipt readers require canonical membership, `work_org` scope
 and ADMIN/GERENCIA. Decisions use a bounded invoker RPC over the existing decisions
 ledger, preserving pending/supersession semantics, priority ordering and source date.
