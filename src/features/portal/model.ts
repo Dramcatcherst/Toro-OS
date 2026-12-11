@@ -2,6 +2,8 @@ import type { ToroResolvedContext } from "@/features/context/types";
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { canViewOwnerAttention } from "@/features/attention/owner-attention";
 import { canReadHotelDirectory } from "@/features/tools/directory";
+import { resolveToroMenu } from "@/features/menu/resolver";
+import { portalAvailableViews, type PortalNavigationPresentation } from "./portal-navigation-state";
 
 /** Presentation of the approved navigation; these ordinals are not database IDs. */
 export const portalDomains = [
@@ -23,6 +25,23 @@ export function hasPortalOrganizationContext(context: ToroResolvedContext | null
   return Boolean(context && context.mode === "organization" && context.orgId &&
     !context.requiresContextChoice && context.canUseOrganizationData &&
     context.membership?.status === "active" && context.membership.orgId === context.orgId);
+}
+
+/** Minimal server projection for presentation. Existing readers keep authority. */
+export function resolvePortalNavigation(view: ToroRealMenuView): PortalNavigationPresentation {
+  if (view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
+    return { experience: "contributor", views: [] };
+  }
+  const membership = view.context.membership!;
+  const profile = view.menu?.profileId ?? resolveToroMenu({
+    mode: "organization", roles: membership.roles, positionCode: membership.positionCode,
+    positionName: membership.positionName, hasSecondaryOptions: false,
+  })?.profileId;
+  const management = new Set(["owner_executive", "manager", "department_lead", "finance", "hr_people", "growth", "systems", "auditor"]);
+  const experience = profile && management.has(profile) ? "management" : "contributor";
+  const available = [...portalAvailableViews(canReadHotelDirectory(view.context))];
+  return { experience, views: experience === "management" ? available
+    : available.filter(value => ["today", "operations", "communication", "people"].includes(value)) };
 }
 
 export type PortalModule = { ordinal: number; label: string; description: string;

@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { resolveCurrentToroReadOnlyMenu } from "@/features/menu/server";
 import { canReadHotelDirectory } from "@/features/tools/directory";
 import { loadHotelDirectory } from "@/features/tools/server";
-import { hasPortalOrganizationContext, resolvePortalModules } from "@/features/portal/model";
+import { hasPortalOrganizationContext, resolvePortalModules, resolvePortalNavigation } from "@/features/portal/model";
 import { PortalWorkspace } from "@/features/portal/portal-workspace";
 import { PortalAttentionSummary, type PortalAttentionState } from "@/features/portal/portal-attention-summary";
 import { canViewOwnerAttention, type OwnerAttentionProjection } from "@/features/attention/owner-attention";
@@ -15,6 +15,7 @@ import { isPublicDemo } from "@/lib/server/public-demo";
 import { redirect } from "next/navigation";
 import { PortalSignOut } from "@/features/auth/portal-sign-out";
 import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
+import { portalContextChoiceHref } from "@/features/auth/safe-next";
 import { canReadHotelOperations } from "@/features/portal/hotel-operations";
 import { portalAvailableViews, resolvePortalView } from "@/features/portal/portal-navigation-state";
 import { checkWebsiteBookingStatus, loadHotelOperations } from "@/features/portal/hotel-operations-server";
@@ -38,9 +39,9 @@ async function PortalContent(query: PortalQuery) {
   }
   if (!view || view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
-      <p className={styles.eyebrow}>TORO · OPERATION SYSTEM</p><h1 className={styles.accessHeading}>Tu espacio de trabajo</h1>
+      <p className={styles.eyebrow}>TORO</p><h1 className={styles.accessHeading}>Tu espacio de trabajo</h1>
       <p className={styles.contextNote}>{view ? "Revisa tu contexto autorizado en Mi espacio para abrir el Portal." : "Inicia sesión con tu cuenta de trabajo para acceder al Portal."}</p>
-      <Link className={styles.personalLink + " mt-6"} href={view ? "/my-toro" : `/login?next=${destination === "/portal" ? destination : encodeURIComponent(destination)}`} prefetch={false}>
+      <Link className={styles.personalLink} href={view ? portalContextChoiceHref(requestedView) : `/login?next=${destination === "/portal" ? destination : encodeURIComponent(destination)}`} prefetch={false}>
         {view ? "Ir a Mi espacio" : "Iniciar sesión"}<ArrowRight size={16} aria-hidden="true" />
       </Link>
       {view ? <PortalSignOut className={styles.textLink} /> : null}
@@ -49,7 +50,8 @@ async function PortalContent(query: PortalQuery) {
   const modules = resolvePortalModules(view);
   const hotelAllowed = canReadHotelDirectory(view.context);
   const operationsAllowed = canReadHotelOperations(view.context);
-  const initialView = resolvePortalView(query, portalAvailableViews(hotelAllowed));
+  const navigation = resolvePortalNavigation(view);
+  const initialView = resolvePortalView(query, new Set(navigation.views));
   const scopeLabel = hotelAllowed ? "Dreamcatcher Hotel" : "Organización activa";
   const attentionAllowed = canViewOwnerAttention(view.context);
   async function readAttention(): Promise<{ state: PortalAttentionState; projection: OwnerAttentionProjection | null }> {
@@ -69,11 +71,11 @@ async function PortalContent(query: PortalQuery) {
     initialView === "operations" && query.checkBooking === "1"
     ? await checkWebsiteBookingStatus() : undefined;
   return <>
-    <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} />
-    <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content}>
+    <PortalHeader current="overview" scopeLabel={scopeLabel} includeTools={hotelAllowed} initialView={initialView} allowedViews={navigation.views} />
+    <main id="portal-content" className={styles.page} tabIndex={-1}><div className={styles.content} data-portal-workspace>
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
-        initialView={initialView}
+        initialView={initialView} navigation={navigation} scopeLabel={scopeLabel}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} /> : null}
         attention={attentionAllowed ? <PortalAttentionSummary {...attention} /> : null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>

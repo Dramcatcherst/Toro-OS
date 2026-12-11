@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { portalAvailableViews, portalViewHref, resolvePortalView, type PortalView } from "./portal-navigation-state";
+import { portalAvailableViews, portalViewHref, resolvePortalView, portalSectionForView, portalSectionDestination, type PortalView } from "./portal-navigation-state";
 
 const hotel = portalAvailableViews(true);
 const restricted = portalAvailableViews(false);
+
+it.each([
+  ["today", "today"], ["operations", "work"], ["communication", "work"],
+  ["money", "manage"], ["people", "manage"], ["reports", "manage"], ["tools", "manage"], ["modules", "manage"],
+] as const)("opens %s inside the %s section without another query state", (view, section) => {
+  expect(portalSectionForView(view)).toBe(section);
+});
+
+it("chooses a section destination from the permitted views without granting an unavailable one", () => {
+  expect(portalSectionDestination("work", new Set(["today", "communication"]), "contributor")).toBe("communication");
+  expect(portalSectionDestination("manage", new Set(["today", "people"]), "contributor")).toBe("people");
+  expect(portalSectionDestination("manage", new Set(["today", "reports"]), "management")).toBe("reports");
+  expect(portalSectionDestination("manage", new Set(["today"]), "management")).toBe("today");
+});
 
 describe("resolvePortalView", () => {
   it.each([

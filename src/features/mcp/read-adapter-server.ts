@@ -19,11 +19,7 @@ import {
   assertMcpReceiptTimeRange,
   boundedMcpReadLimit,
   businessStatusFromProjection,
-  executionReceiptsFromProjection,
-  pendingDecisionsFromProjection,
   prioritiesFromOwnerAttention,
-  projectionHasRealDecisionSource,
-  projectionHasReceiptSource,
   searchToroProjectionResult,
 } from "@/features/mcp/read-adapter";
 import {
@@ -184,6 +180,123 @@ async function resolveReadContext(
   return { ok: true, context };
 }
 
+/** Canonical ledger reads use the caller's scoped client; never a worker/admin client. */
+async function readCanonicalLedger(
+  tool: "get_pending_decisions" | "get_execution_receipts",
+  input: ReadInput,
+  runtime: ToroMcpReadRuntime,
+  context: ToroResolvedContext & { orgId: string },
+  correlationId: string,
+  asOf: Date,
+): Promise<ToroMcpResponse<unknown>> {
+  const request = { ...input, correlationId };
+  const scopeRef = canonicalScopeRefForOrgId(context.orgId);
+  const denied = () => errorResponse(tool, request, "forbidden",
+    "This identity cannot read the requested TORO ledger scope.", false);
+  if (typeof input.scopeRef === "string" && input.scopeRef !== scopeRef) return denied();
+  if (!internalCapabilityEnabled("TORO_MCP_ENABLED") ||
+      !internalCapabilityEnabled("TORO_BRAIN_CANONICAL_READ_ENABLED")) {
+    return errorResponse(tool, request, "capability_unavailable", "Canonical TORO reads are disabled.", false);
+  }
+  const membership = context.membership;
+  // The canonical active membership and existing executive role policy must both hold.
+  if (!membership || membership.source !== "organization_memberships" || !membership.membershipId ||
+      !context.allowedDataScopes.includes("work_org") ||
+      !membership.roles.some(role => role === "ADMIN" || role === "GERENCIA")) return denied();
+  if (!runtime.context || !runtime.supabase) {
+    return errorResponse(tool, request, "runtime_unconfigured",
+      "An authenticated caller-bound TORO client is required for canonical ledger reads.", false);
+  }
+
+  const client = runtime.supabase;
+  const limit = boundedMcpReadLimit(typeof input.limit === "number" ? input.limit : undefined);
+  const source = tool === "get_pending_decisions"
+    ? "operations.executive_decisions" : "public.toro_execution_receipts";
+  const unavailable = (code?: string) => {
+    if (code === "42501" || code === "PGRST106" || code === "PGRST202" || code === "PGRST205") {
+      return errorResponse(tool, request, "capability_unavailable",
+        "The canonical ledger is unavailable to this authenticated read client. Scoped data-plane access must be verified.", false);
+    }
+    return errorResponse(tool, request, "degraded", "The canonical TORO ledger could not be read.", true);
+  };
+  const base = {
+    contractVersion: TORO_MCP_CONTRACT_VERSION,
+    tool,
+    correlationId,
+    generatedAt: asOf.toISOString(),
+    context: { mode: "organization" as const, scopeRef, actorRef: `auth.users/${context.userId}` },
+    sources: [{ sourceSystem: source, authoritySystem: source, freshness: "unknown" as const,
+      verification: "unverified" as const, authoritative: true, observedAt: asOf.toISOString() }],
+    partial: true,
+  };
+
+  try {
+    if (tool === "get_pending_decisions") {
+      // The narrow invoker RPC preserves canonical pending/supersession ordering
+      // and the caller's RLS without exposing the entire operations schema.
+      const result = await client.rpc("toro_mcp_pending_decisions_read_v1", {
+        p_org_id: context.orgId, p_limit: limit,
+      });
+      if (result.error) return unavailable(result.error.code);
+      if (!Array.isArray(result.data)) return unavailable();
+      if (result.data.some(row => row.org_id !== context.orgId)) return denied();
+      const items = result.data.map(row => ({
+        decisionRef: `operations.executive_decisions/${row.id}`,
+        title: row.decision_title,
+        recommendation: row.recommendation ?? undefined,
+        requiredAuthority: "Owner approval" as const,
+        state: row.status ?? "unknown",
+        updatedAt: row.updated_at,
+        evidenceRefs: [`operations.executive_decisions/${row.id}`],
+      }));
+      return { ...base, data: { items, coverage: { limit, returnedCount: items.length, complete: false } } };
+    }
+
+    // The production table currently has no authenticated SELECT grant.
+    // This read fails closed until narrowly scoped data-plane access is reviewed.
+    // Do not substitute a service-role token or expose payloads, traces or idempotency keys.
+    const runRef = typeof input.workflowRunRef === "string"
+      ? input.workflowRunRef.replace(/^public\.toro_execution_runs\//, "") : undefined;
+    if (runRef && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(runRef)) {
+      return errorResponse(tool, request, "invalid_request", "workflowRunRef must be a canonical execution run reference.", false);
+    }
+    let query = client.from("toro_execution_receipts")
+      .select("id,org_id,run_id,receipt_type,status,action_key,actor_ref,correlation_id,verification_status,source_receipt_system,created_at")
+      .eq("org_id", context.orgId)
+      .in("receipt_type", ["execution", "verification", "failure"])
+      .in("status", ["executed", "verified", "failed", "denied", "blocked", "replayed"]);
+    if (typeof input.receiptCorrelationId === "string") query = query.eq("correlation_id", input.receiptCorrelationId);
+    if (typeof input.actionRef === "string") query = query.eq("action_key", input.actionRef);
+    if (runRef) query = query.eq("run_id", runRef);
+    if (typeof input.since === "string") query = query.gte("created_at", input.since);
+    if (typeof input.until === "string") query = query.lte("created_at", input.until);
+    const result = await query.order("created_at", { ascending: false }).order("id", { ascending: true }).limit(limit);
+    if (result.error) return unavailable(result.error.code);
+    if (!Array.isArray(result.data)) return unavailable();
+    if (result.data.some(row => row.org_id !== context.orgId)) return denied();
+    const items = result.data.map(row => ({
+      receiptRef: `public.toro_execution_receipts/${row.id}`,
+      scopeRef,
+      correlationId: row.correlation_id,
+      actionRef: row.action_key,
+      workflowRunRef: `public.toro_execution_runs/${row.run_id}`,
+      actorRef: row.actor_ref,
+      summary: `${row.action_key} · ${row.receipt_type}`,
+      occurredAt: row.created_at,
+      executionState: row.status,
+      verificationState: row.verification_status === "passed" ? "verified" :
+        row.verification_status === "partial" ? "partially_verified" :
+        row.verification_status === "not_required" ? "not_applicable" : "unverified",
+      evidenceRefs: [`public.toro_execution_receipts/${row.id}`],
+      sourceSystem: row.source_receipt_system ?? "TORO Control Plane",
+      authoritySystem: source,
+    }));
+    return { ...base, data: { items, coverage: { limit, returnedCount: items.length, complete: false } } };
+  } catch {
+    return unavailable();
+  }
+}
+
 export async function runToroMcpReadTool(
   tool: ToroMcpCoreToolName,
   input: ReadInput = {},
@@ -201,6 +314,10 @@ export async function runToroMcpReadTool(
 
   const correlationId = input.correlationId ?? randomUUID();
   const asOf = new Date();
+
+  if (tool === "get_pending_decisions" || tool === "get_execution_receipts") {
+    return readCanonicalLedger(tool, input, runtime, resolved.context, correlationId, asOf);
+  }
 
   if (tool === "get_priorities") {
     if (!internalCapabilityEnabled("TORO_BRAIN_CANONICAL_READ_ENABLED") ||
@@ -252,6 +369,7 @@ export async function runToroMcpReadTool(
         context: {
           mode: "organization",
           scopeRef: canonicalScopeRefForOrgId(resolved.context.orgId),
+          actorRef: `auth.users/${resolved.context.userId}`,
         },
         sources: (attention.coverage?.sources ?? []).map(source => ({
           sourceSystem: source.source,
@@ -315,6 +433,7 @@ export async function runToroMcpReadTool(
     context: {
       mode: "organization" as const,
       scopeRef: projection.context.scopeRef,
+      actorRef: `auth.users/${resolved.context.userId}`,
       organizationRef: projection.context.organizationRef,
       workspaceRef: projection.context.workspaceRef,
     },
@@ -363,63 +482,6 @@ export async function runToroMcpReadTool(
       ...base,
       partial: projection.partial,
       data: businessStatusFromProjection(projection),
-    };
-  }
-
-  if (tool === "get_pending_decisions") {
-    if (!projectionHasRealDecisionSource(projection)) {
-      return errorResponse(
-        tool,
-        { ...input, correlationId },
-        "capability_unavailable",
-        "The current canonical Brain projection does not yet expose the decision ledger.",
-        false,
-      );
-    }
-
-    return {
-      ...base,
-      partial: projection.partial,
-      data: {
-        items: pendingDecisionsFromProjection(
-          projection,
-          typeof input.limit === "number" ? input.limit : undefined,
-        ),
-      },
-    };
-  }
-
-  if (tool === "get_execution_receipts") {
-    if (!projectionHasReceiptSource(projection)) {
-      return errorResponse(
-        tool,
-        { ...input, correlationId },
-        "capability_unavailable",
-        "Verified execution receipt lineage is not yet exposed through the current Brain projection.",
-        false,
-      );
-    }
-
-    return {
-      ...base,
-      partial: projection.partial,
-      data: {
-        items: executionReceiptsFromProjection(projection, {
-          correlationId:
-            typeof input.receiptCorrelationId === "string"
-              ? input.receiptCorrelationId
-              : undefined,
-          actionRef:
-            typeof input.actionRef === "string" ? input.actionRef : undefined,
-          workflowRunRef:
-            typeof input.workflowRunRef === "string"
-              ? input.workflowRunRef
-              : undefined,
-          since: typeof input.since === "string" ? input.since : undefined,
-          until: typeof input.until === "string" ? input.until : undefined,
-          limit: typeof input.limit === "number" ? input.limit : undefined,
-        }),
-      },
     };
   }
 

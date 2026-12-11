@@ -1,10 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --toro-content-width: 1680px;
-  --toro-panel-gap: 8px;
-  --toro-panel-padding: 10px;
-  --toro-panel-radius: 8px;
+  --toro-content-width: 1920px;
+  --toro-panel-gap: 6px;
+  --toro-panel-padding: 8px;
+  --toro-panel-radius: 6px;
+  --toro-page-padding: 8px;
+  --toro-surface: #fffefa;
+  --toro-surface-soft: #eef1ed;
+  --toro-workspace: #f4f3ee;
+  --toro-ink: #172d3b;
+  --toro-secondary-ink: #52626b;
+  --toro-work-edge: #b9c6cb;
   --background: #030712;
   --foreground: #f8fafc;
   --panel: #081122;

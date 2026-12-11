@@ -3,6 +3,22 @@ const portalViews = [
 ] as const;
 
 export type PortalView = typeof portalViews[number];
+export type PortalSection = "today" | "work" | "manage";
+export type PortalExperience = "management" | "contributor";
+export type PortalNavigationPresentation = { experience: PortalExperience; views: PortalView[] };
+
+/** One URL view remains authoritative; the section is presentation only. */
+export function portalSectionForView(view: PortalView): PortalSection {
+  if (view === "today") return "today";
+  return view === "operations" || view === "communication" ? "work" : "manage";
+}
+
+export function portalSectionDestination(section: PortalSection, allowed: ReadonlySet<PortalView>, experience: PortalExperience): PortalView {
+  const preferred: PortalView[] = section === "today" ? ["today"] : section === "work"
+    ? ["operations", "communication"] : experience === "contributor"
+      ? ["people"] : ["money", "people", "reports", "tools", "modules"];
+  return preferred.find(view => allowed.has(view)) ?? "today";
+}
 
 const legacyViews = new Map<string, PortalView>([
   ["home", "today"], ["operations", "operations"], ["money", "money"], ["people", "people"],

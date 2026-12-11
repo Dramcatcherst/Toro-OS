@@ -28,7 +28,13 @@ export function evaluatePolicy(input: {
   risk: RiskLevel;
   externalImpact: boolean;
 }): PolicyDecision {
-  const specificallyBlocked = blockedActions.has(input.action);
+  if (!input || typeof input.action !== "string" || !input.action.trim()) {
+    return {
+      allowed: false, approval: "Blocked", executionAuthorityLevel: "L4",
+      reason: "Invalid action identifier.",
+    };
+  }
+  const specificallyBlocked = blockedActions.has(input.action.trim().toLowerCase());
   const executionAuthorityLevel = resolveToroExecutionAuthorityLevel({
     actionLevel: input.actionLevel,
     risk: input.risk,
@@ -36,12 +42,12 @@ export function evaluatePolicy(input: {
     specificallyBlocked,
   });
 
-  if (specificallyBlocked) {
+  if (executionAuthorityLevel === "L4") {
     return {
       allowed: false,
       approval: "Blocked",
       executionAuthorityLevel,
-      reason: "This action is blocked in TORO because it can affect external systems or sensitive business state.",
+      reason: "This action or its input is blocked by TORO policy.",
     };
   }
 

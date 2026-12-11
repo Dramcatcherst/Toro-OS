@@ -106,3 +106,123 @@ La maqueta interactiva pasó navegación, búsqueda, detalle con Escape, borrado
 El primer ensayo detectó contraste insuficiente en una nota de Kross de la maqueta. Se corrigió su superficie y se repitió el delta: cero violaciones automáticas WCAG detectadas en los cinco anchos. Axe dejó comprobaciones incompletas de glifos decorativos; no se declara conformidad completa. La inspección de texto duplicado al200% encontró solapamiento en la navegación inferior: se corrigieron la envoltura de etiquetas y la reserva dinámica de altura. La repetición a390/1440px confirmó ausencia de desborde y etiquetas dentro de sus controles; forced-colors y reduced-motion se ensayaron también. Esa ampliación de texto por estilos es una prueba de estrés local, no una aceptación de navegador/tecnología asistiva reales.
 
 Una revisión independiente del diseño identificó cuatro preguntas materiales y sus respuestas se incorporaron al documento. La segunda lectura devolvió «No falta nada importante». La maqueta y la documentación quedan preparadas; la construcción de las nueve entregas de producto y la aceptación privada siguen abiertas en el carril existente.
+
+---
+
+## Corte adicional R3 — 10 de diciembre de 2026
+
+**Método y alcance.** Inspección del Portal publicado desde una sesión disponible de navegador, lectura de páginas Inicio, Operación, Dinero, Personas y Cerebro; lectura nativa del repositorio, candidatos y alias de despliegue; consulta acotada de contratos y catálogos autorizados; investigación de fuentes primarias. Se completó el login hacia `/portal` con el acceso disponible aproximadamente a las 19:38 de Costa Rica. No se extrajeron credenciales ni se probaron las cuentas de todos los roles. No se ejecutaron efectos operativos. La emulación 390×844 no equivale a Android físico. Se conservó la pestaña del usuario y se cerró la pestaña creada para inspección.
+
+**Corte de repositorio.** La primera lectura de main fue `a4bda85fc8111d206a2f8067fb944a0fa1c457c5`; al consolidar se detectó `76c2efd6712d2bcbc5cfd42155c3c65f83c1333c`, que incorpora el núcleo IA y AI01–AI50 de PR543. La propuesta reutiliza esos contratos. PR535 estaba en `ae48818ffb8506493e84eab7bf7522541547b0ee`. PR530 estaba en `b90b558b186bd2d6b0d6db2d882bd5eae6ca7b24`, mientras parte de su evidencia se refería a `2e679fc20d726979077de78b5245cdc6befc77df`: se requiere revisar el delta antes de reutilizarla. No confundir código, candidato y producción.
+
+### Matriz única de problemas y tratamiento R3
+
+| ID | Problema / usuario | Evidencia y tipo | Impacto y causa conocida o hipótesis | Tratamiento propuesto | Prueba de mejora |
+| --- | --- | --- | --- | --- | --- |
+| R3-01 | Demasiados destinos diarios; todas las personas | UI publicada: ocho pestañas, más accesos adicionales | Cambiar de herramienta consume atención; agrupación histórica por función | Hoy, Trabajo y Gestión; jornada propia para colaboradores; una ficha | Completar los pilotos desde tres destinos sin recapturas internas |
+| R3-02 | Filtro sobre muestra limitada; Dirección y responsables | UI Operación: muestra de tareas visibles menor que el lote leído; universo total sin verificar | Lo encontrado puede confundirse con todo lo existente; alcance declarado pero poco utilizable | Paginación/búsqueda sobre conjunto autorizado; corte, cobertura y resultados diferenciados | Encontrar un objeto fuera de la primera página y volver conservando filtros; sin afirmar total global |
+| R3-03 | Demasiada cabecera antes del primer asunto; móvil | Emulación 390×844: sin desbordamiento horizontal de página; cabecera, especialistas, búsqueda y pestañas consumen espacio | Baja densidad útil; no es fallo de responsive probado | Cabecera compacta, tres accesos inferiores, contexto y detalle progresivo | Primer asunto accionable visible al entrar; última acción no tapada por barra inferior |
+| R3-04 | Estados de trabajo y confianza mezclados; Dirección | UI Cerebro: estados bloqueado, verificado y vigente junto a campos sin fecha de origen o responsable | Puede sugerir certeza mayor a la evidencia; deuda de semántica, no fallo del backend demostrado | Separar asunto, evidencia y disponibilidad de capacidad | Trabajo realizado con comprobación pendiente conserva ambos estados; detalle explicable |
+| R3-05 | Acceso y recuperación sin aceptación completa; todos los roles | Login completado en esta sesión; recuperación, baja y cuenta restringida no ensayadas aquí | No se reprodujo un fallo universal de login; las causas previas no se atribuyen automáticamente | Rediseño integral de acceso, retorno, sesión y recuperación; conservar proveedor como hipótesis inicial | Alta/entrada/recuperación/expiración/baja y rechazo de otro ámbito con identidad efectiva |
+| R3-06 | Herramienta local presentada junto a funciones de control; administración | Dinero publicado declara calculadora local, sin guardar, pago ni cierre | No cubre por sí sola el recorrido de caja o conciliación | Conservar utilidad local, vincular al caso y separar registro/verificación/efecto | Totales por moneda; recibo de servidor solo cuando exista escritor autorizado |
+| R3-07 | Experiencia de Personas dividida; colaboradores y responsables | UI Personas: DreamTeam conserva sesión propia; agenda/lector pendientes en candidato | Repetición de accesos y falta de continuidad; dependencia sin equivalencia terminada | Integrar People por capacidad, conservar recuperación anterior hasta paridad | Horario propio vigente, solicitud y denegación cruzada desde el destino nuevo |
+| R3-08 | Activo en catálogo no significa utilizable; Sistemas y usuarios | Lectura de catálogo/registro de capacidades y sus estados; detalle privado permanece en custodio | Confusión entre configuración, permisos, fuente, lector y UI | Dimensiones de madurez separadas y mensajes humanos al usuario | Un permiso probado no habilita botón cuyo lector aún falta |
+| R3-09 | Vigencia y entrega no acreditadas por registros; usuarios operativos | Lecturas acotadas de fuentes muestran límites temporales y de recibos | Una consulta actual no vuelve actual un dato viejo; ausencia de recibo no demuestra inexistencia externa | Corte de fuente, umbral según acción, estados de canal y vínculo al caso | Dato antiguo mantiene fecha; falta de recibo no se convierte en enviado o leído |
+| R3-10 | Antecedentes de diseño y entrega divergentes; siguiente ejecutor | Plan, Notion, PR530 y PR535 con distintos cortes de navegación y aceptación | Riesgo de repetir trabajo o construir propuestas incompatibles | Consolidar R3 en PR535 y rutas documentales existentes; conservar antecedentes y delta | Commit incorpora main leído, enlaces conservados y registro único del estado de diseño |
+
+Esta matriz complementa los 32 hallazgos del corte anterior y no los renumera como incidencias nuevas automáticamente. La etiqueta de prioridad depende del efecto concreto, no del número de fila.
+
+### Investigación que cambió decisiones
+
+- [Supabase passkeys](https://supabase.com/docs/guides/auth/passkeys): experimental; requiere `@supabase/supabase-js` 2.105.0 o posterior. El corte del repositorio usa 2.57.4. Proponer piloto posterior a V1 con dominio estable y recuperación; no habilitar ni actualizar dependencias por documentarlo.
+- [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp): servicio incluido orientado a pruebas, direcciones autorizadas y límites bajos. Inspeccionar configuración real antes de elegir código o enlace como acceso principal; no atribuir este límite por defecto al proyecto sin comprobarlo.
+- [Postgres full-text](https://supabase.com/docs/guides/database/full-text-search) y [RAG con permisos](https://supabase.com/docs/guides/ai/rag-with-permissions): empezar con búsqueda autorizada existente; añadir semántica solo si mejora consultas representativas. No crear otra base vectorial como requisito.
+- [Operaciones asíncronas](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply) y [compensación](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction): estados persistidos, idempotencia y cancelación confirmada; deshacer no sustituye compensación.
+- [Background Sync](https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API) y [datos sin red](https://web.dev/learn/pwa/offline-data): soporte y almacenamiento limitados. Priorizar borrador y reintento al volver, sin garantizar trabajo continuo en segundo plano.
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/): objetivo de proceso completo; controles frecuentes de 44 px como meta de diseño, sin atribuir esa medida al mínimo AA.
+- [OpenTelemetry GenAI](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md) y [consumo](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-token-metrics.md): contenido excluido por defecto, medición por operación sin sumar dos veces las mismas inferencias; convenciones aún en desarrollo.
+
+**Límites de cierre.** No se probó entrega SMTP, passkeys, revocación real, API de pagos, PMS, WhatsApp, cumplimiento WCAG completo ni compatibilidad de todos los dispositivos. No se publicó el rediseño. El prototipo acredita únicamente los comportamientos locales que su recibo de prueba enumera. Los datos privados y las capturas autenticadas no se añaden al repositorio público.
+
+### Recibo de verificación del prototipo R3
+
+**Artefacto:** [prototipo local de diseño](TORO_PORTAL_REDISENO_2026-12-08.html). **SHA-256:** `6408a9fb1c134f50fea00e5edfc92bf6c1b9b35720ee9a9f66d8993294baf829`. **Método:** Playwright local, Chromium 158.0.8127.0. **Corte:** 2026-12-10T19:55:46.004190-06:00. Todos los ejemplos y efectos son ficticios; almacenamiento solo en memoria de pestaña.
+
+1. PASS — Hoy de Dirección carga y presenta 3 prioridades.
+2. PASS — 12 casos accesibles en 3 páginas.
+3. PASS — IA contextual: conflicto bloquea, nueva revisión aplica, recibo y deshacer funcionan.
+4. PASS — Guardia de borrador conserva por ámbito/rol y no aparece en Personal.
+5. PASS — Sesión expirada recupera borrador sin credenciales reales.
+6. PASS — Sin red conserva propuesta y reconexión no aplica ni envía.
+7. PASS — Colaborador ve Hoy / Mi trabajo / Mi jornada, horario ficticio de solo lectura y ninguna pestaña Dinero.
+8. PASS — Acceso/recuperación ficticios no aceptan correo real ni envían.
+9. PASS — Gestión: monedas separadas, Personas/Plan funcionales y navegación de pestañas por teclado.
+10. PASS — Piloto de venta: prepara propuesta local, genera recibo, revierte y mantiene envío externo deshabilitado.
+11. PASS — Sin desbordamiento horizontal en 320, 390, 768 y 1920 px.
+12. PASS — Detalle móvil, checklist, recibo y Escape; sin IDs duplicados.
+13. PASS — Cero solicitudes externas y cero errores de JavaScript.
+14. PASS — Actividad por permiso: H-102 autorizado por Dueño no aparece a Mantenimiento y permanece al volver a Dueño.
+15. PASS — Estado de compra coherente: Autorizado retira decisión de Hoy y actualiza Dinero; deshacer restaura Por decidir en ambas vistas.
+
+Se midió la primera prioridad en emulación 390×844: empieza aproximadamente en381 px y termina en496 px, antes de la barra inferior en781 px. El prototipo se revisó en escritorio y móvil; la captura no certifica accesibilidad ni dispositivo físico. Una revisión independiente de código detectó y corrigió dos regresiones: actividad visible fuera del rol de su caso y estados divergentes entre Hoy/Trabajo/Dinero. Las pruebas correspondientes forman parte del listado, sin contar corrección y prueba como dos mejoras productivas.
+
+**D01–D20: cobertura de diseño y límites.** Los veinte criterios están especificados. El prototipo representa parcialmente contexto/borrador, expiración, desconexión simulada, conflicto, reversión local, búsqueda/paginación, información por caso, propuesta vigente y monedas separadas. No implementa autorización de servidor, persistencia entre dispositivos, idempotencia real, madurez de capacidades conectada, notificaciones de canal, presupuesto de modelo, step-up ni migración. La jornada del colaborador es un horario inventado de solo lectura, sin conexión a People. Acceso/recuperación y respuestas IA son demostraciones locales.
+
+**Verificación documental:** conciliación de la rama existente PR535 con main `b4af32d24bc11bf5ae2e00d3bf0bf02798a61552`, sin conflictos de tres vías; encabezados y destinos de enlace de main y de la propuesta anterior conservados. Plan8330→8369 líneas en este corte. Se revisó coherencia de navegación, rol y fuentes. No se ejecutó el preflight `plan:verificar` de un checkout completo ni el build/CI del producto en esta sesión; el cotejo por API/hash y la prueba de este HTML no los sustituyen. El candidato documental conserva revisión/CI independientes y no se promueve a producción por este recibo.
+
+## Implementación E1 — acceso, contexto y compacidad global
+
+**Recibo:** `TORO-PORTAL-E1-20261210-R1`. **Fecha:** 10 de diciembre de 2026, Costa Rica. **Estado:** candidato de código; aceptación autenticada por rol y publicación independientes. La instrucción de Dirección de continuar R3 y hacer mucho más compacto todo el Portal se aplica a esta entrega. No es una nueva tarea, otro Portal ni una nueva tanda de veinte funciones.
+
+### Cambios verificables
+
+- Tres destinos principales: Hoy, Trabajo y Gestión; Hoy, Mi trabajo y Mi jornada para colaboradores. Las vistas se proyectan desde el servidor y los paneles de gestión excluidos no se montan para el colaborador. Se reutilizan parser, rutas y lectores existentes; no hay nuevo contexto crudo en props del cliente.
+- Login y recuperación compactos, campos de 16 px y controles frecuentes de al menos 44 px. Se conservan autocompletado, pegado, mostrar contraseña, presupuestos, bloqueo de envíos simultáneos y documento nuevo tras autenticación. La conciliación de PR537 conserva el consentimiento OAuth explícito, separado del retorno genérico.
+- Cabecera breve, marco marino, superficies marfil, separación de 6 px y paneles de 8 px. Se retira la franja permanente de agentes inactivos. Mi espacio, Herramientas, Cerebro y filtros de Operación comparten la compacidad. La reserva inferior se mide sobre la altura real de navegación e incluye el pie completo cuando crece el texto.
+- El control de cuenta sigue la URL actual. `context=review` abre la cuenta sin reanudar prematuramente; `returnView` admite únicamente una vista finita. El servidor vuelve a normalizar el destino según la cuenta y su ámbito.
+- El mismo POST de selección mantiene formulario/303 y ofrece acuse JSON optativo. El cliente solo notifica después del acuse válido, evita envíos simultáneos y ofrece revisión por GET ante incertidumbre; no repite automáticamente la escritura.
+- La guardia descarta visualmente el documento anterior antes de navegar. La señal entre pestañas contiene tipo, timestamp y nonce, sin identidad. El documento recibido tarde permanece oculto hasta cotejar una señal válida posterior a su inicio; eventos y microtasks no reabren el subtree ni duplican la navegación.
+
+### Integración y pruebas locales
+
+Se conservaron PR530 `b90b558`, diseño535 `f2fa84b`, main `f9f282f` y el avance concurrente `bd967f3`/PR537. El delta530 desde la evidencia antigua `2e679fc` era documental. La conciliación preservó las dos secciones concurrentes del Plan, la suite completa de People y las pruebas OAuth/MCP. Portal mantiene su identidad transicional basada en roles; `requireCanonicalMembership` es opt-in del consumidor MCP y no una migración de identidad de E1.
+
+**Árbol de fuente del candidato (`src`):** `456d5772bdcb97c56d65e349cf6f94a0c26616ab`. **Lockfile heredado:** blob `9e8d87462020905f620fb9171a71b5e2c9b0d9c8`. El SHA final del candidato, su CI y preview se conservan en la PR530 y en el expediente. La QA coteja los archivos importados y las pruebas de producto cubren el checkout; no se atribuyen a este corte los checks antiguos de la PR.
+
+| Comprobación | Resultado y alcance |
+|---|---|
+| `npm test` completo | Exit 0; incluye 307 pruebas de Portal y 260 de auth. Los bloques y pruebas focales se superponen; no se suman como funciones o pruebas únicas. |
+| OAuth/login tras conciliar main | 90/90 en cuatro archivos; conserva ambas series. |
+| Corrección final de pie/navegación | 46/46 en las dos pruebas de componentes/ruta; lint focal sin errores. |
+| Lint completo | Exit 0, sin errores; un aviso previo de `request` sin usar en OAuth protected-resource. |
+| Build Next 16.3.8 | Exit 0 del corte conciliado y de la corrección de pie; incluye TypeScript y rutas. El ajuste posterior de presentación de la guardia repitió auth y QA dirigida; la compilación remota del SHA final queda en la PR. |
+| Guardia final y modo nativo | 260/260 auth tras la corrección; lint focal sin errores. QA real con fixtures: SSR autorizado visible sin JavaScript; con JavaScript y señal anterior al montaje, contenido viejo oculto, descarte, una recarga y documento nuevo visible. |
+| Contratos SQL exigidos por CI | 76/76 con PGlite 0.5.8 local y fixtures. La primera invocación carecía de runtime local y falló antes de ejecutar SQL; se instaló el runtime aislado fijado por CI y se repitió correctamente. Ningún SQL remoto. |
+| Recuperación de archivos de comunicaciones exigida por CI | 4/4 con fixtures. |
+| Preflight del Plan | `DIFERENTE` respecto a main por los documentos propuestos530/535/E1; diferencias revisadas y conservadas. No se rotula PASS. |
+
+La revisión independiente detectó y cerró dos P1: pérdida del origen al cambiar contexto y documento tardío que perdía una señal anterior al montaje. La QA detectó y corrigió desbordes al ampliar texto, contraste de Mi cuenta y el pie tapado por la barra inferior. Las pruebas de esos defectos registraron fallos pertinentes antes de la corrección. No se alteran permisos o criterios para obtener un resultado favorable.
+
+### Comparación visual con los mismos ejemplos
+
+Chromium y Next locales importan el código real; solo los lectores y acuses se sustituyen por fixtures. El arnés no forma parte del producto ni introduce una ruta de acceso alternativa. La base combina las mismas fuentes previas a E1. Se inspeccionaron diez vistas/perfiles a 320, 390, 768 y 1440 px y siete casos iniciales con texto al 200%; los cambios se verificaron después en las superficies afectadas, con hashes estables. Texto al 200% significa aumento calculado del texto en el arnés, no certificación de zoom nativo de todos los navegadores.
+
+| Medida del mismo contenido | Antes | Candidato compacto | Diferencia |
+|---|---:|---:|---:|
+| Primera prioridad de Hoy, 390 px | 305 px | 161 px | 144 px más arriba |
+| Primera tarea de Trabajo, 390 px | 694 px | 520 px | 174 px más arriba, aprox. 25% |
+| Primera tarea de Trabajo, 320 px | 742 px | 520 px | 222 px más arriba, aprox. 30% |
+| Primera ficha de Mi espacio, 1440 px | 666 px | 541 px | 125 px más arriba |
+| Primer objeto destacado de Cerebro, 390 px | 408 px | 290 px | 118 px más arriba |
+
+Las coordenadas describen la interfaz sintética, no una mejora de productividad del hotel. En Mi espacio390 la primera ficha pasó de fuera del viewport a aproximadamente599 px. El detector de fichas del catálogo no equivale a la primera acción de su guía de turno; no se utiliza para un porcentaje comercial.
+
+Se verificaron navegación Next, Atrás/Adelante/recarga, URL histórica/duplicada, teclado/foco y colaborador sin Dinero. Login se comprobó a 320/390/1440 px con error largo, ayuda y contraseña visible. Las cuatro superficies modificadas a 390 px normal/200% dejaron de desbordar; el pie completo quedó visible en colaborador 320 px/200%. Select y clear entre dos pestañas descartaron el nodo antiguo antes de liberar las nuevas respuestas; 403 y acuse malformado no emitieron señal ni navegación. Scripts retenidos y fallback sin JavaScript pasaron en el último lote estable. Cero errores JavaScript de aplicación y cero llamadas a transporte/proveedores reales en los lotes de cierre.
+
+**Corrección final observada:** la regla importante de Tailwind para `[hidden]` impedía revelar el SSR en modo sin JavaScript. La guardia usa ahora `display:none` inline mientras comprueba el documento; el `noscript` puede revelar el SSR autorizado y la comprobación con JavaScript conserva el ocultamiento inicial. Se verificó el fallo y la corrección en Chromium. A 320 px y texto al 200% una palabra de navegación todavía puede dividirse entre líneas, sin recorte ni contenido tapado; es una observación menor de legibilidad.
+
+### Límites y siguiente unidad
+
+Estos recorridos no son autenticación de usuarios reales, RLS desplegada, revocación del proveedor ni aceptación laboral de People. La señal garantiza la continuidad visual observada con metadata válida; no ausencia de payload SSR, cobertura universal de transiciones RSC ni sincronización remota sin JavaScript o con storage bloqueado. La metadata futura, anómala o legacy no establece frescura. El modo nativo conserva los contratos de formulario y servidor; su disponibilidad visual se verifica por separado.
+
+Se mantiene el lector de horario sin consumidor real, las fuentes parciales explícitas y la calculadora local sin efectos contables. Consultar TORO reutiliza la entrada existente; no se presenta como instalación de un nuevo modelo o agente. E2 continúa la lista y el expediente de Hoy/Trabajo; Identity conserva la aceptación por rol/ámbito y el escritor existente conserva la promoción. El alias oficial se releyó y seguía apuntando a `dpl_3vtpW5r3i1ToE2bDQqfeizEcnVd2`; crear este candidato no sustituye ese despliegue.

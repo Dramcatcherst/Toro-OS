@@ -423,6 +423,8 @@ OpenClaw, agents, portals, WhatsApp, Supabase and connected systems are runtimes
 
 Preferir una aplicación modular con un núcleo de identidad/ámbito, autoridad, tareas/decisiones, evidencia y permisos. Los módulos de negocio consumen adaptadores de proveedor mediante contratos versionados. Portal y WhatsApp exponen el mismo trabajo autorizado. La necesidad de procesos durables, trabajos largos o aislamiento del ejecutor puede justificar otro entorno; separar cada módulo en un microservicio requiere antes una necesidad medible de escala, despliegue o confianza.
 
+**AI-first sin complejidad innecesaria.** La [directriz del Plan](TORO_BRAIN_GENERAL_PLAN.md#inteligencia-antes-que-programación-rígida-ai-first) ubica la interpretación, planificación, selección de capacidades y decisión contextual en la inteligencia de TORO; los adaptadores y servicios existentes resuelven consultas exactas y efectos gobernados. Los componentes del Portal proyectan resultados autorizados y mantienen una alternativa manual. Cada llamada de herramienta valida en servidor identidad, ámbito, permiso, esquema, vigencia, límites y escritor; el modelo no adquiere autoridad por elegir una herramienta. Conservar evidencias y recuperación en el mismo objeto. Evaluar regla, IA o híbrido mediante resultados, costo, latencia y riesgo antes de sustituir una capacidad. Este diseño no añade otro motor de permisos ni implica su despliegue.
+
 ### Contrato mínimo de una integración
 
 Se completa en los registros existentes, sin otra tabla genérica ni catálogo paralelo:

@@ -1,13 +1,33 @@
 import { expect, it } from "vitest";
 import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import type { ToroRealMenuView } from "@/features/menu/server";
-import { hasPortalOrganizationContext, resolvePortalModules } from "./model";
+import { hasPortalOrganizationContext, resolvePortalModules, resolvePortalNavigation } from "./model";
 
 export function portalFixture(): ToroRealMenuView {
   return { context: authorizedContext(), preferredDisplayName: "Synthetic QA", menu: null,
     sourceReadiness: null, profileSummary: [], capabilityNotes: {}, capabilityAlternatives: {},
     focusableCapabilities: [], availableSubmenus: {}, focus: null, state: "resolved" };
 }
+
+it("projects the server's contributor experience without financial views or raw identity", () => {
+  const view = portalFixture(); view.context.membership!.roles = ["EMPLEADO"];
+  const navigation = resolvePortalNavigation(view);
+  expect(navigation).toEqual({experience:"contributor", views:["today", "communication", "people"]});
+  expect(JSON.stringify(navigation)).not.toContain(view.context.userId);
+  expect(JSON.stringify(navigation)).not.toContain(view.context.orgId!);
+});
+
+it("preserves management navigation while leaving data authority in the existing readers", () => {
+  const navigation = resolvePortalNavigation(portalFixture());
+  expect(navigation.experience).toBe("management");
+  expect(navigation.views).toContain("money");
+  expect(navigation.views).toContain("operations");
+});
+
+it("projects no destination when an organization context cannot be verified", () => {
+  const view = portalFixture(); view.context.membership!.status = "suspended";
+  expect(resolvePortalNavigation(view).views).toEqual([]);
+});
 
 it.each(["inactive", "other_membership", "unresolved", "personal", "choice"])("never offers domain routes for %s context", reason => {
   const view = portalFixture();

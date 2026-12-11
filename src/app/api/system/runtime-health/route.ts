@@ -58,8 +58,9 @@ export async function GET(request: Request) {
   }
 
   try {
-    const [runs, receipts] = await withAuthBudget(SUPABASE_READ_TIMEOUT_MS, async signal => {
+    const [runs, receipts, invalidLeases] = await withAuthBudget(SUPABASE_READ_TIMEOUT_MS, async signal => {
       const supabase = createWorkerSupabaseClient({ signal });
+      const observedAt = new Date().toISOString();
       return Promise.all([
       supabase
         .from("toro_execution_runs")
@@ -67,16 +68,25 @@ export async function GET(request: Request) {
       supabase
         .from("toro_execution_receipts")
         .select("id", { count: "exact", head: true }),
+      supabase
+        .from("toro_execution_runs")
+        .select("id", { count: "exact", head: true })
+        .in("status", ["claimed", "running", "verifying"])
+        .or(`lease_expires_at.is.null,lease_expires_at.lte.${observedAt}`),
       ]);
     }, request.signal);
 
     const runsReadable = !runs.error;
     const receiptsReadable = !receipts.error;
     const reachable = runsReadable && receiptsReadable;
+    const leaseProbeReadable = !invalidLeases.error && typeof invalidLeases.count === "number" &&
+      Number.isSafeInteger(invalidLeases.count) && invalidLeases.count >= 0;
+    const invalidLeaseCount = leaseProbeReadable ? invalidLeases.count : null;
+    const ready = reachable && leaseProbeReadable && invalidLeaseCount === 0;
 
     return Response.json(
       {
-        state: reachable ? "ready" : "degraded",
+        state: ready ? "ready" : "degraded",
         config,
         controlPlane: {
           reachable,
@@ -84,10 +94,13 @@ export async function GET(request: Request) {
           receiptsReadable,
           runCount: runsReadable ? (runs.count ?? null) : null,
           receiptCount: receiptsReadable ? (receipts.count ?? null) : null,
+          leaseProbeReadable,
+          invalidLeaseCount,
+          leaseRecoveryRequired: leaseProbeReadable ? invalidLeaseCount! > 0 : null,
         },
       },
       {
-        status: reachable ? 200 : 503,
+        status: ready ? 200 : 503,
         headers: noStoreHeaders(),
       },
     );

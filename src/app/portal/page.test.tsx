@@ -24,6 +24,32 @@ function reviewedDirectory(links: ToolLink[]) {
   return { state: "ready", links, catalogueItems: catalogueItemsFromLinks(links), catalogueMode: "reviewed" } as const;
 }
 beforeEach(() => { vi.resetAllMocks(); mocks.searchParams.mockReturnValue(null); mocks.attentionEnabled.mockReturnValue(false); mocks.operations.mockResolvedValue(emptyHotelOperations("disabled")); });
+it("groups the owner workspace into three primary destinations without a permanent inactive agent rail", async () => {
+  mocks.menu.mockResolvedValue(view());
+  mocks.directory.mockResolvedValue(reviewedDirectory([]));
+  const html = renderToStaticMarkup(await PortalPage({}));
+  const primary = html.match(/<nav[^>]*aria-label="Secciones del Portal"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  expect(primary).not.toBe("");
+  expect(primary.match(/data-section=/g)).toHaveLength(3);
+  expect(primary).toContain('data-section="today"');
+  expect(primary).toContain('data-section="work"');
+  expect(primary).toContain('data-section="manage"');
+  expect(primary).toContain('aria-current="page"');
+  expect(html).not.toContain("Especialistas TORO: sin señal de actividad");
+});
+
+it("normalizes a contributor's management deep link before rendering its workspace", async () => {
+  const data = view(); data.context.membership!.roles = ["EMPLEADO"];
+  mocks.menu.mockResolvedValue(data);
+  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({view:"money"}) }));
+  const primary = html.match(/<nav[^>]*aria-label="Secciones del Portal"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  expect(primary).toContain("Mi trabajo");
+  expect(primary).toContain("Mi jornada");
+  expect(html).not.toContain("Dinero y cierre de caja");
+  expect(html).not.toContain("Gestión de personas");
+  expect(mocks.directory).not.toHaveBeenCalled();
+  expect(mocks.operations).not.toHaveBeenCalled();
+});
 it("keeps the public demo from resolving any private navigation", async () => {
   mocks.publicDemo.mockReturnValue(true);
   mocks.redirect.mockImplementation(() => { throw new Error("redirect:/brain"); });
@@ -139,7 +165,7 @@ it.each(["EMPLEADO", "RRHH"] as const)("lets %s open People without reading or e
   const data = view(); data.context.membership!.roles = [role];
   mocks.menu.mockResolvedValue(data);
   const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "people" }) }));
-  expect(html).toContain("Personas · TORO People");
+  expect(html).toContain(role === "EMPLEADO" ? "Mi jornada" : "Personas · TORO People");
   expect(html).toContain("Esta vista no muestra datos de personal");
   expect(html).toContain('href="/portal?tab=people"');
   expect(html).not.toContain("dream-team-public.vercel.app");

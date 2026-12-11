@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { RotateCcw } from "lucide-react";
 import { formatAttentionCut, formatAttentionDate } from "@/features/attention/owner-attention-presentation";
 import type { HotelTask } from "./hotel-operations";
 import hotel from "./hotel-operations.module.css";
@@ -29,12 +30,12 @@ export function HotelTaskList({ items }: { items: HotelTask[] }) {
       </label>
       <label htmlFor={`${id}-status`}><span id={`${id}-status-label`}>Estado</span>
         <select id={`${id}-status`} aria-labelledby={`${id}-status-label`} value={status} onChange={event => setStatus(event.target.value)}>
-          <option value="">Todos los estados</option>
+          <option value="">Todos</option>
           {[...new Set(items.map(task => task.status))].map(value => <option key={value} value={value}>{label(value)}</option>)}
         </select>
       </label>
       <label className={hotel.checkFilter}><input type="checkbox" checked={unassigned} onChange={event => setUnassigned(event.target.checked)} />Sin responsable registrado</label>
-      <button type="button" disabled={!hasFilter} onClick={() => { setQuery(""); setStatus(""); setUnassigned(false); }}>Limpiar filtros</button>
+      <button type="button" className={hotel.resetFilter} aria-label="Limpiar filtros" title="Limpiar filtros" disabled={!hasFilter} onClick={() => { setQuery(""); setStatus(""); setUnassigned(false); }}><RotateCcw size={18} aria-hidden="true" /></button>
     </div>
     <p role="status" aria-live="polite" className={hotel.note}>{filtered.length} de {items.length} tareas de esta muestra</p>
     <ol className={hotel.tasks}>{filtered.map(task => <li key={task.canonicalRef}>

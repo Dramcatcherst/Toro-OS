@@ -154,6 +154,43 @@ This helper:
 - cannot grant or change access;
 - is not one of the six business tools.
 
+### 5.4 Read candidate and activation boundary — 2026-12-10
+
+PR #537 continues diagnostic `TORO-MCP-DIAG-20261210-R1`; it does not establish an
+activated runtime. The candidate validates the credential with the existing
+Supabase identity provider, then checks the exact issuer, verified subject,
+expiration/not-before, actual OAuth client and the MCP resource audience. A generic
+Supabase session is not an MCP credential. OIDC scopes do not replace database
+permissions. Resource-bound token issuance is a separate, reviewed provider change.
+
+MCP opts into canonical active organization memberships through a narrow invoker
+RPC and intersects those memberships with existing active/non-revoked roles. The
+Portal retains its existing default context path. Membership transport/configuration
+failure is distinct from a denied membership or requested scope. The authenticated
+reader may be identified by `context.actorRef`; a returned receipt's `actorRef`
+continues to identify the historical executor, not the reader.
+
+The decisions and receipt readers require canonical membership, `work_org` scope
+and ADMIN/GERENCIA. Decisions use a bounded invoker RPC over the existing decisions
+ledger, preserving pending/supersession semantics, priority ordering and source date.
+Receipts read only the reviewed metadata columns of the existing ledger. Neither
+path may substitute a worker/admin credential. The maximum result limit is 25.
+
+The accompanying SQL remains a draft with unset client/resource inputs and no
+automatic application. Its two invoker RPCs avoid exposing the entire `identity`
+and `operations` schemas. Function execution grants, receipt column access and
+OAuth token issuance each retain their explicit review and acceptance. Missing
+RPCs/privileges are `capability_unavailable`; no service-role fallback is allowed.
+The token hook preserves the existing authenticated role. Its resource audience
+and these narrow reader policies do not make unrelated Data API surfaces read-only
+or establish global client isolation. Review the actual JWT/Data API behavior and
+the policies applicable to the registered client before OAuth activation.
+
+Consent may reuse `/login` without adding Portal POST routes or exposing `/api/mcp`.
+The deployed Site URL, registered callback, client, token issuance, isolated MCP
+host and live positive/negative identity tests remain activation dependencies.
+See the [existing activation runbook](../runbooks/TORO_MCP_PUMBA_ACTIVATION_V1.md#12-continuación-del-diagnóstico--10122026).
+
 ---
 
 ## 6. Common request envelope
