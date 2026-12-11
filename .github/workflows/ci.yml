@@ -44,7 +44,7 @@ jobs:
       - name: Directory write contract and hourly queue checks
         run: |
           npm install --prefix "$RUNNER_TEMP/toro-directory-sql-qa" --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.5.8
-          TORO_SQL_TEST_PGLITE_MODULE="file:$RUNNER_TEMP/toro-directory-sql-qa/node_modules/@electric-sql/pglite/dist/index.js" node --test tests/directory-write-contract.test.mjs tests/hourly-task-coverage.test.mjs tests/verify-hourly-queue-totals.test.mjs tests/toro-mcp-data-access.test.mjs tests/toro-mcp-token-resource-hook.test.mjs tests/expired-run-quarantine.test.mjs
+          TORO_SQL_TEST_PGLITE_MODULE="file:$RUNNER_TEMP/toro-directory-sql-qa/node_modules/@electric-sql/pglite/dist/index.js" node --test tests/directory-write-contract.test.mjs tests/hourly-task-coverage.test.mjs tests/verify-hourly-queue-totals.test.mjs tests/toro-mcp-data-access.test.mjs tests/toro-mcp-token-resource-hook.test.mjs tests/expired-run-quarantine.test.mjs tests/inference-budget-reservation.test.mjs
 
       - name: Lint
         run: npm run lint

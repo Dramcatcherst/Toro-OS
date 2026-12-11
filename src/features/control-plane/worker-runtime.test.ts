@@ -9,6 +9,7 @@ import {
   heartbeatAlegraExecutionRun,
   normalizeToroWorkerRun,
   planToroWorkerInference,
+  reserveToroInferenceBudget,
   recoverExpiredAlegraExecutionRun,
   revokeAlegraExecutionApproval,
 } from "./worker-runtime";
@@ -612,5 +613,37 @@ describe("AI inference preflight for an existing fenced run", () => {
       policy: {...base.policy, approvedModels: [{...model, inputUsdMicrosPerMillion: 1, outputUsdMicrosPerMillion: 1}]}}))
       .toMatchObject({upperBoundUsdMicros: 1});
     expect(planToroWorkerInference({...base, request: {...base.request, inputTokens: Infinity}})).toMatchObject({reason: "invalid_input"});
+  });
+});
+
+describe("TORO inference budget reservation server boundary", () => {
+  const ids=["11111111-1111-4111-8111-111111111111","22222222-2222-4222-8222-222222222222","33333333-3333-4333-8333-333333333333","44444444-4444-4444-8444-444444444444","55555555-5555-4555-8555-555555555555"];
+  const input={
+    orgId:ids[0],taskId:ids[1],parentRunId:ids[2],runId:ids[3],parentFence:1,workerId:"fixture-worker",fencingToken:2,requestDigest:"a".repeat(64),
+    plan:{state:"candidate" as const,provider:"fixture",model:"small",revision:"v1",policyRevision:"p1",upperBoundUsdMicros:300,timeoutMs:1000,maxOutputTokens:100,canDispatch:false as const,requiresAtomicBudgetReservation:true as const,requiresProviderBinding:true as const,requiresIndependentReadback:true as const},
+  };
+  const data={state:"reserved",orgId:input.orgId,taskId:input.taskId,parentRunId:input.parentRunId,runId:input.runId,receiptId:ids[4],parentFence:1,fencingToken:2,requestDigest:input.requestDigest,policyRevision:"p1",provider:"fixture",model:"small",modelRevision:"v1",reservedUsdMicros:300,remainingUsdMicros:100,canDispatch:false,providerCallOccurred:false};
+  it("does not allocate in a Portal or disabled internal deployment",async()=>{
+    const rpc=vi.fn();
+    try{
+      vi.stubEnv("TORO_DEPLOYMENT_MODE","portal");vi.stubEnv("TORO_INFERENCE_RESERVATION_ENABLED","true");
+      expect(await reserveToroInferenceBudget({rpc} as never,input)).toBeNull();
+      vi.stubEnv("TORO_DEPLOYMENT_MODE","internal");vi.stubEnv("TORO_INFERENCE_RESERVATION_ENABLED","false");
+      expect(await reserveToroInferenceBudget({rpc} as never,input)).toBeNull();expect(rpc).not.toHaveBeenCalled();
+    }finally{vi.unstubAllEnvs();}
+  });
+  it("binds the reservation to the exact scoped model, digest, fences and quoted cost without dispatch",async()=>{
+    try{
+      vi.stubEnv("TORO_DEPLOYMENT_MODE","internal");vi.stubEnv("TORO_INFERENCE_RESERVATION_ENABLED","true");
+      const rpc=vi.fn().mockResolvedValue({data,error:null});
+      expect(await reserveToroInferenceBudget({rpc} as never,input)).toEqual(data);
+      expect(rpc).toHaveBeenCalledWith("toro_reserve_inference_budget_v1",expect.objectContaining({p_org_id:ids[0],p_parent_run_id:ids[2],p_run_id:ids[3],p_expected_quote_usd_micros:300,p_request_digest:input.requestDigest}));
+      for(const patch of [{orgId:ids[1]},{modelRevision:"v2"},{requestDigest:"b".repeat(64)},{fencingToken:3},{reservedUsdMicros:299},{remainingUsdMicros:-1},{providerCallOccurred:true},{canDispatch:true},{receiptId:"missing"}]){
+        rpc.mockResolvedValue({data:{...data,...patch},error:null});
+        await expect(reserveToroInferenceBudget({rpc} as never,input)).rejects.toThrow("Invalid");
+      }
+      rpc.mockResolvedValue({data:null,error:null});expect(await reserveToroInferenceBudget({rpc} as never,input)).toBeNull();
+      rpc.mockResolvedValue({data:null,error:{message:"private"}});await expect(reserveToroInferenceBudget({rpc} as never,input)).rejects.toThrow("reconcile before retry");
+    }finally{vi.unstubAllEnvs();}
   });
 });
