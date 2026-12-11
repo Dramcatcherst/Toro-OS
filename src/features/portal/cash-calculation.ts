@@ -19,6 +19,13 @@ export type CashDraft = {
   quantities: Record<string, string>;
   expected: Record<CashCurrency, string>;
 };
+export type CashCount = {
+  started: boolean;
+  totalMinor: number | null;
+  expectedMinor: number | null;
+  differenceMinor: number | null;
+  error: string | null;
+};
 export type CashDraftAction =
   | { type: "quantity"; id: string; value: string }
   | { type: "expected"; currency: CashCurrency; value: string }
@@ -51,20 +58,25 @@ export function parseExpectedMinor(raw: string): { value: number | null; error: 
   return { value: Number(whole) * 100 + Number(fraction.padEnd(2, "0")), error: null };
 }
 
-export function getCashCount(currency: CashCurrency, draft: CashDraft) {
+export function getCashCount(currency: CashCurrency, draft: CashDraft): CashCount {
   let totalMinor = 0;
+  let started = false;
   for (const item of CASH_DENOMINATIONS[currency]) {
-    const quantity = parseQuantity(draft.quantities[item.id] ?? "");
+    const raw = draft.quantities[item.id] ?? "";
+    if (raw !== "") started = true;
+    const quantity = parseQuantity(raw);
     if (quantity === null) {
-      return { totalMinor: null, expectedMinor: null, differenceMinor: null, error: "Usa cantidades enteras entre 0 y 9999." };
+      return { started: true, totalMinor: null, expectedMinor: null, differenceMinor: null, error: "Usa cantidades enteras entre 0 y 9999." };
     }
     totalMinor += item.minor * quantity;
   }
   const expected = parseExpectedMinor(draft.expected[currency]);
   return {
-    totalMinor,
+    started,
+    // Empty denominations add nothing to a draft, but do not establish a count.
+    totalMinor: started ? totalMinor : null,
     expectedMinor: expected.value,
-    differenceMinor: expected.error || expected.value === null ? null : totalMinor - expected.value,
+    differenceMinor: !started || expected.error || expected.value === null ? null : totalMinor - expected.value,
     error: expected.error,
   };
 }
@@ -79,16 +91,21 @@ export function formatCashMoney(minor: number, currency: CashCurrency): string {
 
 export function buildCashSummary(draft: CashDraft): string | null {
   const lines = ["Conteo de efectivo · borrador local"];
+  let started = false;
   for (const currency of ["CRC", "USD"] as const) {
     const count = getCashCount(currency, draft);
-    if (count.totalMinor === null || count.error) return null;
-    lines.push(`${currency}: contado ${formatCashMoney(count.totalMinor, currency)} · esperado ${count.expectedMinor === null ? "sin indicar" : formatCashMoney(count.expectedMinor, currency)} · diferencia ${count.differenceMinor === null ? "sin calcular" : formatCashMoney(count.differenceMinor, currency)}`);
+    if (count.error) return null;
+    if (!count.started) { lines.push(`${currency}: sin iniciar`); continue; }
+    if (count.totalMinor === null) return null;
+    started = true;
+    lines.push(`${currency}: suma ingresada ${formatCashMoney(count.totalMinor, currency)} · esperado ${count.expectedMinor === null ? "sin indicar" : formatCashMoney(count.expectedMinor, currency)} · diferencia ${count.differenceMinor === null ? "sin calcular" : formatCashMoney(count.differenceMinor, currency)}`);
     const breakdown = CASH_DENOMINATIONS[currency].flatMap(item => {
       const quantity = parseQuantity(draft.quantities[item.id] ?? "");
       return quantity ? [`${item.kind === "bill" ? "billete" : "moneda"} ${formatCashMoney(item.minor, currency)} × ${quantity}`] : [];
     });
     if (breakdown.length) lines.push(breakdown.join(" · "));
   }
+  if (!started) return null;
   lines.push("CRC y USD sin conversión. No se guardó ni se registró un cierre, pago o movimiento contable.");
   return lines.join("\n");
 }

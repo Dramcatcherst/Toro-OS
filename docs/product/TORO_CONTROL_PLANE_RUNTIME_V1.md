@@ -65,7 +65,7 @@ Policy + authority level
       +------ L3/L4 ------> owner attention / blocked
       |
       v
-operations.execution_runs
+public.toro_execution_runs
       |
       v
 atomic lease + fencing token
@@ -80,7 +80,7 @@ Tool / MCP / Provider
 readback / verification
       |
       v
-operations.execution_receipts
+public.toro_execution_receipts
       |
       +--> domain receipt reference
       +--> trace/correlation IDs
@@ -332,3 +332,15 @@ The oldest real expired L1 attempt was reconciled and quarantined by the authori
 ## Atomic inference allocation — draft 2026-12-10
 
 The [budget reservation draft](../../supabase/drafts/20261210_toro_inference_budget_reservation_v1.sql) is a server-only, fail-closed reservation primitive over the existing orchestration parent and same-task child run. A trusted admission producer must validate the owner's allocation, provider binding, current prices, data class and source authorization before writing the versioned parent budget and exact child request digest. A parent is an existing execution, not a second budget queue. The RPC locks the parent before the child and computes its own conservative integer micro-USD quote from the approved model, including billable reasoning output. All siblings consume the same cap through immutable prepared receipts; a second reservation of a child returns no authority. Missing, malformed, expired, ambiguous or conflicting input denies admission. A reserved bound stays consumed on a crash or unknown provider result. No automatic refund, paid call or provider dispatch is implemented. This cap is **per admitted parent allocation**, not an organization/month/global provider limit; the authoritative budget allocator must prevent overlapping allocations before activation. Existing service-role writers remain trusted; the draft adds no permission for clients. The server helper is disabled by default and forbidden on Portal deployments. Before enabling: independent review, exact existing schema/role validation, isolated concurrent transaction and rollback proof, real approved model/catalog/allocation and consumer binding, actual usage settlement and provider idempotency; preserve all historical receipts. To roll back an authorized installation, disable the caller, verify the exact unchanged function definition and ACL, drop only that function and preserve all receipts and child markers. Never clear reserved money automatically.
+
+## Tool session batching — design 2026-12-10
+
+The [General Plan](TORO_BRAIN_GENERAL_PLAN.md#sesiones-de-trabajo-por-herramienta--10122026) and [Tools §19](TORO_TOOLS_V1.md#19-sesiones-de-trabajo-por-herramienta) define coordinated sessions over existing work. Automatic grouping, account-level exclusion and provider-budget admission are **TARGET**, not a consequence of the existing run lease or this documentation.
+
+- Keep each original `task_id`, action, authority and receipt. A session ID is correlation metadata, never a replacement business task or authorization. Link distinct tasks through existing correlation/evidence references; do not make them artificial same-task children to pass the inference allocator.
+- The proposed `safe_metadata.tool_session_v1` envelope carries a scoped opaque session key, policy revision, account binding reference, manifest revision, source/checkpoint references, limits and per-action disposition. The planner is read-only and must not claim work or dispatch a provider. Revalidate the task and policy before atomic claim.
+- Existing claim/lease/fencing prevents competing owners of one run. It does not establish exclusion for two different runs touching the same external account/object. Before provider writes, the existing admission path must prove account/effect coordination, current authorization, idempotency and destination reconciliation. A long-lived login is not a database lock.
+- Provider quotas must aggregate all workers sharing the provider's actual quota identity, including authorized connections from different business scopes, without sharing their payloads. Monetized model use remains under the trusted allocator plus each existing task allocation; #548 is not a cross-task or monthly global limiter. Unknown remaining capacity prevents new billable admission.
+- Persist each verified read/effect and coverage checkpoint before advancing. Session state is derived from per-action receipts; cancellation prevents new dispatch and reconciles an in-flight effect before any retry. Reuse existing attention/dead-letter projections and schedules. A consumer must record the exact contract revision/hash it used.
+
+Rollout follows the existing task: pure planner with synthetic fixtures, read-only manifest, isolated claim/replay/limit tests, then one bounded real reader on an authorized account. No schema, RPC, flags, worker or schedule is installed by this design. Recovery preserves every task/run/receipt and resumes from the last verified checkpoint; disable the affected admission path if its consumer or authority cannot be verified.

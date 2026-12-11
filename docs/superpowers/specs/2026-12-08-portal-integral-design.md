@@ -1,6 +1,6 @@
 # Portal TORO — Diseño integral R3
 
-**Estado:** TARGET R3 en ejecución · E1 y E2 en candidato; aceptación y publicación independientes.
+**Estado:** TARGET R3 en ejecución · E1, E2 y E3 en candidato; aceptación y publicación independientes.
 **Revisión:** 10 de diciembre de 2026, Costa Rica.  
 **Destino canónico:** revisión del documento existente `docs/superpowers/specs/2026-12-08-portal-integral-design.md`, subordinado al único Plan General.  
 **Responsable de producto:** TORO. **Ejecución técnica:** SOBRESITO / carril existente de Portal.  
@@ -12,7 +12,7 @@ Una persona debe entrar con facilidad, comprender qué necesita atención, abrir
 
 El propietario solicita una experiencia nueva desde el acceso, más útil, simple, profesional y adecuada a todos los dispositivos. Por ese mandato se revisan estructura, nombres, pantallas, estética e interacción. Las seis rutas históricas, doce módulos del catálogo, tokens y disposiciones anteriores son antecedentes de compatibilidad y diseño, no límites del nuevo TARGET. Identidad, privacidad, fuentes, datos, permisos y recuperación conservan sus garantías.
 
-La revisión de diseño entregó una especificación, un prototipo ficticio y un plan construible. Dirección pidió continuar con E1, reforzó la compacidad de todo el Portal y continuó E2 sobre el mismo candidato. E2 incorpora lista común y ficha para las fuentes autorizadas existentes; E3–E6 conservan sus dependencias. El código candidato se valida por separado del prototipo. Ni esta especificación ni la maqueta demuestran una nueva IA instalada, integraciones activas, migración, acceso de nuevos usuarios o publicación. El prototipo muestra exclusivamente ejemplos sintéticos y no debe pedir contraseñas reales ni producir efectos externos.
+La revisión de diseño entregó una especificación, un prototipo ficticio y un plan construible. Dirección pidió continuar con E1, reforzó la compacidad de todo el Portal y continuó E2 sobre el mismo candidato. E2 incorpora lista común y ficha para las fuentes autorizadas existentes; E3 reúne Gestión y Mi jornada en el mismo candidato; E4–E6 conservan sus dependencias. El código candidato se valida por separado del prototipo. Ni esta especificación ni la maqueta demuestran una nueva IA instalada, integraciones activas, migración, acceso de nuevos usuarios o publicación. El prototipo muestra exclusivamente ejemplos sintéticos y no debe pedir contraseñas reales ni producir efectos externos.
 
 El alcance cubre el producto TORO y sus cinco vistas de portafolio, con Dreamcatcher como primera validación. Se conserva el mismo repositorio, Plan General, registros y dominio oficial. La flexibilidad para sustituir componentes no autoriza perder capacidades útiles ni duplicar identidades.
 
@@ -114,6 +114,10 @@ Dinero presenta obligaciones, diferencias y documentos con moneda, período y fu
 Equipo integra las capacidades útiles de People; el horario se muestra como vigente, histórico, no publicado, incompleto o no disponible según la fuente. La ausencia de una fila no significa descanso ni cero horas. Mi jornada permite consultar lo propio y seguir solicitudes, sin recibir la pantalla de supervisión.
 
 Negocio reúne clientes, oportunidades, contenido y canales con sus expedientes. Plan muestra resultados, bloqueos, próxima entrega y vínculo al Plan General. Sistemas concentra salud, costos, conexiones y recuperación para quien pueda resolverlos. Al resto solo le llega la limitación que afecta su trabajo y una salida útil.
+
+**Corte implementado E3:** Gestión agrupa Dinero, Equipo, Negocio, Plan y Sistemas sobre las claves de navegación existentes; no incorpora cinco aplicaciones. Las doce capacidades tienen ubicación en un detalle opcional. El servidor limita la proyección antes de serializarla y el colaborador recibe solo Personas, sin conteos generales ni metadatos del catálogo de capacidades. El catálogo completo se monta en su primera apertura y conserva sus filtros dentro del documento; la fuente autorizada continúa llegando desde el lector existente, por lo que esto reduce DOM inicial, no acredita una descarga diferida de datos. Comunicación conserva el único preparador de respuestas. Dinero distingue sin iniciar, cero explícito y suma parcial por moneda. Plan presenta `links_only` o `unavailable`; `ready`, resultados y porcentajes requieren un lector futuro aceptado.
+
+Mi jornada reemplaza tarjetas de funciones futuras por un estado útil y los enlaces realmente autorizados. Reutiliza el panel propio únicamente si recibe su DTO; la página no monta todavía el lector. La auditoría halló diferencias entre la capacidad de catálogo y la de runtime, lectura autorizada de propiedad/zona aún no resuelta para el contrato propio y falta de aceptación de la fuente vigente. La ausencia de datos no certifica descanso. Ni los permisos, las solicitudes ni los turnos nocturnos se completan mediante texto o cambios cosméticos.
 
 ### Búsqueda e IA
 

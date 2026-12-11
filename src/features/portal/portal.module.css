@@ -255,14 +255,14 @@
 .widgetDisclosure summary { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px; cursor:pointer; font-size:13px; color:#d3eaff; }
 .widgetDisclosure small { display:block; font-size:12px; color:#b8c9da; margin-top:3px; }
 .widgetFrame { width:100%; height:500px; display:block; border:0; }
-.cashGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+.cashGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr)); gap:8px; margin-top:8px; font-size:14px; }
 .cashCurrency { --toro-focus:#0969a2; color-scheme:light; color:#203c50; border:1px solid #a7beb6; border-top:2px solid #368269; border-radius:8px; padding:10px; background:#eef3eb; min-width:0; }
 .cashCurrency h3 { font-size:16px; font-weight:650; margin-bottom:8px; color:#1d6049; }
 .cashDenominations { display:grid; gap:5px; }
 .cashDenominations label { display:grid; grid-template-columns:minmax(0,1fr) minmax(52px,90px); align-items:center; gap:5px; font-size:12px; }
-.cashDenominations input, .utilityField :is(input,select,textarea), .calcGrid :is(input,select) { min-height:44px; width:100%; min-width:0; padding:8px; color:#edf4fb; background:#0f293c; border:1px solid #6a8ca2; border-radius:6px; font-size:14px; }
+.cashDenominations input, .utilityField :is(input,select,textarea), .calcGrid :is(input,select) { min-height:44px; width:100%; min-width:0; padding:8px; color:#edf4fb; background:#0f293c; border:1px solid #6a8ca2; border-radius:6px; font-size:16px; }
 .cashTotal { margin:12px 0; color:#b9f1d5; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; font-size:17px; font-weight:650; }
-.utilityField { display:grid; gap:5px; margin:8px 0; font-size:12px; color:#cbddeb; }
+.utilityField { display:grid; min-width:0; gap:5px; margin:8px 0; font-size:12px; color:#cbddeb; }
 .utilityActions { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0; }
 .utilityButton { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 12px; background:#1c4f6b; color:#eef7fd; border:1px solid #6f9db8; border-radius:6px; font-size:13px; cursor:pointer; text-decoration:none; }
 .utilityButton:hover { background:#246581; }
@@ -270,7 +270,7 @@
 .utilityNote { font-size:12px; color:#b8c9da; line-height:1.6; margin:8px 0; }
 .utilityNote a { display:inline-flex; align-items:center; min-height:44px; text-underline-offset:3px; }
 .calcGrid { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
-.calcGrid > * { flex:1; min-width:100px; }
+.calcGrid > * { flex:1 1 11em; min-width:min(100%,11em); max-width:100%; }
 .responseTools { margin-top:12px; padding-top:10px; border-top:1px solid #526e84; }
 .responseTools h3 { display:flex; align-items:center; gap:8px; font-size:16px; font-weight:650; color:#9edfff; }
 .responseControls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
@@ -283,7 +283,7 @@
 .cashTotal { display:grid; gap:4px; }
 .cashTotal > span { font-size:12px; color:#c2dbec; font-weight:400; }
 .cashCurrency .cashTotal { color:#1d6049; }
-.cashCurrency .cashTotal { display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin:8px 0; }
+.cashCurrency .cashTotal { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px; margin:8px 0; }
 .cashCurrency .cashTotal > span, .cashCurrency .utilityField, .cashCurrency .utilityNote { color:#40584c; }
 .cashCurrency .cashDenominations input, .cashCurrency .utilityField input { color:#203c50; background:#fffef8; border-color:#8aa598; }
 .cashCurrency .cashDenominations input::placeholder, .cashCurrency .utilityField input::placeholder { color:#455969; opacity:1; }
@@ -460,6 +460,8 @@
   .content[data-portal-workspace] { padding-bottom:calc(var(--toro-navigation-height,calc(56px + env(safe-area-inset-bottom))) + 8px); }
   .workspaceToolbar h1 { font-size:18px; }
   .workspaceToolbar .searchEntry { min-width:0; width:auto; flex:1 1 210px; }
+  .workspaceTabs button { padding-inline:5px; min-width:44px; }
+  .workspaceTabs button > svg { display:none; }
   .page .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:360px) { .primaryNavigation button { font-size:12px; flex-direction:column; gap:2px; } .primaryNavigation button svg { width:17px; } .page .grid { grid-template-columns:minmax(0,1fr); } .workspaceToolbar .searchEntry { flex-basis:175px; } }
@@ -469,4 +471,40 @@
  .primaryNavigation button,.page .textLink { color:LinkText; }
  .primaryNavigation button[aria-current="page"],.workspaceTabs button[aria-selected="true"] { color:HighlightText; background:Highlight; border-color:Highlight; forced-color-adjust:none; }
  .primaryNavigation button:focus-visible,.page :focus-visible { outline-color:Highlight; }
+}
+
+/* E3: compact, source-aware management without a card for every capability. */
+.capabilityList { list-style:none; margin:6px 0; padding:0; display:grid; gap:4px; }
+.capabilityList > li { min-width:0; border-bottom:1px solid #c7d1d3; padding-bottom:4px; }
+.capabilityAction,.capabilityPending { display:flex; align-items:center; flex-wrap:wrap; gap:5px 10px; min-width:0; min-height:44px; padding:4px 6px; border-radius:4px; font-size:14px; }
+.capabilityAction { color:#215b73; text-decoration:none; }
+.capabilityAction:hover { background:#eef1ed; }
+.capabilityAction > strong,.capabilityPending > strong { flex:1 1 10em; min-width:0; overflow-wrap:anywhere; }
+.capabilityAction > span,.capabilityPending > span { font-size:13px; overflow-wrap:anywhere; }
+.capabilityAction > svg { flex-shrink:0; }
+.capabilityPending { color:#52626b; }
+.capabilityNote,.capabilityPlacement { font-size:12px; line-height:1.4; color:#52626b; margin:0 6px 3px; overflow-wrap:anywhere; }
+.capabilityPlacement { font-weight:650; color:#405863; }
+.managementLinks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr)); gap:4px 8px; margin:6px 0; font-size:14px; }
+.managementLinks > a { display:flex; align-items:center; gap:8px; min-height:44px; min-width:0; padding:5px 7px; color:#215b73; background:#eef1ed; border:1px solid #b9c6cb; border-radius:4px; text-decoration:none; }
+.managementLinks > a:hover { background:#e3ece8; }
+.managementLinks > a > span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.managementLinks :is(strong,small) { display:block; }
+.managementLinks small { color:#52626b; font-size:12px; line-height:1.4; }
+.managementLinks svg { flex-shrink:0; }
+.managementDisclosure { margin:6px 0 0; border-top:1px solid #c7d1d3; color:#52626b; min-width:0; }
+.managementDisclosure > summary { min-height:44px; padding:8px 4px; align-content:center; font-size:14px; cursor:pointer; overflow-wrap:anywhere; }
+.page .viewPanel :is(.utilityNote,.utilityField,.cashTotal > span) { color:#40576a; }
+.page .viewPanel .cashTotal { color:#1d6049; }
+.page .viewPanel .cashDenominations label { grid-template-columns:minmax(0,1fr) minmax(5em,7em); }
+.page .viewPanel .cashDenominations input { padding:6px; }
+.page .viewPanel .calcGrid > .utilityField { font-size:16px; }
+.page :is(.capabilityAction,.managementLinks > a):focus-visible { outline-offset:-3px; }
+@media (max-width:760px) {
+  .cashGrid { grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr)); }
+}
+@media (forced-colors:active) {
+  .capabilityList > li,.managementDisclosure { border-color:CanvasText; }
+  .capabilityAction,.managementLinks > a { color:LinkText; background:Canvas; border-color:CanvasText; }
+  .capabilityNote,.capabilityPlacement,.capabilityPending,.managementLinks small,.page .viewPanel :is(.utilityNote,.utilityField,.cashTotal,.cashTotal > span) { color:CanvasText; }
 }

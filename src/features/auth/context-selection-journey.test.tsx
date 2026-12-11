@@ -81,10 +81,10 @@ it.each(["GERENCIA", "EMPLEADO"])("keeps the finite return through review, clear
   const portal = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve(params(response.headers.get("location")!)) }));
   if (role === "EMPLEADO") {
     expect(portal).toContain('data-section="today" aria-current="page"');
-    expect(portal).not.toContain("Dinero y cierre de caja");
+    expect(portal).not.toContain("Dinero · conteo y consultas");
     expect(mocks.directory).not.toHaveBeenCalled();
   } else {
     expect(portal).toContain('data-section="manage" aria-current="page"');
-    expect(portal).toContain("Dinero y cierre de caja");
+    expect(portal).toContain("Dinero · conteo y consultas");
   }
 });

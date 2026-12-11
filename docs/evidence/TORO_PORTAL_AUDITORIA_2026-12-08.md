@@ -295,3 +295,102 @@ La QA usa Next y componentes reales con datos ficticios; no acredita sesión rea
 El alias oficial se releyó durante E2 y seguía asociado a `dpl_3vtpW5r3i1ToE2bDQqfeizEcnVd2`, proyecto `prj_nxerFw9ciNews6tUMAah3GAlAJzs`. Este recibo no promueve ni sustituye esa versión. Una reversión del candidato debe revertir el delta E2 revisado y conservar E1, R3 y los cambios concurrentes de main; no exige borrar datos ni cambiar el esquema. La promoción y recuperación productivas siguen el escritor existente y sus comprobaciones de identidad.
 
 **Siguiente unidad de producto:** E3, Gestión y Mi jornada por capacidad, dentro del plan existente. El lector People permanece sin montar hasta satisfacer sus contratos de contexto, vínculo, capacidad y vigencia. **Aceptación pendiente:** Identity debe ejecutar sus recorridos reales sobre la revisión exacta; la autorización ya registrada se conserva y no se solicita de nuevo. E4/E5 mantienen persistencia duradera y efectos IA con sus dependencias reales.
+
+## Implementación E3 — Gestión y Mi jornada
+
+**Recibo:** `TORO-PORTAL-E3-20261210-R1`. **Fecha:** 10 de diciembre de 2026, Costa Rica. **Estado:** candidato de implementación en la misma [PR530](https://github.com/Dramcatcherst/Toro-OS/pull/530); aceptación real y publicación independientes. E3 aplica compacidad, fuentes honestas y proyección mínima sobre R3/E1/E2. No crea otra aplicación, Plan General, tarea, esquema, biblioteca o proveedor.
+
+### Qué cambia y para qué
+
+| Sección de Gestión | Clave conservada | Resultado del candidato |
+| --- | --- | --- |
+| Dinero | `money` | Conteo y calculadora locales, moneda y alcance visibles, consultas y fuentes autorizadas. No representa cierre, pago ni conciliación. |
+| Equipo / Mi jornada | `people` | Un estado de horario comprensible, consulta propia si se suministra DTO autorizado y enlaces exactos recibidos del directorio. Retira tarjetas de futuras funciones. |
+| Negocio | `tools` | Accesos por propósito, consultas de clientes/contenido/operación disponibles, entrada al único preparador de mensajes y catálogo completo bajo demanda. |
+| Plan | `reports` | Plan General cuando el ámbito permite ese enlace y consultas de Legal/Proyectos disponibles; estados `links_only` o `unavailable`. |
+| Sistemas | `modules` | Consultas pertinentes y ubicación/cobertura de las doce capacidades en un detalle opcional. No infiere salud ni sincronización por un enlace. |
+
+Se mantienen Hoy, Trabajo y Gestión como destinos principales. Las doce capacidades internas no exigen doce pestañas. Las claves anteriores, parser, retorno y selección E1/E2 se conservan. Las claves reservadas `plan` y `growth` no se activan como rutas nuevas.
+
+El catálogo no se renderiza inicialmente: se monta al abrirlo y permanece montado después, de modo que cerrar el detalle o cambiar de vista conserve filtros dentro del documento. Los datos autorizados siguen llegando en las props del lector existente: esto reduce DOM y trabajo de presentación inicial, **no acredita una consulta remota diferida ni menos bytes de datos RSC**. Los favoritos pueden abrir directamente ese catálogo. Comunicación conserva una sola instancia de respuestas rápidas; Negocio llega a ella sin crear otro borrador. La persistencia entre recargas permanece en E4.
+
+### Permisos y minimización antes del navegador
+
+`resolvePortalModules` conserva su contrato para consumidores existentes. Una proyección adicional selecciona los campos y módulos pertinentes antes de pasar props al Client Component; elimina los prefijos internos de capacidades que el spread del resolver transportaba sin necesidad. El colaborador recibe Personas, sin el catálogo general ni conteos administrativos.
+
+La revisión independiente detectó un caso mixto: una posición operativa podía seleccionar experiencia de colaborador mientras ADMIN/GERENCIA todavía autorizaba lectores generales por rol. No era una ampliación de permisos ni una fuga entre organizaciones, pero contradecía la minimización de esa experiencia. El consumidor ahora resuelve primero la experiencia y omite directorio, atención ejecutiva y tareas generales de propiedad para el colaborador, incluidos los casos ADMIN + RECEPTION y GERENCIA + HOUSEKEEPING. Su navegación queda en Hoy, Mi trabajo y Mi jornada. Los grants, RLS y lectores no cambian; una futura proyección de tareas propias necesita su contrato de fuente, no reutilizar supervisión y filtrarla en el cliente.
+
+### Dinero y horario: significado conservado
+
+| Entrada local | Presentación y exportación |
+| --- | --- |
+| Todas las cantidades vacías | «Sin iniciar»; total/diferencia desconocidos; no ofrece resumen de cero. |
+| Solo esperado | Conserva el importe introducido; no calcula un faltante contra un cero inventado. |
+| Cero explícito | Inicia únicamente su moneda y permite una suma legítima de cero. |
+| Una moneda iniciada | Suma cantidades de esa moneda; la otra permanece «sin iniciar». No mezcla CRC y USD. |
+| Entrada parcial | «Suma ingresada», sin afirmar revisión completa de caja ni período contable. |
+| Error o borrado de la última cantidad | Error bloquea exportación; borrar/reiniciar vuelve a no iniciado. |
+
+La aritmética conserva unidades menores enteras y no usa IA para calcular. Copiar confirma éxito solo tras la operación del portapapeles; edición/reset invalidan acuses anteriores. No hay persistencia, conexión financiera ni escritor añadido.
+
+El panel People es presentación. La página sigue **sin montar el lector real de horario**. La auditoría distingue cuatro dependencias: clave de capacidad de catálogo/runtime no equivalente demostrada; propiedad y zona horaria con alcance autorizado; vínculo propio válido; fuente vigente y aceptación. La lectura de propiedades actualmente no está demostrada para el colaborador bajo ese contrato. No se amplía RLS ni se toma la zona del navegador o una propiedad arbitraria. La ausencia de turnos visibles no equivale a descanso, ausencia ni cero horas. El contrato actual tampoco representa turnos que cruzan medianoche; eso pertenece al dominio, no al CSS. DreamTeam se abre únicamente si llega el enlace permitido y conserva su propia sesión.
+
+Plan no lee el registro maestro para producir un porcentaje. `ready` necesita un lector autorizado y aceptado; no se genera en esta entrega. No hay botones de guardar, pedir permiso, pagar o ejecutar que aparenten un efecto inexistente.
+
+### Revisión y pruebas de comportamiento
+
+- Raíz ejecutó integración/proyección/estilos; agentes independientes entregaron Dinero, People y Plan. La revisión de Dinero y People la hizo un agente distinto del autor; la revisión global excluyó People del autor y cubrió la integración y el resto de componentes.
+- RED inicial de integración: tres fallos pertinentes en proyección de módulos, metadatos enviados y agrupación de Gestión. Primer GREEN integrado: **110/110**.
+- Dinero: **11 fallos RED → 40/40 GREEN**; People: **8 fallos → 8/8**; Plan: **5 fallos de contenido/estado y 3 denegaciones ya verdes → 8/8**. Estos son fixtures y renderizado estático, no identidades reales.
+- Caso mixto: el primer intento RED tenía un mock de atención incompleto y no se acredita. La reproducción aislada sobre `216fa17`, con DTO válido, produjo **2 fallos en `props.links`**: llegaba el enlace financiero donde correspondía `[]`. El corte corregido pasó **78/78** de página/modelo/gestión/recorrido de contexto.
+- El primer `npm test` del corte encontró una aserción que aún esperaba «Dinero y cierre de caja». Se actualizó el texto positivo y negativo al nombre que refleja el alcance local; no se relajó el control de acceso ni se cambió la selección de contexto para satisfacerla.
+
+### Prácticas consultadas y aplicadas
+
+Las referencias orientan decisiones; no certifican el Portal ni requieren incorporar sus paquetes:
+
+1. [W3C APG: Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/): relación tab/panel, flechas/Home/End y activación automática únicamente con paneles disponibles sin latencia apreciable. E3 conserva paneles locales; no dispara consultas por mover el foco.
+2. [GOV.UK: Details](https://design-system.service.gov.uk/components/details/): detalle opcional para catálogo y mapa de capacidades; moneda, errores y alcance de la fuente permanecen visibles.
+3. [GOV.UK: Tabs](https://design-system.service.gov.uk/components/tabs/): grupos relacionados y navegación contenida, sin pestañas anidadas para cada módulo.
+4. [W3C WAI: Tables](https://www.w3.org/WAI/tutorials/tables/): relaciones semánticas en comparaciones; sin instalar otra biblioteca de tablas.
+5. [Next.js: Data security](https://nextjs.org/docs/app/guides/data-security): controles en servidor y DTO mínimo antes de serializar. Se cotejó con las instrucciones de la versión instalada; no se actualizó el framework por leer documentación más reciente.
+
+Stack conservado: Next 16.3.8, React 19.2.4, Supabase SSR 0.7.0 / JS 2.120.0, CSS Modules y las herramientas de verificación ya instaladas. No se añade suscripción, analítica, scheduler, almacén ni dependencia por E3.
+
+### QA observada y corte de código
+
+**Árbol final de `src`:** `b5d7f89e30ff3bdc94af39f8992c4bc7bd0bc4d2`, corte local `7f3b17a`. La PR530 y `implementation_e3` del expediente registran el SHA remoto, CI y preview del mismo árbol. La QA principal usa el snapshot `216fa17`; el cruce posterior conserva 209 de 212 archivos de runtime idénticos. Los únicos cambios de runtime posteriores son página/modelo para minimizar perfiles mixtos, verificados por las pruebas de servidor, y CSS de pestañas, verificado con una pasada dirigida final.
+
+| Comprobación | Resultado y límite |
+| --- | --- |
+| Suite completa | `npm test`: salida 0. Incluye Portal/herramientas **381/381**, acceso/contexto **260/260** y todos los pasos encadenados. No son identidades reales ni resultados de negocio. |
+| Lint y build | Lint completo salida 0, con una advertencia preexistente de parámetro `request` sin usar en una ruta ajena a E3; lint de archivos cambiados sin diagnósticos. Builds de integración, minimización y CSS final: salida 0. |
+| Contratos SQL y archivos | **94/94** contratos con la instalación PGlite existente, **4/4** de archivos de comunicaciones y **12/12** del verificador del Plan. No se ejecutaron migraciones por E3. |
+| Fuente canónica | `--check-tree`: `UNICO_EN_DOCUMENTOS_TRACKED`, 179 documentos, sin conflictos. Los preflights documentales conservan `DIFERENTE` respecto a main `2644b792`, por las adiciones del candidato; no se presentan como PASS. |
+| Navegador | **28 grupos generales** más **5 grupos dirigidos finales** de etiquetas/teclado/texto ampliado. Cero errores JavaScript, llamadas API o tráfico a proveedores, con fuentes estables y datos ficticios. |
+| Cash local | Sin iniciar frente a cero explícito; una moneda frente a dos; esperado desconocido; error; copia manual, reset y calculadora. No se envió ni registró dinero. |
+| Catálogo y mensajes | Cero fichas del catálogo montadas antes de abrir; búsqueda y filtros conservados al cerrar/reabrir/cambiar de vista; una sola instancia del preparador con el mismo borrador. No se acredita persistencia después de recargar. |
+| People y Plan | Estado real de pantalla sin horario; banco sintético separado para ready/vacío/denied/unavailable. Plan con enlaces o no disponible, sin porcentajes. Las pruebas del componente no montan el lector en producción. |
+| Accesibilidad focal | A 320 px con texto al 200%: sin desbordamiento de página ni texto cortado en selects comprobados. Nota de conteo: contraste **7,46:1**; campos/selects/textarea **16 px** normales. Select «+ Sumar»: 125,1 px de texto dentro de 222 px útiles al 200%. No equivale a una certificación WCAG completa. |
+
+El primer intento del grupo de teclado falló por un selector mal anidado del arnés al abrir cobertura; se conserva ese recibo y se corrigió solo el selector. Flechas, Home/End, Atrás/Adelante y doce capacidades pasaron en la repetición. La inspección visual independiente sí encontró un defecto de producto: la quinta etiqueta quedaba fuera del ancho inicial. El primer ajuste solucionó 390 px, pero todavía ocupaba 315,56 px dentro de 304 px a 320. El ajuste final reduce relleno lateral, retira iconos secundarios decorativos en móvil y conserva objetivos de **al menos 44 × 44 px**. Las cinco etiquetas caben a 320/390 normales; al ampliar texto son alcanzables y quedan visibles mediante foco, sin desbordar la página.
+
+### Medidas comparables de compacidad
+
+Mismo fixture, viewport y coordenadas de la página; son observaciones de laboratorio, no tiempos de empleados ni resultados de producción.
+
+| Medida | Base E2 | E3 | Interpretación |
+| --- | ---: | ---: | --- |
+| Primer acceso útil de Equipo, 390 px | 631,39 px | 308 px | 323,39 px menos de recorrido vertical hasta DreamTeam; reducción aproximada del 51,2 %. |
+| Primer acceso útil de Equipo, 1440 px | 372,09 px | 288,5 px | 83,59 px antes. |
+| Primera entrada de Dinero, 390 px | 328,75 px | 338,75 px | 10 px más abajo por el marco del panel; no se declara mejora de densidad en esta medida. |
+| Primera entrada de Dinero, 1440 px | 292,38 px | 302,38 px | 10 px más abajo; conserva 12 denominaciones visibles. |
+| Dinero, 320 px con texto al 200% | Página de 336 px y select recortado | Página de 320 px, select legible | Se resuelve la limitación de tamaño/lectura sin reducir los controles. |
+
+### Continuidad, publicación y reversión
+
+Base remota E2 `c988f6cae746dd8dafcdfed9801fa9efa9662705`. Se incorporó main `2644b792f9aa29ce98190eeffa19e51ee15ba21b` mediante `7aba6e0`, preservando PR549, la auditoría web R17 y el bloque completo que ocasionaba el único conflicto de inserción. Su nuevo diseño de agrupación de sesiones no se presenta como consumidor automático verificado en Sistemas.
+
+La implementación se ofrece en la misma PR530, con `implementation_e3` y siguiente unidad E4 en el expediente existente. E4 debe comprobar el binding canónico de preferencias/borradores por actor/ámbito, revisión de cambios, recuperación y limpieza de sesión; no convertir memoria de pestaña en persistencia acreditada. La aceptación auténtica de Identity y People conserva al responsable ya asignado y su autorización existente.
+
+El candidato no cambia `current_release`, escritor, reserva, RLS ni alias oficial. La reversión debe retirar el delta E3 necesario y conservar E1/E2/R3 y el avance concurrente de main; no requiere borrar datos ni cambiar un esquema. Publicar código en una rama y generar un preview no acredita promoción al dominio oficial.

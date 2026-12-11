@@ -1,6 +1,6 @@
 # Portal TORO R3 — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Reutilizar el escritor y los carriles existentes. Dirección pidió continuar E1/E2 tras el diseño R3. El candidato de código, el prototipo ficticio y la publicación tienen evidencias separadas.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Reutilizar el escritor y los carriles existentes. Dirección pidió continuar E1–E3 tras el diseño R3. El candidato de código, el prototipo ficticio y la publicación tienen evidencias separadas.
 
 **Goal:** entregar el nuevo acceso y tres destinos Hoy, Trabajo y Gestión, adaptados al rol, con continuidad de casos, fuentes honestas e IA contextual verificable.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Estado actual: **E1/E2 en el mismo candidato de implementación sobre R3; E3–E6 conservan sus dependencias. No equivale a publicación ni aceptación por todos los roles**.
+- Estado actual: **E1–E3 en el mismo candidato de implementación sobre R3; E4–E6 conservan sus dependencias. No equivale a publicación ni aceptación por todos los roles**.
 - Tres destinos principales: **Hoy, Trabajo y Gestión**. Colaborador: **Hoy, Mi trabajo y Mi jornada**, por capacidades efectivas.
 - Compacidad global por instrucción de Dirección: separaciones base de 6 px, rellenos de 8 px, cabeceras breves, filtros agrupados y detalle progresivo. Aplicar al login y a todas las superficies. Medir altura del primer asunto y filas visibles con contenido idéntico, sin reducir controles, fuente/cobertura ni tamaño legible de entrada.
 - Un solo Portal oficial: `https://toro.dreamcatcherhotel.com/portal`; mismo repositorio `Dramcatcherst/Toro-OS`.
@@ -135,7 +135,7 @@ Existencia comprobada en el corte de main: `src/app/login/page.tsx`, `src/app/po
 **Files:**
 - Modify: `src/features/portal/portal-workspace.tsx`, `portal-cash-tools.tsx`, `model.ts`, `src/app/portal/page.tsx`.
 - Reutilizar candidato530: slot tipado `ownScheduleView` y su lector/contratos; descubrir sus rutas exactas desde el candidato reconciliado antes de editar. No crear otro lector por adivinar un filename.
-- Modify: `src/features/tools/portal-tool-catalogue.tsx`; preservar su contrato/fallback hasta migración versionada.
+- Reutilizar: `src/features/tools/portal-tool-catalogue.tsx`; conservar contrato/fallback y montar el componente al primer uso desde Workspace. No requiere modificar el catálogo ni duplicar el lector.
 - Crear: `src/features/portal/portal-management-panel.tsx`, `portal-management-panel.test.tsx`, `portal-plan-panel.tsx`, `portal-plan-panel.test.tsx`.
 
 **Interfaces:**
@@ -144,16 +144,19 @@ Existencia comprobada en el corte de main: `src/app/login/page.tsx`, `src/app/po
 - Conserva alcance explícito de Plan/Reportes: `links_only`, `ready` o `unavailable` según datos realmente disponibles. No llena porcentajes leyendo el contrato maestro.
 - El cálculo local continúa siendo local hasta disponer de escritor aceptado; no se renombra a pago/cierre.
 
-- [ ] Escribir pruebas de `portal-management-panel.test.tsx`: empleado ve horario/solicitud propios y no nómina ajena; cuenta sin vínculo y horario no publicado producen estado claro; sección denegada no revela contenido/títulos/conteos.
-- [ ] Ampliar `portal-cash-tools.test.tsx`: CRC/USD separados, desconocido no convertido en cero, cálculo no produce escritura; fecha de fuente/período presentes cuando existen.
-- [ ] Ejecutar `npx vitest run src/features/portal/portal-management-panel.test.tsx src/features/portal/portal-plan-panel.test.tsx src/features/portal/portal-cash-tools.test.tsx`; comprobar fallo pertinente.
-- [ ] Implementar Gestión/Mi jornada, catálogo a demanda y Plan. Montar lector530 únicamente cuando se satisfagan contexto, capacidad, vínculo y dato vigente; mientras tanto, mostrar no disponible e indicar sistema fuente. Reutilizar conocimiento, contenido y clientes como trabajo/capacidades, no nuevas aplicaciones.
-- [ ] Probar publicación/visibilidad de horario y denegación con identidades autorizadas de ensayo cuando la dependencia esté resuelta. Ejecutar `npm run test:hotel-tools` y `npm run test:portal-auth`; las pruebas sintéticas no se registran como transporte privado aceptado.
-- [ ] Commit `feat(portal): reunir gestión y jornada por capacidad`; documentar qué es lectura, enlace, preparación o efecto disponible.
+- [x] Probar proyección personal y sección denegada sin contenido/títulos/conteos en `portal-management-panel.test.tsx`; verificar estados sintéticos propios en `portal-people-panel.test.tsx` y conservar el contrato del horario. Las solicitudes reales no se implementan en E3 y mantienen su dependencia de capacidad/flujo aceptado.
+- [x] Ampliar `portal-cash-tools.test.tsx`: CRC/USD separados, desconocido no convertido en cero, cálculo no produce escritura; fecha de fuente/período presentes cuando existen.
+- [x] Ejecutar `npx vitest run src/features/portal/portal-management-panel.test.tsx src/features/portal/portal-plan-panel.test.tsx src/features/portal/portal-cash-tools.test.tsx`; comprobar fallo pertinente.
+- [x] Implementar Gestión/Mi jornada, catálogo a demanda y Plan. Montar lector530 únicamente cuando se satisfagan contexto, capacidad, vínculo y dato vigente; mientras tanto, mostrar no disponible e indicar sistema fuente. Reutilizar conocimiento, contenido y clientes como trabajo/capacidades, no nuevas aplicaciones.
+- [ ] Probar publicación/visibilidad de horario y denegación con identidades autorizadas de ensayo cuando capacidad, vínculo, propiedad/zona y fuente vigente estén resueltos. Sigue en el ejecutor Identity existente; la autorización de QA ya consta y no se vuelve a pedir.
+- [x] Ejecutar `npm run test:hotel-tools` y `npm run test:portal-auth`; los recibos de la auditoría distinguen estas pruebas sintéticas de aceptación de transporte privado.
+- [x] Commit `feat(portal): reunir gestión y jornada por capacidad`; documentar qué es lectura, enlace, preparación o efecto disponible.
 
 **DoD:** las 12 capacidades tienen ubicación comprensible; colaborador no recibe supervisión; dinero y horario respetan fuente/alcance; no hay botones operativos ficticios.  
 **Métrica:** hallazgo de capacidad, tiempo de solicitud propia y errores de interpretación de horario/dinero.  
 **D cubiertos:** D07, D08, D11, D17, D20; parte de D10/D19.
+
+**Corte E3 del candidato:** integra main `2644b792` sin pérdida de las sesiones agrupadas ni R17 web. Las cinco agrupaciones reutilizan las claves `money`, `people`, `tools`, `reports` y `modules`; no se habilitan las claves reservadas `plan`/`growth`. El catálogo queda montado tras la primera apertura para conservar filtros en el documento; no se afirma lectura remota diferida. Se elimina el preparador duplicado y se minimiza la proyección en servidor, incluso para perfiles operativos con rol amplio. `links_only`/`unavailable` representan el Plan actual; `ready` sigue reservado. La [auditoría E3](../../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md#implementación-e3--gestión-y-mi-jornada) contiene versiones, QA y límites. E4 puede continuar sin declarar resueltas las dependencias de People ni la promoción productiva.
 
 ## E4 · Borradores, preferencias y cooperación recuperable
 

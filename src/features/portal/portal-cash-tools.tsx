@@ -3,7 +3,7 @@
 import { useId, useReducer, useRef, useState } from "react";
 import {
   CASH_DENOMINATIONS, buildCashSummary, calculateCashExpression, cashDraftReducer,
-  copyCashSummary, createCashDraft, formatCashMoney, getCashCount, parseQuantity,
+  copyCashSummary, createCashDraft, formatCashMoney, getCashCount, parseExpectedMinor, parseQuantity,
   type CalculatorOperation, type CashCurrency,
 } from "./cash-calculation";
 import styles from "./portal.module.css";
@@ -19,7 +19,11 @@ export function PortalCashTools() {
   const [submitted, setSubmitted] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copying" | "copied" | "manual">("idle");
   const copyVersion = useRef(0);
+  const counts = { CRC: getCashCount("CRC", draft), USD: getCashCount("USD", draft) };
   const summary = buildCashSummary(draft);
+  const summaryHint = Object.values(counts).some(count => count.error)
+    ? "Corrige los campos señalados para preparar el resumen."
+    : "Ingresa una cantidad, incluido 0, para preparar el resumen.";
   const calculation = calculateCashExpression(left, operation, right);
 
   function clearCopyFeedback() {
@@ -63,10 +67,10 @@ export function PortalCashTools() {
   }
 
   return <div>
-    <p className={styles.utilityNote}>Conteo local: colones y dólares separados. No guarda datos ni registra un pago o cierre.</p>
+    <p className={styles.utilityNote}>Preparación de conteo local: colones y dólares separados. No guarda datos ni registra un pago o cierre.</p>
     <div className={styles.cashGrid}>
       {(["CRC", "USD"] as const).map(currency => {
-        const count = getCashCount(currency, draft);
+        const count = counts[currency];
         return <section className={styles.cashCurrency} key={currency} aria-labelledby={`${id}-${currency}-heading`}>
           <h3 id={`${id}-${currency}-heading`}>{currency === "CRC" ? "CRC · Colones" : "USD · Dólares"}</h3>
           <p className={styles.utilityNote}>Billetes · cantidad por denominación</p>
@@ -76,37 +80,37 @@ export function PortalCashTools() {
             <div className={styles.cashDenominations}>{denominationInputs(currency, "coin")}</div>
           </details>
           <div className={styles.cashTotal}>
-            <span>Contado</span><output aria-label={`Total contado ${currency}`}>{count.totalMinor === null ? "Revisar cantidades" : formatCashMoney(count.totalMinor, currency)}</output>
+            <span>Suma ingresada</span><output aria-label={`Total ingresado ${currency}`}>{!count.started ? "Sin iniciar" : count.totalMinor === null ? "Revisar cantidades" : formatCashMoney(count.totalMinor, currency)}</output>
           </div>
           <label className={styles.utilityField} htmlFor={`${id}-${currency}-expected`}>
             <span>Esperado · opcional</span>
             <input id={`${id}-${currency}-expected`} type="text" inputMode="decimal" maxLength={12}
-              aria-label={`Monto esperado ${currency}`} aria-invalid={Boolean(count.error && count.totalMinor !== null)}
+              aria-label={`Monto esperado ${currency}`} aria-invalid={Boolean(parseExpectedMinor(draft.expected[currency]).error)}
               aria-describedby={`${id}-${currency}-error ${id}-amount-format`}
               value={draft.expected[currency]} placeholder="Sin indicar"
               onChange={event => { dispatch({ type: "expected", currency, value: event.target.value }); clearCopyFeedback(); }} />
           </label>
           <div className={styles.cashTotal}>
-            <span>Diferencia</span><output aria-label={`Diferencia ${currency}`}>{count.differenceMinor === null ? "—" : `${count.differenceMinor > 0 ? "+" : ""}${formatCashMoney(count.differenceMinor, currency)}`}</output>
+            <span>Diferencia</span><output aria-label={`Diferencia ${currency}`}>{count.differenceMinor === null ? "Sin calcular" : `${count.differenceMinor > 0 ? "+" : ""}${formatCashMoney(count.differenceMinor, currency)}`}</output>
           </div>
           <p id={`${id}-${currency}-error`} className={styles.utilityNote} role="status">{count.error ?? ""}</p>
         </section>;
       })}
     </div>
-    <p className={styles.utilityNote} id={`${id}-amount-format`}>Montos sin separadores de miles; punto o coma para decimales. Diferencia = contado − esperado. Sin conversión.</p>
+    <p className={styles.utilityNote} id={`${id}-amount-format`}>Montos sin separadores de miles; punto o coma para decimales. Diferencia = suma ingresada − esperado. Sin conversión.</p>
     <p className={styles.utilityNote}>CRC: cuenta únicamente billetes y monedas vigentes. <a href="https://www.bccr.fi.cr/cr/es/billetes-y-monedas.html" target="_blank" rel="noopener noreferrer">Consultar BCCR</a></p>
     <div className={styles.utilityActions}>
       <button type="button" className={styles.utilityButton} disabled={!summary || copyState === "copying"} onClick={copy}>{copyState === "copying" ? "Copiando…" : "Copiar resumen"}</button>
       <button type="button" className={styles.utilityButton} onClick={reset}>Reiniciar</button>
     </div>
     <p className={styles.utilityNote} role="status" aria-live="polite">
-      {copyState === "copied" ? "Resumen copiado al portapapeles." : copyState === "manual" ? "No se pudo copiar automáticamente. Selecciona el resumen y usa Copiar en tu dispositivo." : "Reiniciar borra únicamente este conteo y la calculadora de la pantalla."}
+      {copyState === "copied" ? "Resumen copiado al portapapeles." : copyState === "manual" ? "No se pudo copiar automáticamente. Selecciona el resumen y usa Copiar en tu dispositivo." : summary ? "Reiniciar borra únicamente este conteo y la calculadora de la pantalla." : summaryHint}
     </p>
     <details open={copyState === "manual"}>
       <summary>Ver resumen y copiar manualmente</summary>
       <label className={styles.utilityField}><span>Resumen</span>
         <textarea aria-label="Resumen de efectivo para copiar manualmente" readOnly rows={5}
-          value={summary ?? "Corrige los campos señalados para preparar el resumen."} onFocus={event => event.currentTarget.select()} />
+          value={summary ?? summaryHint} onFocus={event => event.currentTarget.select()} />
       </label>
     </details>
     <form onSubmit={event => { event.preventDefault(); setSubmitted(true); }}>

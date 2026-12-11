@@ -3,7 +3,7 @@ import type { ToroRealMenuView } from "@/features/menu/server";
 import { canViewOwnerAttention } from "@/features/attention/owner-attention";
 import { canReadHotelDirectory } from "@/features/tools/directory";
 import { resolveToroMenu } from "@/features/menu/resolver";
-import { portalAvailableViews, type PortalNavigationPresentation } from "./portal-navigation-state";
+import { portalAvailableViews, portalCapabilityPlacement, type PortalNavigationPresentation } from "./portal-navigation-state";
 
 /** Presentation of the approved navigation; these ordinals are not database IDs. */
 export const portalDomains = [
@@ -41,12 +41,26 @@ export function resolvePortalNavigation(view: ToroRealMenuView): PortalNavigatio
   const experience = profile && management.has(profile) ? "management" : "contributor";
   const available = [...portalAvailableViews(canReadHotelDirectory(view.context))];
   return { experience, views: experience === "management" ? available
-    : available.filter(value => ["today", "operations", "communication", "people"].includes(value)) };
+    : available.filter(value => ["today", "communication", "people"].includes(value)) };
 }
 
 export type PortalModule = { ordinal: number; label: string; description: string;
   status: string; note: string; href: string | null; action: string | null;
   consultation?: { href: string; label: string } };
+
+/** Server boundary: project only presentation needed by the permitted experience.
+ * This narrows the existing resolver; it never upgrades a source or permission.
+ */
+export function projectPortalModulesForNavigation(modules: PortalModule[], navigation: PortalNavigationPresentation): PortalModule[] {
+  const views = new Set(navigation.views);
+  return modules.filter(module => navigation.experience === "contributor"
+    ? module.ordinal === 6 && views.has("people")
+    : views.has("modules") || portalCapabilityPlacement[module.ordinal]?.views.some(view => views.has(view)))
+    .map(({ordinal, label, description, status, note, href, action, consultation}) => ({
+      ordinal, label, description, status, note, href, action,
+      ...(consultation ? {consultation: {href: consultation.href, label: consultation.label}} : {}),
+    }));
+}
 
 export function resolvePortalModules(view: ToroRealMenuView): PortalModule[] {
   if (view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) return [];

@@ -14,6 +14,18 @@ vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: mocks.searchParams }));
 import PortalPage from "./page";
 import { PortalWorkspace } from "@/features/portal/portal-workspace";
+import { Children, isValidElement, type ReactNode } from "react";
+import type { PortalModule } from "@/features/portal/model";
+
+function workspaceProps(node: ReactNode): Record<string, unknown> | null {
+  let found: Record<string, unknown> | null = null;
+  Children.forEach(node, child => {
+    if (!isValidElement<{children?: ReactNode}>(child)) return;
+    if (child.type === PortalWorkspace) found = child.props as Record<string, unknown>;
+    else if (!found) found = workspaceProps(child.props.children);
+  });
+  return found;
+}
 
 function view(): ToroRealMenuView {
   return { context: authorizedContext(), preferredDisplayName: "QA", menu: null,
@@ -24,6 +36,63 @@ function reviewedDirectory(links: ToolLink[]) {
   return { state: "ready", links, catalogueItems: catalogueItemsFromLinks(links), catalogueMode: "reviewed" } as const;
 }
 beforeEach(() => { vi.resetAllMocks(); mocks.searchParams.mockReturnValue(null); mocks.attentionEnabled.mockReturnValue(false); mocks.operations.mockResolvedValue(emptyHotelOperations("disabled")); });
+it("projects only personal capabilities before serializing the contributor workspace", async () => {
+  const data = view(); data.context.membership!.roles = ["EMPLEADO"];
+  mocks.menu.mockResolvedValue(data);
+  const page = await PortalPage({});
+  const props = workspaceProps(page);
+  expect(props).not.toBeNull();
+  expect((props!.modules as PortalModule[]).map(module => module.ordinal)).toEqual([6]);
+  expect(JSON.stringify(props!.modules)).not.toContain("capabilities");
+  const html = renderToStaticMarkup(page);
+  expect(html).not.toContain("módulos con destino disponible");
+  expect(html).not.toContain("Cerebro TORO");
+});
+
+it("keeps all twelve owner capabilities but strips resolver metadata from client props", async () => {
+  mocks.menu.mockResolvedValue(view());
+  const props = workspaceProps(await PortalPage({}));
+  expect((props!.modules as PortalModule[]).map(module => module.ordinal)).toEqual(Array.from({length:12}, (_, index) => index));
+  expect(JSON.stringify(props!.modules)).not.toContain("capabilities");
+});
+
+it.each([
+  {role:"ADMIN" as const,positionCode:"RECEPTION"},
+  {role:"GERENCIA" as const,positionCode:"HOUSEKEEPING"},
+])("minimizes contributor data even when the $positionCode profile also has a broad $role role", async ({role,positionCode}) => {
+  const data = view(); data.context.membership!.roles = [role]; data.context.membership!.positionCode = positionCode;
+  mocks.menu.mockResolvedValue(data); mocks.attentionEnabled.mockReturnValue(true);
+  mocks.attention.mockResolvedValue({contractVersion:"owner-attention-v1",generatedAt:"2026-12-10T12:00:00Z",total:0,critical:0,high:0,normal:0,items:[]});
+  mocks.directory.mockResolvedValue(reviewedDirectory([{id:"PORTAL-ALEGRA",label:"Private finance",url:"https://app.alegra.com/"}]));
+  const page = await PortalPage({searchParams:Promise.resolve({view:"operations"})});
+  const props = workspaceProps(page)!;
+  expect(props.links).toEqual([]); expect(props.catalogueItems).toEqual([]);
+  expect(props.navigation).toEqual({experience:"contributor",views:["today","communication","people"]});
+  expect(props.hotelAllowed).toBe(false); expect(props.work).toBeUndefined();
+  expect(props.planLink).toBeUndefined();
+  expect(mocks.directory).not.toHaveBeenCalled();
+  expect(mocks.attention).not.toHaveBeenCalled();
+  expect(mocks.operations).not.toHaveBeenCalled();
+  expect(mocks.bookingStatus).not.toHaveBeenCalled();
+  const html = renderToStaticMarkup(page);
+  expect(html).not.toContain("Private finance");
+  expect(html).not.toContain('data-management-area=');
+  expect(html).not.toContain("Dinero · conteo y consultas");
+});
+
+it("groups management in five areas and leaves the full catalogue unmounted until requested", async () => {
+  mocks.menu.mockResolvedValue(view());
+  mocks.directory.mockResolvedValue({state:"ready",links:[],catalogueItems:projectCompleteCatalogueRows(authorizedContext(), completeCatalogueRows()),catalogueMode:"complete"});
+  const html = renderToStaticMarkup(await PortalPage({ searchParams:Promise.resolve({view:"tools"}) }));
+  const tabs = html.match(/<div[^>]*aria-label="Vistas de Gestión"[\s\S]*?<\/div>/)?.[0] ?? "";
+  expect(tabs.match(/role="tab"/g)).toHaveLength(5);
+  expect(tabs).toContain("Negocio"); expect(tabs).toContain("Plan"); expect(tabs).toContain("Sistemas");
+  expect(html).toContain("Abrir catálogo completo");
+  expect(html).not.toContain('data-tool="LINK-001"');
+  expect(html).not.toContain("244 fichas visibles");
+  expect(html.match(/id="marketing-responses"/g)).toHaveLength(1);
+  expect(html).not.toContain('id="tools-responses"');
+});
 it("groups the owner workspace into three primary destinations without a permanent inactive agent rail", async () => {
   mocks.menu.mockResolvedValue(view());
   mocks.directory.mockResolvedValue(reviewedDirectory([]));
@@ -45,7 +114,7 @@ it("normalizes a contributor's management deep link before rendering its workspa
   const primary = html.match(/<nav[^>]*aria-label="Secciones del Portal"[\s\S]*?<\/nav>/)?.[0] ?? "";
   expect(primary).toContain("Mi trabajo");
   expect(primary).toContain("Mi jornada");
-  expect(html).not.toContain("Dinero y cierre de caja");
+  expect(html).not.toContain("Dinero · conteo y consultas");
   expect(html).not.toContain("Gestión de personas");
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(mocks.operations).not.toHaveBeenCalled();
@@ -135,7 +204,7 @@ it("incorporates reviewed tools into the same Portal without nested controls", a
   const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).toContain('aria-label="Herramientas del hotel"');
   expect(html).toContain("Mi espacio");
-  expect(html).toContain("Equipo · sesión propia");
+  expect(html).toContain("Se abre con su propia sesión");
   expect(html).toContain('rel="noopener noreferrer"');
   expect(html).not.toMatch(/<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<a[\s>]/);
   expect(mocks.directory).toHaveBeenCalledExactlyOnceWith({includeApprovedNavigation:true,includeCompleteCatalogue:true,expectedContext:expect.objectContaining({userId:expect.any(String),orgId:expect.any(String)})});
@@ -151,7 +220,8 @@ it("opens People inside the Portal with a named tab, no circular card and unchan
   expect(html).toMatch(new RegExp(`role="tab"[^>]*aria-selected="true"[^>]*aria-controls="${panel![1]}"`));
   const hub = html.match(/<section[^>]*aria-labelledby="people-module-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
   expect(hub).toContain("Personas · TORO People");
-  expect(hub).toContain("En preparación en TORO");
+  expect(hub).toContain("El horario todavía no está disponible en esta pantalla");
+  expect(hub).toContain("Esto no confirma días libres");
   expect(hub).toContain(`href="${legacyUrl}"`);
   expect(hub).toContain("Se abre con su propia sesión");
   expect(hub).not.toContain('href="/portal?tab=people"');
@@ -166,7 +236,7 @@ it.each(["EMPLEADO", "RRHH"] as const)("lets %s open People without reading or e
   mocks.menu.mockResolvedValue(data);
   const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ tab: "people" }) }));
   expect(html).toContain(role === "EMPLEADO" ? "Mi jornada" : "Personas · TORO People");
-  expect(html).toContain("Esta vista no muestra datos de personal");
+  expect(html).toContain("El horario todavía no está disponible en esta pantalla");
   expect(html).toContain('href="/portal?tab=people"');
   expect(html).not.toContain("dream-team-public.vercel.app");
   expect(html).not.toContain('aria-label="Accesos actuales de Personas"');
@@ -236,8 +306,8 @@ it("presents the canonical structure without rendering fabricated links for pend
   const html = renderToStaticMarkup(await PortalPage({}));
   expect(html).toContain("Mi TORO es tu espacio personal dentro de este mismo Portal");
   expect(html).toContain('aria-current="page"');
-  expect(new Set(html.match(/MÓDULO \d\d/g)).size).toBe(12);
-  expect(html).toContain("MÓDULO 11");
+  expect(new Set([...html.matchAll(/data-capability="(\d+)"/g)].map(match => match[1])).size).toBe(12);
+  expect(html).toContain('data-capability="11"');
   expect(html).not.toContain("focus=finance");
   expect(html).toContain('role="tablist"');
   expect(html).not.toContain("Santa Toro");
@@ -305,7 +375,7 @@ it("sanitizes priority read failures instead of presenting zero pending tasks", 
   expect(html).not.toContain("0 pendientes");
 });
 
-it("names favorite and catalog references separately", async () => {
+it("keeps favorite references unique while the on-demand catalogue is not mounted", async () => {
   mocks.menu.mockResolvedValue(view());
   const links = [{ id: "LINK-086", label: "Team", url: "https://dream-team-public.vercel.app/dreamteam/ingresar" }];
   mocks.directory.mockResolvedValue(reviewedDirectory(links));
@@ -313,7 +383,8 @@ it("names favorite and catalog references separately", async () => {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   expect(new Set(ids).size).toBe(ids.length);
   expect(html).toContain('aria-labelledby="favorite-LINK-086"');
-  expect(html).toMatch(/aria-labelledby="catalog-[^"]*LINK-086"/);
+  expect(html).not.toMatch(/aria-labelledby="catalog-[^"]*LINK-086"/);
+  expect(html).toContain("Abrir catálogo completo");
 });
 
 it("keeps the complete catalogue out of favorites and operational panels", async () => {
@@ -322,10 +393,12 @@ it("keeps the complete catalogue out of favorites and operational panels", async
   const catalogueItems = projectCompleteCatalogueRows(authorizedContext(), completeCatalogueRows());
   expect(catalogueItems).toHaveLength(244);
   mocks.directory.mockResolvedValue({ state: "ready", links, catalogueItems, catalogueMode: "complete" });
-  const html = renderToStaticMarkup(await PortalPage({}));
+  const page = await PortalPage({});
+  const html = renderToStaticMarkup(page);
   const favorites = html.match(/<section[^>]*aria-labelledby="portal-favorites-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
-  expect(html).toContain("244 fichas visibles");
-  expect(html.match(/data-tool="LINK-001"/g)).toHaveLength(1);
+  expect((workspaceProps(page)!.catalogueItems as unknown[])).toHaveLength(244);
+  expect(html).toContain("244 fichas disponibles");
+  expect(html).not.toContain('data-tool="LINK-001"');
   expect(favorites).toContain('data-tool="LINK-086"');
   expect(favorites).not.toContain("LINK-001");
 });

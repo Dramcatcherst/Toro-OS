@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { resolveCurrentToroReadOnlyMenu } from "@/features/menu/server";
 import { canReadHotelDirectory } from "@/features/tools/directory";
 import { loadHotelDirectory } from "@/features/tools/server";
-import { hasPortalOrganizationContext, resolvePortalModules, resolvePortalNavigation } from "@/features/portal/model";
+import { hasPortalOrganizationContext, projectPortalModulesForNavigation, resolvePortalModules, resolvePortalNavigation } from "@/features/portal/model";
 import { PortalWorkspace } from "@/features/portal/portal-workspace";
 import type { PortalAttentionState } from "@/features/portal/portal-attention-summary";
 import { canViewOwnerAttention, type OwnerAttentionProjection } from "@/features/attention/owner-attention";
@@ -48,13 +48,17 @@ async function PortalContent(query: PortalQuery) {
       {view ? <PortalSignOut className={styles.textLink} /> : null}
     </div></main>;
   }
-  const modules = resolvePortalModules(view);
-  const hotelAllowed = canReadHotelDirectory(view.context);
-  const operationsAllowed = canReadHotelOperations(view.context);
   const navigation = resolvePortalNavigation(view);
+  // A broad role may coexist with a personal position/profile. Do not send the
+  // property-wide directory, tasks or executive attention to that experience.
+  // The existing readers retain authority; this only narrows their consumer.
+  const management = navigation.experience === "management";
+  const hotelAllowed = management && canReadHotelDirectory(view.context);
+  const operationsAllowed = management && canReadHotelOperations(view.context);
+  const modules = projectPortalModulesForNavigation(resolvePortalModules(view), navigation);
   const initialView = resolvePortalView(query, new Set(navigation.views));
   const scopeLabel = hotelAllowed ? "Dreamcatcher Hotel" : "Organización activa";
-  const attentionAllowed = canViewOwnerAttention(view.context);
+  const attentionAllowed = management && canViewOwnerAttention(view.context);
   async function readAttention(): Promise<{ state: PortalAttentionState; projection: OwnerAttentionProjection | null }> {
     if (!attentionAllowed || !ownerAttentionReadEnabled()) return { state: "disabled", projection: null };
     try { return { state: "ready", projection: await loadOwnerAttentionProjection(view!.context) }; }
@@ -67,7 +71,6 @@ async function PortalContent(query: PortalQuery) {
   const directoryAuthorized = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true);
   const operationalLinks = directoryAuthorized ? directory.links : [];
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
-  const availableCount = modules.filter(module => module.href).length;
   const bookingStatus = operationsAllowed && operations && operations.state !== "denied" &&
     initialView === "operations" && query.checkBooking === "1"
     ? await checkWebsiteBookingStatus() : undefined;
@@ -78,10 +81,11 @@ async function PortalContent(query: PortalQuery) {
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialView={initialView} navigation={navigation} scopeLabel={scopeLabel}
+        planLink={hotelAllowed && navigation.views.includes("reports") ? {label:"Abrir Plan General",href:"https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"} : undefined}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} includeTasks={false} /> : null}
         work={work.sources.length ? work : undefined} hotelResourcesOpen={Boolean(bookingStatus)} attention={null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
-        <p>{availableCount} módulos con destino disponible; {modules.length - availableCount} en preparación. Un destino puede ser una consulta o una guía.</p>
+        <p>Las secciones y consultas corresponden a tu cuenta y organización. Cada fuente conserva sus propios permisos.</p>
         <p>Mi TORO es tu espacio personal dentro de este mismo Portal. Accesos según tu cuenta.</p>
       </details>
       <PortalConnectionNote />

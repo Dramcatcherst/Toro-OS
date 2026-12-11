@@ -7,6 +7,67 @@ import {
 } from "./cash-calculation";
 
 describe("cash count", () => {
+  it("keeps an untouched draft unknown in both currencies and has no summary to copy", () => {
+    const draft = createCashDraft();
+    for (const currency of ["CRC", "USD"] as const) {
+      expect(getCashCount(currency, draft)).toMatchObject({
+        started: false, totalMinor: null, expectedMinor: null, differenceMinor: null, error: null,
+      });
+    }
+    expect(buildCashSummary(draft)).toBeNull();
+  });
+
+  it.each(["CRC", "USD"] as const)("does not count %s or invent a shortage from an expected amount alone", currency => {
+    const draft = createCashDraft(); draft.expected[currency] = "25.50";
+    expect(getCashCount(currency, draft)).toMatchObject({
+      started: false, totalMinor: null, expectedMinor: 2550, differenceMinor: null,
+    });
+    expect(buildCashSummary(draft)).toBeNull();
+  });
+
+  it.each([
+    ["CRC", "CRC-bill-100000", "USD", 100000],
+    ["USD", "USD-coin-1", "CRC", 1],
+  ] as const)("copies entered %s amounts without treating the other currency as counted", (currency, id, other, total) => {
+    const draft = createCashDraft(); draft.quantities[id] = "1"; draft.expected[other] = "25.50";
+    expect(getCashCount(currency, draft)).toMatchObject({ started: true, totalMinor: total });
+    expect(getCashCount(other, draft)).toMatchObject({ started: false, totalMinor: null, differenceMinor: null });
+    const summary = buildCashSummary(draft);
+    expect(summary).toContain(`${currency}:`);
+    expect(summary?.split("\n").find(line => line.startsWith(`${other}:`))).toBe(`${other}: sin iniciar`);
+    expect(summary).toContain("borrador local");
+    expect(summary).toContain("No se guardó");
+  });
+
+  it.each([
+    ["CRC", "CRC-bill-100000"], ["USD", "USD-coin-1"],
+  ] as const)("accepts an explicitly entered zero count in %s", (currency, id) => {
+    const draft = createCashDraft(); draft.quantities[id] = "0"; draft.expected[currency] = "0";
+    expect(getCashCount(currency, draft)).toMatchObject({
+      started: true, totalMinor: 0, expectedMinor: 0, differenceMinor: 0, error: null,
+    });
+    expect(buildCashSummary(draft)).not.toBeNull();
+    expect(buildCashSummary(draft)?.split("\n").find(line => line.startsWith(`${currency}:`))).not.toContain("sin iniciar");
+  });
+
+  it("returns to unstarted after deleting the last quantity without changing the other currency", () => {
+    let draft = cashDraftReducer(createCashDraft(), { type: "quantity", id: "CRC-bill-100000", value: "1" });
+    draft = cashDraftReducer(draft, { type: "quantity", id: "USD-coin-1", value: "1" });
+    draft = cashDraftReducer(draft, { type: "expected", currency: "CRC", value: "1000" });
+    draft = cashDraftReducer(draft, { type: "quantity", id: "CRC-bill-100000", value: "" });
+    expect(getCashCount("CRC", draft)).toMatchObject({ started: false, totalMinor: null, differenceMinor: null });
+    expect(getCashCount("USD", draft)).toMatchObject({ started: true, totalMinor: 1 });
+    expect(buildCashSummary(draft)).toContain("CRC: sin iniciar");
+  });
+
+  it("retains validation of an invalid expected amount even before that currency is started", () => {
+    const draft = createCashDraft(); draft.expected.USD = "1.000";
+    const count = getCashCount("USD", draft);
+    expect(count).toMatchObject({ started: false, totalMinor: null, differenceMinor: null });
+    expect(count.error).toBeTruthy();
+    expect(buildCashSummary(draft)).toBeNull();
+  });
+
   it("counts notes and coins exactly and keeps currencies independent", () => {
     const draft = createCashDraft();
     draft.quantities = { "CRC-bill-2000000": "2", "CRC-coin-2500": "3", "USD-bill-100": "2", "USD-coin-100": "1", "USD-coin-10": "3", "USD-coin-1": "2" };
@@ -57,10 +118,10 @@ describe("cash count", () => {
     let draft = cashDraftReducer(createCashDraft(), { type: "quantity", id: "CRC-bill-100000", value: "3" });
     draft = cashDraftReducer(draft, { type: "expected", currency: "USD", value: "2.00" });
     const reset = cashDraftReducer(draft, { type: "reset" });
-    expect(getCashCount("CRC", reset).totalMinor).toBe(0);
+    expect(getCashCount("CRC", reset).totalMinor).toBeNull();
     expect(getCashCount("USD", reset).expectedMinor).toBeNull();
     expect(draft.quantities["CRC-bill-100000"]).toBe("3");
-    expect(buildCashSummary(reset)).toContain("No se guardó");
+    expect(buildCashSummary(reset)).toBeNull();
   });
 
   it("only reports clipboard success after the browser writer succeeds", async () => {
@@ -90,4 +151,13 @@ it("renders both currencies, optional expectations and an honest local/manual wo
   expect(html).toContain("Copiar resumen"); expect(html).toContain("copiar manualmente");
   expect(html).toContain("No guarda datos"); expect(html).toContain("Reiniciar");
   expect(html).not.toContain("Resumen copiado al portapapeles.");
+});
+
+it("renders unstarted currencies and disables copying rather than presenting a completed zero count", () => {
+  const html = renderToStaticMarkup(<PortalCashTools />);
+  expect(html).toContain('aria-label="Total ingresado CRC">Sin iniciar</output>');
+  expect(html).toContain('aria-label="Total ingresado USD">Sin iniciar</output>');
+  expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Copiar resumen<\/button>/);
+  expect(html).toContain("Ingresa una cantidad, incluido 0, para preparar el resumen.");
+  expect(html).not.toMatch(/CRC: contado|USD: contado|diferencia -/);
 });
