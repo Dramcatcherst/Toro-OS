@@ -146,27 +146,27 @@ export function MyToroCommandBar({
   }
 
   return (
-    <section className="mt-3 border-t border-slate-700 pt-3">
+    <section className="mt-2 border-t border-slate-700 pt-2">
       <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-cyan-200">
         <MessageCircle className="h-4 w-4" /> Buscar una opción
       </div>
-      <p className="mt-2 text-sm text-slate-400">
+      <p className="mt-1 text-sm text-slate-400">
         {activeSubmenuKey
           ? "Elige una opción o pulsa Atrás para volver."
           : "Escribe qué quieres consultar. Esta búsqueda abre las opciones de tu menú."}
       </p>
 
-      <form onSubmit={submit} className="mt-3 flex gap-2">
+      <form onSubmit={submit} className="mt-2 flex gap-2">
         <input
           aria-label="Buscar una opción de TORO"
           value={input}
           onChange={(event) => setInput(event.target.value)}
           placeholder='Ej.: "proyectos", "2" o "quiero ver decisiones"'
-          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
+          className="min-h-11 min-w-0 flex-1 rounded-md border border-slate-700 bg-black/30 px-3 py-2 text-base text-white placeholder:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
         />
         <button
           type="submit"
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-cyan-300 text-slate-950 hover:bg-cyan-200"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-cyan-300 text-slate-950 hover:bg-cyan-200"
           aria-label="Buscar"
         >
           <Send className="h-4 w-4" />
@@ -174,7 +174,7 @@ export function MyToroCommandBar({
       </form>
 
       {suggestions.length || currentFocus || activeSubmenuKey ? (
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-2 flex flex-wrap gap-1">
           {activeSubmenuKey ? (
             <button
               type="button"

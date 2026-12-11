@@ -8,6 +8,154 @@
 
 ## Objective
 
+**Operating direction, 7 December 2026.** Apply the [current PMS mandate and recovery criteria](../product/TORO_BRAIN_GENERAL_PLAN.md#kross-lectura-asistida-comprobada-y-transporte-pendiente--29102026). Use the hotel’s existing authorized session when available, private Dropbox originals, import receipts and the scoped Supabase snapshot registry. Record property, domain, period, effective source date and coverage. The September correspondence and its draft below are historical. Provider requests, follow-up drafts, ticket reactivation and asking the owner to contact Kross are outside this workflow.
+
+### Ensayar una revisión del respaldo en Supabase
+
+Operaciones elige propiedad, período y dominio en el expediente privado. El operador autorizado usa desde la raíz del repositorio `psql -X -v ON_ERROR_STOP=1 -v VERBOSITY=terse`, con su conexión preconfigurada. Para capturar necesita los permisos existentes de lectura del origen y de inserción en la bóveda. Para recuperar, basta el acceso autorizado de lectura a la bóveda y la creación de tablas temporales. Nunca se comparte esa conexión con el Portal. En los ejemplos se sustituyen los marcadores en la sesión privada. El directorio del CSV debe existir y ser accesible solo al operador.
+
+1. **Tomar el corte.** Cargar los identificadores de organización y propiedad verificados. El CSV contiene únicamente claves técnicas de dominio, recuentos, tamaños y huellas. Conservarlo con la fecha y el alcance de esta lectura. Un dominio sin filas o fuera de los campos que extrae el script queda sin cobertura en ese corte.
+
+   ```text
+   \set HISTFILE /dev/null
+   \set org_id '<UUID de organización>'
+   \set property_id '<UUID de propiedad>'
+   \pset format csv
+   \o /ruta/privada/captura.csv
+   \i scripts/kross-recovery-capture.sql
+   \o
+   ```
+
+2. **Sellar exactamente esa lectura.** Para una muestra, elegir en la consulta inferior las claves que figuran en el CSV. Omitir el filtro `WHERE` para sellar el conjunto completo devuelto por esa captura. Una revisión que reutiliza el mismo contenido conserva su SHA. Guardar por separado en el expediente el período observado y el comprobante de cada lectura.
+
+   ```text
+   CREATE TEMP TABLE capture_receipt (source_key text PRIMARY KEY, record_count integer, size_bytes bigint, sha256 text NOT NULL, inserted boolean);
+   \copy capture_receipt FROM '/ruta/privada/captura.csv' WITH (FORMAT csv, HEADER true)
+   SELECT jsonb_agg(jsonb_build_object('source_key',source_key,'sha256',sha256) ORDER BY source_key)::text AS expected_sources FROM capture_receipt WHERE source_key='booking/reservations' HAVING count(*)>0 \gset
+   \i scripts/kross-recovery-seal.sql
+   ```
+
+   Confirmar que `manifest_entries` coincide con las claves seleccionadas y que `manifest_sha256` está presente. Un manifiesto ya almacenado puede devolver `newly_inserted=false`. Para volver a comprobar un corte anterior se introduce la huella consignada en su comprobante.
+
+3. **Inspeccionar y restaurar en aislamiento.** Cargar la huella exacta del manifiesto. Esta consulta muestra solo su índice técnico. El script de verificación reconstruye en una tabla temporal, coteja el contenido y elimina la muestra al concluir la transacción.
+
+   ```text
+   \set manifest_sha256 '<SHA-256 del manifiesto privado>'
+   SELECT e.key, e.kind, e.rows, e.bytes, e.source_as_of
+   FROM private.kross_recovery_objects o
+   CROSS JOIN LATERAL jsonb_to_recordset(convert_from(o.contents,'UTF8')::jsonb->'entries') AS e(key text, kind text, rows integer, bytes bigint, source_as_of timestamptz)
+   WHERE o.property_id=:'property_id'::uuid AND o.source_key='manifest/verified-inputs-v1'
+     AND o.digest_sha256=decode(:'manifest_sha256','hex') AND sha256(o.contents)=o.digest_sha256
+   ORDER BY e.key;
+   \i scripts/kross-recovery-verify.sql
+   ```
+
+4. **Aceptar la prueba.** Confirmar `verified=true`, la propiedad, las claves elegidas y el número esperado de entradas. En el expediente privado guardar la revisión del código, el manifiesto, el corte del origen y los agregados. Ante error, huella ausente o diferencia de identidad, el ensayo queda pendiente de investigación. Para demostrar paridad de negocio, comparar por separado en el ámbito autorizado las claves distintas y faltantes del dominio, las fechas y los totales pertinentes con el origen del mismo período. Comunicar solo cobertura y diferencias agregadas. La verificación de bytes de un original binario acredita su integridad; sus filas y totales se validan con el lector de su formato. Una referencia de Excel o sus filas transformadas no acreditan custodia del archivo original. Los datos de prueba permanecen fuera de las tablas operativas del hotel y de Kross.
+
+### Comprobar archivos recuperados fuera de Supabase
+
+Sistemas toma del expediente privado la propiedad y la huella del manifiesto. En una carpeta privada prepara los bytes exactos del manifiesto sellado y los archivos recuperados desde los originales autorizados. Para una proyección de Airtable o Dropbox debe conservar la revisión, los campos, el criterio de selección y el orden de la captura. Registra qué metadatos proceden del expediente y qué valores se volvieron a leer del original. Obtener el archivo de datos de la propia instancia sirve para comprobar su integridad interna. La independencia de la recuperación requiere evidencia del otro origen.
+
+El siguiente comando funciona en el PC o en Cloud con Python 3, sin red. Repite el argumento `--object` por cada conjunto disponible.
+
+```bash
+python3 scripts/kross_verify_offline.py \
+  --manifest /ruta/privada/manifiesto.json --sha256 "$HUELLA_DEL_EXPEDIENTE" \
+  --property "$PROPIEDAD_DEL_EXPEDIENTE" \
+  --object "$CLAVE_DEL_CONJUNTO" /ruta/privada/objeto-recuperado
+```
+
+El resultado muestra objetos verificados, total del manifiesto, filas recontadas y bytes. En originales binarios solo se acredita el contenido por tamaño y huella. Una muestra válida devuelve código 0 y señala los pendientes. Con `--complete`, la cobertura parcial devuelve 1. Una diferencia de identidad, tamaño, huella, recuento o archivo devuelve 2. Para acumular pruebas, unir las claves verificadas de la misma propiedad y la misma huella de manifiesto. Conservar los totales y el origen en el expediente privado. La ocupación y las ventas del turno requieren además un corte operativo fechado.
+
+### Contar las reservas que aparecen en dos fuentes
+
+Antes de usar dos proyecciones recuperadas en un informe, compara la propiedad, el período y la fecha real de cada corte. Con ambos archivos verificados, cuenta por separado filas, identificadores nativos presentes, identificadores distintos por fuente, identificadores compartidos y total de la unión. Conserva las filas que carecen de identidad como pendientes. Agrupa las habitaciones o líneas de una misma reserva según la unidad que necesita el informe. Para contar reservas utiliza la pareja propiedad e identificador nativo. Para medir ocupación hace falta también la unidad vendible y la noche correspondiente.
+
+Para los identificadores compartidos compara entrada, salida, estado y canal. Registra cuántos pares son comparables y cuántos coinciden en cada campo. Una etiqueta de revisión describe el trabajo del equipo y puede coexistir con el estado de una estancia. El nombre del sistema de reservas por sí solo tampoco acredita el canal de venta. Conserva ambas etiquetas hasta que el catálogo o la lectura del PMS permitan traducirlas. El expediente privado guarda los recuentos, las definiciones pendientes y una referencia a las dos fuentes. Una nueva ejecución con el mismo manifiesto y selección reutiliza ese resultado.
+
+### Ensayar el traslado a otro PMS
+
+Elegir un corte privado de una propiedad y un proveedor. Exportar en CSV UTF-8, con esta cabecera y en este orden: `organization_id,property_id,source_system,source_id,check_in,check_out,source_status,source_channel,snapshot_utc`. El ID se conserva como texto, las fechas de estancia en ISO y la hora del corte en UTC. El archivo representa reservas individuales con inicio y salida informados. Separar las filas fuera de alcance y declarar el denominador. Obtener el SHA-256 desde la lectura autorizada de origen. Al paginar, repetir la medición del origen después de la última página.
+
+```bash
+python3 scripts/pms_reservation_roundtrip.py --csv /ruta/privada/reservas.csv \
+  --sha256 "$HUELLA_DEL_ORIGEN" --organization "$ORGANIZACION" \
+  --property "$PROPIEDAD" --provider "$PROVEEDOR"
+```
+
+El ensayo carga los datos en SQLite en memoria, comprueba la identidad por empresa, propiedad, proveedor e ID y relee los nueve campos. La segunda importación debe crear cero filas. La reexportación canónica usa comillas dobles en todos los campos, LF y orden binario por identificador. Si el original usa el mismo formato, las huellas también deben coincidir. Conservar los recuentos, las huellas y el alcance en el expediente privado. Este ensayo cubre la lista de reservas. Para aceptar un PMS de destino, comprobar también su importador autorizado, habitaciones por noche, cancelaciones, importes y monedas, depósitos y saldos y el plan de reversión. Las equivalencias de estado y canal precisan su propia evidencia.
+
+### Elegir la fuente y conservar un export original
+
+| Vía | Evidencia y uso | Qué comprobar en Dreamcatcher |
+|---|---|---|
+| Informe guardado por el hotel | Dropbox permite volver a leer filas de algunos informes y conservar su procedencia. Una proyección tiene su propia huella. | Vincular la propiedad, revisión, fechas, alcance y lectura. Registrar si la hora de origen es desconocida. Para custodiar el archivo Excel se necesitan sus bytes originales. |
+| Sesión habitual del PMS | Kross Booking publica las funciones estadísticas del PMS y de Hotel Business. | Recepción comprueba con su cuenta asignada si puede descargar el informe. Registra la pantalla de propiedad, período, nombre del informe, revisión y hora de origen si existe. La ruta y el permiso concreto requieren comprobación en la cuenta. [PMS](https://www.krossbooking.com/es/caracteristicas/pms) · [Hotel Business](https://www.krossbooking.com/es/hotel-business) |
+| Entrega periódica a una ubicación del hotel | La documentación pública de Hotel Business describe informes personalizables y envíos para trámites italianos específicos. | Antes de automatizar un informe del hotel, verificar que la cuenta ofrece esa entrega, el destino privado y un segundo archivo de la misma serie. Registrar la demora observada. [Hotel Business](https://www.krossbooking.com/es/hotel-business) |
+| API o servicio de terceros | Los precios públicos cubren ofertas comerciales por unidad. Kross también publica un registro de socios. | No hay evidencia de precio, derechos, módulos o cobertura de API del hotel en esas páginas. El flujo aprobado usa los informes existentes sin contratar servicios ni compartir credenciales. [Precios](https://www.krossbooking.com/es/precio) · [Registro para socios](https://partner.krossbooking.com/) |
+
+**Ingreso de archivos.** Operaciones verifica el archivo entero en la ubicación privada original, la propiedad y la revisión con quien lo extrajo. Para este ingreso se aceptan reportes nativos agregados de ocupación diaria o Business on the Book. El CSV debe ser UTF-8 y el XLSX debe tener una sola hoja de datos. Revisar también metadatos y contenido no visible. Los reportes de huéspedes individuales, cobros, instrumentos de pago, notas libres y los libros mixtos de Recepción requieren un circuito específico. Si el conector solo entrega texto transformado, mantenerlo como proyección. Un hash de bloques de Dropbox usa un cálculo distinto del SHA-256 directo de los bytes.
+
+1. **Preparar el comprobante privado.** El operador calcula el SHA-256 de la descarga revisada, conserva el vínculo a su fuente y guarda este JSON en un directorio propio con permisos restringidos. Elegir `occupancy-daily` o `business-on-the-book`. Usar la misma etiqueta técnica de origen y revisión en los reintentos, con letras minúsculas, números, guion o guion bajo. La cobertura se refiere a las fechas operativas de la primera serie. Para una hora de origen desconocida se conserva `null`.
+
+   ```json
+   {
+     "organization_id": "<UUID de la organización comprobada>",
+     "property_id": "<UUID de la propiedad comprobada>",
+     "report": "occupancy-daily",
+     "origin_revision": "archivo-revision-001",
+     "sha256": "<64 caracteres hexadecimales del archivo original revisado>",
+     "period_start": "2026-01-01",
+     "period_end": "2026-08-31",
+     "source_as_of": null,
+     "reviewed_native_aggregate": true
+   }
+   ```
+
+2. **Inspeccionar, archivar y recuperar.** El operador usa Python 3.10+, el cliente `psql` con la conexión de servicio institucional preconfigurada y, para XLSX, `openpyxl==3.1.5`. La operación `inspect` funciona sin conexión. Verificar los recuentos antes de archivar. Estos comandos se ejecutan en el equipo autorizado que ya tiene el archivo.
+
+   ```sh
+   python scripts/kross_native_file.py inspect /privado/comprobante.json /privado/informe.xlsx
+   python scripts/kross_native_file.py archive /privado/comprobante.json /privado/informe.xlsx
+   python scripts/kross_native_file.py restore /privado/comprobante.json /privado/ensayo/informe.xlsx
+   ```
+
+3. **Sellar y comprobar.** `archive` registra los bytes y el comprobante en una sola transacción y devuelve las dos entradas `expected_sources`. Repetir la operación con el mismo origen y comparar ambas entradas. Para un manifiesto acumulado, agregar esas dos entradas a las claves y SHA del manifiesto anterior, conservando una sola revisión por clave en el nuevo corte. Usar los pasos de sellado y restauración anteriores. Confirmar el SHA de la copia recuperada y que `inspect` dé el mismo número de días y filas de totales. El destino de `restore` debe ser un archivo nuevo en un directorio privado. La baja de una extracción se realiza retirándola del siguiente manifiesto; la revisión anterior sigue disponible para recuperar.
+
+### Historical checkpoint — optional-field quality integrated, 2026-10-24 UTC
+
+**Code state:** PR #373 was reviewed and squash-merged into protected `main`
+as commit `0130000975a900cf937b8e7e863cd118984fdb03`. The exact candidate
+`fa3a3457187a6312d7f8a1663ea2fca3e4294288` passed the required
+`validate` job (Tests, Lint and Build), Vercel preview and the repository's
+automated code review with no findings.
+
+The active normalizer now fails closed when:
+- a supplied adult or child count exceeds a supplied guest total, even if the
+  other component is unknown;
+- the sum of supplied components is outside the safe-integer range, even when
+  the total is absent;
+- a directly supplied breakfast entitlement is neither boolean nor unknown.
+
+Missing values remain unknown; the code does not infer guest counts or breakfast.
+Rollback is the single merge commit above. PR #315 is closed unmerged as a
+historical, conflicted precursor; its branch and evidence remain available.
+
+**Operational state:** integration of code is verified, but no live Kross
+connection or production read has been executed. The canonical mirror remains
+historical at the last verified cut: 4,352 rows, two conflicts, zero live rows
+and zero current-safe rows. The paid API remains paused. No PMS, OTA, database,
+reservation, rate, accounting, permission or scheduler write occurred.
+
+**Next unit under the current mandate:** choose one existing hotel-held source and
+an explicit period. Verify its scope, permitted use and dated original, then
+use the existing import path for a reconciled read-only sample. If access or
+coverage is insufficient, record the gap and its next internal checkpoint.
+Acceptance of a live transport still requires
+freshness, stable external identity, idempotent replay, reconciliation, RLS
+proof for Reception, unauthorized-read denial, no PMS write and rollback
+evidence. Do not create a second connector or revive PR #315.
+
 Prove exactly one authorized Kross read cycle into TORO without writing back to the PMS.
 
 This gate is intentionally smaller than "integrate all Kross."
@@ -226,7 +374,7 @@ Confirmed from Kross ticket **KB-305650/26**:
 - No live read credential/transport, API documentation or pricing package has yet been evidenced in TORO.
 - A detailed Dreamcatcher follow-up asking for read-only methods, documentation, scopes, legal terms and costs exists as a Gmail draft but has **not been sent**.
 
-Operational next step before TORO can claim "waiting on provider only":
+Historical sequence proposed on 23 September, retired on 7 December:
 - authorized human sends/reopens the prepared Kross follow-up;
 - then TORO monitors for provider/Kross response and validates the returned transport against this acceptance gate.
 
@@ -389,7 +537,7 @@ Latest verified status:
 
 First live read remains **BLOCKED**.
 
-The next external action is still:
+The sequence recorded on 24 September and retired on 7 December was:
 1. authorized human sends/reopens the prepared follow-up;
 2. provider/Kross returns written transport/billing/scope evidence;
 3. TORO populates the transport intake from that evidence;

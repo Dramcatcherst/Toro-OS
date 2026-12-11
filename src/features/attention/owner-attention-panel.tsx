@@ -5,8 +5,9 @@ import { TORO_TIME_ZONE } from "@/lib/reporting-policy";
 import { canViewOwnerAttention, type OwnerAttentionProjection, type OwnerAttentionItem } from "./owner-attention";
 import styles from "./attention.module.css";
 import { loadOwnerAttentionProjection, ownerAttentionReadEnabled } from "./owner-attention-server";
+import { OwnerAttentionEvidence } from "./owner-attention-evidence";
 import {
-  formatAttentionAmount,
+  formatAttentionAmountWithBasis,
   formatAttentionCut,
   formatAttentionDate,
   safeEvidenceHref,
@@ -33,12 +34,13 @@ function AttentionRow({ item }: { item: OwnerAttentionItem }) {
       <span className="ml-2 inline-block text-xs text-slate-300">{formatAttentionDate(item.dueDate)}</span>
     </summary>
     <div className="space-y-2 pb-2 text-xs leading-5 text-slate-300">
-      {item.kind !== "communication" || item.amount !== null ? <p>{formatAttentionAmount(item.amount, item.currency)}</p> : null}
+      {item.kind !== "communication" || item.amount !== null ? <p>{formatAttentionAmountWithBasis(item.kind, item.amount, item.currency)}</p> : null}
       <p className="break-words">Estado de origen: {item.state} · Fuente: {item.sourceSystem}</p>
       <p className="break-words">Responsable registrado: {item.humanOwner ?? item.ownerAgent ?? "Sin asignación verificada"}</p>
       {evidenceHref ? <a href={evidenceHref} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
         className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-3 text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200">Abrir origen ↗</a>
         : <p className="text-slate-400">Enlace de origen no disponible o no apto para apertura directa.</p>}
+      {item.sources && item.sources.length > 1 ? <OwnerAttentionEvidence sources={item.sources} /> : null}
     </div>
   </details>;
 }

@@ -6,6 +6,43 @@
 **Canonical destination:** `Dramcatcherst/Toro-OS` / TORO People and shared TORO subsystems  
 **Master authority:** `docs/product/TORO_BRAIN_GENERAL_PLAN.md`
 
+## Execution checkpoint — 2026-12-10
+
+The [owner direction](TORO_BRAIN_GENERAL_PLAN.md#dirección-vigente-dreamteam-dentro-del-módulo-personas--10122026) keeps this migration inside module 6 **Personas / TORO People**, existing key `people_hr`. Shell integration uses `/portal?tab=people`; no new product, database or permanent embedded DreamTeam shell is introduced.
+
+Current source inspection is pinned to `main` `904f7ae5bc16bc353653e3714cc1cbd2d19a907d`. The People schedule-change preparation helper exists there, while the historical profile and own-schedule routes do not. PR84, PR87 and PR97 were merged into `feat/toro-os-phase-1-executive-shell-20260914`; they are reusable sources, not proof that those functions are live on canonical `main`.
+
+The first shell increment keeps `LINK-086` and the DreamTeam login service available. `src/features/auth/dreamteam-login.ts` still depends on that service. A future retirement review must include Portal login, password update/recovery, session revocation, old links and authorized consumers, in addition to HR feature parity.
+
+Next: re-extract the own-schedule reader from [PR97](https://github.com/Dramcatcherst/Toro-OS/pull/97) into the current context/perimeter. Validate identity and employment before the shift query; bound both dates, preserve unknown values, show coverage/truncation, and test isolation with separate identities. No old route is advertised until implemented and accepted in the current Portal. The historical runtime evidence in section 11 retains its September date; it is not a December live deployment check.
+
+### Own-schedule source increment — 2026-12-10 R2
+
+Current revalidation observes `main` `38e250f913634fe117e852dc47e566c5c766dac1`. The same PR530 prepares `src/features/people/own-schedule.ts` and `own-schedule-server.ts`, with their tests. This is an unmounted reader/model, not a route, capability activation, data migration or completed employee workflow.
+
+- Reuse the authenticated SSR client and current context resolver; no service-role interactive reads or wider RPC.
+- Resolve one active, eligible employee from the exact actor and organization before reading; repeat context and employment checks after the source returns. Preserve the current labelled membership authority; changing it is a separate Identity delivery.
+- Read only active, nondeleted published/confirmed assignments with a publication timestamp, within both ends of a period of at most31 days. Request61 rows to detect a60-row display limit, with deterministic ordering and explicit truncation.
+- Fail closed on malformed, duplicate or cross-scope rows. Missing optional values remain unknown. Do not calculate payable hours or treat no rows as no work.
+- Separate the read timestamp, newest visible row update and unverified source freshness. A future caller must obtain the time zone from authorized property metadata, and apply the existing capability and private-view gates before mounting.
+- Keep hosted actor/RLS/revocation tests, source parity and mobile acceptance pending. Source tests do not replace those gates.
+
+At R2, navigation PR515 and530 still required reconciliation. That source dependency is resolved by the following R3 checkpoint; hosted acceptance is still required.
+
+### T1 convergence and mounting dependencies — 2026-12-10 R3
+
+The PR530 candidate incorporates PR515 commit `650346199d17cbc97588249db1dcf194dcf2934a` and current `main` `cf6b25b7483a5cf19f3b9da9eeb67a70478e5aa0`. Its shared parser handles legacy aliases, duplicate inputs and allowed views. `useSearchParams` owns selection; `pushState(null)` preserves Next synchronization. Login/retry destinations use only recognized internal views. Booking-status checks require the effective authorized Operations view and scalar `checkBooking=1`.
+
+The optional `ownScheduleView` slot is not a data consumer. Keep it unmounted until all of the following are verified:
+
+- Context mode `CANONICAL_READ`, exact `people.my_schedule` availability `READ_ONLY` and permitted focus, not merely the visible People tab, a generic ready state or hotel directory permission.
+- An authorized property association and active property time zone, through the employee session's existing RLS boundary. A missing association or denied metadata read stays unavailable; never infer the first property or use a service-role fallback.
+- A loader strategy that also works when entering People by tab navigation. Native History updates `useSearchParams` without rerunning the server page; a loader conditioned only on the initial People URL would be incomplete. Choose an authorized server projection prepared for the workspace or an actual server-navigation boundary when mounting.
+- Calendar dates and local shift times remain civil values in the authorized zone. A read timestamp is an instant; it must not silently reinterpret a shift date in UTC.
+- Current source coverage and real restricted-identity, revocation, parity and mobile acceptance. A successful historical read does not establish a current rota.
+
+T1 source preparation passed 275 Portal tests, independent review and four real Next/Chromium synthetic role/viewport combinations. R2 metadata persistence is verified in the three existing source/master/task objects. The exact combined commit and its CI/preview results will be registered in the existing PR/private receipt after publication of the candidate branch; those hosted checks are pending at this source checkpoint. The current production release and permissions are preserved.
+
 ## 1. Decision
 
 DreamTeam contains a mature HR/security implementation and must be **mined and absorbed**, not rebuilt and not kept as a permanent parallel TORO application.

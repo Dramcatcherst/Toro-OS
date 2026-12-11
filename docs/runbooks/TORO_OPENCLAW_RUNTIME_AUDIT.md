@@ -26,6 +26,87 @@ bounded, sanitized failure trace on the host. Do not publish raw logs or run
 automatic fixes. The script does not change Gateway configuration or send a
 message.
 
+### Dual-account diagnostics — 7 November 2026
+
+Scope: TORO Systems + TORO Comms, existing repair lane #170/#209 and General
+Plan §9. This extends the same read-only script; it creates no service,
+scheduler, writer, account, credential store or second Gateway.
+
+If OpenClaw or its Node runtime is outside the service user's PATH, specify
+both absolute executable paths. Run under the **existing Gateway service
+identity/profile** from an authorized checkout; do not guess a different home
+directory or use the administrator's credentials. Example with placeholder
+paths and account aliases (replace locally, never with phone numbers):
+
+```bash
+/absolute/node scripts/openclaw-host-diagnostics.mjs \
+  --node /absolute/node \
+  --cli /absolute/openclaw \
+  --expect-account personal \
+  --expect-account hotel
+```
+
+The script never changes the parent environment or discovers credentials.
+`--node` requires an explicit `--cli`; both accept absolute paths only.
+Without flags, the original `openclaw` lookup remains supported. An explicit
+Node path also supplies its directory to PATH **only for each child process**.
+This fixes the diagnostic launch mechanism, not the server-wide installation.
+
+Twenty implemented diagnostic controls, each exercised by the Node suite:
+
+| # | Improvement | Observable behavior |
+| --- | --- | --- |
+| 1 | Explicit CLI location | Uses the supplied absolute path instead of assuming a global command. |
+| 2 | Explicit Node runtime | Invokes the CLI through the supplied Node executable. |
+| 3 | Child-only Node PATH | CLI helpers can find Node without changing global or parent PATH. |
+| 4 | Strict launch options | Rejects unknown, repeated, incomplete and relative launch options; no shell evaluation. |
+| 5 | Stop after missing launcher | One ENOENT result skips redundant invocations; unsupported subcommands still allow other checks. |
+| 6 | Executable access diagnosis | EACCES is distinct from a provider authorization failure; no path is emitted. |
+| 7 | Enabled-only health | A deliberately disabled alias does not degrade healthy active accounts. |
+| 8 | Enabled-only probe | A disabled alias's stale negative probe does not invalidate active accounts. |
+| 9 | Empty active coverage | All-disabled inventory stays unknown/inconclusive. |
+| 10 | Expected-account absence | Another healthy account cannot conceal a missing expected line. |
+| 11 | Expected-account disablement | Reports count-only drift when an expected account is disabled. |
+| 12 | Duplicate account coverage | Duplicate probe identifiers cannot satisfy expected coverage. |
+| 13 | Bounded account expectations | Rejects duplicate, malformed, phone-shaped and more than 16 requested aliases before execution. |
+| 14 | Typed activation evidence | String, numeric or null enabled flags cannot prove an active account. |
+| 15 | Probe freshness | When a probe includes ts, invalid, older-than-30-second or over-5-second-future snapshots cannot pass. |
+| 16 | Observation-clock validity | An invalid collector clock cannot promote a health snapshot. |
+| 17 | Explicit Gateway health failure | Distinguishes ok=false from an old snapshot and blocks a connected packet verdict. |
+| 18 | Private security summary | Emits only validated critical/warn/info totals; inconsistent or unknown severities remain inconclusive. |
+| 19 | Conservative live consensus | Conflicting health/probe results produce degraded status; an unsupported WhatsApp adapter probe is supplemental. |
+| 20 | Coverage and proof separation | Counts executed/inconclusive/failed/skipped/unsupported checks; delivery, canonical identity, isolation and restore stay not_verified. |
+
+`accountCount` remains the complete observed inventory count, including malformed
+or disabled entries. `disabledAccountCount` is emitted when nonzero. Expected
+coverage includes only counts (`expected`, `matched`, `missing`, `disabled`,
+`duplicates`), never account identifiers. An enabled flag omitted by an older
+schema remains compatible; explicit false is intentionally disabled, and an
+explicit non-boolean is unknown. Do not silently drop malformed accounts.
+
+Interpret the new `whatsapp.state` as bounded technical evidence from this
+collection only. It does not replace the runtime evidence evaluator, prove a
+canonical TORO identity, or authorize staff/guest access. Security totals do not
+prove effective permissions: inspect the actual allow/deny/sender policy and
+run negative tests before changing it. Backup inventory is not a restore drill.
+Unsupported commands are reported without inventing fallback commands or fixes.
+
+Validation: `npm run test:openclaw-host` (49 tests locally at this cut, including
+real synthetic CLI subprocesses with spaces/metacharacters and child PATH).
+Positive evidence must still meet its freshness bound at final packet emission;
+a slow later audit cannot renew an old sample. Explicit account coverage drift
+still blocks a connected verdict when the adapter has no supported probe.
+This is code-level validation. No production OpenClaw process, configuration,
+account, permission or message is changed by this repository patch.
+
+NEXT: review/merge through the existing delivery gates, run the exact reviewed
+script on the authorized host with both expected aliases, then retain only its
+sanitized result. Separately verify two-line continuity, negative personal/work
+access, replay after reconnect and an isolated restore drill. Never restart or
+log out the hotel account merely to test the new diagnostic. Rollback: revert
+this script/runbook change or use the prior reviewed script; no runtime config
+or credential rollback is required for this read-only change.
+
 Official references:
 - https://docs.openclaw.ai/cli/channels
 - https://docs.openclaw.ai/gateway/security/running-the-audit
@@ -102,6 +183,8 @@ Record:
 
 Inspect sanitized config.
 
+**Trust-boundary gate first (22/10/2026):** per-peer/account sessions separate context; they do not isolate mutually untrusted users from a shared Gateway's tools, filesystem, secrets or unsandboxed session readers. Confirm the [official trust model](https://docs.openclaw.ai/gateway/security/trust-model) against the installed version. Keep employee/guest ingress away from the owner's privileged agent; if a real boundary cannot be demonstrated, mark rollout BLOCKED. Do not infer safety from agent names or create another Gateway during this audit. The same-brain product contract retains one TORO identity/governance model across appropriately isolated ingress.
+
 Required for TORO multi-user ingress:
 
 ```json5
@@ -175,6 +258,8 @@ Check:
 - gateway administration;
 - cross-agent session tools;
 - elevated execution.
+
+Also inspect effective cross-agent session visibility, agent-to-agent delegation and cross-provider/conversation sends. Current online defaults can expose more than the intended conversation. Validate supported keys with the installed CLI/schema before changing anything; do not run automatic fixes or record raw session/config contents.
 
 No employee/group channel should inherit founder/host-admin tool privileges.
 
@@ -345,12 +430,289 @@ Run on the existing authorized Gateway host, with its actual profile. These comm
 openclaw --version
 openclaw gateway status
 openclaw channels status --channel whatsapp --probe --json
+openclaw health --verbose --json --timeout 10000
 openclaw status --deep
 openclaw channels capabilities --channel whatsapp --json
 ```
 
-For M01 record only: timestamp with timezone, runtime version, Gateway reachability, the sanitized channel/account alias, whether the WhatsApp probe is **live** and successful, and any error category. A config-only fallback or `starting` is not a pass; wait for the Gateway to become ready and repeat the probe. Redact tokens, QR/auth files, phone numbers beyond the last four digits, group IDs, message bodies and private paths before sharing.
+For M01 record only: timestamp with timezone, runtime version, Gateway reachability, the sanitized channel/account alias, whether an explicit provider probe/audit succeeded when supported, and the result of the forced live Gateway health snapshot. The current WhatsApp adapter does not expose `probeAccount` or `auditAccount`; therefore absence of those fields is not a pass or a failure by itself, and `channels status --probe` is supplemental. For the supported path, require a fresh `openclaw health --verbose --json` timestamp and every target WhatsApp account to be configured, linked, running, connected and lifecycle `ready`, with no unhealthy or ingress-failure state. A config-only fallback, stale/future health timestamp, `starting`, or ordinary runtime flags outside that forced live health snapshot is not a pass. Redact tokens, QR/auth files, phone numbers beyond the last four digits, group IDs, message bodies and private paths before sharing.
 
 Only after M01 passes and the target account and owner allowlist are confirmed, Mauricio can send `/status` as a standalone message from his own phone to the verified TORO test chat. It asks for channel status and does not itself establish TORO identity. For M02, send a harmless read-only owner request and inspect the real inbound sender mapping: exact channel account + sender ID -> canonical Mauricio user + Dreamcatcher organization + active membership; refuse display-name or message-text authorization. Record provider message ID, correlation ID and masked identifiers; no employee, guest or production writes. If identity or personal/work isolation fails, stop before testing tasks.
 
 Status for this first pass remains `CONFIGURED_UNVERIFIED` or `EVIDENCE_PACKET_COMPLETE_UNVERIFIED` until the authorized host and canonical resolver evidence agree. The evaluator cannot promote live runtime merely because references are nonempty. Reuse M01–M12 criteria in `operations.knowledge_items/openclaw_whatsapp_runtime_audit_2026_09_v1` after M01/M02 pass.
+
+### Comprobar un acuse de salida en el host del operador
+
+En Node 24, el operador del puente existente puede cotejar el intento registrado con una lectura independiente del evento del proveedor. Obtén ambos por sus vías autenticadas y conserva los archivos de trabajo en el área privada autorizada.
+
+```sh
+node scripts/comms/verify-alert-receipt.mjs intento-privado.json lectura-proveedor.json
+```
+
+El primer archivo contiene `status` del candidato (`ready`), `dedupeKey`, `destinationBindingId`, `attemptedAt` y la huella `providerMessageHash` devuelta al remitir el mensaje. El segundo contiene `receiptId`, la misma clave y destino, `providerStatus`, `attemptedAt`, `deliveredAt`, `readbackAt` y la huella que identifica el mensaje en la lectura del proveedor. Usa el formato de `integrations.communication_channel_receipts.provider_message_hash` (64 caracteres hexadecimales minúsculos), tiempos con huso explícito y hasta seis decimales. Para una entrega acreditada hacen falta las dos huellas, la hora de entrega y la de comprobación.
+
+El comando lee los dos archivos y devuelve un estado y códigos de diagnóstico. La salida 0 confirma la coincidencia documental de una entrega. La salida 2 distingue aceptación o fallo sin entrega confirmada. La salida 1 indica que el registro requiere corrección o conciliación. El enrolamiento, autorización de envío y actualización del expediente corresponden al operador existente. Una muestra de prueba se registra como ensayo.
+
+### Verificar la recuperación de una copia privada
+
+Sistemas identifica la empresa, propiedad, cuenta y período que puede revisar. En el expediente guarda la referencia del original y su revisión, el tamaño, el SHA-256 calculado cuando se archivó y, si está disponible, el número de entradas. Para una copia en Dropbox, obtiene también el `content_hash` de esa revisión. Dropbox calcula esa huella a partir de bloques de 4 MiB. El SHA-256 del archivo completo permite cotejar la misma copia si cambia el proveedor. [Algoritmo de Dropbox](https://www.dropbox.com/developers/reference/content-hash)
+
+En una carpeta privada y aislada, recuperar la copia por el canal autorizado. Con Python 3, ejecutar el siguiente comando con los valores del comprobante independiente. Los argumentos `--dropbox-hash` y `--entries` son opcionales.
+
+```sh
+python3 scripts/comms/verify_backup_zip.py "$ZIP_RECUPERADO" \
+  --bytes "$TAMANO_ORIGINAL" --sha256 "$SHA256_ORIGINAL" \
+  --dropbox-hash "$HUELLA_DROPBOX" --entries "$ENTRADAS_ORIGINALES"
+```
+
+El código 0 acredita tamaño, huellas indicadas, legibilidad y CRC de todas las entradas de ese ZIP. La salida contiene únicamente recuentos y resultados. El proceso lee el archivo local sin red, mantiene el contenido descomprimido en bloques en memoria y deja intacto el directorio. Para esta prueba se admiten archivos con hasta 8 GiB descomprimidos y entradas legibles sin contraseña, almacenadas sin compresión o comprimidas con DEFLATE. Un archivo fuera de esos límites requiere el procedimiento de restauración correspondiente a su formato. Guardar el resultado, la revisión del código y el tiempo observado. Si solo se pudo consultar el catálogo, registrar «inventariado» y conservar pendiente la prueba de bytes.
+
+Para la configuración portable del puente, incluir en el ejercicio las reglas de ámbito y enrutamiento, el contrato de permisos, la posición del último evento y los comprobantes que impiden repetir una acción. Los secretos y las sesiones de acceso permanecen en su mecanismo protegido. Después de verificar el archivo, probar con identidades sintéticas de los dos ámbitos que se recuperan el caso correcto y su último evento, que repetirlo mantiene un solo efecto y que la cuenta de Recepción queda excluida del ámbito personal. Registrar por separado la cobertura del archivo, de la configuración y de la operación del Gateway.
+
+## Recepción y cuenta personal: prueba de captura y respaldo — 13/10/2026 CR
+
+Aplicar TORO Comms sección 19 y la misma lane #122/#170/#209. Mantener endpoints públicos enmascarados (recepción …4004, propietario …3792); resolver completos desde registro protegido. Son cuentas a leer, no meramente destinatarios de mensajes.
+
+1. **Host y cuenta:** recuperar puente/worktree/perfil ya existente, confirmar versión usando ayuda de CLI instalada y M01/M02, comprobar cuenta Business/personal y actor/tenant actuales. Registry healthy/verified con last_sync_at=null no sustituye probe. Este entorno no dispone del host/CLI; no iniciar login/logout/reset o cambios de credenciales para completar el papel.
+2. **Observación:** probar entrantes, salientes del personal, grupos autorizados y adjuntos; documentar unsupported/unknown/history window. El reader debe observar sin responder, marcar leído o alterar el inbox. Verificar efectos de OpenClaw (read receipts por defecto, auto-reply tras reconnect) antes de activación; si no puede contenerlos, detener piloto y elegir ruta soportada/exports.
+3. **Piloto recepción:** hasta 20 eventos permitidos, un caso operativo; contar fuente -> journal -> archivo -> objeto canónico. Probar duplicado, edición, fuera de orden, adjunto ausente, outage y recuperación/checkpoint. No huéspedes contactados para demostrar funcionamiento.
+4. **Piloto personal:** hasta 10 eventos autorizados y un compromiso privado. Verificar cuenta personal realmente observada, no solo sender allowlist. Probar denegación a usuario de recepción, otro principal, org errónea y actor revocado; ninguna entrada privada llega a Page/Portal/archivo empresarial.
+5. **Respaldo y restore:** verificar directorios actuales/ACL y backups de datos y archivos separadamente. Restaurar muestra aislada por scope, validar hashes/conteos y búsqueda/linaje sin envíos ni tasks nuevas. No tratar sync/version history como backup independiente.
+6. **Promoción:** evidence packet + lectura independiente por ruta real, rollout autorizado y receipt. Completar un paquete no acredita LIVE; preservar el estado UNVERIFIED hasta observación del host y aceptación de cada workflow.
+
+Registrar: timestamp CR/UTC, alias de cuenta, scope, versión, ventana/denominador, conteos de capturados/procesados/archivados/excepciones, checksums, cobertura, última sync confirmada, resultados de replay/negativas/restore y referencias privadas. Sin cuerpos de chat, teléfonos completos, grupo IDs, auth directories, QR/tokens o datos de terceros en GitHub.
+
+Objetivos del piloto (no SLA vigente): 0 duplicados/0 filtraciones, 100% eventos del lote contabilizados, RPO de archivo <=24h/RTO <=4h por validar. Lotear con 12 min/40 llamadas/2 retries seguros; watchdog/fencing y recuperación probados. Desactivar solo reader/adapter nuevo en rollback; no eliminar chats originales, alterar tareas ni apagar la escucha empresarial vigente.
+
+
+
+## Administración remota sin PC del propietario — 11/11/2026
+
+**Estado: diseño autorizado; conector/enrolamiento y recuperación NO ejecutados.**
+Reutiliza la tarea de paridad de runtime y la auditoría #209/#170; el Plan General
+`CLOUD_AUTONOMY_OWNER_DIRECTIVE_20261111` es la autoridad de dirección. Los
+identificadores del host, cuentas y evidencia individual permanecen privados.
+
+### Evidencia y frontera
+
+La captura del propietario muestra acceso SSH y un servicio de sistema
+coincidente con OpenClaw activo/running; el nombre de unidad está truncado.
+No acredita versión, inicio automático, política de reinicio, cuenta WhatsApp,
+identidad TORO ni entrega. No confundir su terminal con una herramienta
+disponible para el agente. No repetir diagnósticos bloqueados sin un cambio
+de acceso. Conservar el corte de cada fuente.
+
+### Enrolamiento y conexión, una vez
+
+1. Desde una sesión AWS autorizada, comprobar el host y SSM Agent existentes;
+   si ya está inscrito, reutilizarlo. Para Lightsail contrastar el procedimiento
+   AWS de nodo administrado/hybrid activation con región, cuenta y versión.
+   Revisar costos aplicables antes de cualquier contratación.
+2. Preparar el rol de máquina y el operador por separado, limitados al recurso
+   y propósito. Revisar el cambio exacto IAM y su reversión antes de ejecutarlo;
+   no otorgar AdministratorAccess ni emitir credenciales en chat.
+3. Mantener Gateway en loopback/ruta privada autenticada. No abrir puertos del
+   Gateway o SSH al público para conectar este entorno. La ruta de administración
+   debe funcionar aunque WhatsApp esté caído.
+4. Integrar la capacidad de administración en el conector TORO existente bajo
+   autenticación de servidor, identidad/scope y Control Plane; no crear otro
+   motor de tareas o cron. SSM por sí solo no expone herramientas en ChatGPT.
+   Si el conector actual no soporta administración, preparar una extensión
+   mínima revisable, sin modificar su contrato de observaciones existente.
+5. Verificar una llamada de lectura y su recibo desde la superficie final.
+   El estado Online de SSM no acredita conexión del Gateway o las dos cuentas.
+
+### Acciones y privilegios mínimos
+
+- Primera fase: identidad saneada del host, versión instalada, unidad exacta,
+  estado de servicio, probe de canal y metadatos de respaldo; no shell libre.
+- Fijar documento SSM/versión revisados y argumentos tipados permitidos; no
+  exponer documentos genéricos de shell con comandos suministrados por el modelo.
+  El endpoint decide la acción autorizada, no un texto libre del usuario.
+- El diagnóstico existente se ejecuta con el usuario/perfil real del servicio,
+  rutas verificadas y su versión compatible; salida allowlist del script
+  `scripts/openclaw-host-diagnostics.mjs`, nunca stdout/log/config crudos.
+- Recuperación separada de lectura: reiniciar solo la unidad comprobada cuando
+  la acción esté autorizada, exista respaldo de estado y reversión, y se haya
+  comprobado ausencia de otro emisor/worker. No logout/login/reset ni
+  actualización automática de paquetes como intento genérico de reparación.
+- Guardar credenciales en el mecanismo seguro existente; no repositorio,
+  prompts, URL, stdout, parámetros auditables ni evidencias. Identidad de host
+  y de quien solicita se verifican antes de ejecutar.
+- Ningún grupo, empleado o huésped hereda herramientas de administración.
+  Restringir datos personales y del negocio por sus scopes actuales.
+
+### Ejecución y prueba de autonomía
+
+Reutilizar tarea → run → lease/fencing → acción acotada → verificación → receipt.
+Definir timeout, costo, concurrencia y reintentos antes de activar. Ante resultado
+ambiguo consultar ejecución/efecto y reconciliar antes de repetir. Los runs
+expirados señalados en el checkpoint de independencia requieren revisar sus
+recibos originales; no cerrarlos como éxito ni reejecutarlos por antigüedad.
+
+Aceptar en orden: lectura/no-op del host correcto; denegación de recurso/acción
+incorrectos; diagnóstico fresco; respaldo/restauración aislada; recuperación
+controlada y continuidad de cada cuenta; mensaje piloto autorizado con referencia
+y acuse; replay sin duplicado. Observar 24 horas propuestas con PC desconectado,
+al menos un evento real y una interrupción controlada, sin pruebas contra un
+huésped. Conservar recibos del proveedor, aplicación y resultado por separado.
+
+Arranque automático, reinicio con espera y límite, señal de salud independiente,
+respaldo cifrado protegido y alerta alternativa son controles a comprobar o
+implementar, no estados que este texto activa. Una revocación de WhatsApp/MFA
+puede necesitar intervención humana; no prometer disponibilidad absoluta.
+
+### Ampliación y reversión
+
+Después del primer workflow aceptado, repetir el contrato por área/fuente en el
+registro existente; no duplicar Correos y Pagos, Calendar, TORO Comms ni su ingesta.
+Preservar pausas y gates del Writer, API Kross y releases selectivos. Revertir
+solo el nuevo conector/consumidor o documento SSM a la versión revisada, revocar
+su identidad puntual y conservar objetos, cursores, recibos y webhooks. La vía
+manual queda como contingencia hasta que la restauración esté demostrada.
+
+Fuentes oficiales (capacidad documentada; compatibilidad instalada pendiente):
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html
+- https://repost.aws/knowledge-center/add-lightsail-to-systems-manager
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/hybrid-activation-managed-nodes.html
+- https://docs.openclaw.ai/gateway/remote
+
+### Primera implementación transportable: diagnóstico de servicio por SSM
+
+**Preparado en código; no inscrito, conectado ni ejecutado contra AWS.**
+Se reutiliza esta lane y PR409; no se crea un endpoint MCP, otro scheduler o
+un motor de permisos. `scripts/openclaw-ssm-diagnostics.mjs` es un adaptador
+interno para un ejecutor autorizado. `executionRunId` es correlación, nunca
+prueba de autorización: el caller debe comprobar task/policy/claim/lease
+del Control Plane antes de invocarlo. No habilitarlo directamente para grupos.
+
+- [x] Documento sin parámetros `data/openclaw_ssm_service_document_v1.json`:
+  Python aislado consulta solo `systemctl list-units/show`, máximo cinco
+  unidades, comandos de dos segundos y plugin de veinte segundos. Una fila
+  no parseable o salida truncada queda sin verificar; nombres, descripciones,
+  configuración, logs y datos WhatsApp no se imprimen.
+- [x] Adaptador con cuenta/rol asumido/nodo Linux exactos y documento fijo,
+  versión numérica y hash SHA256 protegidos; compara además el contenido
+  remoto completo con el artefacto revisado. No acepta shell ni parámetros
+  para el documento, ni versiones latest/default, ni credenciales en argumentos.
+- [x] Preparación por defecto sin llamadas AWS. Ejecución explícita emite un
+  solo SendCommand; resultado ambiguo conserva referencia cuando existe y
+  exige conciliación. Resume consulta el mismo CommandId, documento, nodo y
+  comentario TORO:runId, sin volver a despachar. No crea estado paralelo.
+- [x] Pruebas sintéticas y ejecución Python con systemctl simulado; revisión
+  independiente de privacidad, correlación y cobertura. Un servicio observado
+  no acredita que esté sano, que WhatsApp esté conectado ni que haya entrega.
+- [ ] Enrolar el host existente con acceso AWS autorizado, verificar versión
+  instalada de AWS CLI 2/SSM Agent y Python3, revisar permisos y costos.
+- [ ] Crear el documento revisado con operador separado; fijar versión/hash
+  devueltos por AWS en la configuración protegida existente. Rol de ejecución
+  sin Create/UpdateDocument, IAM, PassRole, StartSession ni documentos de
+  shell genérico; revisar los recursos soportados por cada acción SSM antes
+  de aplicar una política, sin grants amplios automáticos.
+- [ ] Enlazar al ejecutor/conector canónico y comprobar desde la superficie
+  final llamada autorizada, negativa de recurso/acción y recibo real.
+  La existencia del archivo no expone una herramienta a este chat.
+- [ ] Después: diagnóstico OpenClaw completo con su identidad real,
+  respaldo/restauración, recuperación y piloto de reporte autorizado.
+
+Configurar mediante el mecanismo protegido del ejecutor, sin valores en git
+o chat: `TORO_SSM_REGION`, `TORO_SSM_ACCOUNT_ID`, `TORO_SSM_NODE_ID`,
+`TORO_SSM_ROLE_NAME`, `TORO_SSM_DOCUMENT_VERSION`, `TORO_SSM_DOCUMENT_HASH`
+y `TORO_EXECUTION_RUN_ID`. Credenciales AWS temporales solo por el flujo seguro
+del operador; este cambio no las crea ni las descubre.
+
+Validación local: `node --test tests/openclaw-ssm-diagnostics.test.mjs`.
+El mismo archivo se incorpora a `npm run test:openclaw-host`.
+La CLI sin flags prepara; `--execute-read-only` invoca la capacidad autorizada;
+`--execute-read-only --resume-command-id` seguido del ID privado guardado
+solo consulta ese resultado. No volver a enviar tras `dispatch_unknown`:
+conciliar el run/comentario en AWS y registrar el resultado canónico.
+Presupuesto: hasta seis llamadas AWS por ejecución, doce segundos cada una,
+reintentos del cliente deshabilitados; no hay polling infinito. Salida resumida
+para el recibo privado, nunca como prueba de negocio ni reporte del día.
+
+Reversión antes de activar: retirar solo este adaptador/documento candidato.
+Si llega a activarse, deshabilitar su binding específico, conciliar el run y
+revocar únicamente su acceso revisado. No detener webhooks ni alterar cursores,
+casos, escritores o tareas ajenas.
+
+Referencias API verificadas:
+- https://docs.aws.amazon.com/cli/latest/reference/ssm/send-command.html
+- https://docs.aws.amazon.com/cli/latest/reference/ssm/get-command-invocation.html
+- https://docs.aws.amazon.com/cli/latest/reference/ssm/describe-document.html
+- https://docs.aws.amazon.com/cli/latest/reference/ssm/describe-instance-information.html
+
+## Paridad de fuentes y conectores desde cloud — 13/11/2026
+
+Aplicar el bloque `CLOUD_SOURCE_CONNECTOR_PARITY_20261113` del único Plan
+General y el checkpoint privado de la directiva cloud existente. Esta auditoría
+no activa SSM, permisos, credenciales, API Kross, Writer, OAuth o envíos.
+
+1. Recuperar tarea, lease, actor, host y cuenta autorizados; la fuente de
+   identidad es el registro canónico, nunca un nombre de chat o variable local.
+2. Leer el censo vigente por cuenta/base/recurso desde el registro existente.
+   El inventario Airtable de esta pasada enumera 14 bases; 8 están en el
+   registro canónico. Las otras 6 no se vuelven fuentes del hotel por aparecer.
+   Conservar pruebas de esquema, límites, cursores y cobertura en privado.
+3. Resolver en el ejecutor cloud el binding seguro propio o el broker
+   autorizado existente de cada fuente. Un plugin de ChatGPT o una sesión
+   del navegador cloud no transfiere automáticamente identidad al servidor.
+   No extraer ni copiar secretos/cookies entre esas superficies.
+4. Leer una proyección/objeto permitido y una negativa de ámbito incorrecto
+   por conexión; registrar fecha, corte, referencia de fuente y resultado
+   usando el Control Plane actual. No leer datos privados reales para probar
+   una denegación si existe un fixture autorizado.
+5. Comprobar `config_version/config_hash` contra el puntero canónico y adjuntar
+   al recibo la referencia exacta del Plan. Mantener AVAILABLE sin ACK hasta
+   que el runtime confirme realmente la carga. Sin campos de hash paralelos.
+6. Conciliar los runs con leases vencidos desde sus receipts/fuentes antes de
+   reintentar. No insertar runs de negocio o receipts de entrega para completar
+   un checklist documental.
+7. Ampliar por fuente aceptada, conservando un solo escritor por cuenta/acción
+   y aislamiento recepción/admin/personal. Verificar desconexión del PC,
+   reinicio y recuperación antes de retirar la contingencia local.
+
+**Resultado observado:** Supabase legible desde esta sesión; OpenClaw tiene
+cero sesiones y cero receipts canónicos pese a flags de conexión positivos.
+Vercel deniega metadata de variables sin descifrar y listado Connectors (403);
+la relación del proyecto responde404. No inferir ausencia de integraciones.
+El navegador no llegó a una consola AWS utilizable. No hay ejecutor AWS/SSM
+autenticado aquí. No repetir estas consultas sin una capacidad o permiso nuevo.
+
+**Siguiente unidad:** acceso seguro al host existente y caller de diagnóstico
+SSM revisado; lectura positiva/negativa y recibo fresco desde la superficie
+final. Hasta entonces acceso global desde OpenClaw y autonomía sin PC siguen
+sin comprobar. Mantener los gates y la reversión ya definidos en esta lane.
+
+## Configuración de TORO con especialistas y evolución — 10/12/2026
+
+**Alcance:** preparación y verificación del runtime existente; contrato [Same-Brain §15](../product/TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md#15-especialistas-desarrollo-propio-y-canal-compartido--10122026), mejoras 41–50 del Plan. Los cortes del 13/11 y 25/11 conservan sus fechas. Esta actualización no demuestra el estado actual del servidor ni instala cambios.
+
+### Ficha única antes de aplicar ajustes
+
+Completar en el checkpoint privado de la auditoría actual, con alias y referencias. Si falta un dato, dejarlo desconocido. No publicar teléfonos, JIDs, rutas privadas ni secretos.
+
+| Campo | Valor que debe verificarse |
+| --- | --- |
+| Runtime y transporte | Host/servicio existente; versión OpenClaw, plugin/adaptador y Node; WhatsApp Web/Baileys u otro transporte observado. |
+| Cuenta y emisor | Alias de cuenta, escritor activo por conversación/clase de acción y procedimiento de takeover humano. |
+| Identidad | Principal TORO, negocio, rol, vínculo de remitente, política de revocación y frontera owner/equipo/huésped. |
+| Núcleo y skills | Referencia/revisión del Plan y manifiesto existente, `config_version/config_hash` aprobado frente a consumido, ACK y versión anterior recuperable. |
+| Especialidades | TORO como coordinador; TERE/RICO/FIONA/SKY/SOBRESITO como reparto de competencias autorizado. |
+| Acceso y contexto | Política efectiva de DMs/grupos, sesiones y herramientas; comprobar opciones contra la versión instalada. La separación de sesiones no reemplaza el aislamiento del host. |
+| Servicio y supervisión | Identidad del servicio cloud, salud reciente, dependencia de PC, señal independiente de fallo, checkpoint y recuperación vigentes. |
+| Capacidad y costo | Modelo/proveedor elegible, límites vigentes de tiempo/llamadas/reintentos y presupuesto aprobado; capacidades habilitadas y pendientes. |
+
+### Secuencia operativa
+
+1. **Recuperar el carril y la autoridad.** Leer la tarea vigente #170/#209, sus recibos y el contrato actual. Reconciliar ramas/artefactos y trabajo concurrente; no aplicar un bloque de configuración tomado de una conversación antigua.
+2. **Observar el host autorizado.** Utilizar el acceso de administración existente. Ejecutar el diagnóstico de solo lectura revisado, bajo la identidad real del servicio, con ambas cuentas esperadas. El ejemplo anterior de `scripts/openclaw-host-diagnostics.mjs` y sus parámetros absolutos sigue siendo la ruta; no adivinar `HOME`, credenciales o rutas. El adaptador SSM preparado requiere caller/enrolamiento reales antes de usarse.
+3. **Comparar y preparar.** Completar la ficha. Preparar el diff mínimo de binding, skills y permisos que la versión soporte, junto con la configuración anterior recuperable. Mantener al escritor actual mientras no exista paridad. No usar `security audit --fix`, relink, reinicio, instalación de plugins o cambio de proveedor como reparación automática del diagnóstico.
+4. **Aplicar lo autorizado y comprobar consumo.** Cargar la revisión por el mecanismo real del servicio y observar ACK/version/hash. Si no existe acceso de administración o no se puede demostrar la frontera necesaria, registrar el bloqueo exacto; seguir preparando código, pruebas y documentos independientes. El acceso de un conector en ChatGPT no acredita su disponibilidad desde el servidor.
+5. **Probar un expediente acotado.** Usar el piloto vigente y usuarios internos autorizados: lectura positiva, negativa de ámbito, rol distinto, revocación y continuidad Portal/WhatsApp. Comprobar una respuesta fragmentada incompleta y un replay sin doble efecto. Una prueba no autoriza por sí misma contactar huéspedes o enviar invitaciones.
+6. **Probar desarrollo del producto.** Desde el mismo expediente, preparar una mejora para SOBRESITO/Builder; exigir problema, criterios, revisión, pruebas y regreso de estado. Distinguir preparado, ejecutado, integrado, desplegado y aceptado. No exponer shell al grupo ni asignar el poder del dueño a los especialistas.
+7. **Comprobar continuidad y cerrar.** Confirmar operación sin el PC/navegador del propietario, recuperación y señal independiente de fallo. Guardar solo el resumen privado necesario y los receipts, reutilizando métricas/avisos existentes. Si falla, recuperar la revisión anterior o suspender la capacidad afectada; preservar la operación independiente aceptada.
+
+**Lectura del resultado:** generado no significa enviado; el ID del proveedor acredita aceptación de transporte, no lectura humana ni finalización del negocio. Para respuestas con varios fragmentos, contar los previstos y aceptados; no promover todo el mensaje por el primer ID. La aceptación de un usuario o una cuenta no acredita otra. El paquete de evidencia existente sigue sin poder certificar por sí solo un runtime vivo.
+
+**Referencias de compatibilidad consultadas:** [canal WhatsApp](https://docs.openclaw.ai/channels/whatsapp), [modelo de confianza](https://docs.openclaw.ai/gateway/security/trust-model) y [controles base](https://docs.openclaw.ai/gateway/security/hardened-baseline). Releer el contrato de la versión instalada antes de copiar nombres de opciones. No se proporciona aquí un `openclaw.json` listo para producción porque la configuración observada del host aún no está acreditada en esta revisión.

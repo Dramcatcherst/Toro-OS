@@ -5,6 +5,8 @@
 **Canonical runtime:** Supabase project `abtyrbqlqbsastmridzp`
 **Depends on:** `TORO_SUBSYSTEMS_AND_USER_VAULT.md`, TORO Product Constitution
 
+**Continuación vigente:** [administración de usuarios y accesos, §15](#15-administración-de-usuarios-y-accesos-desde-el-portal--11122026), 11/12/2026. Los conteos y propuestas de creación de las secciones anteriores son cortes históricos; comprobar el esquema actual antes de implementar.
+
 ## 1. Objective
 
 Create one durable identity per human and a privacy-safe user data domain that can support both work and personal assistance without creating a separate physical database per person.
@@ -358,6 +360,8 @@ No personal data ingestion starts before steps 1–5 are verified.
 
 ## 12. Investigación y plan de integración de usuarios/Personas — 13/10/2026
 
+**Antecedente histórico recuperado de PR281.** Las secciones 12–14 conservan el corte de octubre y sus límites. La continuación vigente, las prioridades y la administración del Portal se definen en §15; los estados y autorizaciones posteriores se consultan en el expediente. OWNER_ONLY_PROOF no anula una prueba o piloto posterior expresamente autorizado.
+
 Estado: INVESTIGATED / TARGET PLAN, no implementación activada. Subordinado al único `docs/product/TORO_BRAIN_GENERAL_PLAN.md`, su sección23 y los carriles Identity, People, Projects, Comms, Governance, Data y Human Experience. Este apartado actualiza prioridades y evidencia; no crea otro plan maestro ni otro motor.
 
 ### Dirección del propietario
@@ -573,3 +577,51 @@ Disposición de casos en vista protegida:
 Autonomía de investigación: comprobar primero código desplegado, basecanónica, referencias/manifests y documentos autorizados; formular candidatos con evidenciacorte y fuente. Preguntaralpropietario únicamente una decisión humana no deducible de fuentes, después de presentar opcionesconcretas. Fallo de lectura/local o auth no se resuelve creando sesión, reseteandoclave, ampliandopermisos o copiandocookies.
 
 Accesos intentados: conector de navegadorlocal devolvió Browser not connected; perfilremoto disponible no tiene signinDreamTeam verificado; no se ejecutó loginautomatizado/credenciales. El adjunto sigue recibido/no leído debido al workspace, pero la revisión de fichascanónicas sí se completó dentro delquery. No sustituir la afirmación«Excelcomparado» por datosdebase; tampoco mantener «falta información del personal» como bloqueo cuando el conector ya la devolvió.
+
+## 15. Administración de usuarios y accesos desde el Portal — 11/12/2026
+
+**Estado:** TARGET autorizado por Dirección; contrato y secuencia de implementación. No habilita todavía operaciones administrativas. Se integra en el único Plan General y continúa PR281, TORO Identity y Portal; no crea otra base, cuenta maestra, cola ni programador.
+
+### Estado inspeccionado y autoridades
+
+En el código de Portal inspeccionado el 11/12 existen login, salida, selección de contexto, roles propios y control de sesión. No hay lista administrativa ni rutas para gestionar otras cuentas, invitaciones, recuperación, roles o suspensión. La consulta de esquema confirma `identity.organization_memberships`, `public.roles`, `public.user_roles`, `public.user_sessions` y `public.audit_logs`; no recrearlos. El resolver del Portal conserva la transición de roles; la membresía canónica optativa de otros consumidores no demuestra la paridad de todas las superficies.
+
+Supabase Auth conserva la identidad y credencial; membresías y roles, sus tablas canónicas; People, el vínculo y estado laboral; Identity, el ciclo de acceso; el proveedor, la entrega o sesión que administra. Las familias administrativas legacy de DreamTeam figuran en el [mapa existente](TORO_PEOPLE_CODE_MIGRATION_V1.md#5-api-ownership-map); se inspeccionan y adaptan, sin asumir que están montadas en TORO ni retirar su acceso hasta probar paridad.
+
+### Experiencia y acciones
+
+Entrada: **Gestión → Sistemas → Usuarios y accesos**, con enlace contextual desde Equipo cuando la facultad lo permita. Lista compacta, búsqueda y filtros por estado/rol dentro de la organización activa; una ficha amplía alcance, acciones e historial. La cuenta propia conserva Mi espacio. Los rótulos de producto no conceden autoridad.
+
+| Necesidad | Resultado visible | Prueba para considerarlo operativo |
+| --- | --- | --- |
+| Saber quién puede entrar | Persona/cuenta vinculada, estado de membresía, roles efectivos, vínculo laboral cuando corresponda y fecha de consulta; invitación desconocida si no existe fuente | Lector mínimo autorizado y paginado; ninguna cuenta de otro ámbito ni datos del User Vault |
+| Incorporar a una persona | Invitación individual con destino verificado, organización, rol mínimo, vigencia y estado real de entrega/aceptación | Reutiliza identidad existente cuando está comprobada; no activa acceso hasta completar el ciclo autorizado; reintento sin doble cuenta o invitación |
+| Recuperar acceso | Flujo del proveedor para que la persona establezca su contraseña; estado de envío/entrega separado del acceso recuperado | Destino entregable y retorno comprobados; login posterior y control de sesiones probados; ninguna contraseña accesible al administrador |
+| Cambiar facultades | Comparación antes/después de roles y alcance efectivo; razón y efecto antes de confirmar | Actor facultado para ese cambio en esa organización; servidor revalida y devuelve recibo y lectura posterior |
+| Suspender, reactivar o dar de baja | Estado de acceso al negocio y resultado de cada medida de sesión aplicable | Rechazo real después de suspensión/revocación; reactivación reevalúa la elegibilidad y no restaura permisos antiguos por defecto |
+| Revisar sesiones y cambios | Actividad mínima, sesiones propias o administrables y bitácora del cambio autorizado | Alcance de revocación explicado; resultado del proveedor verificado, sin publicar tokens, huellas de red ni contenido personal |
+
+No mostrar acciones como disponibles por existir un botón o una fila. Fuente incompleta, permiso denegado, canal no verificado y acción no implementada son estados distintos, con una siguiente vía útil. Empleado sin cuenta no equivale a cuenta bloqueada; cuenta bancaria, perfil de Airtable o `user_id` vinculado no prueban acceso efectivo. Un miembro no empleado no requiere inventar un expediente laboral.
+
+### Política y ejecución
+
+1. Resolver actor, sesión, organización activa, membresía y facultad **en servidor**, antes de leer y de ejecutar. No elegir la primera organización permitida ni aceptar la enviada por el cliente sin comprobarla. Los roles ADMIN/RRHH/GERENCIA y las experiencias FOUNDER/SYSTEMS conservan su significado: la vista no sustituye la matriz explícita por acción. El primer lector solo utiliza una facultad administrativa ya comprobada; cualquier ampliación tiene su revisión específica.
+2. Reutilizar roles y capacidades existentes. Mostrar qué puede consultar, preparar, modificar, aprobar o ejecutar la persona según la política efectiva; un catálogo de acciones o una propuesta IA no crea grants. Los datos personales y los permisos de proveedores externos permanecen aislados.
+3. La invitación exige persona y contacto verificados o entrega presencial individual autorizada. No vincular por nombre, crear claves compartidas ni usar `@dreamteam.internal` como correo entregable. La persona fija su credencial mediante Supabase Auth; el administrador no la recibe.
+4. Conservar el ciclo de invitación de la sección vigente del Plan: emisión, reclamación, canal verificado, membresía/rol activos y primer acceso comprobado son hitos distintos. Preparar cambios con revisión e idempotencia. Las operaciones de Auth o envío, fuera de la transacción de datos, requieren reconciliación del resultado y compensación; un timeout no autoriza repetir a ciegas.
+5. Impedir elevación propia y eliminación/suspensión del último administrador efectivo por transacción y control de concurrencia, considerando membresía y rol activos. No usar un conteo obsoleto calculado por el navegador. Una recuperación excepcional conserva su procedimiento auditado.
+6. Suspender o dar de baja solo el ámbito autorizado; preservar identidad personal e historial. Comprobar cada consumidor, incluidas las rutas que todavía usen roles legacy. Revocar membresía, rol, sesión de aplicación y sesión del proveedor son efectos distintos. Si el proveedor solo permite una revocación global, explicar su impacto en otros ámbitos y exigir la facultad correspondiente; no afirmar una revocación acotada.
+7. Registrar actor, sujeto, organización, acción, razón, revisión previa, cambio mínimo, resultado, fecha y recuperación en las autoridades existentes. Minimizar el historial; nunca incluir secretos, enlaces de recuperación completos ni material de sesión. Lectura administrativa y escritura conservan sus permisos separados.
+8. El Portal mantiene su perfil público protegido. No añadir una service key ni abrir rutas administrativas genéricas para conseguir el flujo. Cualquier transporte al ejecutor privilegiado debe ser explícito, limitado por acción, revisado y probado según el contrato de despliegue.
+
+### Entrega y criterio de terminado
+
+SOBRESITO mantiene implementación e integración; People valida identidad/vínculo laboral cuando corresponde; Dirección comprueba utilidad y las decisiones que le pertenecen. El estado y la evidencia se guardan en el expediente existente, no en un censo manual del Plan.
+
+- **Primera unidad:** lector administrativo mínimo con campos permitidos, ámbito, paginación, cobertura, error útil y pruebas de administrador autorizado/restringido/otro ámbito. La cuenta propia actual continúa disponible durante el desarrollo.
+- **Segunda unidad:** un flujo individual de invitación o recuperación real, usando un destino ya verificado y la autorización aplicable. La persona puede entrar sin entregar su contraseña al dueño. Recepción del enlace y primer login son evidencias separadas.
+- **Tercera unidad:** cambio acotado de roles, suspensión/reactivación y sesiones, con recibo, rechazo de acceso y recuperación comprobados. Probar doble envío, timeout de efecto incierto, revisión obsoleta, dos administradores concurrentes y protección del último administrador.
+- **Aceptación de superficie:** teclado, móvil, errores y retorno al mismo contexto; ningún dato personal o ajeno en URL, caché compartida o respuesta tardía. Probar denegación en runtime con la identidad de QA autorizada existente; los fixtures no sustituyen el recorrido desplegado.
+- **Medición:** tiempo desde solicitud elegible hasta primer ingreso comprobado; casos bloqueados por contacto/identidad; proporción de acciones con recibo y lectura posterior; demora de revocación observada. Declarar población y período, sin porcentaje global de implementación inventado.
+
+El desarrollo no depende de completar el inventario histórico de Chrome, reloj o archivos si esas fuentes no intervienen en la acción. La ampliación de canales, memoria personal y negocios externos conserva sus gates propios. Este contrato no envía invitaciones ni concede acceso por sí mismo.

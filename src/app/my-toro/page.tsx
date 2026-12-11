@@ -1,8 +1,16 @@
+import { PrivateViewGuard } from "@/features/auth/private-view-guard";
 import Link from "next/link";
+import { PortalSignOut } from "@/features/auth/portal-sign-out";
+import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
+import { ContextSelectionForm } from "@/features/auth/context-selection-form";
+import { parsePortalReturnView, portalContextChoiceHref, portalContextReviewHref, portalReturnHref } from "@/features/auth/safe-next";
+import { portalAvailableViews, resolvePortalView } from "@/features/portal/portal-navigation-state";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { canViewOwnerAttention } from "@/features/attention/owner-attention";
 import { OwnerAttentionPanel } from "@/features/attention/owner-attention-panel";
+import { loadToroOrganizationChoices } from "@/features/context/organization-selection";
 import {
   ArrowRight,
   LockKeyhole,
@@ -35,15 +43,30 @@ const profileLabels: Record<string, string> = {
   employee_general: "Empleado",
 };
 
-export default async function MyToroPage({
+async function MyToroContent({
   searchParams,
 }: {
-  searchParams: Promise<{ focus?: string | string[] }>;
+  searchParams: Promise<{
+    focus?: string | string[];
+    context?: string | string[];
+    returnView?: string | string[];
+  }>;
 }) {
   const params = await searchParams;
   const requestedFocus =
     typeof params.focus === "string" ? params.focus : null;
-  const view = await resolveCurrentToroReadOnlyMenu(requestedFocus);
+  const contextError = params.context === "invalid";
+  const reviewingContext = params.context === "review";
+  const returnView = parsePortalReturnView(params.returnView);
+  const contextReturn = reviewingContext ? portalContextReviewHref(returnView)
+    : returnView ? portalContextChoiceHref(returnView) : "/my-toro";
+  let view;
+  try { view = await resolveCurrentToroReadOnlyMenu(requestedFocus); }
+  catch {
+    return <main className={styles.accessScreen}><div className={styles.accessBox}>
+      <PortalAccessRecovery retryPath={contextReturn} />
+    </div></main>;
+  }
 
   if (!view) {
     return (
@@ -59,17 +82,22 @@ export default async function MyToroPage({
             {isPortalDeployment() ? "Usa tu usuario o correo de DreamTeam." : "Usa tu correo de trabajo."}
           </p>
           <Link
-            href="/login?next=/my-toro"
+            href={`/login?next=${contextReturn === "/my-toro" ? contextReturn : encodeURIComponent(contextReturn)}`}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950"
           >
             <LogIn className="h-4 w-4" /> Iniciar sesión
           </Link>
+          <PortalSignOut className={styles.personalLink} />
         </div>
       </main>
     );
   }
 
   if (view.state === "context_choice_required") {
+    const portalDeployment = isPortalDeployment();
+    const organizations = portalDeployment
+      ? await loadToroOrganizationChoices(view.context)
+      : { state: "unavailable" as const, choices: [] };
     return (
       <main className={styles.accessScreen}>
         <div className={styles.accessBox}>
@@ -77,14 +105,42 @@ export default async function MyToroPage({
             <UserRound className="h-4 w-4" /> Contexto
           </div>
           <h1 className="text-3xl font-black text-white">
-            {view.preferredDisplayName}, necesito saber en qué negocio quieres entrar.
+            {view.preferredDisplayName}, necesito saber en qué contexto quieres entrar.
           </h1>
           <p className="mt-3 text-sm leading-6 text-slate-400">
             Tu cuenta tiene más de un contexto autorizado. TORO no elegirá uno automáticamente porque eso podría mezclar permisos o información.
           </p>
-          <div className={styles.contextBox}>
-            Organizaciones disponibles: <strong>{view.context.availableOrgIds.length}</strong>
-          </div>
+          {portalDeployment && contextError ? (
+            <p role="alert" className={styles.contextError}>
+              No pude abrir ese contexto. Tu sesión sigue protegida; elige una opción autorizada.
+            </p>
+          ) : null}
+          {portalDeployment && organizations.state === "ready" ? (
+            <ContextSelectionForm intent="select" returnView={returnView}>
+              <div className={styles.contextChoices} role="group" aria-label="Organizaciones disponibles">
+                {organizations.choices.map((organization) => (
+                  <button key={organization.id} type="submit" name="organizationId" value={organization.id} className={styles.contextChoice}>
+                    <span>Entrar a</span>
+                    <strong>{organization.name}</strong>
+                    <ArrowRight aria-hidden="true" className="h-5 w-5" />
+                  </button>
+                ))}
+              </div>
+            </ContextSelectionForm>
+          ) : (
+            <div className={styles.contextBox} role="status">
+              {portalDeployment ? <>
+                <strong>{view.context.availableOrgIds.length} organizaciones autorizadas.</strong>{" "}
+                No pude cargar sus nombres ahora y no seleccioné ninguna. Recarga la página para volver a intentar.
+              </> : <>
+                Organizaciones disponibles: <strong>{view.context.availableOrgIds.length}</strong>
+              </>}
+            </div>
+          )}
+          {portalDeployment ? <p className={styles.contextNote}>
+            TORO volverá a validar tu membresía antes de mostrar información del contexto elegido.
+          </p> : null}
+          <PortalSignOut className={styles.personalLink} />
         </div>
       </main>
     );
@@ -94,7 +150,10 @@ export default async function MyToroPage({
   const menu = view.menu;
   const roleLabel = menu ? profileLabels[menu.profileId] ?? "Mi equipo" : "Mi cuenta";
   const hotelAllowed = canReadHotelDirectory(view.context);
-  const directory = hotelAllowed ? await loadHotelDirectory({includeApprovedNavigation:true}) : null;
+  if (returnView && !reviewingContext && isPortalDeployment() && view.state === "resolved" && hasPortalOrganizationContext(view.context)) {
+    redirect(portalReturnHref(resolvePortalView({ view: returnView }, portalAvailableViews(hotelAllowed))));
+  }
+  const directory = hotelAllowed ? await loadHotelDirectory({includeApprovedNavigation:true,expectedContext:view.context}) : null;
   const hotelLinks = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true) ? directory.links : [];
   const available = menu?.items.filter(item =>
     item.state === "READ_ONLY" && view.focusableCapabilities.includes(item.capability),
@@ -119,7 +178,14 @@ export default async function MyToroPage({
             <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Mi espacio</h1>
             <p className={styles.pageLead}>Prioridades, consultas y accesos de tu cuenta.</p>
           </div>
-          <a href="#mi-cuenta" className={actionClass + " border border-slate-700 text-slate-200"}>Mi cuenta ↓</a>
+          <div className={styles.headerActions}>
+            {hasPortalOrganizationContext(view.context) ? (
+              <Link href="/portal" prefetch={false} className={styles.guideAction}>
+                Abrir mi trabajo <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            ) : null}
+            <a href="#mi-cuenta" className={styles.accountLink + " " + actionClass}>Mi cuenta ↓</a>
+          </div>
         </header>
 
         <nav aria-label="Accesos de Mi espacio" className={styles.jump}>
@@ -209,13 +275,20 @@ export default async function MyToroPage({
             {pending.length ? <ul className="mt-3 flex flex-wrap gap-2">{pending.map(item => <li key={item.key} className="rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300">{item.label} · pendiente</li>)}</ul> : null}
             {!menu ? <p className="mt-3 text-sm text-amber-100">Todavía no hay opciones asignadas a tu perfil de trabajo.</p> : null}
           </details>
-          <details id="mi-cuenta" className="scroll-mt-4 rounded-2xl border border-slate-700 bg-slate-900/30 p-4">
+          <details id="mi-cuenta" open={reviewingContext || undefined} className="scroll-mt-4 rounded-2xl border border-slate-700 bg-slate-900/30 p-4">
             <summary className="min-h-11 cursor-pointer content-center font-semibold">Mi cuenta y ayuda para entrar</summary>
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
               <div><dt className="text-slate-400">Entraste con</dt><dd className="mt-1 break-all text-white">{view.context.email ?? view.preferredDisplayName}</dd></div>
               <div><dt className="text-slate-400">Tu perfil</dt><dd className="mt-1">{roleLabel}</dd></div>
             </dl>
             <p className="mt-4 text-sm leading-6 text-slate-300">Ya tienes sesión en TORO. Si otra herramienta pide acceso, usa tu cuenta de ese servicio. Entrar aquí no inicia sesión automáticamente en las demás.</p>
+            {isPortalDeployment() && view.context.availableOrgIds.length > 1 ? (
+              <ContextSelectionForm intent="clear" returnView={returnView} className="mt-3">
+                <button type="submit" className={actionClass + " border border-slate-700 text-cyan-200"}>
+                  Cambiar de contexto
+                </button>
+              </ContextSelectionForm>
+            ) : null}
             {!isPortalDeployment() ? <Link href="/onboarding" className={actionClass + " mt-3 border border-slate-700 text-cyan-200"}>Revisar mi perfil</Link> : null}
             {view.profileSummary.length ? <details className="mt-4 border-t border-slate-700 pt-3">
               <summary className="min-h-11 cursor-pointer content-center text-sm text-slate-300">Información de mi perfil</summary>
@@ -233,4 +306,8 @@ export default async function MyToroPage({
     </main>
     </>
   );
+}
+
+export default async function MyToroPage(props: Parameters<typeof MyToroContent>[0]) {
+  return <PrivateViewGuard>{await MyToroContent(props)}</PrivateViewGuard>;
 }

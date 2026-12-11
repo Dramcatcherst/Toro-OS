@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import { createToroReportingContext } from "@/lib/reporting-policy";
-import type { OwnerAttentionProjection } from "./owner-attention";
+import { buildOwnerAttentionProjection, type OwnerAttentionProjection } from "./owner-attention";
 const mocks = vi.hoisted(() => ({ load: vi.fn(), enabled: vi.fn() }));
 vi.mock("./owner-attention-server", () => ({ loadOwnerAttentionProjection: mocks.load, ownerAttentionReadEnabled: mocks.enabled }));
 import { OwnerAttentionPanel } from "./owner-attention-panel";
@@ -50,4 +50,41 @@ it("keeps a source failure unknown rather than zero", async () => {
 it("does not read or render Finance for an unauthorized role", async () => {
   const context=authorizedContext();context.membership!.roles=["EMPLEADO"];
   expect(await OwnerAttentionPanel({context})).toBeNull();expect(mocks.load).not.toHaveBeenCalled();
+});
+
+it("labels an invoice total as a document total, never a confirmed amount due", async () => {
+  const data=projection();data.items[0]={...data.items[0], amount:180, currency:"USD", kind:"invoice"};
+  mocks.load.mockResolvedValue(data);
+  const html=await render();
+  expect(html).toContain("Total de factura (no es saldo pendiente confirmado): USD");
+  expect(html).not.toContain("Saldo pendiente: USD");
+});
+
+it("renders every grouped document with its own currency, unknown period and safe origin", async () => {
+  const data = projection();
+  const grouped = buildOwnerAttentionProjection({
+    today: "2026-12-10", generatedAt: data.generatedAt, followups: [], obligations: [],
+    invoices: [
+      { invoice_key: "qa-sep", issuer_name: "Synthetic provider", document_number: "September 2026 / DOC-A", due_date: "2026-12-09",
+        currency: "USD", total: 25.75, payment_status: "unknown", obligation_key: "qa-service", mailbox: null, source_url: "https://example.invalid/september" },
+      { invoice_key: "qa-oct", issuer_name: "Synthetic provider", document_number: "October 2026 / DOC-B", due_date: "2026-12-09",
+        currency: "CRC", total: 19000, payment_status: "unknown", obligation_key: "qa-service", mailbox: null, source_url: "https://example.invalid/october" },
+      { invoice_key: "qa-unsafe", issuer_name: "Synthetic provider", document_number: "DOC-C", due_date: "2026-12-09",
+        currency: "USD", total: null, payment_status: "unknown", obligation_key: "qa-service", mailbox: null, source_url: "https://private.example/pay/invoice" },
+    ],
+  });
+  data.items[0] = grouped.items[0];
+  mocks.load.mockResolvedValue(data);
+  const html = await render();
+  expect(html).toContain("3 documentos y fuentes vinculadas");
+  expect(html).toContain("September 2026 / DOC-A");
+  expect(html).toContain("October 2026 / DOC-B");
+  expect(html).toContain("DOC-C");
+  expect(html.match(/Período no informado/g)).toHaveLength(3);
+  expect(html).toContain("Total de factura (no es saldo pendiente confirmado): USD");
+  expect(html).toContain("Total de factura (no es saldo pendiente confirmado): CRC");
+  expect(html).toContain('href="https://example.invalid/september"');
+  expect(html).toContain('href="https://example.invalid/october"');
+  expect(html).not.toContain("private.example");
+  expect(html).not.toContain("Saldo pendiente:");
 });

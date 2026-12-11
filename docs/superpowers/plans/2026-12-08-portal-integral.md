@@ -1,0 +1,309 @@
+# Portal TORO R3 — Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Reutilizar el escritor y los carriles existentes. Dirección pidió continuar E1–E3 tras el diseño R3. El candidato de código, el prototipo ficticio y la publicación tienen evidencias separadas.
+
+**Goal:** entregar el nuevo acceso y tres destinos Hoy, Trabajo y Gestión, adaptados al rol, con continuidad de casos, fuentes honestas e IA contextual verificable.
+
+**Architecture:** conservar identidad, contexto, proyecciones y escritores canónicos. Reemplazar la experiencia con un marco común y vistas de objetos autorizados; adaptar enlaces antiguos, incorporar el trabajo útil de Personas/T1 y conectar capacidades progresivamente con recibos. Los contratos de presentación nuevos de este plan no son endpoints ni permisos existentes.
+
+**Tech Stack:** Next 16.3.8, React 19.2.4, TypeScript, CSS Modules/Tailwind existente, Supabase SSR 0.7.0 y JS 2.120.0, Vitest 4.1.11 y Playwright existente. La actualización de Supabase JS, MCP 2.5.0 y Zod 4.6.7 procede de main/PR537, conciliado con E1; se conserva su lockfile. Passkeys queda fuera de la primera entrega: E1 no actualiza dependencias por ese motivo.
+
+**Spec:** [diseño integral R3](../specs/2026-12-08-portal-integral-design.md). Esta revisión sustituye el TARGET pendiente anterior dentro del mismo Plan General; no abre planes por subsistema.
+
+## Global Constraints
+
+- Estado actual: **E1–E3 y continuidad local E4a en el mismo candidato sobre R3; persistencia E4 y E5–E6 conservan sus dependencias. No equivale a publicación ni aceptación por todos los roles**.
+- Tres destinos principales: **Hoy, Trabajo y Gestión**. Colaborador: **Hoy, Mi trabajo y Mi jornada**, por capacidades efectivas.
+- Compacidad global por instrucción de Dirección: separaciones base de 6 px, rellenos de 8 px, cabeceras breves, filtros agrupados y detalle progresivo. Aplicar al login y a todas las superficies. Medir altura del primer asunto y filas visibles con contenido idéntico, sin reducir controles, fuente/cobertura ni tamaño legible de entrada.
+- Un solo Portal oficial: `https://toro.dreamcatcherhotel.com/portal`; mismo repositorio `Dramcatcherst/Toro-OS`.
+- Usar wordmark TORO hasta disponer de bytes autorizados/verificados del maestro; no generar un logo sustituto.
+- La UI no concede permisos. Actor, organización, membresía, ámbito y capacidad se comprueban en servidor antes y después de lecturas pertinentes desde E1 y en todas las entregas. No se difiere ningún control a E4 o a la aceptación final.
+- Fuente, fecha de fuente, fecha de consulta, cobertura y estado de trabajo mantienen semánticas diferentes; desconocido no es cero.
+- Kross, Quovis, Hacienda, Alegra, bancos y People conservan autoridad por hecho. No crear otro PMS, contabilidad, identidad, cola o scheduler.
+- Un expediente y un escritor por efecto. Reintento, doble pulsación y timeout no duplican una operación lógica.
+- No convertir ausencia de turno publicado en descanso; no convertir calculadora local en cierre o pago.
+- Ningún contenido sensible, token, destinatario o importe va en URL ni caché compartida. Borradores y preferencias se vinculan a identidad/ámbito.
+- Búsqueda textual primero. IA solo mediante capacidades y runtime identificados; fallback manual útil y costos observados.
+- Probar 320/390/768/1440px, teclado, foco, texto al 200%, contraste y reduced-motion. Datos del prototipo y QA sintético son ficticios.
+- No publicar payloads privados ni IDs de registros personales en documentación del repositorio público.
+- D01–D20 son criterios de experiencia/consumidor; AI01–AI50 son endurecimiento ya incorporado al núcleo. No reimplementar sus mecanismos.
+- No pedir al usuario seleccionar un método de ejecución ni repetir autorizaciones satisfechas. Revisar diseño primero; la ejecución continúa por el carril acordado cuando corresponda.
+
+## Review Focus
+
+1. Sesión vencida, revocación o cambio de contexto mientras llega una respuesta: ningún resultado o borrador ajeno aparece; reautenticación legítima vuelve al asunto sin reenviar. **E1/E4**.
+2. Lote parcial, filtro que coincide después de la primera página o fuente antigua consultada hoy: la coincidencia es accesible y la cobertura/frescura no se convierte en un total actual. **E2**.
+3. Persona con rol amplio pero sin vínculo/permiso del objeto, horario no publicado o dato laboral privado: solo recibe su alcance efectivo y un estado útil. **E3**.
+4. Dos editores, doble pulsación, timeout después del efecto o cancelación durante ejecución: conflicto accionable, un efecto y acuse real de cancelación/resultado. **E4/E5**.
+5. Propuesta IA sobre revisión vencida, fuente hostil o evidencia de otra versión: se revalida o abstiene; no promueve ejecución/runtime por una prueba offline. **E5/E6**.
+
+---
+
+## 0. Preparación y continuidad
+
+Esta preparación pertenece a E1; no es un séptimo proyecto.
+
+- [x] Recuperar main y PR535 preservando cambios concurrentes. Corte E1: main `f9f282fb58323ecd2b1a267da01300244c9b4b1b`; PR535 `f2fa84bbf306655f684924abb46b95d66b657a8e`.
+- [x] Leer las instrucciones y las secciones pertinentes de contexto, Plan General, Constitución y spec R3. Ejecutar `npm run --silent plan:verificar -- --documentos`: salida **DIFERENTE**, esperada por propuesta530/535 respecto a main; diferencias revisadas, no equivale a PASS ni se borran para forzarlo.
+- [x] Reconciliar PR535 y main mediante merges normales en la rama existente530; base combinada `bce1bbd3d53f77831a21a0eaa49f40057296eeba`. Resolver el único conflicto documental conservando R3 y antecedente T1/Personas.
+- [x] Conciliar el avance concurrente posterior de main `bd967f3` (PR537): conservar consentimiento OAuth y membresía MCP opt-in, login compacto y ambas series de pruebas. Mantener las dos nuevas secciones del Plan y la suite People completa. Esto no migra la identidad del Portal ni habilita OAuth/MCP por configuración.
+- [x] Inspeccionar PR530 `b90b558b186bd2d6b0d6db2d882bd5eae6ca7b24` frente a `2e679fc20d726979077de78b5245cdc6befc77df`: delta documental, sin código. Recuperar T1/Personas; no publicar PR515 como variante independiente.
+- [x] Revisar aceptación del núcleo IA y evaluación existente; conservar PR543/544/545, AI01–AI50 y la separación `structuralGatePassed/runtimeVerified`.
+- [x] Releer escritor y recibo productivo del expediente: el candidato E1 no altera `current_release`, reservas de escritor, proveedores, credenciales ni configuración del entorno. Esa lectura de registro no sustituye una consulta nueva de alias al promover.
+
+### Archivos y responsabilidades
+
+**Antecedente T1/Personas — 10/12/2026:** la fuente de PR515 converge con Personas y la sincronización Next de PR530. El [recibo R3 de esa preparación](../../evidence/TORO_PEOPLE_PORTAL_INTEGRATION_2026-12-10.md#continuación-r3--navegación-t1-y-dependencias-reales) registra 275 pruebas del Portal y cuatro recorridos sintéticos con Next/Chromium aprobados. La preparación se conserva en un solo candidato; su aceptación autenticada y publicación siguen pendientes. E1 reutiliza su parser y contratos; no repite T1 ni toma esa evidencia como entrega de E1–E6. El contrato original y su historia se conservan en Git; no se acredita retroactivamente una ejecución RED que aquel corte no observó.
+
+Existencia comprobada en el corte de main: `src/app/login/page.tsx`, `src/app/portal/page.tsx`, `src/app/my-toro/page.tsx`, `src/app/brain/brain-explorer.tsx`, `src/features/portal/{portal-workspace.tsx,portal-header.tsx,portal.module.css,model.ts,hotel-operations.ts,hotel-task-list.tsx,portal-cash-tools.tsx,portal-response-tools.tsx}`, `src/features/auth/{login-form.tsx,safe-next.ts,portal-access-recovery.tsx}`, `src/features/context/{types.ts,resolver.ts}`, `src/features/menu/{resolver.ts,my-toro-command-bar.tsx}`, `src/features/tools/portal-tool-catalogue.tsx`, `src/features/control-plane/worker-runtime.ts` y `src/features/actions/internal-work.ts`.
+
+`src/features/portal/portal-navigation-state.ts` pertenece al candidato530/T1 y no estaba en main del corte inicial. Se reconcilia antes de añadir otro parser. Toda ruta marcada **Crear** más abajo es una propuesta explícita, no un archivo que se afirma existente.
+
+## E1 · Acceso, contexto y marco de tres destinos
+
+**Responsable:** Portal/SOBRESITO + Identity.  
+**Dependencias:** diseño R3 revisado; contexto y login vigentes; reconciliación530/535/main.  
+**Resultado:** una entrada y navegación comprensible, con destinos efectivos por rol y retorno seguro.
+
+**Files:**
+- Modify: `src/app/login/page.tsx`, `src/features/auth/login-form.tsx`, `src/features/auth/safe-next.ts`, `src/features/auth/portal-access-recovery.tsx`.
+- Modify: `src/features/portal/portal-header.tsx`, `portal-workspace.tsx`, `portal.module.css`, `src/app/portal/page.tsx`.
+- Reutilizar candidato530: `src/features/portal/portal-navigation-state.ts` y su prueba.
+- Crear: `src/features/portal/portal-shell.tsx`, `src/features/portal/portal-shell.test.tsx`.
+- Crear en E1: `portal-context-link.tsx`, `src/features/auth/{auth.module.css,context-selection-form.tsx,context-selection-response.ts}`; reutilizar endpoint de selección y guard privado existentes. Extender densidad a CSS de Mi espacio/Cerebro/Operación y al buscador existente.
+- Reutilizar: pruebas existentes de auth/contexto y `src/app/portal/page.test.tsx`.
+
+**Interfaces:**
+- Consume `ToroResolvedContext` existente de `src/features/context/types.ts` y proyección de destinos autorizados del servidor. No enviar raw contexto/registro maestro al cliente por conveniencia.
+- Conserva `PortalView`, `resolvePortalView` y precedencia de navegación del candidato reconciliado.
+- Produce contrato UI propuesto `PortalSection = 'today'|'work'|'manage'` y `portalSectionForView(view: PortalView): PortalSection`, en el mismo módulo de navegación.
+- Produce `PortalShell({section, scopeLabel, allowedSections, children})`; `section` y `allowedSections` usan `PortalSection`. La etiqueta Mi jornada se deriva de una proyección de experiencia permitida; no concede capacidad.
+
+- [x] Escribir `portal-shell.test.tsx`: tres destinos permitidos; colaborador con trabajo propio/Mi jornada; destino ausente fuera del DOM; salto al contenido compartido en `PortalHeader`; menú no cambia autoridad.
+- [x] Ampliar parser/safe-next: enlaces históricos, valores duplicados, destino denegado, retorno finito y revisión de contexto desde la URL viva. Los recorridos Next/Chromium verifican Atrás/Adelante y recarga con fixtures; no sustituyen aceptación autenticada.
+- [x] Verificar RED pertinente antes de los cambios de navegación, retorno de cuenta, acuse y descarte privado; luego pruebas focales. La línea base combinada conserva 164 pruebas de auth y 278 de Portal, sin atribuirlas al código nuevo.
+- [x] Implementar marco y acceso sobre el login vigente. Mantener autofill, labels, mostrar contraseña, presupuesto y documento nuevo tras éxito. El mismo POST de selección ofrece acuse JSON optativo y mantiene POST/303 nativo. No resetear cuentas, ampliar roles ni prometer SMTP/passkeys sin integración probada.
+- [ ] Probar revocación/cambio de contexto durante lectura: descartar respuesta anterior y volver a destino permitido. Repetir los comandos; PASS de los casos pertinentes. Completar revisión visual 320/390/1440 con fixtures.
+- [x] Registrar el candidato coherente de acceso y marco de tres destinos, el árbol fuente y sus límites en la auditoría E1; la PR530 y el expediente conservan el SHA remoto y su CI. La aceptación autenticada de equipo sigue separada.
+
+**Corte E1 de implementación:** candidato consolidado en la PR530 existente; la [auditoría E1](../../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md#implementación-e1--acceso-contexto-y-compacidad-global) identifica el árbol fuente, pruebas, medición de densidad y límites. Se mantiene pendiente la aceptación autenticada por rol/ámbito, la revocación real del proveedor y la promoción por el escritor existente. La evidencia sintética de eventos y documentos tardíos no convierte ese pendiente en completado. E2 puede continuar sobre el código candidato, mientras Identity conserva su unidad de aceptación; E3 mantiene el lector People sin montar hasta cumplir sus contratos.
+
+**DoD:** navegación, recuperación visual y contexto funcionan con contratos existentes; pruebas positivas/negativas del alcance pasan; ninguna nueva autoridad.  
+**Métrica:** éxito de entrada/retorno y pasos hasta el primer asunto, por perfil; línea base antes de afirmar mejora.  
+**D cubiertos:** D01, D11, D19; parte de D02/D20.
+
+### Continuación de acceso administrativo — 11/12/2026
+
+La petición de Dirección incorpora **Usuarios y accesos** en Gestión → Sistemas, enlazado desde Equipo según facultad. Continúa el mismo trabajo de Identity/PR281; no constituye una séptima entrega R3 ni marca como operativa la administración de usuarios.
+
+- [ ] Implementar y aceptar el lector administrativo mínimo descrito en [Identity §15](../../product/TORO_IDENTITY_USER_VAULT_V1.md#15-administración-de-usuarios-y-accesos-desde-el-portal--11122026), con organización activa y facultad por acción comprobadas en servidor.
+- [ ] Absorber el flujo individual de invitación/recuperación que resulte válido, con credencial definida por la persona, entrega comprobada y primer acceso; no pedir al dueño contraseñas de colaboradores.
+- [ ] Completar roles, suspensión/reactivación y sesiones con protección del último administrador, revisión, auditoría y pruebas negativas; conservar el perímetro del Portal y las autoridades de Identity.
+- [ ] Registrar aceptación, recuperación y métricas en el expediente existente. Las casillas E1 ya completadas corresponden al marco y acceso propios; no se reinterpretan como estas nuevas funciones.
+
+El [plan subordinado vigente de Identity](2026-09-22-toro-identity-user-vault-people-integration.md#continuación-vigente--11122026) fija la secuencia. La QA de publicación reutiliza la identidad restringida ya autorizada en su caso y puede avanzar sin esperar a construir toda la administración.
+
+## E2 · Hoy, Trabajo y expediente con cobertura honesta
+
+**Responsable:** Portal + Datos/Operaciones.  
+**Dependencias:** E1; lectores autorizados existentes.  
+**Resultado:** el usuario encuentra y recorre el mismo asunto, sin perder filas ni confundir trabajo con confianza del dato.
+
+**Files:**
+- Modify: `src/features/portal/hotel-operations.ts`, `hotel-task-list.tsx`, `hotel-operations-panel.tsx`, `portal-workspace.tsx`, `src/app/portal/page.tsx` y sus pruebas pertinentes.
+- Crear: `src/features/portal/portal-case.ts`, `portal-case-panel.tsx`, `portal-case-workspace.tsx`, `portal-work-list.tsx`, `portal-work-state.ts`, `portal-work.module.css` y pruebas de caso, lista, selección y paginación.
+- Reutilizar sin otro modelo/lector: `model.ts`, `portal-attention-summary.tsx`, marco `PortalHeader` ya compartido por Cerebro y `src/app/my-toro/page.tsx`. Hoy consume la nueva proyección común; el componente anterior conserva compatibilidad. No se modifica `returnView` de Mi espacio para almacenar un caso: pertenece al retorno de identidad. La continuidad duradera entre documentos conserva su dependencia E4.
+- Corrección comprobada de lector: `src/features/attention/owner-attention-server.ts` y `src/app/api/brain/owner-attention/route.test.ts`. La lectura directa carecía de revalidación posterior; se reutiliza la política existente, sin ampliar autoridad ni duplicar la comprobación RPC.
+
+**Interfaces:**
+- Consume `HotelOperationsView`, `HotelTask`, `projectHotelTasks(input: unknown)` y `HotelTaskList({items})` existentes; preservar límites y validación.
+- Produce presentación nueva `DataConfidence = 'current'|'historical'|'partial'|'unavailable'|'unknown'`.
+- Produce `WorkCoverage = {rowsRead:number|null; visible:number; limitReached:boolean|null; total:number|null}` como DTO de presentación. No cambia el significado de los valores del lector.
+- `portal-case.ts` proyecta una referencia estable por familia, título, estado de trabajo, confianza, fechas conocidas, fuente y evidencias desde objetos ya autorizados. No crea tabla ni identidad paralela de caso. El historial recibe solo un nonce opaco; las referencias y filtros permanecen en memoria del documento.
+
+- [x] Escribir casos: coincidencia en posición 13 y 200; entrada 201 y corte 200; un lote sintético de40/visible5 con total desconocido; filtro antes de paginación; fila inválida y referencia duplicada.
+- [x] Escribir `portal-case.test.ts`: trabajo realizado con evidencia pendiente; fuente septiembre consultada hoy; fuente caída; referencia del mismo objeto desde Hoy y Trabajo. Afirmar independencia entre estado del trabajo y confianza.
+- [x] Verificar RED pertinente de recorte a12 y presentación existente antes de corregirlos; la importación inicial del módulo todavía inexistente no ejecutó pruebas y no se acredita como fallo de comportamiento. Repetir suites focales de proyección, paginación y caso.
+- [x] Retirar recorte prematuro a 12, conservar límite/validación de entrada y total desconocido, filtrar antes de paginar. Implementar lista/detalle y primera acción útil de Hoy; no añadir más KPIs para ocupar espacio.
+- [x] Revalidar actor/organización/política después de las tres lecturas directas de atención; los seis escenarios negativos fallaban con200 antes de la corrección y ahora se rechazan. Las pruebas son sintéticas; no cierran revocación real de Identity.
+- [x] Corregir retorno desde fichas consecutivas y desplazamiento del panel: A→B reemplaza la entrada del detalle; Volver/Escape/Back retornan en un paso, Forward conserva B y el nuevo panel comienza arriba. Los filtros siguen en memoria; recargar exige nueva lectura.
+- [x] Unificar las opciones de estado por etiqueta equivalente: `pending`, `todo` y `Pendiente` comparten filtro; cada caso conserva su estado de origen. RED/GREEN de dos pruebas y verificación visual dirigida.
+- [x] Repetir pruebas y `npm run test:hotel-tools`:340/340. Probar teclado/Escape/retorno, texto largo y dato parcial a390/1440; cerrar desbordamiento, foco y texto del select a320px con ampliación200%. Una fuente caída ofrece continuidad, nunca “sin pendientes” por defecto. La auditoría conserva los cortes concretos y las rondas dirigidas, sin sumar grupos superpuestos.
+- [x] Implementar y registrar el delta E2 en la rama existente; recibo identifica muestra leída/visible, árbol fuente y límites, sin datos privados. La PR530 y el expediente registran el SHA remoto, CI y preview exactos; no son autorización productiva ni aceptación de usuarios reales.
+
+**DoD:** todas las coincidencias permitidas del lote son alcanzables; el asunto conserva referencia y explicación; los errores no falsifican métricas.  
+**Métrica:** tareas encontradas/intentadas, pasos, tiempo y errores en los tres escenarios acordados.  
+**D cubiertos:** D07, D08, D13; parte de D09/D20.
+
+**Corte E2:** parte de E1 `a15ac89` y conserva main `fff33ed` (PR546/548), conciliado antes de editar mediante `c6bdd5d`. La [auditoría E2](../../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md#implementación-e2--lista-común-y-ficha-continua) registra árboles, pruebas y límites. Reutilizar los marcos ya compartidos evita cambios redundantes en Cerebro/Mi espacio; no convierte el retorno entre documentos o dispositivos en una capacidad terminada. El despliegue autenticado y la aceptación real siguen en los carriles existentes.
+
+## E3 · Gestión y Mi jornada con fuentes y permisos
+
+**Responsable:** Portal + FIONA/People + dominio afectado.  
+**Dependencias:** E1/E2; lector Personas de 530 y fuentes vigentes por capacidad.  
+**Resultado:** administración amplia en secciones pertinentes y experiencia propia del colaborador, sin un menú por cada módulo.
+
+**Files:**
+- Modify: `src/features/portal/portal-workspace.tsx`, `portal-cash-tools.tsx`, `model.ts`, `src/app/portal/page.tsx`.
+- Reutilizar candidato530: slot tipado `ownScheduleView` y su lector/contratos; descubrir sus rutas exactas desde el candidato reconciliado antes de editar. No crear otro lector por adivinar un filename.
+- Reutilizar: `src/features/tools/portal-tool-catalogue.tsx`; conservar contrato/fallback y montar el componente al primer uso desde Workspace. No requiere modificar el catálogo ni duplicar el lector.
+- Crear: `src/features/portal/portal-management-panel.tsx`, `portal-management-panel.test.tsx`, `portal-plan-panel.tsx`, `portal-plan-panel.test.tsx`.
+
+**Interfaces:**
+- Consume `PortalModule`/`resolvePortalModules` existentes para compatibilidad y `ownScheduleView` del candidato aceptado, sin duplicar DTO ni permisos.
+- Produce agrupaciones UI `ManagementArea = 'money'|'team'|'business'|'plan'|'systems'`; solo secciones con contenido permitido.
+- Conserva alcance explícito de Plan/Reportes: `links_only`, `ready` o `unavailable` según datos realmente disponibles. No llena porcentajes leyendo el contrato maestro.
+- El cálculo local continúa siendo local hasta disponer de escritor aceptado; no se renombra a pago/cierre.
+
+- [x] Probar proyección personal y sección denegada sin contenido/títulos/conteos en `portal-management-panel.test.tsx`; verificar estados sintéticos propios en `portal-people-panel.test.tsx` y conservar el contrato del horario. Las solicitudes reales no se implementan en E3 y mantienen su dependencia de capacidad/flujo aceptado.
+- [x] Ampliar `portal-cash-tools.test.tsx`: CRC/USD separados, desconocido no convertido en cero, cálculo no produce escritura; fecha de fuente/período presentes cuando existen.
+- [x] Ejecutar `npx vitest run src/features/portal/portal-management-panel.test.tsx src/features/portal/portal-plan-panel.test.tsx src/features/portal/portal-cash-tools.test.tsx`; comprobar fallo pertinente.
+- [x] Implementar Gestión/Mi jornada, catálogo a demanda y Plan. Montar lector530 únicamente cuando se satisfagan contexto, capacidad, vínculo y dato vigente; mientras tanto, mostrar no disponible e indicar sistema fuente. Reutilizar conocimiento, contenido y clientes como trabajo/capacidades, no nuevas aplicaciones.
+- [ ] Probar publicación/visibilidad de horario y denegación con identidades autorizadas de ensayo cuando capacidad, vínculo, propiedad/zona y fuente vigente estén resueltos. Sigue en el ejecutor Identity existente; la autorización de QA ya consta y no se vuelve a pedir.
+- [x] Ejecutar `npm run test:hotel-tools` y `npm run test:portal-auth`; los recibos de la auditoría distinguen estas pruebas sintéticas de aceptación de transporte privado.
+- [x] Commit `feat(portal): reunir gestión y jornada por capacidad`; documentar qué es lectura, enlace, preparación o efecto disponible.
+
+**DoD:** las 12 capacidades tienen ubicación comprensible; colaborador no recibe supervisión; dinero y horario respetan fuente/alcance; no hay botones operativos ficticios.  
+**Métrica:** hallazgo de capacidad, tiempo de solicitud propia y errores de interpretación de horario/dinero.  
+**D cubiertos:** D07, D08, D11, D17, D20; parte de D10/D19.
+
+**Corte E3 del candidato:** integra main `2644b792` sin pérdida de las sesiones agrupadas ni R17 web. Las cinco agrupaciones reutilizan las claves `money`, `people`, `tools`, `reports` y `modules`; no se habilitan las claves reservadas `plan`/`growth`. El catálogo queda montado tras la primera apertura para conservar filtros en el documento; no se afirma lectura remota diferida. Se elimina el preparador duplicado y se minimiza la proyección en servidor, incluso para perfiles operativos con rol amplio. `links_only`/`unavailable` representan el Plan actual; `ready` sigue reservado. La [auditoría E3](../../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md#implementación-e3--gestión-y-mi-jornada) contiene versiones, QA y límites. E4 puede continuar sin declarar resueltas las dependencias de People ni la promoción productiva.
+
+## E4 · Borradores, preferencias y cooperación recuperable
+
+**Responsable:** Portal + Identity/Datos + Comms.  
+**Dependencias:** E1–E3; binding autorizado para persistencia por persona/ámbito.  
+**Resultado:** conservar trabajo legítimo sin filtrarlo, resolver conflicto y retomar una operación asíncrona.
+
+**Files:**
+- Modify: `src/features/portal/portal-response-tools.tsx`, `portal-cash-tools.tsx`, `portal-workspace.tsx`.
+- Crear: `src/features/portal/response-draft-context.tsx`, `portal-draft-store.ts`, `portal-draft-store.test.ts`, `portal-action-status.tsx`, `portal-action-status.test.tsx`.
+- Reutilizar limpieza de logout/selección existentes; modificar esas rutas solo si una prueba demuestra la necesidad.
+- Persistencia: seleccionar el mecanismo canónico elegible en el mismo proyecto; si hace falta una ampliación, documentar esquema/RLS/migración/reversión antes de implementarla. No usar `knowledge_items` como almacén universal ni inventar un endpoint.
+
+**Contrato propuesto, no API ya disponible; sustituye las interfaces iniciales y se rige por el diseño §8.2:**
+- Clave de borrador: ID/slot opaco y finalidad tipada. La primera entrega duradera se acota a mensajes y preferencias mínimas; no exige ni fabrica un `caseRef` para las plantillas actuales. Contexto y actor se resuelven mediante el binding del servidor, no por confiar en el payload.
+- Lectura: devuelve solo el contenido elegible de la identidad/ámbito vigentes, generación/revisión, fecha de guardado y expiración. El registro mínimo y su custodia se fijan en la migración revisada.
+- Creación explícita: ID/generación nuevos por nueva intención y un ID de intento estable ante timeout/reintento, con unicidad por actor/organización/ámbito/slot. Consultar ese intento antes de generar otra intención.
+- Edición y descarte: exigen la revisión esperada y una operación atómica; una ausencia no se convierte en creación ni upsert. El conflicto conserva el texto local y solo presenta una revisión que el actor todavía pueda leer.
+- Los nombres de métodos se fijarán con el transporte real. El adaptador en memoria es solo para pruebas/prototipo: no satisface recuperación tras sesión/dispositivo. El binding real es condición de cierre de D02/D10.
+
+- [x] Auditar mecanismos existentes de persistencia, identidad y permisos. El corte E4 no encontró un binding elegible de borradores privados. Registrar responsable, retención propuesta, exclusiones y pruebas en la ampliación mínima del [diseño §8.2](../specs/2026-12-08-portal-integral-design.md#82-ampliación-mínima-para-recuperación-duradera--propuesta-revisable); la revisión de migración y el binding real siguen pendientes.
+- [ ] Escribir `portal-draft-store.test.ts`: expirar/reautenticar misma identidad conserva texto elegible; otra identidad no lo lee; cambiar ámbito invalida estado; dos revisiones generan conflicto sin perder borrador; logout no deja contenido ajeno.
+- [ ] Escribir `portal-action-status.test.tsx`: timeout produce pendiente/por comprobar, no reenvío; cancelación solicitada espera acuse; éxito confirmado y compensación tienen mensajes distintos.
+- [ ] Ejecutar esas pruebas con `npx vitest run src/features/portal/portal-draft-store.test.ts src/features/portal/portal-action-status.test.tsx`; comprobar fallo pertinente.
+- [ ] Implementar una sola preparación de mensajes, persistencia elegible, preferencias pequeñas y captura offline limitada. Revalidar antes de sincronizar; no guardar datos sensibles en caché compartida. Registrar estado de trabajo asíncrono usando la referencia/recibo existentes.
+- [ ] Repetir pruebas dirigidas y `npm run test:portal-auth`; probar pérdida de red, recarga, cambio de usuario, revisión concurrente y regreso al asunto. Commit `feat(portal): conservar borradores y continuidad de trabajo`.
+
+**DoD:** persistencia real y limpieza verificadas donde se prometen; conflicto y cancelación son honestos; ningún envío automático al recuperar sesión. Si falta binding, la UI temporal se puede revisar, pero D02/D10 y esta aceptación permanecen abiertas.  
+**Métrica:** borradores recuperados/ensayos, conflictos resueltos, efectos duplicados y recuperación tras interrupción.  
+**D cubiertos:** D01, D02, D03, D04, D05, D06, D10, D12; parte de D14/D20.
+
+### Corte E4: continuidad local y ampliación duradera separadas
+
+**E4a**, dentro de esta misma entrega, corrige pérdidas de edición al cambiar de plantilla/crear/eliminar, incorpora recuperación del último borrado o reinicio local y evita acuses de portapapeles tardíos sobre otro texto. Reutiliza el compositor, el conteo y la invalidación privada existentes; no añade módulos, un falso guardado, endpoints ni almacenamiento del navegador. La aceptación de E4a es local al documento y se registra separada de D02/D10.
+
+- [x] Implementar E4a local y verificar sus límites: 61 pruebas dirigidas, suite integrada completa, revisión de código independiente y 11 grupos de navegador; el corte final de dos notas recibió 2 comprobaciones dirigidas y 10 geometrías. Evidencia y límites en [TORO-PORTAL-E4A-20261210-R1](../../evidence/TORO_PORTAL_AUDITORIA_2026-12-08.md#implementación-e4a--continuidad-local-sin-pérdida-accidental). La publicación del candidato se vincula a su SHA/CI/preview; no cierra persistencia ni aceptación productiva.
+
+**E4b** será la ampliación mínima de Identity/Datos/Comms descrita en §8.2: propietario/ámbito, revisión atómica, sensibilidad, retención y recuperación. Los nombres de archivos/API de la lista original son propuesta, no una obligación de crear código sin consumidor. No añadir `portal-draft-store` ni `response-draft-context` para envolver memoria y presentarla como persistencia. Tampoco instalar un `portal-action-status` con operaciones ficticias; conectarlo al contrato y recibo reales al implementar el consumidor correspondiente de E5. Las pruebas de autorización y migración pertenecen al binding real.
+
+Los favoritos y filtros continúan en memoria. Un campo de idioma existente no almacena preferencias por organización ni mensajes. Antes de implementar E4b, revisar el esquema/migración/reversión y un recorrido de guardado→acuse→recarga→lectura, con dos identidades, ámbitos diferentes, revocación, conflicto y timeout. Una prueba sintética de componente no cierra esa dependencia. No volver a investigar desde cero los mecanismos ya descartados, salvo que el esquema o contrato hayan cambiado.
+
+## E5 · Búsqueda, IA contextual y acciones comprobables
+
+**Responsable:** SOBRESITO/TORO Core + dominio del piloto.  
+**Dependencias:** E1–E4; runtime/bindings reales identificados; autorización y presupuesto de cada acción.  
+**Resultado:** resolver intención sobre fuentes autorizadas con costo controlado y un efecto trazable cuando esté habilitado.
+
+**Files:**
+- Modify: `src/features/menu/my-toro-command-bar.tsx`, `resolver.ts` y las vistas consumidoras de Portal.
+- Crear: `src/features/portal/portal-search.ts`, `portal-search.test.ts`, `portal-assistant-panel.tsx`, `portal-assistant-panel.test.tsx`.
+- Reutilizar: `src/features/actions/internal-work.ts`, `src/features/control-plane/worker-runtime.ts`, `src/lib/policy-engine.ts` y contratos existentes; no crear otro motor de permisos/reintentos.
+- Reutilizar evaluación: `tests/agent-eval-validator.test.mjs`, `tests/agent-steward-static-audit.test.mjs`, `data/toro_agent_eval_cases_v1.json` y runbook existente.
+
+**Interfaces:**
+- La búsqueda recibe únicamente un conjunto/proyección ya autorizado o un binding que aplica ámbito antes de recuperar y ordenar. Cada resultado conserva ref, título, tipo, fuente/fecha conocidas y cobertura; no devuelve conteos ocultos.
+- Nuevo estado UI `AssistantViewState = 'idle'|'searching'|'answer'|'proposal'|'awaiting_receipt'|'unavailable'`.
+- La propuesta consume referencia/revisión/acción permitida del contrato canónico; no introduce una API universal que acepte cualquier instrucción del modelo.
+- El estado de cancelación de E4 se vincula al acuse del ejecutor existente. Si el proveedor no admite cancelación, explicarlo y no ofrecer una falsa garantía.
+
+- [ ] Escribir `portal-search.test.ts`: alias y tildes, coincidencia después de paginación, fuente histórica, ningún título/conteo de ámbito ajeno; búsqueda sigue disponible sin modelo.
+- [ ] Escribir `portal-assistant-panel.test.tsx`: cambio de ámbito/revisión invalida propuesta; un documento no puede conceder permiso; dato viejo no sirve para comprometer tarifa; doble pulsación/timeout mantiene una referencia; presupuesto agotado ofrece continuación manual.
+- [ ] Ejecutar ambas pruebas y verificar fallos pertinentes. Ejecutar `npm run test:agent-eval`, `npm run test:agent-steward` y `npx vitest run src/features/control-plane/worker-runtime.test.ts src/lib/policy-engine.test.ts` como regresión del núcleo incorporado, sin reconstruir AI01–AI50.
+- [ ] Implementar búsqueda textual y componentes de respuesta. Activar el modelo solo detrás del contrato existente y con pasos/tiempo/herramientas/costo acotados; registrar identidad de runtime/modelo cuando sea observable. Una interacción simple conserva ruta determinista.
+- [ ] Conectar un efecto piloto por el escritor real y su autoridad vigente; de no existir transporte, mostrar preparar/abrir fuente y dejar ejecución pendiente. Revalidar condiciones Kross al comprometer; cálculos y monedas siguen deterministas.
+- [ ] Evaluar los casos aplicables de la suite existente y los escenarios de consumidor de los tres pilotos. Registrar SHA/configuración/resultado/recibo independiente; offline estructural no marca runtimeVerified. Commit `feat(portal): integrar búsqueda e inteligencia contextual verificable`.
+
+**DoD:** búsqueda útil sin IA; respuestas con fuente; propuesta vigente; efecto real solo con permiso y recibo; costo/latencia observados. La aceptación de un modelo requiere evidencia de runtime, no un fixture.  
+**Métrica:** resultado aceptado, abstención correcta, retrabajo, costo/latencia por resultado y violaciones de política.  
+**D cubiertos:** D05, D06, D09, D12, D14, D15, D16, D17, D18, D19.
+
+## E6 · Tres pilotos, aceptación de versión y publicación recuperable
+
+**Responsable:** Portal/Sistemas + dueño funcional del resultado.  
+**Dependencias:** E1–E5 aceptadas en su alcance; diseño revisado; fuentes/usuarios reales autorizados; candidato exacto y recuperación preparada.  
+**Resultado:** versión servida y usable en el dominio oficial, con límites y beneficio por medir explícitos.
+
+**Files:**
+- Actualizar documentos existentes: spec, este plan, `docs/product/TORO_PORTAL_DESIGN_RULES.md`, Plan General y `docs/runbooks/TORO_PORTAL_RELEVO_2026-12-08.md`.
+- Conservar auditoría histórica y añadir corte saneado en su evidencia existente; payload privado solo en expediente autorizado.
+- Crear si no existe tras reconciliación: `scripts/qa/portal-redesign-acceptance.mjs`, harness de recorridos sin gestión/exportación de credenciales. Recibe una página autorizada, SHA esperado y escenarios; devuelve resultados y referencias saneadas, nunca PASS por falta de sesión.
+- Cambiar rutas/configuración Vercel únicamente si una prueba demuestra necesidad; no crear proyecto nuevo.
+
+**Interfaces de aceptación:**
+- Resultado de cada ensayo: `PASS | FAIL | NOT_RUN`, entorno, SHA, perfil, fuente/cobertura, prueba y limitación.
+- Separar implementación, CI, preview, servido, aceptación de usuario y beneficio medido.
+- Tres pilotos: mantenimiento/habitación lista; compra/recepción/consumo/conciliación; consulta/reserva/estancia/cierre. No activar gasto, envío, pago o reserva por ensayar un prototipo.
+
+- [ ] Ensayar cada piloto con fixtures completos: éxito, denegación, fuente antigua/caída, conflicto, cancelación, reintento y recuperación. Vincular aE1–E5 la prueba que falla; no reducir el criterio para aprobar.
+- [ ] Probar en candidato las identidades autorizadas de Dirección y colaborador, cuenta sin ámbito, cambio/revocación y retorno de sesión. El ingreso de la cuenta disponible observado el 10/12 no sustituye esta matriz.
+- [ ] Ejecutar `npm run test:hotel-tools`, `npm run test:portal-auth`, `npm run lint`, `npm run build` y CI obligatoria del repositorio. Reutilizar pruebas previas solo cuando SHA/delta, contratos y entorno lo permitan.
+- [ ] Medir recorrido en 320/390/768/1440, teclado, texto al 200%, foco, contraste, última fila y primera acción útil; registrar emulación o dispositivo real. No exigir una estética idéntica si la interacción mejora y conserva comprensión.
+- [ ] Preparar release con SHA/configuración/consumidores/recuperación exactos. Verificar ausencia de impactos fuera del alcance. Reutilizar autorización válida para promover cuando se cumplan sus condiciones; esta planificación no la sustituye.
+- [ ] Publicar por el proyecto canónico cuando corresponda y releer dominio/rutas/revisión. Repetir smoke autenticado del alcance; si falla una condición material, volver a la interfaz/configuración anterior compatible. No restaurar un artefacto con credenciales públicas inválidas solo porque era READY.
+- [ ] Registrar recibo, actualizar el mismo relevo y medir la primera muestra de uso. La reversión de UI preserva datos y auditoría; efectos externos requieren su compensación. Cerrar cada entrega por evidencia, sin convertir tres pilotos en certificación de todo TORO.
+
+**DoD:** revisión exacta servida, recorridos y aislamiento aceptados, redirecciones/consumidores preservados y recuperación probada.  
+**Métrica:** éxito de tarea, pasos, minutos humanos, recaptura, errores/reapertura, costo por resultado y satisfacción de quienes ejecutan el trabajo.  
+**D cubiertos:** D16, D20 y aceptación transversal de D01–D19.
+
+## 7. Mapa del plan anterior T1–T9 a seis entregas
+
+| Trabajo anterior | Destino R3 | Tratamiento |
+|---|---|---|
+| T1 Navegación/compatibilidad | E1 | Rescatar candidato530/515; adaptar tres destinos y no perder pruebas útiles |
+| T2 Marco/rol/contexto | E1/E2 | Reemplazar TARGET visual, preservar autoridad y revalidación |
+| T3 Lote de tareas/paginación | E2 | Mantener y reforzar cobertura/filtro del lote |
+| T4 Catálogo diario/archivo | E3 | Herramientas a demanda; conservar identidad/contrato antes de migrar |
+| T5 Borrador/estado | E4 | Añadir expiración, persistencia real, conflicto y offline acotado |
+| T6 Plan/Reportes | E3/E6 | Fuentes y denominadores; links_only cuando no exista contrato aceptado |
+| T7 Mi espacio/Cerebro | E1/E2/E3 | Marco común, detalle y lenguaje; privacidad y jornada propia |
+| T8 Accesibilidad/rendimiento | E1–E6, cierre E6 | Pruebas ligadas a cada componente; evidencia final del recorrido |
+| T9 Aceptación/publicación | E6 | SHA, rol, fuente, dominio, consumidores y recuperación |
+
+El mapa explica reutilización por contenido. No marca las nueve tareas anteriores como completadas.
+
+## 8. Costos y secuencia eficiente
+
+La IA atraviesa las seis entregas: E1 fija contexto y capacidades, E2/E3 producen fuentes y componentes comprensibles, E4 conserva el trabajo y E5 verifica el runtime y efectos. La ayuda contextual puede aparecer antes en lectura o preparación cuando su contrato ya esté aceptado; E5 no exige rehacer el diseño ni crear otra conversación. Cada capacidad se habilita por su evidencia.
+
+Estas son seis entregas revisables dentro del mismo programa, no seis productos ni una obligación de abrir seis PR simultáneas. Proteger un escritor por efecto. Se pueden preparar componentes independientes en paralelo una vez fijadas sus interfaces, conservando revisión integrada.
+
+Primero usar capacidad nativa y stack existente; construir únicamente la brecha demostrada. Registrar costo incremental y operativo de IA, hosting, datos, correo, almacenamiento, observabilidad y mantenimiento. No llamar gratuito a un servicio por tener plan inicial sin costo ni asumir cuotas/planes de cuenta. Preparación, revisión y prototipo no dependen de saldo en Codex/Work. Para implementación usar las herramientas disponibles y el carril técnico; un runtime faltante no se finge.
+
+No fijar calendario o presupuesto de implementación como compromiso sin reconciliar candidatos, bindings y disponibilidad del equipo. Cada entrega debe terminar con resultado revisable o un bloqueo concreto de su dependencia, dueño y prueba necesaria. No extender investigación general para posponer la primera entrega útil.
+
+## 9. Autorrevisión de este plan
+
+- Cobertura de spec: acceso/marco E1; tareas/caso/semántica E2;12 dominios/roles/5 vistas E3; borradores/asíncrono E4; IA/búsqueda/costo E5; pilotos/dispositivos/publicación E6.
+- D01–D20: asignados arriba; D02/D10 requieren binding real y no se cierran con memoria local; D18 exige revalidación Kross nativa.
+- Cinco riesgos de Review Focus: cada uno tiene ensayo asignado a su entrega dueña.
+- Interfaces: `PortalSection`/shell E1; confianza/cobertura E2; áreas de Gestión E3; draft store/progreso E4; assistant state E5; resultados E6. No se inventa endpoint de producción.
+- Files: existentes señalados frente a crear/propuesta y recuperar de 530. Rutas People específicas se resuelven del candidato antes de editar, evitando un lector paralelo.
+- AI01–AI50: se preservan y verifican con sus comandos; D16 evalúa consumidor/runtime pertinente sin otro validador.
+- Proporción: seis entregas con pruebas de comportamiento; no se escribe el cuerpo de implementación ni se fragmenta por módulos.
+- Evidencia: todos los comandos de este documento están **pendientes de ejecutar durante implementación**, salvo recibos históricos enlazados con sus límites.
+- Cierre actual: diseño y plan TARGET preparados para revisión; sin cambios de producto, permisos, esquema o producción por este documento.
+
+
+**Consolidación final:** la revisión documental conserva además main `b4af32d24bc11bf5ae2e00d3bf0bf02798a61552` (PR544, actualización Kross), observado después del corte del núcleo IA. Sus cambios se conciliaron sin sobrescribir el trabajo concurrente. Esto no acredita un nuevo despliegue del Portal.

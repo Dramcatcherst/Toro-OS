@@ -373,7 +373,7 @@
       "name": "Convertir conversación en tarea",
       "subsystem_owner": "TORO Comms",
       "risk": "L2",
-      "catalog_status": "specified",
+      "catalog_status": "implemented_foundation",
       "contexts": [
         "work"
       ],

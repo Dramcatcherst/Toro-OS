@@ -3,7 +3,7 @@ product:
   name: TORO
   visible_brand: TORO
   category: AI Portfolio and Business Operating Brain
-  context_version: "2026.10.10-pumba-dot-v1"
+  context_version: "2026.12.10-specialists-development-v2"
   status: internal_proof
   external_business_onboarding: blocked
   legacy_operating_aliases:
@@ -12,7 +12,252 @@ product:
 
 north_star: "Deep inside. Simple outside."
 
+operating_configuration:
+  decision_date: "2026-10-22"
+  status: adopted_governance_runtime_changes_not_applied
+  authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+  section_marker: TORO_OPERATING_CONFIGURATION_20261022
+  authorized_web_access: "docs/product/TORO_BRAIN_GENERAL_PLAN.md#navegación-web-autorizada"
+  universal_scope_optimization:
+    directive_date: "2026-11-09"
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: UNIVERSAL_OPTIMIZATION_OPERATING_STANDARD_20261109
+    status: adopted_governance_runtime_controls_require_receipts
+    registration_does_not_prove_coverage_savings_or_activation: true
+  cloud_autonomy:
+    directive_date: "2026-11-11"
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: CLOUD_AUTONOMY_OWNER_DIRECTIVE_20261111
+    status: owner_approved_target_runtime_acceptance_pending
+    routine_execution_requires_owner_computer: false
+    policy_is_not_runtime_proof: true
+    reuse_existing_control_plane_tasks_workers_and_schedules: true
+    management_target: aws_systems_manager_plus_scoped_toro_connector
+    management_connector_connected: false
+    host_enrollment_verified: false
+    arbitrary_shell_exposed: false
+    independent_failure_signal_required: true
+    backup_restore_and_pc_disconnected_acceptance_required: true
+    local_consumer_retirement_requires_per_workflow_parity: true
+    historical_runs_do_not_prove_current_autonomy: true
+    initial_authentication_mfa_or_provider_relink_may_require_human: true
+    new_infrastructure_permissions_spend_or_sends_activated_here: false
+    source_connector_parity:
+      directive_date: "2026-11-13"
+      general_plan_marker: CLOUD_SOURCE_CONNECTOR_PARITY_20261113
+      canonical_checkpoint: toro_master_execution_contract_v1.cloud_autonomy_owner_directive_20261111.source_connector_parity_20261113
+      state: audited_cloud_access_not_verified
+      chatgpt_plugin_availability_is_cloud_runtime_access: false
+      all_authorized_bases_and_connectors_require_per_resource_proof: true
+      known_airtable_bases_present_in_current_account: 8
+      visible_airtable_bases_metadata_only: 14
+      extra_bases_require_scope_and_source_classification: true
+      production_and_main_revision_equality_verified: false
+      exact_config_version_and_hash_ack_required: true
+      bounded_positive_and_wrong_scope_negative_read_required: true
+      pc_disconnected_and_recovery_receipts_required: true
+      current_access_blockers:
+        - aws_management_executor_not_authenticated
+        - vercel_environment_and_connector_metadata_forbidden
+      runtime_access_or_permission_changes_applied_here: false
+      owner_whatsapp_expansion:
+        directive_date: "2026-11-25"
+        directive_timezone: Asia/Tokyo
+        status: owner_direction_recorded_execution_plan_review_pending
+        general_plan_section: CLOUD_SOURCE_CONNECTOR_PARITY_20261113
+        design_contract: docs/product/TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md
+        execution_plan: docs/superpowers/plans/2026-09-23-toro-whatsapp-openclaw-same-brain.md
+        capability_scope: all_owner_authorized_personal_business_property_and_project_scopes
+        first_operational_outcome: reception_current_read_case_owner_ack_evidence_and_followup
+        reception_is_first_delivery_not_product_boundary: true
+        repeated_confirmation_for_already_authorized_routine_steps_required: false
+        per_action_identity_scope_policy_and_source_checks_required: true
+        routine_full_chain_requires_owner_pc_or_browser: false
+        third_party_profile_detail_and_enrollment: later_existing_governed_lane
+        isolation_and_unknown_sender_denial_deferred: false
+        independent_units_may_progress_in_parallel: true
+        maximum_active_executive_priorities: 3
+        source_timestamp_coverage_and_degraded_status_required: true
+        native_cloud_source_access_preferred: true
+        chatgpt_codex_toro_directions_need_separate_acceptance: true
+        chat_history_or_plugin_credentials_inherited_by_gateway: false
+        provider_ai_auth_cost_and_retention_review_required: true
+        new_monetary_budget_or_subscription_approved_here: false
+        runtime_activation_or_permission_expansion_applied_here: false
+  deployment_contract: docs/product/TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md
+  channel_contract: docs/product/TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md
+  topology: existing_cloud_runtime_plus_local_development_and_recovery
+  one_canonical_brain_identity_and_control_plane: true
+  local_runtime_is_cold_standby_not_second_production_consumer: true
+  one_active_writer_per_provider_account_and_action: true
+  openclaw_gateway_is_single_trust_boundary: true
+  session_partition_is_not_host_or_tenant_isolation: true
+  untrusted_ingress_must_not_inherit_owner_tools_or_sessions: true
+  public_portal_must_not_hold_worker_or_provider_write_secrets: true
+  privileged_internal_surface_must_be_separately_verified: true
+  channel_capture_read_draft_send_and_business_write_are_separate: true
+  configured_binding_is_not_runtime_or_delivery_proof: true
+  bounded_model_tools_time_cost_and_retries_required_before_enablement: true
+  minimal_task_context_and_authoritative_retrieval: true
+  tool_session_batching:
+    directive_date: "2026-12-10"
+    timezone: America/Costa_Rica
+    status: adopted_operating_design_runtime_consumption_unverified
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: TORO_TOOL_SESSION_BATCHING_20261210
+    contract: docs/product/TORO_TOOLS_V1.md#19-sesiones-de-trabajo-por-herramienta
+    canonical_project: toro_executive_control
+    existing_task: toro_connector_learning_runtime_20260929
+    policy_record: toro_master_execution_contract_v1.tool_session_batching_v1
+    functional_owner: SOBRESITO
+    grouping_requires: [organization, business_scope, provider, account, environment, actor, compatible_authority, privacy_class]
+    task_identity_and_per_action_authority_preserved: true
+    urgent_work_must_not_wait_for_batch_size: true
+    sessions_reuse_existing_runs_receipts_and_source_registry: true
+    cross_task_grouping_uses_correlation_not_synthetic_parent_task: true
+    current_inference_reservation_is_not_cross_task_or_global_budget: true
+    incremental_extraction_requires_coverage_checkpoint_and_custody: true
+    unknown_effect_requires_destination_reconciliation_before_retry: true
+    planning_is_not_claim_or_provider_dispatch: true
+    automatic_tool_grouping_and_consumer_ack: unverified
+    no_new_task_queue_scheduler_permissions_or_spend: true
+  adaptive_management:
+    directive_date: "2026-12-10"
+    timezone: America/Costa_Rica
+    status: adopted_design_runtime_acceptance_pending
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: TORO_GERENCIA_ADAPTATIVA_100_20261210_R8
+    catalog: docs/product/TORO_CATALOGO_DE_EJECUCION.md#gerencia-adaptativa-google-y-continuidad
+    guide: docs/product/TORO_INTEGRATED_EVOLUTION_GUIDE_V1.md#18-gerencia-adaptativa-y-continuidad-comprobable--10122026
+    tools_matrix: docs/product/TORO_TOOLS_V1.md#20-google-mercadeo-y-directorio-de-uso
+    registry_record: toro_product_capability_registry_v1.gerencia_adaptativa_100_20261210_r8
+    master_record: toro_master_execution_contract_v1.gerencia_adaptativa_100_20261210_r8
+    additional_acceptance_criteria: 100
+    criteria_range: G101-G200
+    extends_existing_capabilities_and_tasks: true
+    implementation_and_real_acceptance_require_separate_evidence: true
+    technical_success_is_not_business_resolution: true
+    check_cadence_deadline_and_delivery_window_are_distinct: true
+    external_messages_require_applicable_authorization: true
+    personal_google_connection_is_not_business_custody: true
+    database_backup_is_not_storage_object_backup: true
+    restore_requires_outbound_isolation_and_effect_reconciliation: true
+    automatic_consumer_ack: unverified
+    measured_time_or_cost_savings: unknown
+    no_new_tasks_scheduler_permissions_or_spend: true
+  no_new_gateway_scheduler_database_or_ledger_by_default: true
+  no_advisor_fix_without_scope_consumers_and_rollback_review: true
+  production_promotion_requires_exact_sha_config_auth_scope_receipts_and_rollback: true
+  state_claims:
+    - configured
+    - tested
+    - integrated
+    - deployed
+    - runtime_verified
+    - measured
+  privacy:
+    raw_credentials_in_git_chats_logs_or_archives: forbidden
+    hosted_agent_retention_and_residency_require_review: true
+  informational_pms_reads:
+    decision_date: "2026-10-24"
+    status: owner_approved_policy_runtime_verification_pending
+    max_source_age_minutes: 60
+    live_provider_required: false
+    source_authority: Kross
+    source_cutoff_and_observation_time_are_separate: true
+    partial_coverage_must_be_labelled: true
+    unknown_values_must_not_become_zero: true
+    transactional_revalidation_rules_unchanged: true
+    hourly_acquisition: target_not_proven
+  activation_gates_preserved:
+    alegra_writer: off_pending_existing_pilot_gates
+    kross_paid_api: paused
+    whatsapp_parity: unverified_pending_end_to_end_receipts
+    external_business_onboarding: blocked
+
+owner_ai_wealth_strategy:
+  decision_date: "2026-10-20"
+  status: adopted_governance_only
+  authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+  section_marker: OWNER_AI_WEALTH_STRATEGY_20261020
+  policy_scope: owner_portfolio_with_explicit_isolation
+  outcome_order:
+    - protect_guests_compliance_and_operational_truth
+    - increase_recurring_net_contribution_dreamcatcher
+    - reduce_owner_hours_with_verified_toro_workflows
+    - build_productive_assets_and_financial_resilience
+  financial_rules:
+    - separate_revenue_collections_cash_profit_and_capex
+    - never_double_count_villas_and_rooms
+    - require_source_period_scope_currency_and_cost_baseline
+    - never_invent_roi_or_owner_time_savings
+    - protect_private_owner_assets_from_public_repositories
+  decision_gates:
+    - materiality_and_source_authority
+    - existing_project_owner_and_dependency
+    - baseline_cost_benefit_risk_and_liquidity
+    - explicit_approval_for_irreversible_or_external_actions
+    - execution_receipt_and_measured_after_state
+    - stage_continue_adjust_stop
+  current_business_priority: dreamcatcher_hotel_master
+  existing_execution_coordinator: "Dreamcatcher · Ejecución del Plan"
+  existing_portfolio_root: toro_os_portfolio_master
+  existing_operating_layer: toro_executive_control
+  future_productization_requires_existing_readiness_gate: true
+  workstreams_documented: 40
+  workstreams_runtime_completed: unverified
+  no_new_backlog_or_scheduler: true
+  kross_paid_api_remains_paused: true
+
+
+
+finance_document_control:
+  owner_directive_date: "2026-10-21"
+  status: policy_active_runtime_routing_unverified
+  authority:
+    - docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    - docs/product/TORO_FINANCE_BANK_MAIL_COVERAGE_V1.md
+    - docs/product/TORO_FINANCE_EXPENSE_EVIDENCE_POLICY_V1.md
+  preferred_business_statement_mailbox: admin@dreamcatcherhotel.com
+  routing_symbol: "📩"
+  routing_symbol_meaning: CONFIGURAR_A_ADMIN
+  routing_requires_verified_business_scope: true
+  routing_includes_supplier_invoices_and_fiscal_documents: true
+  supplier_scope_must_be_verified_before_routing: true
+  routing_complete_requires_new_document_received_directly_at_admin: true
+  personal_only_statements_must_not_be_redirected: true
+  provider_change_requires_authenticated_action_and_test_receipt: true
+  original_statement_required_for_period_completion: true
+  index_or_alert_is_not_original_statement: true
+  recover_existing_originals_before_requesting_duplicates: true
+  lafise_historical_archives_classified: true
+  lafise_2026_business_statements_still_missing: true
+  accounting_chain:
+    - source_document_or_support
+    - payment_evidence
+    - bank_card_wallet_or_processor
+    - alegra
+    - entity_property_cost_center
+    - verification_receipt
+  no_new_scheduler: true
+
 target_navigation:
+  daily_navigation_authority: docs/superpowers/specs/2026-12-08-portal-integral-design.md
+  daily_navigation_target: [Hoy, Trabajo, Gestión]
+  daily_navigation_revision: "2026-12-10-R3"
+  daily_navigation_status: candidate_e1_e2_e3_e4a_durable_and_production_acceptance_pending
+  management_areas: [Dinero, Equipo, Negocio, Plan, Sistemas]
+  contributor_module_projection: personal_only_before_client_serialization
+  full_tool_catalogue: mount_on_first_request_keep_document_state
+  people_schedule_reader: pending_capability_property_timezone_and_source_acceptance
+  cash_count: local_unknown_until_explicit_quantity_per_currency
+  response_drafts: per_template_document_state_last_delete_recoverable
+  cash_reset: last_snapshot_recoverable_until_new_edit_or_calculation
+  durable_drafts: no_eligible_binding_observed_minimal_extension_proposed
+  browser_content_persistence: not_added
+  plan_panel: links_only_or_unavailable_no_inferred_progress
+  additional_capabilities_by_role: Secciones autorizadas de Gestión o Mi jornada
+  portfolio_axes_are_not_daily_navigation: true
   decision_date: "2026-10-10"
   visible_cross_cutting_module: "Cerebro"
   ordinal: 0
@@ -32,6 +277,9 @@ general_plan_governance:
     toro_executive_control: TORO operating/execution module; TORO OS is a technical legacy alias only
     business_truth_bible: Dreamcatcher Data & Integrations module; not the global Bible
   canonical_general_plan: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+  canonical_repository: Dramcatcherst/Toro-OS
+  canonical_ref: refs/heads/main
+  daily_execution_prompt: docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md#instrucción-breve-para-el-trabajo-diario
   canonical_name: TORO General Plan
   aliases:
     - Plan General
@@ -106,6 +354,8 @@ scope_graph:
 
 canonical_product_specs:
   general_plan: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+  integrated_evolution_guide: docs/product/TORO_INTEGRATED_EVOLUTION_GUIDE_V1.md
+  integral_audit_20261022: docs/evidence/TORO_INTEGRAL_AUDIT_2026-10-22.md
   brain_constitution: docs/product/TORO_BRAIN_CONSTITUTION.md
   brain_master_architecture: docs/product/TORO_BRAIN_MASTER_ARCHITECTURE.md
   brain_north_star: docs/product/TORO_BRAIN_NORTH_STAR_V1.md
@@ -126,12 +376,15 @@ canonical_product_specs:
   people_integration: docs/product/TORO_PEOPLE_DREAMTEAM_INTEGRATION.md
   people_code_migration: docs/product/TORO_PEOPLE_CODE_MIGRATION_V1.md
   communications: docs/product/TORO_COMMS_V1.md
+  mail: docs/product/TORO_MAIL_V1.md
   tools: docs/product/TORO_TOOLS_V1.md
   action_taxonomy: docs/product/TORO_ACTION_TAXONOMY_V1.md
   user_portal: docs/product/TORO_USER_PORTAL_V1.md
   visual_brain: docs/product/TORO_VISUAL_BRAIN_ARCHITECTURE_V1.md
   product_proof_and_commercialization: docs/product/TORO_PRODUCT_PROOF_AND_COMMERCIALIZATION_V1.md
   product_proof_workflow_board: docs/product/TORO_PRODUCT_PROOF_WORKFLOW_BOARD_V1.md
+  finance_bank_mail_coverage: docs/product/TORO_FINANCE_BANK_MAIL_COVERAGE_V1.md
+  finance_expense_evidence: docs/product/TORO_FINANCE_EXPENSE_EVIDENCE_POLICY_V1.md
   progressive_onboarding: docs/product/TORO_PROGRESSIVE_ONBOARDING_V1.md
   conversational_menus: docs/product/TORO_CONVERSATIONAL_MENUS_V1.md
   conversational_menu_profiles: data/toro_conversational_menu_profiles_v1.json
@@ -180,6 +433,34 @@ agent_rules:
   fail_closed_on_material_truth_freshness_gap: true
 
 agent_skill_system:
+  unified_agent_contract:
+    decision_date: "2026-12-10"
+    authority: docs/product/TORO_AGENT_AND_SKILL_SYSTEM_V1.md
+    section: "18. TORO unificado y agente compartible"
+    configuration_reference: docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md
+    components: [shared_method, authorized_context, verified_capabilities]
+    visible_product: TORO
+    portal_role: visual_and_operational_extension
+    individual_identity_and_server_authorization_required: true
+    shared_instructions_grant_data_or_credentials: false
+    autonomy_is_per_workflow: true
+    training_grants_permissions: false
+    self_improvement_may_expand_own_authority: false
+    background_runtime_activated_by_configuration: false
+    runtime_acceptance: pending_per_surface_role_and_workflow
+    evolution_revision: "2026.12.10-r2"
+    evolution_contract_section: "19. Especialistas internos y desarrollo del propio TORO"
+    dual_responsibility: [authorized_business_management, toro_software_and_system_development]
+    technical_delivery_lead: SOBRESITO
+    specialist_selection_changes_actor_permissions: false
+    one_accountable_owner_per_outcome: true
+    skill_metadata_is_trigger_not_full_procedure: true
+    improvement_controls: 50
+    improvement_controls_are_runtime_features: false
+    improvement_acceptance_reference: "docs/product/TORO_VERSION_FINAL_SUPERPROMPT_V1.md#50-mejoras-de-configuración-y-aceptación--revisión-2"
+    existing_runtime_ack_required_per_version: true
+    operation_and_product_share_existing_prioritization: true
+    unverified_runtime_changes_activated_here: false
   specification: docs/product/TORO_AGENT_AND_SKILL_SYSTEM_V1.md
   eval_suite: data/toro_agent_eval_cases_v1.json
   eval_runbook: docs/runbooks/TORO_AGENT_RUNTIME_EVAL_V1.md
@@ -586,20 +867,40 @@ cognitive_proving_ground:
       rule: "PMS production, accounting, settlement and bank cash remain separate semantic lanes; historical volume is not current cash."
   people_pilot_prepared:
     value_stream: people_identity_access
-    status: CODE_IN_MAIN_CI_VERIFIED_HOSTED_QA_BLOCKED_BY_DEPLOYMENT_PROTECTION
-    owner_hold: NO_EMPLOYEE_CONTACT_OR_ONBOARDING_UNTIL_LAUNCH_DECISION
+    status: LIVE_CENSUS_RECONCILED_INVITATION_FLOW_NOT_READY
+    owner_hold: NO_INVITE_DISPATCH_UNTIL_IDENTITY_EXACT_DELIVERY_ROLE_AND_ROLLBACK_ARE_VERIFIED
     production_baseline:
-      organization_memberships_exists: false
+      readback_at_local: "2026-10-20 America/Costa_Rica"
+      source: canonical_supabase_abtyrbqlqbsastmridzp_read_only
+      organization_memberships_exists: true
       canonical_membership_table: identity.organization_memberships
       legacy_public_membership_draft_canonical: false
-      active_role_users: 5
-      active_role_orgs: 1
-      active_employees: 12
-      active_linked_employees: 4
-      active_unlinked_employees: 8
-      membership_candidates_employee: 4
-      membership_candidates_other_unclassified: 1
-      real_multi_org_users: 0
+      auth_users_enabled: 6
+      dreamcatcher_active_role_users: 6
+      dreamcatcher_active_role_orgs: 1
+      dreamcatcher_active_role_assignments: 19
+      dreamcatcher_inactive_or_revoked_role_assignments: 0
+      global_active_role_orgs: 2
+      global_active_role_assignments: 21
+      dreamcatcher_active_employees: 12
+      dreamcatcher_terminated_employees: 1
+      dreamcatcher_active_linked_employees: 5
+      dreamcatcher_active_unlinked_employees: 7
+      dreamcatcher_complete_employee_auth_membership_role_chains: 4
+      active_dreamcatcher_memberships_total: 5
+      active_global_memberships_total: 6
+      dreamcatcher_active_employee_memberships: 4
+      dreamcatcher_active_owner_memberships: 1
+      global_active_employee_memberships: 4
+      global_active_owner_memberships: 2
+      inactive_global_memberships: 0
+      legacy_dreamteam_internal_aliases: 4
+      active_aseo_without_auth_membership_role: 5
+      channel_enrollments: 0
+      employee_onboarding_progress_rows: 0
+      duplicate_auth_principals_same_human: 1
+      terminated_status_conflicts: 1
+      global_real_multi_org_users: 1
     phase1:
       pr: 15
       state: DRAFT_DIVERGED_FROM_MAIN
@@ -612,7 +913,8 @@ cognitive_proving_ground:
       legacy_session_adapter_tests: 8
       targeted_fixture_tests_total: 17
       vercel_status: success
-    current_main:
+    identity_foundation_main_snapshot:
+      observed_at: "2026-09-23"
       head: 280f8e17e8427718bd82a02a55fe0f96a79df049
       context_core: integrated
       auth_surface: integrated
@@ -629,12 +931,16 @@ cognitive_proving_ground:
       membership_app_ci_run: 35858881721
       membership_validation_evidence: docs/evidence/TORO_IDENTITY_MEMBERSHIP_ISOLATED_VALIDATION_2026-09-23.md
       verification_evidence: docs/evidence/TORO_CONTEXT_MAIN_VERIFICATION_2026-09-23.md
-    next_proof: "approved protected hosted synthetic identity isolation + explicit reviewed membership production-DDL decision; no employees"
+    next_proof: "reconcile Toro/Mauricio principal, incomplete Maintenance membership and terminated-status conflict; verify one Aseo pilot identity and exact delivery without dispatch"
     prohibit:
-      - employee_invites
+      - employee_invites_without_exact_verified_delivery
+      - bulk_employee_invites
+      - admin_created_or_shared_employee_passwords
+      - dreamteam_internal_alias_as_delivery_address
       - name_based_identity_linking
       - staff_credentials_as_fixtures
-      - production_membership_migration_without_explicit_reviewed_approval
+      - role_or_membership_activation_before_verified_claim
+      - duplicate_invitation_resend_without_durable_state
       - second_identity_system
   next_pilot_prepared:
     value_stream: breakfast_fnb
@@ -1165,6 +1471,21 @@ readiness:
 # Declarative index into the existing General Plan and work items, not runtime activation.
 initiative_bindings:
   visual_commerce_dreamcatcher:
+    document_media_policy:
+      updated_on: "2026-10-13"
+      status: proposed_for_gradual_adoption_not_runtime_enforced
+      canonical_contract: docs/product/TORO_STUDIO_V1.md
+      contract_sections: "10-12"
+      new_outputs_require_human_readable_names: true
+      original_identity_and_bytes_preserved: true
+      screenshots_are_not_property_photography: true
+      factual_identity_precedes_quality_ranking: true
+      architectural_fidelity_required: true
+      material_defects_not_hidden_by_marketing_edits: true
+      per_derivative_and_destination_approval_required: true
+      reuse_existing_media_registries_and_assignments: true
+      global_chatgpt_settings_changed_by_this_registration: false
+      editing_or_publication_activated_by_this_registration: false
     updated_on: "2026-09-23"
     kind: capability_with_business_pilot
     general_plan: docs/product/TORO_BRAIN_GENERAL_PLAN.md
@@ -1363,6 +1684,24 @@ guest_service_recovery_prepare_only:
     - authorized_guest_followup
 
 openclaw_runtime_evidence:
+  whatsapp_capture_and_archive:
+    owner_directive_date: "2026-10-13"
+    status: authorized_scope_runtime_and_restore_unverified
+    contract: docs/product/TORO_COMMS_V1.md
+    contract_section: "19"
+    runbook: docs/runbooks/TORO_OPENCLAW_RUNTIME_AUDIT.md
+    existing_issue_refs: [122, 170, 209]
+    reception_alias: dreamcatcher_reception_whatsapp
+    personal_alias: mauricio_personal_whatsapp
+    complete_endpoints_in_public_contract: false
+    account_capture_is_not_sender_allowlist: true
+    personal_work_isolation_required: true
+    reader_does_not_grant_send_or_business_write: true
+    history_coverage_requires_observed_evidence: true
+    binding_registry_health_drift_requires_reconciliation: true
+    journal_and_attachments_have_separate_checkpoints: true
+    backup_requires_scope_acl_and_restore_test: true
+    global_settings_or_runtime_activated_here: false
   canonical_status: configured_unverified
   evaluator: src/features/openclaw/runtime-evidence.ts
   template: data/openclaw_runtime_evidence_template_v1.json

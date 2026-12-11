@@ -46,6 +46,8 @@ export type ToroMcpErrorCode =
 export type ToroMcpContextSummary = {
   mode: "personal" | "organization";
   scopeRef: string;
+  /** Authenticated reader, distinct from the historical actor of any returned receipt. */
+  actorRef?: string;
   organizationRef?: string;
   workspaceRef?: string;
 };

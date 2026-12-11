@@ -2,6 +2,8 @@
 
 **Status:** CURRENT SUBORDINATE CONTRACT  
 **Date:** 2026-09-28  
+**Revisión de respuestas:** 11/12/2026, Costa Rica; diseño adoptado, lector y escritor por aceptar.
+
 **Parent:** TORO General Plan  
 **Owners:** TORO + FIONA + SOBRESITO + TERE  
 **Canonical runtime:** Supabase
@@ -26,9 +28,9 @@ Knowledge contracts:
 
 ## Surfaces
 
-The same queue is projected to:
-1. Portal **Today / Attention**
-2. Portal **Money / PayFlow**
+The same queue is designed for these surfaces; availability requires its own runtime acceptance:
+1. Portal **Hoy / Atención**, con «Necesito tu respuesta» para las preguntas y el mismo filtro en **Trabajo**; las alertas sin pregunta conservan su siguiente acción
+2. Portal **Gestión → Dinero / PayFlow**, detalle del mismo asunto
 3. WhatsApp/OpenClaw owner summary
 4. future governed voice surface
 
@@ -60,6 +62,8 @@ No surface owns separate state.
 
 ## Owner actions
 
+Estas acciones describen el alcance del contrato; cada una requiere su capacidad comprobada. El corte de código del 11/12 permite consultar atención y abrir evidencia, pero no acredita reconocer, asignar, posponer ni responder desde el Portal. La revisión siguiente desarrolla esa dependencia sin activar escrituras.
+
 Safe owner actions:
 - open evidence;
 - acknowledge;
@@ -76,6 +80,50 @@ Still gated:
 - delete business mail;
 - modify DNS/MX/routing;
 - send external messages outside the channel action policy.
+
+## Respuestas del dueño sobre el mismo caso — diseño del 11/12/2026
+
+**Decisión adoptada.** Hoy presenta las preguntas que necesitan realmente a la persona autorizada, dentro del límite total de tres prioridades; Trabajo permite filtrar «Necesita mi respuesta» y Dinero abre el mismo `PortalCase`. No se añade otra bandeja ni se copia una tarea para convertirla en decisión. El dueño resuelve información o facultades que le corresponden; la rutina elegible continúa con su responsable y el seguimiento existente.
+
+Cada pregunta pertenece a uno de cuatro tipos: **dato, evidencia, propuesta o excepción**. Mostrar qué falta, por qué importa, quién continuará y qué cambia al responder. Ofrecer hasta tres opciones útiles, una recomendación con razón y evidencia cuando proceda, y entrada libre, «No sé» o asignación a una persona permitida según el tipo. No preseleccionar una recomendación ni inventarla cuando falta prueba. Asignar trabajo no concede acceso, y la persona se resuelve por identidad canónica, no por un nombre escrito. Una respuesta ya vigente se reutiliza; un cambio material de objeto, revisión o efecto exige volver a comprobarla.
+
+| Etapa | Qué acredita | Qué permanece separado |
+| --- | --- | --- |
+| Respuesta informativa | Declaración o evidencia aportada por un actor sobre una revisión concreta | Verificación de esa afirmación y cierre del trabajo |
+| Elección de propuesta | Preferencia sobre una opción identificada y su efecto descrito | Autorización exigida para un efecto sensible |
+| Autorización | Aceptación expresa del objeto, payload, revisión, vigencia y facultad aplicables mediante su contrato | Ejecución y resultado en el proveedor |
+| Efecto comprobado | Recibo del escritor y lectura del destino correspondiente | Conciliación o cierre posterior cuando el flujo los exija |
+
+«No sé» conserva la excepción y su siguiente responsable. Una respuesta libre puede aportar un candidato que requiere validación; no es una instrucción ejecutable del sistema. La afirmación «ya pagué» no confirma el banco. Responder una pregunta no marca automáticamente tarea realizada, factura pagada ni período cerrado.
+
+### Binding canónico y contrato de respuesta
+
+Reutilizar `operations.executive_decisions` para una decisión que ya pertenezca a ese dominio, y tareas, seguimientos o `finance.daily_close_questions` para sus preguntas propias cuando su binding esté probado. El esquema de decisiones observado contiene pregunta, recomendación textual, respuesta, delegación, estado, procedencia, revisión y supersesión; no se supone que tenga columnas nativas de opciones JSON o versión de propuesta. No migrar todos los asuntos a decisiones, fabricar una relación por título ni usar conocimiento compartido como almacén de respuestas o borradores personales.
+
+El adaptador debe conservar el caso y la fuente propietarios. Antes de habilitar captura, Identity/Datos y el dueño del dominio verifican dónde se preservan la propuesta exacta, autoría, revisión e integridad, y el recibo durable; una proyección transitoria de opciones no basta como autorización posterior. Si el contrato existente no representa ese vínculo, documentar la ampliación mínima y su recuperación antes de escribir. No crear otro ledger ni utilizar el endpoint retirado `/api/approvals`.
+
+**Interfaces propuestas para la unidad E4/E5 existente, todavía no implementadas:**
+
+| Interfaz | Contrato mínimo |
+| --- | --- |
+| `OwnerResponsePrompt` | `promptRef`, `caseRef`, `sourceRef`, `scopeRef`, `kind` (`data`, `evidence`, `proposal`, `exception`), `question`, `whyItMatters`, `proposalRef` cuando exista, `revision`, `options`, `recommendedOptionId` opcional, razón/fuentes de recomendación, `effect`, `expiresAt` cuando corresponda y modos de respuesta permitidos. Opciones con ID y efecto; la revisión incluye cambios materiales de fuente/propuesta. |
+| `OwnerResponseInput` | `caseRef`, `promptRef`, `proposalRef` cuando exista, `expectedRevision`, `intent` (`inform`, `choose`, `delegate`, `unknown`, `request_authorization`), opción o texto/evidencia/delegado pertinentes e `idempotencyKey`. Actor y ámbito efectivos se resuelven en servidor, no se aceptan del cliente como autoridad. |
+| `OwnerResponseResult` | Estado `recorded`, `conflict`, `forbidden`, `unavailable`, `invalid` o `unknown_effect`. Solo `recorded` entrega el recibo respaldado por persistencia y lectura posterior: actor, ámbito, caso, propuesta/revisión, respuesta, efecto de captura, fecha y referencia del registro. El eventual efecto financiero usa su propio recibo. |
+| `OwnerResponseView` | `state` (`ready`, `disabled`, `denied` o `unavailable`), `items: OwnerResponsePrompt[]` y `coverage` con fecha de consulta, filas devueltas, límite y completitud comprobada. Una fuente ausente no produce cero pendientes. |
+| `loadOwnerResponsePrompts(context): Promise<OwnerResponseView>` | `context` es `ToroResolvedContext`; devuelve estado, preguntas mínimas autorizadas y cobertura. No envía preguntas, títulos, opciones ni conteos de otro ámbito al cliente. |
+| `recordOwnerResponse(context, input): Promise<OwnerResponseResult>` | Consume el contexto autenticado y `OwnerResponseInput`, revalida membresía/facultad/versión en servidor, persiste por el escritor admitido y relee. Nunca paga, contabiliza, envía ni autoriza un payload distinto como efecto de capturar información. |
+
+La revisión utiliza precisión nativa y un binding de integridad verificable; no truncar una marca temporal si permite aceptar dos revisiones distintas. Una nueva versión invalida recomendaciones y acuses pendientes. El recibo de captura no se transforma en el recibo de aprobación firmado que exija otro escritor.
+
+**Transporte pendiente.** El modo Portal actual admite lecturas y POST acotados de autenticación/contexto. La futura ruta de captura requiere revisión explícita de Identity, RLS o RPC limitada, aislamiento, origen/CSRF, validación, idempotencia y allowlist exacta; no abrir POST operativos generales ni Server Actions. Los lectores vigentes ADMIN/GERENCIA y los perfiles estrechados del Portal se conservan. El diseño no habilita Contabilidad, otros roles ni permisos por aparecer como responsable.
+
+### Interacción, prueba y continuidad
+
+Estados visibles: «Por responder», «Guardando», «Respuesta recibida», «El asunto cambió», «No se pudo comprobar el guardado» y falta de permiso/sesión. Mantener la entrada editable cuando sea seguro; una pérdida de sesión o cambio de ámbito invalida contenido del contexto anterior. Sin binding durable, no mostrar «Guardado» ni conservar datos sensibles en URL, historial o almacenamiento compartido. La continuidad local no acredita recuperación entre dispositivos.
+
+Probar doble pulsación/replay, dos respuestas concurrentes, cambio de fuente/propuesta, respuesta tardía, sesión revocada, otro ámbito, asignación no autorizada, texto hostil y falta de IA. Una caída después de guardar se recupera consultando el mismo identificador; no reintentar ciegamente. Portal y WhatsApp resuelven el mismo caso y revisión mediante sus contratos de canal; ninguna respuesta por chat amplía la facultad del actor.
+
+La IA resume fuentes, formula preguntas y recomienda opciones; conserva incertidumbre y se abstiene ante contradicción material. Extraer solo campos pertinentes, reutilizar caché por revisión y mantener respuesta manual útil. Medir tiempo para responder, preguntas repetidas, correcciones, reaperturas y unidades desbloqueadas, además de precisión/abstención/costo; una selección de opción no demuestra ahorro. Diseño, implementación, producción y aceptación se registran por separado en el [Plan vigente](TORO_BRAIN_GENERAL_PLAN.md#dirección-financiera-2027-y-respuestas-del-dueño).
 
 ## Payment Inbox Map
 

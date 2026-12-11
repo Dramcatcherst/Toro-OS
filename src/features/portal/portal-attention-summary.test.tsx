@@ -44,3 +44,34 @@ it("preserves the signal when the full view is also truncated", () => {
   expect(html).toContain("145 coincidencias en el lote leído");
   expect(html).toContain("la vista completa también está limitada");
 });
+
+it("labels invoice total without pretending it is an unpaid balance", () => {
+  const items=[{...projection.items[0],kind:"invoice" as const,amount:180,currency:"USD"},...projection.items.slice(1)];
+  const html=renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={{...projection,items}} />);
+  expect(html).toContain("Total de factura (no es saldo pendiente confirmado): USD");
+  expect(html).not.toContain("Saldo pendiente: USD");
+});
+
+it("keeps every grouped document, original currency and safe source visible in the Portal", () => {
+  const invoice = { ...projection.items[0], kind: "invoice" as const, amount: 180, currency: "USD" };
+  const sources = [
+    { ...invoice, key: "invoice-nov", title: "Factura noviembre", documentNumber: "NOV-1", periodLabel: null,
+      sourceUrl: "https://example.com/invoices/nov" },
+    { ...invoice, key: "invoice-dec", title: "Factura diciembre", documentNumber: "DEC-2", periodLabel: null,
+      amount: 24000, currency: "CRC", sourceUrl: "https://example.com/invoices/dec" },
+    { ...invoice, key: "invoice-unsafe", title: "Factura sin enlace seguro", documentNumber: null, periodLabel: null,
+      sourceUrl: "https://example.com/#access_token=must-not-render" },
+  ];
+  const html = renderToStaticMarkup(<PortalAttentionSummary state="ready" projection={{
+    ...projection, items: [{ ...invoice, sources }],
+  }} />);
+  expect(html).toContain("NOV-1");
+  expect(html).toContain("DEC-2");
+  expect(html).toContain("USD");
+  expect(html).toContain("CRC");
+  expect(html).toContain("Período no informado");
+  expect(html).toContain('href="https://example.com/invoices/nov"');
+  expect(html).toContain('href="https://example.com/invoices/dec"');
+  expect(html).not.toContain("must-not-render");
+  expect(html).not.toContain("Saldo pendiente:");
+});
