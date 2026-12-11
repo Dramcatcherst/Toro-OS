@@ -39,3 +39,11 @@ it("does not expose knowledge in portal-only or public deployment modes",async()
   vi.stubEnv("TORO_DEPLOYMENT_MODE","portal");expect((await runToroMcpReadTool("search_toro",{searchDomain:"knowledge",query:"relevo"},runtime())).error?.code).toBe("capability_unavailable");
   vi.stubEnv("TORO_DEPLOYMENT_MODE","public");expect((await runToroMcpReadTool("search_toro",{searchDomain:"knowledge",query:"relevo"},runtime())).error?.code).toBe("capability_unavailable");expect(mocks.knowledge).not.toHaveBeenCalled();
 });
+it("carries bounded descriptive metadata into MCP data independently of row coverage",async()=>{
+  const recordId="r".repeat(201).slice(0,200),audience=Array.from({length:33},(_,index)=>`audience-${index}`).slice(0,32);
+  mocks.knowledge.mockResolvedValue({state:"ready",data:{generatedAt:"2026-12-11T12:00:00Z",mode:"catalog",hasMore:false,
+    metadataCompleteness:"bounded_not_guaranteed",rows:[{knowledgeKey:"synthetic_handover",source:{recordId},audience}]}});
+  const result=await runToroMcpReadTool("search_toro",{searchDomain:"knowledge",query:"relevo"},runtime());
+  expect(result.data).toMatchObject({metadataCompleteness:"bounded_not_guaranteed",rows:[{knowledgeKey:"synthetic_handover",source:{recordId},audience}],coverage:{returnedCount:1,complete:false}});
+  expect(result.context?.actorRef).toBe(`auth.users/${actor}`);expect(result.sources[0].authoritative).toBe(false);
+});
