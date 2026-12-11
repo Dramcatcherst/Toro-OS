@@ -99,6 +99,28 @@ operating_configuration:
   configured_binding_is_not_runtime_or_delivery_proof: true
   bounded_model_tools_time_cost_and_retries_required_before_enablement: true
   minimal_task_context_and_authoritative_retrieval: true
+  tool_session_batching:
+    directive_date: "2026-12-10"
+    timezone: America/Costa_Rica
+    status: adopted_operating_design_runtime_consumption_unverified
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: TORO_TOOL_SESSION_BATCHING_20261210
+    contract: docs/product/TORO_TOOLS_V1.md#19-sesiones-de-trabajo-por-herramienta
+    canonical_project: toro_executive_control
+    existing_task: toro_connector_learning_runtime_20260929
+    policy_record: toro_master_execution_contract_v1.tool_session_batching_v1
+    functional_owner: SOBRESITO
+    grouping_requires: [organization, business_scope, provider, account, environment, actor, compatible_authority, privacy_class]
+    task_identity_and_per_action_authority_preserved: true
+    urgent_work_must_not_wait_for_batch_size: true
+    sessions_reuse_existing_runs_receipts_and_source_registry: true
+    cross_task_grouping_uses_correlation_not_synthetic_parent_task: true
+    current_inference_reservation_is_not_cross_task_or_global_budget: true
+    incremental_extraction_requires_coverage_checkpoint_and_custody: true
+    unknown_effect_requires_destination_reconciliation_before_retry: true
+    planning_is_not_claim_or_provider_dispatch: true
+    automatic_tool_grouping_and_consumer_ack: unverified
+    no_new_task_queue_scheduler_permissions_or_spend: true
   no_new_gateway_scheduler_database_or_ledger_by_default: true
   no_advisor_fix_without_scope_consumers_and_rollback_review: true
   production_promotion_requires_exact_sha_config_auth_scope_receipts_and_rollback: true
