@@ -747,6 +747,14 @@ El comando soportado es openclaw message send --channel whatsapp --target ... --
 
 **Riesgo comercial:** WhatsApp advierte sobre automatización no autorizada y posible restricción de cuentas. Mantener el piloto interno separado de los números y el servicio a huéspedes. Para atención comercial a escala evaluar el proveedor oficial WhatsApp Business Platform/Cloud API, WeSpeak y sus integraciones reales; ventanas de servicio, opt-in, plantillas y costos por mensaje entregado según mercado/categoría. No activar marketing masivo por Baileys ni migrar números sin decisión y recuperación verificadas.
 
+#### R13-SECURITY-DM-ISOLATION — bloqueadores específicos del piloto multiusuario
+
+La documentación actual establece que session.dmScope usa main por defecto: los mensajes directos pueden compartir historia de sesión. Para empleados u otras identidades de múltiples negocios, no aceptar la configuración por defecto. Verificar la revisión instalada y elegir per-account-channel-peer cuando varias cuentas/conjuntos de usuarios comparten Gateway (o una separación más fuerte si las fronteras de confianza lo exigen); demostrar con dos empleados, dos cuentas y dos organizaciones de prueba que ningún contexto privado cruza sesiones. El aislamiento de herramientas por ejecución no reemplaza el aislamiento del historial ni del acceso al host. Referencias: https://docs.openclaw.ai/sessions y https://docs.openclaw.ai/channels/channel-routing.
+
+El canal puede admitir configWrites desde chat por defecto. En el piloto interno revisar channels.whatsapp.configWrites y overrides de cuenta, commands.plugins, commands.restart, ownerAllowFrom y las aprobaciones elevadas: no atribuir capacidad owner al empleado, nunca activar shells o cambios de config por una respuesta numerada. Cualquier deshabilitación posterior requiere comparar configuración efectiva, backup y rollback; aquí no se modifica. La política de remitente y el control de destinatario outbound siguen separados. Referencias: https://docs.openclaw.ai/gateway/config-channels/commands y https://docs.openclaw.ai/channels/whatsapp.
+
+**Pruebas obligatorias:** chat A no recuerda mensaje secreto de chat B; DM de organización A no ve objeto de B; empleado no puede editar configuración ni ejecutar acciones owner; grupo no recupera contexto de un DM; una respuesta 1/2/3 no aprueba pago ni acceso elevado; pausa/retoma de un canal no cambia la cuenta del otro. Registrar evidencia sin contenido sensible, identidad hash y versión de runtime.
+
 ### Arquitectura de una sola ejecución
 
 | Fase | Dueño de verdad | Criterio de aceptación |
