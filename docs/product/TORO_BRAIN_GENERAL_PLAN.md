@@ -3656,6 +3656,8 @@ Canonical TORO-owned runtime data, identity, permissions, workflow state and aud
 
 **Respuesta al equipo.** Mostrar en una pantalla qué cambió, a quién afecta, qué cifra mejoró, qué falta y quién actúa. Para una decisión humana mostrar opciones, efecto, vigencia y enlace a la ficha. Abrir el detalle técnico bajo demanda. El acceso desde móvil usa la misma identidad y el mismo expediente.
 
+**Avance de esta auditoría.** En cada devolución, informar el porcentaje de análisis con su numerador, denominador y fecha de corte en el mismo recibo privado. Definir los controles y su criterio de terminado antes de calcular: un control sin evidencia suficiente, parcial o bloqueado no cuenta como cerrado. Mantener ese universo entre pasadas; si el alcance aumenta, explicar el cambio de denominador. Separar análisis completado, correcciones preparadas, cambios aplicados y resultados comprobados. El porcentaje de tablas con RLS, de avisos resueltos o de pruebas sintéticas no representa por sí solo seguridad, madurez ni funcionamiento integral de TORO.
+
 [Control de la API](https://supabase.com/docs/guides/api/securing-your-api) · [Copias y recuperación](https://supabase.com/docs/guides/platform/backups) · [Entornos de Vercel](https://vercel.com/docs/deployments/environments)
 
 ## Airtable
