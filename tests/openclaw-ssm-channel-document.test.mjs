@@ -43,9 +43,9 @@ test("Python diagnostic compiles and returns only an allowlisted summary on a ho
   assert.equal(JSON.stringify(summary).includes("jid"), false);
 });
 
-function simulatedHost(response, { serviceUser = "toro", duplicatedUnits = false, mismatchExe = false, unexpectedPath = false, unsafePermissions = false } = {}) {
+function simulatedHost(response, { serviceUser = "toro", duplicatedUnits = false, mismatchExe = false, unexpectedPath = false, unsafePermissions = false, wrongVersion = false, wrongEntrypoint = false, rewrittenTitle = false, changedBefore = false, changedAfter = false, reusedPid = false, expectedProbeCalls = null } = {}) {
   const harness = [
-    "import os, subprocess, pwd, stat, types, json",
+    "import os, subprocess, pwd, stat, types, json, builtins, io",
     "node='/opt/openclaw/node-v24.19.0/bin/node'",
     "entry='/opt/openclaw/app-2026.10.1/node_modules/openclaw/dist/index.js'",
     "def fake_pwd(_): return types.SimpleNamespace(pw_uid=1000,pw_gid=1000,pw_dir='/home/toro')",
@@ -54,14 +54,30 @@ function simulatedHost(response, { serviceUser = "toro", duplicatedUnits = false
     "os.access=lambda p,m: p==node",
     "os.readlink=lambda p: " + JSON.stringify(mismatchExe ? "/opt/openclaw/node-v24.24.0/bin/node" : "/opt/openclaw/node-v24.19.0/bin/node"),
     "os.stat=lambda p: types.SimpleNamespace(st_uid=1000 if p=='/proc/1234' else 0, st_mode=(stat.S_IFREG if p in (node,entry) else stat.S_IFDIR)|" + (unsafePermissions ? "0o777" : "0o755") + ")",
+    "show_calls=0",
+    "probe_calls=0",
+    "real_open=builtins.open",
+    "def fake_open(p,*args,**kwargs):",
+    "    if p.startswith('/proc/') and p.endswith('/cmdline'):",
+    "        return io.BytesIO(" + (rewrittenTitle ? "b'openclaw-gateway\\0'" : "b'\\0'.join([node.encode(),(" + (wrongEntrypoint ? "entry.replace('2026.10.1','2026.12.1')" : "entry") + ").encode(),b'gateway',b''])") + ")",
+    "    if p.startswith('/proc/') and p.endswith('/stat'): return io.BytesIO(b'1234 (node) S '+b'0 '*18+(" + (reusedPid ? "b'9002' if show_calls>=3 else b'9001'" : "b'9001'") + ")+b' 0 0\\n')",
+    "    return real_open(p,*args,**kwargs)",
+    "builtins.open=fake_open",
     "def fake_run(argv,**kwargs):",
+    "    global show_calls,probe_calls",
     "    if argv[0]=='/usr/bin/systemctl' and 'list-units' in argv: data='openclaw.service loaded active running Test\\n' + ('openclaw-other.service loaded active running Test\\n' if " + (duplicatedUnits ? "True" : "False") + " else '')",
-    "    elif argv[0]=='/usr/bin/systemctl': data='User=" + serviceUser + "\\nLoadState=loaded\\nActiveState=active\\nSubState=running\\nMainPID=1234\\nExecStart={ path='+node+' ; argv[]='+node+' '+(" + (unexpectedPath ? "'/tmp/other.js'" : "entry") + ")+' gateway ; ignore_errors=no ; }\\n'",
-    "    elif '--version' in argv: data='OpenClaw 2026.12.1\\n'",
-    "    else: data=" + JSON.stringify(JSON.stringify(response)),
+    "    elif argv[0]=='/usr/bin/systemctl':",
+    "        show_calls+=1",
+    "        pid='1235' if (" + (changedBefore ? "show_calls>=2" : changedAfter ? "show_calls>=3" : "False") + ") else '1234'",
+    "        data='User=" + serviceUser + "\\nLoadState=loaded\\nActiveState=active\\nSubState=running\\nMainPID='+pid+'\\nExecStart={ path='+node+' ; argv[]='+node+' '+(" + (unexpectedPath ? "'/tmp/other.js'" : "entry") + ")+' gateway ; ignore_errors=no ; }\\n'",
+    "    elif '--version' in argv: data='OpenClaw " + (wrongVersion ? "2026.12.1" : "2026.10.1") + "\\n'",
+    "    else:",
+    "        probe_calls+=1",
+    "        data=" + JSON.stringify(JSON.stringify(response)),
     "    return types.SimpleNamespace(stdout=data,stderr='',returncode=0)",
     "subprocess.run=fake_run",
     "exec(compile(" + JSON.stringify(py) + ",'summary','exec'))",
+    ...(expectedProbeCalls === null ? [] : ["assert probe_calls==" + expectedProbeCalls]),
   ].join("\n");
   return spawnSync("python3", ["-I", "-c", harness], { encoding: "utf8", timeout: 5000 });
 }
@@ -75,6 +91,7 @@ test("real-looking provider payload is reduced to safe health state without leak
   const summary = JSON.parse(p.stdout);
   assert.equal(summary.service, "running");
   assert.equal(summary.cli, "version_observed");
+  assert.equal(summary.runtimeVersion, "2026.10.1");
   assert.equal(summary.whatsapp.state, "connected");
   assert.equal(summary.whatsapp.liveProbe, true);
   assert.equal(summary.whatsapp.accountCount, 1);
@@ -118,5 +135,29 @@ test("missing freshness, missing gateway proof, audit-only and partial account s
     const summary = JSON.parse(p.stdout);
     assert.equal(summary.whatsapp.liveProbe, false);
     assert.equal(summary.whatsapp.state, "unknown");
+  }
+});
+
+test("CLI and actual process entrypoint must match the serving version before probe", () => {
+  const raw = { ts: Date.now(), gatewayReachable: true, channelAccounts: { whatsapp: [{ enabled: true, probe: { ok: true } }] } };
+  for (const options of [{ wrongVersion: true }, { wrongEntrypoint: true }, { rewrittenTitle: true }]) {
+    const p = simulatedHost(raw, { ...options, expectedProbeCalls: 0 });
+    assert.equal(p.status, 0, p.stderr);
+    const summary = JSON.parse(p.stdout);
+    assert.equal(summary.whatsapp.liveProbe, false);
+    assert.equal(summary.whatsapp.state, "unknown");
+    assert.equal(summary.runtimeVersion, undefined);
+  }
+});
+test("service identity is rechecked before and after probe, including PID reuse", () => {
+  const raw = { ts: Date.now(), gatewayReachable: true, channelAccounts: { whatsapp: [{ enabled: true, probe: { ok: true } }] } };
+  for (const [options, count] of [[{ changedBefore: true }, 0], [{ changedAfter: true }, 1], [{ reusedPid: true }, 1]]) {
+    const p = simulatedHost(raw, { ...options, expectedProbeCalls: count });
+    assert.equal(p.status, 0, p.stderr);
+    const summary = JSON.parse(p.stdout);
+    assert.equal(summary.whatsapp.liveProbe, false);
+    assert.equal(summary.whatsapp.state, "unknown");
+    assert.equal(summary.runtimeVersion, undefined);
+    assert.equal(summary.whatsapp.reason, "service_changed");
   }
 });
