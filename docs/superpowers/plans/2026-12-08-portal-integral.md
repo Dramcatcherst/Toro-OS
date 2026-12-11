@@ -92,6 +92,17 @@ Existencia comprobada en el corte de main: `src/app/login/page.tsx`, `src/app/po
 **Métrica:** éxito de entrada/retorno y pasos hasta el primer asunto, por perfil; línea base antes de afirmar mejora.  
 **D cubiertos:** D01, D11, D19; parte de D02/D20.
 
+### Continuación de acceso administrativo — 11/12/2026
+
+La petición de Dirección incorpora **Usuarios y accesos** en Gestión → Sistemas, enlazado desde Equipo según facultad. Continúa el mismo trabajo de Identity/PR281; no constituye una séptima entrega R3 ni marca como operativa la administración de usuarios.
+
+- [ ] Implementar y aceptar el lector administrativo mínimo descrito en [Identity §15](../../product/TORO_IDENTITY_USER_VAULT_V1.md#15-administración-de-usuarios-y-accesos-desde-el-portal--11122026), con organización activa y facultad por acción comprobadas en servidor.
+- [ ] Absorber el flujo individual de invitación/recuperación que resulte válido, con credencial definida por la persona, entrega comprobada y primer acceso; no pedir al dueño contraseñas de colaboradores.
+- [ ] Completar roles, suspensión/reactivación y sesiones con protección del último administrador, revisión, auditoría y pruebas negativas; conservar el perímetro del Portal y las autoridades de Identity.
+- [ ] Registrar aceptación, recuperación y métricas en el expediente existente. Las casillas E1 ya completadas corresponden al marco y acceso propios; no se reinterpretan como estas nuevas funciones.
+
+El [plan subordinado vigente de Identity](2026-09-22-toro-identity-user-vault-people-integration.md#continuación-vigente--11122026) fija la secuencia. La QA de publicación reutiliza la identidad restringida ya autorizada en su caso y puede avanzar sin esperar a construir toda la administración.
+
 ## E2 · Hoy, Trabajo y expediente con cobertura honesta
 
 **Responsable:** Portal + Datos/Operaciones.  
