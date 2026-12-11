@@ -716,3 +716,117 @@ Completar en el checkpoint privado de la auditoría actual, con alias y referenc
 **Lectura del resultado:** generado no significa enviado; el ID del proveedor acredita aceptación de transporte, no lectura humana ni finalización del negocio. Para respuestas con varios fragmentos, contar los previstos y aceptados; no promover todo el mensaje por el primer ID. La aceptación de un usuario o una cuenta no acredita otra. El paquete de evidencia existente sigue sin poder certificar por sí solo un runtime vivo.
 
 **Referencias de compatibilidad consultadas:** [canal WhatsApp](https://docs.openclaw.ai/channels/whatsapp), [modelo de confianza](https://docs.openclaw.ai/gateway/security/trust-model) y [controles base](https://docs.openclaw.ai/gateway/security/hardened-baseline). Releer el contrato de la versión instalada antes de copiar nombres de opciones. No se proporciona aquí un `openclaw.json` listo para producción porque la configuración observada del host aún no está acreditada en esta revisión.
+
+
+<!-- BEGIN:TORO_OPENCLAW_WHATSAPP_R13_20261210 -->
+## R13 — integración universal TORO/OpenClaw/WhatsApp (10/12/2026 CR)
+
+**Estado: diseño y diagnóstico verificados; no es despliegue, ni habilitación, ni envío.** Continuación del Plan General y sus tareas existentes (#122, #170, #209; People/Comms/PayFlow). Ningún scheduler, base, Gateway o verdad en paralelo.
+
+### Estado observado de TORO
+
+- Instancia AWS Lightsail toro-openclaw-gateway-01 en estado Running, comprobaciones de infraestructura Passed; R5 SSM vio una unidad systemd active/running/enabled pero WhatsApp NOT_CHECKED. Nodo SSM histórico mi-05484739d43dc8806 / us-east-1 y documento existente TORO-OpenClaw-ServiceRead-v1. R6 creó proveedor AWS OIDC de Vercel, sin rol caller autenticado y revisado.
+- Supabase: un binding TORO Interno WhatsApp/OpenClaw marcado connected/verified/send_enabled desde septiembre, last_sync_at NULL: **metadatos antiguos no certifican canal activo**. People registra cero inscripciones y cero identidades WhatsApp verificadas. Existen RPCs protegidas de consumo y resolución de identidad.
+- Airtable DreamTeam: 72 acciones de WhatsApp, 17 flujos y 38 especificaciones. La mayoría constan como Planned/Draft/Blocked/Ready for Codex; no demostrar funcionamiento por figurar en catálogos. Priorizar SPEC-WHATSAPP-EMPLOYEE-ACTIONS, SPEC-EMPLOYEE-CHANNEL-IDENTITY, SPEC-WA-UX-ROUTER, SPEC-TORO-EMPLOYEE-ORCHESTRATOR, SPEC-EMPLOYEE-PRACTICE-MODE y flujos de onboarding/errores/mantenimiento.
+- PR #541 fusionada y pruebas CI positivas: protocolo universal de evidencia antes de preguntar. PR #542 borrador: función de preparación individual de texto numerado con identidad/permiso/replay; NO envío ni claim de ejecución. Revisar CI de nuevo head exacto antes de fusionar. No usar el Portal ni un proyecto Vercel histórico como AWS principal por su nombre. Leer variables de Vercel fue denegado con 403, no demuestra ausencia de configuración.
+
+### Distinciones obligatorias de OpenClaw y la política comercial
+
+Fuentes oficiales:
+- https://docs.openclaw.ai/channels/whatsapp
+- https://docs.openclaw.ai/cli/channels
+- https://docs.openclaw.ai/cli/message
+- https://docs.openclaw.ai/gateway/remote
+- https://whatsappbusiness.com/policy/
+- https://www.whatsapp.com/legal/WhatsApp-Terms-for-WhatsApp-Business-App
+- https://whatsappbusiness.com/products/platform-pricing/
+
+OpenClaw usa plugin WhatsApp Web/Baileys separado de core. QR de cuenta, DM pairing/allowFrom, identidad canónica People y permiso de acción TORO son **cuatro controles independientes**. Un allowlist inbound no autoriza envío outbound ni convierte una identidad de WhatsApp en empleado. La comprobación viva se hace con openclaw channels status --probe en el **host** o por RPC autorizado; CloudShell no es automáticamente el host. No hacer login QR, logout, doctor --fix, reinicio o plugin install para investigar el problema antes de copia y diagnóstico. Gateway preferentemente loopback, sin publicar puerto ni aceptar shell genérico. Hooks que reenvían mensajes entrantes a plugins no se habilitan globalmente: pueden filtrar datos sensibles.
+
+El comando soportado es openclaw message send --channel whatsapp --target ... --message ...; aceptar un mensaje en CLI o Baileys, mostrarlo en transcript o emitir una reacción no demuestra entrega al destinatario, lectura, respuesta ni cierre de obligación. Mensajes directos de opciones numeradas son fallback universal; no asumir botones nativos en WhatsApp Web. Audio/notas de voz, documentos, fotos, respuestas citadas, grupos, encuestas, multi-cuenta y mensajes fragmentados necesitan pruebas por cuenta y política. No permitir que la respuesta 1/2/3 ejecute un pago, cierre reserva, conceda permisos ni apruebe un cambio material.
+
+**Riesgo comercial:** WhatsApp advierte sobre automatización no autorizada y posible restricción de cuentas. Mantener el piloto interno separado de los números y el servicio a huéspedes. Para atención comercial a escala evaluar el proveedor oficial WhatsApp Business Platform/Cloud API, WeSpeak y sus integraciones reales; ventanas de servicio, opt-in, plantillas y costos por mensaje entregado según mercado/categoría. No activar marketing masivo por Baileys ni migrar números sin decisión y recuperación verificadas.
+
+#### R13-SECURITY-DM-ISOLATION — bloqueadores específicos del piloto multiusuario
+
+La documentación actual establece que session.dmScope usa main por defecto: los mensajes directos pueden compartir historia de sesión. Para empleados u otras identidades de múltiples negocios, no aceptar la configuración por defecto. Verificar la revisión instalada y elegir per-account-channel-peer cuando varias cuentas/conjuntos de usuarios comparten Gateway (o una separación más fuerte si las fronteras de confianza lo exigen); demostrar con dos empleados, dos cuentas y dos organizaciones de prueba que ningún contexto privado cruza sesiones. El aislamiento de herramientas por ejecución no reemplaza el aislamiento del historial ni del acceso al host. Referencias: https://docs.openclaw.ai/sessions y https://docs.openclaw.ai/channels/channel-routing.
+
+El canal puede admitir configWrites desde chat por defecto. En el piloto interno revisar channels.whatsapp.configWrites y overrides de cuenta, commands.plugins, commands.restart, ownerAllowFrom y las aprobaciones elevadas: no atribuir capacidad owner al empleado, nunca activar shells o cambios de config por una respuesta numerada. Cualquier deshabilitación posterior requiere comparar configuración efectiva, backup y rollback; aquí no se modifica. La política de remitente y el control de destinatario outbound siguen separados. Referencias: https://docs.openclaw.ai/gateway/config-channels/commands y https://docs.openclaw.ai/channels/whatsapp.
+
+**Pruebas obligatorias:** chat A no recuerda mensaje secreto de chat B; DM de organización A no ve objeto de B; empleado no puede editar configuración ni ejecutar acciones owner; grupo no recupera contexto de un DM; una respuesta 1/2/3 no aprueba pago ni acceso elevado; pausa/retoma de un canal no cambia la cuenta del otro. Registrar evidencia sin contenido sensible, identidad hash y versión de runtime.
+
+### Arquitectura de una sola ejecución
+
+| Fase | Dueño de verdad | Criterio de aceptación |
+|---|---|---|
+| Detección | TORO casos/obligaciones/documentos, FIONA, RICO, TERE | Evidencia reciente, necesidad real pendiente, entidad/periodo correctos. |
+| Destinatario | TORO People y RPCs de identidad de canal | Miembro vigente, empresa, rol y WhatsApp verificados; revocación e aislamiento probados. |
+| Preparación | Helper Comms PR #542 | Aprobación exacta del texto, opciones sencillas, identificador de caso, dedupe y fuente actual. |
+| Ejecución | Caller cloud privado OIDC, SSM restringido, AWS Gateway | Un emisor/lease/fence, cuenta vinculada y health comprobado, política de destinatario. |
+| Resultado | Receipts/followups/objeto canónico existente | Provider accepted, delivered, human ACK, business verified SEPARADOS. |
+| Desarrollo | GitHub CI, Vercel componente privado, Supabase, Airtable proyección | Código aceptado con pruebas, desplegado y runtime consumido; no deducir uno de otro. |
+| Continuidad | AWS supervisión + backups + logs redactados | Reanudación tras reinicio/fallo sin PC; intento incierto conciliado sin enviar dos veces. |
+
+Tareas funcionales: SOBRESITO infraestructura/implementación; TORO roles/Control Plane; RICO mantenimiento/equipo; FIONA finanzas; TERE huéspedes; SKY opt-in y marketing. Ámbito Personal aislado. Priorizar un empleado y una consulta de estado interna autorizada que siga realmente pendiente, luego expandir al conjunto de 72 acciones por fases, no en bloque.
+
+### CloudShell: diagnóstico de solo lectura, no envío
+
+~~~bash
+REGION=us-east-1
+NODE=mi-05484739d43dc8806
+aws sts get-caller-identity --query 'Arn' --output text
+AWS_MAX_ATTEMPTS=1 aws ssm describe-instance-information \
+  --region "$REGION" --filters "Key=InstanceIds,Values=$NODE" \
+  --query 'InstanceInformationList[].{Id:InstanceId,Ping:PingStatus,Agent:AgentVersion,LastPing:LastPingDateTime}' --output json
+AWS_MAX_ATTEMPTS=1 aws ssm describe-document \
+  --region "$REGION" --name TORO-OpenClaw-ServiceRead-v1 \
+  --query 'Document.{Name:Name,Status:Status,Version:DocumentVersion,HashType:HashType}' --output json
+~~~
+
+Ocultar ID de cuenta en ARN. AccessDenied significa revisar permiso IAM concreto; lista SSM vacía no prueba host apagado; nodo Online y documento Active solo permiten planificar siguiente diagnóstico, NO certifican Gateway/WhatsApp. No tratar CloudShell como una sesión de OpenClaw.
+
+**Aceptación por orden:** (1) host/caller y versión/plugin/cuenta; (2) identidad verificada y pruebas de scope negativo; (3) caso autorizado recorroborado; (4) envío único con recibo proveedor + entrega + respuesta; (5) extensión gradual a operaciones, huéspedes en su carril oficial y continuidad. Si el pago INS ya fue resuelto, suprimir el mensaje en vez de enviarlo como demostración. No cambiar credenciales/seguridad sin backup cifrado, diff, prueba y reversión.
+
+### R14 — SSM inventario verificado, Gateway todavía pendiente
+
+Lectura de CloudShell de Dirección, contrastada nuevamente con la pestaña AWS conectada desde el navegador autorizado el 10/12/2026: la consulta **sí funcionó**, con filtro InstanceIds y CLI JSON; no hay error reproducido de sintaxis en la salida revisada. SSM confirmó el nodo existente Online, SSM Agent 3.3.4793.0, LastPing 2026-12-11T01:11:34.342Z; documento TORO-OpenClaw-ServiceRead-v1 Active, versión 1 y HashType Sha256. Una observación de nodo y documento **no** prueba Gateway, WhatsApp ni permiso del caller OIDC de producción. No repetir describe-instance-information ni describe-document sin un cambio material. El siguiente diagnóstico debe observar el plugin y la cuenta OpenClaw **desde el contexto del servicio**, usando un documento SSM fijo y revisado o una sesión de host autenticada; nunca AWS-RunShellScript con shell arbitrario desde ChatGPT y nunca copiar JIDs, sesiones, QR, rutas de auth o tokens.
+
+Para un inventario de contingencia si AWS devolviese error de parseo de filtros en otra versión, este equivalente utiliza únicamente --query (filtrado en cliente) y no cambia el host:
+
+~~~bash
+aws ssm describe-instance-information --region us-east-1 --query "InstanceInformationList[?InstanceId=='mi-05484739d43dc8806'].{Id:InstanceId,Ping:PingStatus,Agent:AgentVersion,LastPing:LastPingDateTime}" --output json
+~~~
+
+**Estado:** SSM_NODE_ONLINE_DOCUMENT_ACTIVE_VERIFIED; GATEWAY_NOT_CHECKED; WHATSAPP_NOT_CHECKED; CALLER_ROLE_BLOCKED; OUTBOUND_NOT_SENT. Referencia privada: TORO-OPENCLAW-SSM-VERIFY-20261210-R14.
+
+
+### R15 — SSM probe fijo y minimizado de canal (candidato, no instalado)
+
+Artefacto de revisión existente en la PR #542: data/openclaw_ssm_channel_document_v1.json. El documento SSM propuesto se llama TORO-OpenClaw-ChannelRead-v1, usa aws:runShellScript exclusivamente con Python3 aislado y **sin parámetros**, timeout 35 s, comando fijo, proceso sin shell y salida resumen. Lee solo una unidad systemd OpenClaw inequívoca, exige User explícito y no root, resuelve el launcher versionado de ExecStart y MainPID, compara el ejecutable y prefijo de argumentos del proceso real sin imprimirlos, contrasta la versión CLI con la ruta app y revalida PID, tiempo de inicio y launcher antes y después del probe; ejecuta --version y channels status --probe --json como el usuario del servicio, descarta todas las respuestas crudas. Imprime solo schemaVersion, observedAt, estado de servicio/CLI, versión normalizada, cantidad de cuentas y estado agregado de probe; no mensajes, JIDs, números, sesiones, configuraciones ni credenciales.
+
+**Estado pre-vuelo:** la prueba previa R14 de SSM Online y documento ServiceRead Active no acredita el probe nuevo. El nuevo documento no se ha creado en AWS, no se ha ejecutado, no se ha otorgado IAM ni se ha enviado WhatsApp. No promover esta capacidad mientras no pase CI exact-head y revisión de seguridad. La salida service_identity_unverified, service_launcher_unverified, version_unverified, cli_version_mismatch, service_changed, probe_command_failed o accounts_unknown se clasifica como SIN VERIFICAR, nunca como WhatsApp desconectado; no recurrir a AWS-RunShellScript con comando genérico, ni relink, ni reinicio para resolverlo. Servicio systemd correcto ≠ cuenta de canal correcta. El estado observado exige gatewayReachable explícito, timestamp verificable y probe explícito por cuenta habilitada; un título de proceso reescrito, versión ambigua o cambio concurrente queda SIN VERIFICAR. La sonda no certifica aislamiento, cuota IA ni entrega de mensajes.
+
+**Ejecución futura por operador:** comparar contenido exacto del archivo Git aprobado y revisión con la versión/HashType de AWS antes del único SendCommand autorizado; seleccionar nodo managed exacto ya registrado, un CommandId y reconciliarlo antes de cualquier reintento. El archivo local puede cargarse por la UI CloudShell desde la copia versionada de la PR. Al resultado reducir solamente evidencia a TORO y seguir identidad de empleados por los RPCs actuales. Un probe conectado no equivale a autorización para mensaje masivo o transaccional, ni a entrega.
+
+### R16 — extensión del adaptador existente, candidato inactivo (11/12/2026 CR)
+
+El mismo `scripts/openclaw-ssm-diagnostics.mjs` conserva su CLI y función de ServiceRead sin cambios de alcance. Añade una entrada de módulo explícita `runSsmChannelDiagnostics` para un futuro caller privado autorizado. Dos perfiles internos fijos, no seleccionables por texto del modelo, cada uno con nombre, contenido completo, plugin y validador propios. ChannelRead exige su propia versión/hash aprobados, correlación de ejecución y rol acotado; no hereda autorización de ServiceRead. Mantener la fase de preparación sin AWS por defecto, un solo SendCommand, reconsulta del mismo comando sin redispatch, máximo seis llamadas y salida reducida. Timeout de comando ChannelRead 60 s para su plugin de 35 s; no es un SLA. La salida `channel_observed` solo indica una sonda explícita válida; su estado puede ser conectado, desconectado o degradado. No acredita entrega, cuenta individual, IA, ni aislamiento. Sin fecha, identidad, coherencia o resultado explícito: `unverified`. Pruebas con fixtures cubren perfil fijo, aislamiento entre documentos, recibo cruzado, no reenvío, ausencia de evidencia, frescura y privacidad. **Sin instalar documento, conceder IAM, publicar caller ni ejecutar AWS por este cambio.** Primero validar CI de la revisión exacta, revisar seguridad y conciliar rama principal. La autorización del caller de ServiceRead continúa pendiente y es el primer piloto remoto; ChannelRead requiere su propia aprobación y evidencia.
+
+### R17 — pre-vuelo de identidad, permisos y recibo del ejecutor (11/12/2026 CR)
+
+**Evidencia R11:** las dos CI del adaptador R10 concluyeron success en su revisión exacta. La búsqueda del consumidor `runSsmDiagnostics` / `runGovernedHostRead` encontró el adaptador y las pruebas, y Task 2 del plan existente como contrato TARGET, no un caller cloud conectado. En Supabase, consulta agregada de `public.toro_execution_runs` por action_key o target_system que contiene openclaw y action_key que contiene ssm devolvió cero filas al corte; no prueba ausencia de otras acciones con distinto nombre ni autoriza crear un registro de ejecución. `worker-runtime.ts` ya provee claim por run, renovación, transición, finalización y recibos. Reusar estas fronteras, sin declarar una nueva capacidad activa por una interfaz. Confirmar catálogo, política, identidad, manifest y permiso del actor en la fuente antes de admitir el primer run. No se usa el rol de la máquina para un caller ni se infiere permiso de executionRunId.
+
+**Decisión de pre-vuelo IAM — propuesta inactiva:** proveedor Vercel OIDC registrado según R6, rol caller no acreditado. El emisor de producción aprobado (equipo/proyecto/entorno exactos) debe federarse con issuer de equipo, audience y subject exactos comprobados; no wildcard de proyecto/entorno, credenciales permanentes ni reutilizar el Portal público como ejecutor. No otorgar rol al proyecto histórico por nombre. Validar política efectiva, incluidos permisos heredados y límites, con el operador separado. La siguiente matriz es de diseño, no un documento de IAM aplicado.
+
+| API necesaria del primer ServiceRead | Límite y comprobación |
+| --- | --- |
+| STS GetCallerIdentity | Verificar cuenta y ARN del rol asumido esperado, no confundir identidad con autorización. |
+| SSM DescribeDocument y GetDocument | ARN del documento ServiceRead existente, versión numérica y contenido íntegro/hash aprobados. |
+| SSM SendCommand | Solo ARN del documento aprobado y ARN del nodo administrado exacto; sin parámetros, destinos alternos, documentos genéricos, salida a buckets o acceso shell. Version/hash se comprueban también en el adaptador; la política IAM no sustituye esa validación. |
+| SSM DescribeInstanceInformation y GetCommandInvocation | La referencia de autorización AWS no ofrece ARN de recurso para estas dos acciones. No prometer aislamiento IAM por nodo/CommandId: evaluar explícitamente la exposición de inventario y resultados de otras invocaciones dentro de la cuenta/región. Si excede la autorización, bloquear el rol y definir una mediación más estrecha dentro del ejecutor existente; no usar Resource * como arreglo automático. Si se aprueba el riesgo, acotar región, caller interno y filtrado/correlación del run/documento/nodo/CommandId, con salida saneada. |
+
+**Aceptación mínima:** (1) consumidor interno, identidad y ámbito verificados; (2) permiso efectivo de lectura ServiceRead y negativas de otro documento/nodo/entorno, sin ejecutar un documento prohibido; (3) claim fresco ligado a la política y configuración protegida, tiempo restante suficiente para el presupuesto de transporte; (4) una invocación y un recibo de lectura, incertidumbre registrada y reconsulta del mismo CommandId, sin reenvío; (5) revisión y revocación puntual del binding/rol si falla. ChannelRead queda separado con documento, versión/hash, esquema y autorización propios; no se concede por herencia. La conexión de Vercel usa credenciales temporales del SDK server-only; la CLI del operador no acredita disponibilidad del binario aws en Vercel. No añadir dependencia ni transporte de producción sin revisar lockfile y runtime. Referencias: https://vercel.com/docs/oidc/aws ; https://docs.aws.amazon.com/service-authorization/latest/reference/list_ssm.html ; https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetCommandInvocation.html .
+
+**Estado:** CI R10 aprobada; caller, rol, permiso efectivo, ejecución canónica y recuperación real pendientes. La rama candidata estaba 23 commits detrás de main al corte de esta revisión; conciliar una vez al integrar, no generar builds solo por movimiento de main. Sin AWS, IAM, envío, host, scheduler ni release modificado por esta adición. Continuar por el registro único Comms y C50-44/45; no crear otro plan ni repetir diagnósticos manuales aceptados.
+
+<!-- END:TORO_OPENCLAW_WHATSAPP_R13_20261210 -->
