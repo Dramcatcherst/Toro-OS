@@ -8,8 +8,9 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 
 import { safeNextPath } from "./safe-next";
 import { authFetch, withAuthBudget } from "./request-budget";
+import { oauthConsentNextPath } from "./oauth-consent";
 
-export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boolean }) {
+export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamTeamAccess?: boolean; authorizationId?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
@@ -18,6 +19,7 @@ export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boole
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const inFlight = useRef(false);
+  const consentNextPath = oauthConsentNextPath(authorizationId);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,7 +33,7 @@ export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boole
         const { response, result } = await withAuthBudget(15_000, async signal => {
           const response = await authFetch(signal)("/api/auth/login", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ identifier: email.trim(), password, nextPath: safeNextPath(searchParams.get("next"), { portalOnly: true }) }),
+            body: JSON.stringify({ identifier: email.trim(), password, nextPath: consentNextPath ?? safeNextPath(searchParams.get("next"), { portalOnly: true }) }),
           });
           const result = await response.json();
           return { response, result };
@@ -43,13 +45,18 @@ export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boole
         setPassword("");
         // Cookies are issued by the server. Start a new document so an earlier
         // anonymous Router Cache entry cannot survive a successful sign-in.
-        window.location.replace(safeNextPath(result.nextPath, { portalOnly: true }));
+        window.location.replace(consentNextPath ?? safeNextPath(result.nextPath, { portalOnly: true }));
         return;
       } else {
         const supabase = createBrowserSupabaseClient();
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (signInError) {
           setError("No pudimos entrar. Revisa tu correo y contraseña.");
+          return;
+        }
+        if (consentNextPath) {
+          setPassword("");
+          window.location.replace(consentNextPath);
           return;
         }
         router.replace(safeNextPath(searchParams.get("next")));

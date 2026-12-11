@@ -12,6 +12,7 @@ import type {
   ResolveToroContext,
   ToroCanonicalRole,
   ToroContextRequest,
+  ToroMembershipType,
   ToroResolvedMembership,
 } from "./types";
 
@@ -26,7 +27,8 @@ const CANONICAL_ROLES = new Set<ToroCanonicalRole>([
 ]);
 
 export type ToroContextFailure = "auth_identity" | "password_change" | "session_transport" | "session_policy" |
-  "role_transport" | "role_shape" | "organization_membership" | "employee_context";
+  "role_transport" | "role_shape" | "membership_source" | "membership_transport" |
+  "organization_membership" | "employee_context";
 
 function normalizeRoleCode(value: unknown): ToroCanonicalRole | null {
   if (typeof value !== "string") return null;
@@ -76,6 +78,54 @@ function displayNameFromUser(user: {
   return typeof candidate === "string" && candidate.trim()
     ? candidate.trim()
     : user.email ?? "Usuario TORO";
+}
+
+type CanonicalMembership = {
+  id: string;
+  membershipType: ToroMembershipType;
+  primaryEmployeeId: string | null;
+};
+
+const MEMBERSHIP_TYPES = new Set<ToroMembershipType>([
+  "employee", "owner", "contractor", "advisor", "provider", "other",
+]);
+const MAX_CONTEXT_MEMBERSHIPS = 100;
+
+/** Read only the caller's active relationships; roles retain their existing authority. */
+async function readCanonicalMemberships(
+  supabase: SupabaseClient,
+  userId: string,
+  diagnose?: (code: ToroContextFailure) => void,
+): Promise<Map<string, CanonicalMembership> | null> {
+  const fail = (code: ToroContextFailure) => { diagnose?.(code); return null; };
+  try {
+    // The narrow invoker RPC keeps identity out of the exposed Data API schemas.
+    // Its SQL binds auth.uid(), active status and the approved MCP client/resource.
+    const { data, error } = await supabase.rpc("toro_mcp_memberships_read_v1");
+    // A truncated, ambiguous or malformed membership set cannot grant a context.
+    if (error) return fail(["42501", "42P01", "PGRST106", "PGRST202", "PGRST205"].includes(error.code)
+      ? "membership_source" : "membership_transport");
+    if (!Array.isArray(data) || data.length > MAX_CONTEXT_MEMBERSHIPS) return fail("organization_membership");
+    const memberships = new Map<string, CanonicalMembership>();
+    for (const value of data) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return fail("organization_membership");
+      const row = value as Record<string, unknown>;
+      if (typeof row.id !== "string" || !row.id.trim() ||
+          typeof row.org_id !== "string" || !row.org_id.trim() ||
+          row.user_id !== userId || row.status !== "active" ||
+          typeof row.membership_type !== "string" ||
+          !MEMBERSHIP_TYPES.has(row.membership_type as ToroMembershipType) ||
+          (row.primary_employee_id !== null &&
+            (typeof row.primary_employee_id !== "string" || !row.primary_employee_id.trim())) ||
+          memberships.has(row.org_id)) return fail("organization_membership");
+      memberships.set(row.org_id, {
+        id: row.id,
+        membershipType: row.membership_type as ToroMembershipType,
+        primaryEmployeeId: row.primary_employee_id as string | null,
+      });
+    }
+    return memberships;
+  } catch { return fail("membership_transport"); }
 }
 
 type ResolvedEmployeeContext = {
@@ -144,16 +194,16 @@ async function resolveEmployeeContext(
 /**
  * Transitional resolver.
  *
- * Until organization_memberships lands, active/non-revoked user_roles are used
- * only as membership evidence. The output labels that provenance so WhatsApp,
- * Portal and agents can migrate to the final membership model without changing
- * their context contract.
+ * Portal retains its transitional role-backed context. Callers that require
+ * canonical membership explicitly opt in and use the same authenticated client.
+ * Active/non-revoked user_roles remain the role authority in both paths.
  */
 export async function resolveToroContextWithSupabase(
   supabase: SupabaseClient,
   request: ToroContextRequest = {},
   accessToken?: string,
   diagnose?: (code: ToroContextFailure) => void,
+  options: { requireCanonicalMembership?: boolean } = {},
 ) {
   if (isPublicDemo()) return null;
   const {
@@ -212,7 +262,13 @@ export async function resolveToroContextWithSupabase(
   const rolesByOrg = parseRoleRows(roleRows);
   if (!rolesByOrg) { diagnose?.("role_shape"); return null; }
 
-  const availableOrgIds = [...rolesByOrg.keys()].sort();
+  const canonicalMemberships = options.requireCanonicalMembership && mode === "organization"
+    ? await readCanonicalMemberships(supabase, user.id, diagnose)
+    : undefined;
+  if (canonicalMemberships === null) return null;
+  const availableOrgIds = [...rolesByOrg.keys()]
+    .filter(orgId => !canonicalMemberships || canonicalMemberships.has(orgId))
+    .sort();
 
   if (mode === "personal") {
     const policy = deriveToroContextPolicy({ mode: "personal" });
@@ -264,14 +320,19 @@ export async function resolveToroContextWithSupabase(
 
   const roles = rolesByOrg.get(orgId);
   if (!roles?.length) { diagnose?.("organization_membership"); return null; }
+  const canonicalMembership = canonicalMemberships?.get(orgId);
+  if (canonicalMemberships && !canonicalMembership) { diagnose?.("organization_membership"); return null; }
 
   const employee = await resolveEmployeeContext(supabase, user.id, orgId);
   if (employee === undefined) { diagnose?.("employee_context"); return null; }
+  if (canonicalMembership?.primaryEmployeeId && canonicalMembership.primaryEmployeeId !== employee?.id) {
+    diagnose?.("employee_context"); return null;
+  }
 
   const membership: ToroResolvedMembership = {
     orgId,
-    membershipId: null,
-    membershipType: employee ? "employee" : null,
+    membershipId: canonicalMembership?.id ?? null,
+    membershipType: canonicalMembership?.membershipType ?? (employee ? "employee" : null),
     status: "active",
     roles,
     employeeId: employee?.id ?? null,
@@ -280,7 +341,7 @@ export async function resolveToroContextWithSupabase(
     positionCode: employee?.positionCode ?? null,
     positionName: employee?.positionName ?? null,
     workArea: employee?.workArea ?? null,
-    source: "legacy_user_roles",
+    source: canonicalMembership ? "organization_memberships" : "legacy_user_roles",
   };
 
   const policy = deriveToroContextPolicy({
