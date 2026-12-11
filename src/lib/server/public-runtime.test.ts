@@ -12,7 +12,9 @@ import { createBearerSupabaseClient, verifySupabaseBearerToken } from "@/lib/sup
 import { createWorkerSupabaseClient } from "@/lib/supabase/worker";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAlegraWriterRpcClient } from "@/lib/supabase/alegra-writer-rpc";
-import { resolveToroContextWithSupabase } from "@/features/context/resolver";
+import { resolveToroContext, resolveToroContextWithSupabase } from "@/features/context/resolver";
+import { resolveCurrentOnboarding } from "@/features/onboarding/server";
+import { resolveCurrentToroReadOnlyMenu } from "@/features/menu/server";
 import { loadCanonicalBrainReadSliceWithClient } from "@/features/brain/canonical-read";
 import { loadOwnerAttentionProjectionWithClient } from "@/features/attention/owner-attention-server";
 import { loadBrainProjectionViewForContext } from "./brain-projection";
@@ -160,6 +162,20 @@ it.each(["internal", "mcp"])("%s bearer verification preserves verified identity
 
 describe("MCP caller identity does not grant session or worker access", () => {
   beforeEach(() => vi.stubEnv("TORO_DEPLOYMENT_MODE", "mcp"));
+
+  it.each([
+    ["organization session context", () => resolveToroContext({ mode: "organization" })],
+    ["personal session context", () => resolveToroContext({ mode: "personal" })],
+    ["onboarding bootstrap", () => resolveCurrentOnboarding()],
+    ["Portal/menu bootstrap", () => resolveCurrentToroReadOnlyMenu()],
+  ] as const)("%s returns no session before prerender can construct a client", async (_name, read) => {
+    for (const flag of ["false", "true"]) {
+      for (const name of ["TORO_MCP_ENABLED", "TORO_RUNTIME_HEALTH_ENABLED",
+        "TORO_BRAIN_CANONICAL_READ_ENABLED", "TORO_OWNER_ATTENTION_READ_ENABLED"]) vi.stubEnv(name, flag);
+      await expect(read()).resolves.toBeNull();
+      noIo();
+    }
+  });
 
   it.each([
     ["worker factory", () => createWorkerSupabaseClient()],
