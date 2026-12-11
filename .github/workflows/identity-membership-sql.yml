@@ -89,12 +89,12 @@ jobs:
           psql --version
       - name: Build isolated access-reader fixture
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/identity_access_reader_fixture.sql
-      - name: Load RED-only access-reader stub
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/identity_access_reader_stub.sql
+      - name: Apply scoped access-reader draft
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/drafts/20261211_identity_access_read_v1.sql
       - name: Assert authorization, minimization and bounded coverage
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/identity_access_reader_assertions.sql
       - name: Verify isolated reader rollback
         if: ${{ always() }}
         run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/identity_access_reader_rollback.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/drafts/20261211_identity_access_read_v1_rollback.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/identity_access_reader_rollback_assertions.sql

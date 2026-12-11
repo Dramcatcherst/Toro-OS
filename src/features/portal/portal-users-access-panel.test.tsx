@@ -89,6 +89,40 @@ it("renders a bounded first page, named role filters and honest source coverage 
   expect(html).not.toMatch(/name="(?:search|query|email)"|<form\b|Invitar usuario|Cambiar permisos/);
 });
 
+it("separates assigned roles from membership eligibility for missing, suspended and future relationships", () => {
+  const html = renderToStaticMarkup(<PortalUsersAccessPanel view={ready([
+    entry(1, {
+      display_name: "Persona sin membresía",
+      employee_link: "unlinked",
+      membership_status: "missing",
+      membership_current: false,
+      role_codes: ["GERENCIA"],
+    }),
+    entry(2, {
+      display_name: "Persona suspendida",
+      membership_status: "suspended",
+      membership_current: false,
+      role_codes: ["ADMIN"],
+    }),
+    entry(3, {
+      display_name: "Persona con alta futura",
+      membership_status: "active",
+      membership_current: false,
+      role_codes: ["RRHH"],
+    }),
+  ])} />);
+  expect(html).toContain("Persona sin membresía");
+  expect(html).toContain("Persona suspendida");
+  expect(html).toContain("Persona con alta futura");
+  expect(html).toContain("Roles asignados");
+  expect(html).toContain("Sin membresía");
+  expect(html).toContain("Suspendida");
+  expect(html).toContain("Activa");
+  expect(html.match(/No vigente/g)).toHaveLength(3);
+  expect(html).toContain("no confirma el ingreso");
+  expect(html).not.toMatch(/Acceso activo|Puede ingresar|Ingreso habilitado/i);
+});
+
 it("filters the whole authorized lot before pagination, including accented names after the first page", () => {
   const entries = Array.from({ length: 40 }, (_, index) => entry(index + 1));
   entries[30] = entry(31, {

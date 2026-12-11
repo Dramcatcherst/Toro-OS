@@ -603,6 +603,16 @@ Entrada: **Gestión → Sistemas → Usuarios y accesos**, con enlace contextual
 
 No mostrar acciones como disponibles por existir un botón o una fila. Fuente incompleta, permiso denegado, canal no verificado y acción no implementada son estados distintos, con una siguiente vía útil. Empleado sin cuenta no equivale a cuenta bloqueada; cuenta bancaria, perfil de Airtable o `user_id` vinculado no prueban acceso efectivo. Un miembro no empleado no requiere inventar un expediente laboral.
 
+### Primera consulta administrativa — PR564
+
+La primera unidad usa exclusivamente ADMIN y una membresía canónica vigente comprobados con el cliente de la sesión en servidor. Consulta la unión acotada de membresías y roles de la organización seleccionada, hasta 100 cuentas, con indicador de cobertura parcial y paginación/filtros locales. No consulta Auth global ni User Vault; el nombre preferido solo se proyecta desde un vínculo laboral inequívoco y autorizado. No ofrece altas ni cambios de acceso todavía.
+
+Los roles asignados y la vigencia de la membresía son datos organizacionales registrados, no una prueba de contraseña disponible, entrega de recuperación ni primer ingreso. Las cuentas sin membresía, con discrepancias o sin nombre verificable requieren revisión; no se unen por nombre. Una respuesta vacía de este lector sin filtros es inválida, porque el propio administrador pertenece a su población. Las pruebas cubren también a un administrador de dos organizaciones, revocación durante la consulta, respuestas extra y recuperación. SQL preparado, aplicado, UI publicada y aceptación real son estados separados.
+
+### Teléfono opcional — mandato del 11/12
+
+Cuenta → Teléfono opcional debe vincular y verificar un número de la identidad existente, conservando el acceso habitual con usuario/correo y contraseña. La verificación del canal no concede membresías o roles ni equivale a MFA. El recibo `TORO-IDENTITY-PHONE-OPTION-20261211-R1`, en el contrato maestro, conserva el alcance de los alias sin buzón y el estado pendiente de proveedor, interfaz y entrega real. No deducir entregabilidad de la confirmación administrativa en Auth ni enviar recuperación a un alias sin destino comprobado. Activación, costos, controles de abuso y aceptación se resuelven en la tarea Identity existente.
+
 ### Política y ejecución
 
 1. Resolver actor, sesión, organización activa, membresía y facultad **en servidor**, antes de leer y de ejecutar. No elegir la primera organización permitida ni aceptar la enviada por el cliente sin comprobarla. Los roles ADMIN/RRHH/GERENCIA y las experiencias FOUNDER/SYSTEMS conservan su significado: la vista no sustituye la matriz explícita por acción. El primer lector solo utiliza una facultad administrativa ya comprobada; cualquier ampliación tiene su revisión específica.
@@ -625,3 +635,4 @@ SOBRESITO mantiene implementación e integración; People valida identidad/vínc
 - **Medición:** tiempo desde solicitud elegible hasta primer ingreso comprobado; casos bloqueados por contacto/identidad; proporción de acciones con recibo y lectura posterior; demora de revocación observada. Declarar población y período, sin porcentaje global de implementación inventado.
 
 El desarrollo no depende de completar el inventario histórico de Chrome, reloj o archivos si esas fuentes no intervienen en la acción. La ampliación de canales, memoria personal y negocios externos conserva sus gates propios. Este contrato no envía invitaciones ni concede acceso por sí mismo.
+

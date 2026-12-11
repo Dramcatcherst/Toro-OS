@@ -69,19 +69,37 @@ INSERT INTO public.user_roles (id,org_id,user_id,role_id,status,revoked_at)
 VALUES ('40000000-0000-0000-0000-000000000201','10000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001','active',NULL);
 INSERT INTO identity.organization_memberships (id,org_id,user_id,status,joined_at)
 VALUES ('50000000-0000-0000-0000-000000000201','10000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','active',statement_timestamp()-interval '1 day');
+UPDATE identity.organization_memberships SET primary_employee_id='60000000-0000-0000-0000-000000000102'
+WHERE id='50000000-0000-0000-0000-000000000002';
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
 DO $test$
-DECLARE result jsonb;
+DECLARE result jsonb; item jsonb;
 BEGIN
   result:=public.toro_identity_access_read_v1('10000000-0000-0000-0000-000000000001');
   PERFORM public.test_access_assert(jsonb_array_length(result->'entries')=8,'A multi-organization ADMIN must see only the requested organization');
   PERFORM public.test_access_assert(result->>'actor_membership_id'='50000000-0000-0000-0000-000000000001','Actor membership must belong to the requested organization');
   PERFORM public.test_access_assert(NOT EXISTS(SELECT 1 FROM jsonb_array_elements(result->'entries') e WHERE e->>'user_id' IN ('30000000-0000-0000-0000-000000000101','30000000-0000-0000-0000-000000000102')),'A second authorized organization must not leak its identities');
   PERFORM public.test_access_assert(position('Persona de otro ámbito' in result::text)=0,'A second authorized organization must not leak its employee labels');
+  SELECT e INTO item FROM jsonb_array_elements(result->'entries') e WHERE e->>'user_id'='30000000-0000-0000-0000-000000000002';
+  PERFORM public.test_access_assert(item->>'employee_link'='ambiguous' AND item->'display_name'='null'::jsonb,'A primary employee from another authorized organization must not become a clean identity link');
   result:=public.toro_identity_access_read_v1('10000000-0000-0000-0000-000000000002');
   PERFORM public.test_access_assert(jsonb_array_length(result->'entries')=3 AND result->>'actor_membership_id'='50000000-0000-0000-0000-000000000201','Requested organization must select its own canonical membership and directory');
   PERFORM public.test_access_assert(NOT EXISTS(SELECT 1 FROM jsonb_array_elements(result->'entries') e WHERE e->>'user_id' IN ('30000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000003','30000000-0000-0000-0000-000000000004','30000000-0000-0000-0000-000000000005','30000000-0000-0000-0000-000000000006','30000000-0000-0000-0000-000000000007','30000000-0000-0000-0000-000000000008')),'First organization must not leak into the second authorized scope');
+END;
+$test$;
+ROLLBACK;
+
+BEGIN;
+UPDATE identity.organization_memberships SET primary_employee_id='60000000-0000-0000-0000-000000000006'
+WHERE id='50000000-0000-0000-0000-000000000002';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','30000000-0000-0000-0000-000000000001',true);
+DO $test$
+DECLARE item jsonb;
+BEGIN
+  SELECT e INTO item FROM jsonb_array_elements(public.toro_identity_access_read_v1('10000000-0000-0000-0000-000000000001')->'entries') e WHERE e->>'user_id'='30000000-0000-0000-0000-000000000002';
+  PERFORM public.test_access_assert(item->>'employee_link'='ambiguous' AND item->'display_name'='null'::jsonb,'A primary employee bound to another user must not become a clean identity link');
 END;
 $test$;
 ROLLBACK;
