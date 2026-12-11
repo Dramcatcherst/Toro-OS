@@ -506,3 +506,20 @@ Los avisos existentes de configuración npm `http-proxy` y carga de configuraci�
 La siguiente comprobación es abrir `/portal` sin sesión en el preview del SHA combinado y confirmar la llegada al formulario sin el clic intermedio, seguida del ingreso y retorno autorizados. Se mantienen las pruebas reales de identidad, alcance restringido, expiración/revocación y cierre del mismo candidato. Las cookies caducadas, incompletas o forjadas pueden conservar la pantalla previa; es la decisión conservadora cuando no está acreditada la ausencia de sesión.
 
 Este recibo no acredita publicación ni promoción al dominio oficial. La reversión retira selectivamente el delta `ddd98fe`, preservando E1–E4a, main concurrente y el historial de evidencia; no necesita cambios de datos, permisos o proveedor.
+
+### Continuación del recibo — integración de main #551 y #554
+
+El árbol publicado de PR530 `7c7193cc14085e9039a62e697a3af036fc62573c` coincide con el corte local anterior; se reconoció mediante merge normal `a07739c`, sin cambiar su contenido. Se incorporó después main `fe136d826f410354003f9a0588c781d15025f901`, que incluye #551 y #554, mediante `fc447abe2c9463ea50f8132df7873025c809566d`. Ambas revisiones son ancestros del candidato local.
+
+El único conflicto fue `package.json`. El script general conserva una vez cada selector: `src/features/people`, `src/lib/server/portal-read-rpc.test.ts` y `src/features/control-plane/tool-session-plan.test.ts`; la suite People ya incluye `schedule-change.test.ts`, sin repetirlo individualmente. Los demás scripts, dependencias y lockfile no cambian. Frente a `7c7193c`, los únicos archivos distintos dentro de `src` son el planificador y su prueba aportados por main: acceso, contexto y E4a permanecen idénticos. Los archivos incorporados de #551/#554 conservan el contenido de main.
+
+El árbol fuente comprobado en esta continuación es `5ef823756f0ad28bbea74a466b7a25b738be3da3`. La validación responde al conflicto de integración; las cifras de suite completa y build anteriores conservan su alcance histórico y no se atribuyen a este nuevo corte.
+
+| Comprobación de esta continuación | Resultado observado |
+|---|---|
+| `vitest run src/features/people src/lib/server/portal-read-rpc.test.ts src/features/control-plane/tool-session-plan.test.ts src/app/portal/page.test.tsx` | **199/199**, siete archivos, salida 0. |
+| `tsc --noEmit` y `npm run lint` | Ambos con salida 0; lint conserva únicamente la advertencia preexistente de `request` en la ruta OAuth. |
+| `npm run --silent plan:verificar -- --check-tree` | `UNICO_EN_DOCUMENTOS_TRACKED`, 179 documentos, sin conflictos. |
+| `node --check tests/control-plane-postgres-concurrency.test.mjs` | Salida 0; acredita sintaxis, no concurrencia ni ejecución de PostgreSQL. |
+
+**Pendiente en la CI remota del SHA final:** suite completa y gate de PostgreSQL aislado incorporado por #554. No se ejecutó SQL en Supabase ni se cambió autenticación. Se mantienen pendientes la aceptación real del acceso y las condiciones de promoción del mismo carril; esta continuación solo acredita conciliación y pruebas locales.
