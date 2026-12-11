@@ -121,6 +121,30 @@ operating_configuration:
     planning_is_not_claim_or_provider_dispatch: true
     automatic_tool_grouping_and_consumer_ack: unverified
     no_new_task_queue_scheduler_permissions_or_spend: true
+  adaptive_management:
+    directive_date: "2026-12-10"
+    timezone: America/Costa_Rica
+    status: adopted_design_runtime_acceptance_pending
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: TORO_GERENCIA_ADAPTATIVA_100_20261210_R8
+    catalog: docs/product/TORO_CATALOGO_DE_EJECUCION.md#gerencia-adaptativa-google-y-continuidad
+    guide: docs/product/TORO_INTEGRATED_EVOLUTION_GUIDE_V1.md#18-gerencia-adaptativa-y-continuidad-comprobable--10122026
+    tools_matrix: docs/product/TORO_TOOLS_V1.md#20-google-mercadeo-y-directorio-de-uso
+    registry_record: toro_product_capability_registry_v1.gerencia_adaptativa_100_20261210_r8
+    master_record: toro_master_execution_contract_v1.gerencia_adaptativa_100_20261210_r8
+    additional_acceptance_criteria: 100
+    criteria_range: G101-G200
+    extends_existing_capabilities_and_tasks: true
+    implementation_and_real_acceptance_require_separate_evidence: true
+    technical_success_is_not_business_resolution: true
+    check_cadence_deadline_and_delivery_window_are_distinct: true
+    external_messages_require_applicable_authorization: true
+    personal_google_connection_is_not_business_custody: true
+    database_backup_is_not_storage_object_backup: true
+    restore_requires_outbound_isolation_and_effect_reconciliation: true
+    automatic_consumer_ack: unverified
+    measured_time_or_cost_savings: unknown
+    no_new_tasks_scheduler_permissions_or_spend: true
   no_new_gateway_scheduler_database_or_ledger_by_default: true
   no_advisor_fix_without_scope_consumers_and_rollback_review: true
   production_promotion_requires_exact_sha_config_auth_scope_receipts_and_rollback: true
