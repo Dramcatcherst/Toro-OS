@@ -716,3 +716,66 @@ Completar en el checkpoint privado de la auditoría actual, con alias y referenc
 **Lectura del resultado:** generado no significa enviado; el ID del proveedor acredita aceptación de transporte, no lectura humana ni finalización del negocio. Para respuestas con varios fragmentos, contar los previstos y aceptados; no promover todo el mensaje por el primer ID. La aceptación de un usuario o una cuenta no acredita otra. El paquete de evidencia existente sigue sin poder certificar por sí solo un runtime vivo.
 
 **Referencias de compatibilidad consultadas:** [canal WhatsApp](https://docs.openclaw.ai/channels/whatsapp), [modelo de confianza](https://docs.openclaw.ai/gateway/security/trust-model) y [controles base](https://docs.openclaw.ai/gateway/security/hardened-baseline). Releer el contrato de la versión instalada antes de copiar nombres de opciones. No se proporciona aquí un `openclaw.json` listo para producción porque la configuración observada del host aún no está acreditada en esta revisión.
+
+
+<!-- BEGIN:TORO_OPENCLAW_WHATSAPP_R13_20261210 -->
+## R13 — integración universal TORO/OpenClaw/WhatsApp (10/12/2026 CR)
+
+**Estado: diseño y diagnóstico verificados; no es despliegue, ni habilitación, ni envío.** Continuación del Plan General y sus tareas existentes (#122, #170, #209; People/Comms/PayFlow). Ningún scheduler, base, Gateway o verdad en paralelo.
+
+### Estado observado de TORO
+
+- Instancia AWS Lightsail toro-openclaw-gateway-01 en estado Running, comprobaciones de infraestructura Passed; R5 SSM vio una unidad systemd active/running/enabled pero WhatsApp NOT_CHECKED. Nodo SSM histórico mi-05484739d43dc8806 / us-east-1 y documento existente TORO-OpenClaw-ServiceRead-v1. R6 creó proveedor AWS OIDC de Vercel, sin rol caller autenticado y revisado.
+- Supabase: un binding TORO Interno WhatsApp/OpenClaw marcado connected/verified/send_enabled desde septiembre, last_sync_at NULL: **metadatos antiguos no certifican canal activo**. People registra cero inscripciones y cero identidades WhatsApp verificadas. Existen RPCs protegidas de consumo y resolución de identidad.
+- Airtable DreamTeam: 72 acciones de WhatsApp, 17 flujos y 38 especificaciones. La mayoría constan como Planned/Draft/Blocked/Ready for Codex; no demostrar funcionamiento por figurar en catálogos. Priorizar SPEC-WHATSAPP-EMPLOYEE-ACTIONS, SPEC-EMPLOYEE-CHANNEL-IDENTITY, SPEC-WA-UX-ROUTER, SPEC-TORO-EMPLOYEE-ORCHESTRATOR, SPEC-EMPLOYEE-PRACTICE-MODE y flujos de onboarding/errores/mantenimiento.
+- PR #541 fusionada y pruebas CI positivas: protocolo universal de evidencia antes de preguntar. PR #542 borrador: función de preparación individual de texto numerado con identidad/permiso/replay; NO envío ni claim de ejecución. Revisar CI de nuevo head exacto antes de fusionar. No usar el Portal ni un proyecto Vercel histórico como AWS principal por su nombre. Leer variables de Vercel fue denegado con 403, no demuestra ausencia de configuración.
+
+### Distinciones obligatorias de OpenClaw y la política comercial
+
+Fuentes oficiales:
+- https://docs.openclaw.ai/channels/whatsapp
+- https://docs.openclaw.ai/cli/channels
+- https://docs.openclaw.ai/cli/message
+- https://docs.openclaw.ai/gateway/remote
+- https://whatsappbusiness.com/policy/
+- https://www.whatsapp.com/legal/WhatsApp-Terms-for-WhatsApp-Business-App
+- https://whatsappbusiness.com/products/platform-pricing/
+
+OpenClaw usa plugin WhatsApp Web/Baileys separado de core. QR de cuenta, DM pairing/allowFrom, identidad canónica People y permiso de acción TORO son **cuatro controles independientes**. Un allowlist inbound no autoriza envío outbound ni convierte una identidad de WhatsApp en empleado. La comprobación viva se hace con openclaw channels status --probe en el **host** o por RPC autorizado; CloudShell no es automáticamente el host. No hacer login QR, logout, doctor --fix, reinicio o plugin install para investigar el problema antes de copia y diagnóstico. Gateway preferentemente loopback, sin publicar puerto ni aceptar shell genérico. Hooks que reenvían mensajes entrantes a plugins no se habilitan globalmente: pueden filtrar datos sensibles.
+
+El comando soportado es openclaw message send --channel whatsapp --target ... --message ...; aceptar un mensaje en CLI o Baileys, mostrarlo en transcript o emitir una reacción no demuestra entrega al destinatario, lectura, respuesta ni cierre de obligación. Mensajes directos de opciones numeradas son fallback universal; no asumir botones nativos en WhatsApp Web. Audio/notas de voz, documentos, fotos, respuestas citadas, grupos, encuestas, multi-cuenta y mensajes fragmentados necesitan pruebas por cuenta y política. No permitir que la respuesta 1/2/3 ejecute un pago, cierre reserva, conceda permisos ni apruebe un cambio material.
+
+**Riesgo comercial:** WhatsApp advierte sobre automatización no autorizada y posible restricción de cuentas. Mantener el piloto interno separado de los números y el servicio a huéspedes. Para atención comercial a escala evaluar el proveedor oficial WhatsApp Business Platform/Cloud API, WeSpeak y sus integraciones reales; ventanas de servicio, opt-in, plantillas y costos por mensaje entregado según mercado/categoría. No activar marketing masivo por Baileys ni migrar números sin decisión y recuperación verificadas.
+
+### Arquitectura de una sola ejecución
+
+| Fase | Dueño de verdad | Criterio de aceptación |
+|---|---|---|
+| Detección | TORO casos/obligaciones/documentos, FIONA, RICO, TERE | Evidencia reciente, necesidad real pendiente, entidad/periodo correctos. |
+| Destinatario | TORO People y RPCs de identidad de canal | Miembro vigente, empresa, rol y WhatsApp verificados; revocación e aislamiento probados. |
+| Preparación | Helper Comms PR #542 | Aprobación exacta del texto, opciones sencillas, identificador de caso, dedupe y fuente actual. |
+| Ejecución | Caller cloud privado OIDC, SSM restringido, AWS Gateway | Un emisor/lease/fence, cuenta vinculada y health comprobado, política de destinatario. |
+| Resultado | Receipts/followups/objeto canónico existente | Provider accepted, delivered, human ACK, business verified SEPARADOS. |
+| Desarrollo | GitHub CI, Vercel componente privado, Supabase, Airtable proyección | Código aceptado con pruebas, desplegado y runtime consumido; no deducir uno de otro. |
+| Continuidad | AWS supervisión + backups + logs redactados | Reanudación tras reinicio/fallo sin PC; intento incierto conciliado sin enviar dos veces. |
+
+Tareas funcionales: SOBRESITO infraestructura/implementación; TORO roles/Control Plane; RICO mantenimiento/equipo; FIONA finanzas; TERE huéspedes; SKY opt-in y marketing. Ámbito Personal aislado. Priorizar un empleado y una consulta de estado interna autorizada que siga realmente pendiente, luego expandir al conjunto de 72 acciones por fases, no en bloque.
+
+### CloudShell: diagnóstico de solo lectura, no envío
+
+~~~bash
+REGION=us-east-1
+NODE=mi-05484739d43dc8806
+aws sts get-caller-identity --query 'Arn' --output text
+AWS_MAX_ATTEMPTS=1 aws ssm describe-instance-information \
+  --region "$REGION" --filters "Key=InstanceIds,Values=$NODE" \
+  --query 'InstanceInformationList[].{Id:InstanceId,Ping:PingStatus,Agent:AgentVersion,LastPing:LastPingDateTime}' --output json
+AWS_MAX_ATTEMPTS=1 aws ssm describe-document \
+  --region "$REGION" --name TORO-OpenClaw-ServiceRead-v1 \
+  --query 'Document.{Name:Name,Status:Status,Version:DocumentVersion,HashType:HashType}' --output json
+~~~
+
+Ocultar ID de cuenta en ARN. AccessDenied significa revisar permiso IAM concreto; lista SSM vacía no prueba host apagado; nodo Online y documento Active solo permiten planificar siguiente diagnóstico, NO certifican Gateway/WhatsApp. No tratar CloudShell como una sesión de OpenClaw.
+
+**Aceptación por orden:** (1) host/caller y versión/plugin/cuenta; (2) identidad verificada y pruebas de scope negativo; (3) caso autorizado recorroborado; (4) envío único con recibo proveedor + entrega + respuesta; (5) extensión gradual a operaciones, huéspedes en su carril oficial y continuidad. Si el pago INS ya fue resuelto, suprimir el mensaje en vez de enviarlo como demostración. No cambiar credenciales/seguridad sin backup cifrado, diff, prueba y reversión.
+<!-- END:TORO_OPENCLAW_WHATSAPP_R13_20261210 -->
