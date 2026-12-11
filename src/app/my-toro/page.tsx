@@ -2,6 +2,10 @@ import { PrivateViewGuard } from "@/features/auth/private-view-guard";
 import Link from "next/link";
 import { PortalSignOut } from "@/features/auth/portal-sign-out";
 import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
+import { ContextSelectionForm } from "@/features/auth/context-selection-form";
+import { parsePortalReturnView, portalContextChoiceHref, portalContextReviewHref, portalReturnHref } from "@/features/auth/safe-next";
+import { portalAvailableViews, resolvePortalView } from "@/features/portal/portal-navigation-state";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { canViewOwnerAttention } from "@/features/attention/owner-attention";
@@ -24,8 +28,6 @@ import styles from "./my-toro.module.css";
 import { PortalToolLinks } from "@/features/tools/portal-tool-links";
 import { isPortalDeployment } from "@/lib/server/public-demo";
 
-const CONTEXT_SELECTION_ENDPOINT = "/api/brain/context/selection";
-
 const profileLabels: Record<string, string> = {
   owner_executive: "Dirección",
   manager: "Gerencia",
@@ -47,17 +49,22 @@ async function MyToroContent({
   searchParams: Promise<{
     focus?: string | string[];
     context?: string | string[];
+    returnView?: string | string[];
   }>;
 }) {
   const params = await searchParams;
   const requestedFocus =
     typeof params.focus === "string" ? params.focus : null;
   const contextError = params.context === "invalid";
+  const reviewingContext = params.context === "review";
+  const returnView = parsePortalReturnView(params.returnView);
+  const contextReturn = reviewingContext ? portalContextReviewHref(returnView)
+    : returnView ? portalContextChoiceHref(returnView) : "/my-toro";
   let view;
   try { view = await resolveCurrentToroReadOnlyMenu(requestedFocus); }
   catch {
     return <main className={styles.accessScreen}><div className={styles.accessBox}>
-      <PortalAccessRecovery retryPath="/my-toro" />
+      <PortalAccessRecovery retryPath={contextReturn} />
     </div></main>;
   }
 
@@ -75,7 +82,7 @@ async function MyToroContent({
             {isPortalDeployment() ? "Usa tu usuario o correo de DreamTeam." : "Usa tu correo de trabajo."}
           </p>
           <Link
-            href="/login?next=/my-toro"
+            href={`/login?next=${contextReturn === "/my-toro" ? contextReturn : encodeURIComponent(contextReturn)}`}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950"
           >
             <LogIn className="h-4 w-4" /> Iniciar sesión
@@ -109,19 +116,17 @@ async function MyToroContent({
             </p>
           ) : null}
           {portalDeployment && organizations.state === "ready" ? (
-            <div className={styles.contextChoices} role="group" aria-label="Organizaciones disponibles">
-              {organizations.choices.map((organization) => (
-                <form key={organization.id} action={CONTEXT_SELECTION_ENDPOINT} method="post">
-                  <input type="hidden" name="intent" value="select" />
-                  <input type="hidden" name="organizationId" value={organization.id} />
-                  <button type="submit" className={styles.contextChoice}>
+            <ContextSelectionForm intent="select" returnView={returnView}>
+              <div className={styles.contextChoices} role="group" aria-label="Organizaciones disponibles">
+                {organizations.choices.map((organization) => (
+                  <button key={organization.id} type="submit" name="organizationId" value={organization.id} className={styles.contextChoice}>
                     <span>Entrar a</span>
                     <strong>{organization.name}</strong>
                     <ArrowRight aria-hidden="true" className="h-5 w-5" />
                   </button>
-                </form>
-              ))}
-            </div>
+                ))}
+              </div>
+            </ContextSelectionForm>
           ) : (
             <div className={styles.contextBox} role="status">
               {portalDeployment ? <>
@@ -145,6 +150,9 @@ async function MyToroContent({
   const menu = view.menu;
   const roleLabel = menu ? profileLabels[menu.profileId] ?? "Mi equipo" : "Mi cuenta";
   const hotelAllowed = canReadHotelDirectory(view.context);
+  if (returnView && !reviewingContext && isPortalDeployment() && view.state === "resolved" && hasPortalOrganizationContext(view.context)) {
+    redirect(portalReturnHref(resolvePortalView({ view: returnView }, portalAvailableViews(hotelAllowed))));
+  }
   const directory = hotelAllowed ? await loadHotelDirectory({includeApprovedNavigation:true,expectedContext:view.context}) : null;
   const hotelLinks = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true) ? directory.links : [];
   const available = menu?.items.filter(item =>
@@ -170,7 +178,14 @@ async function MyToroContent({
             <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Mi espacio</h1>
             <p className={styles.pageLead}>Prioridades, consultas y accesos de tu cuenta.</p>
           </div>
-          <a href="#mi-cuenta" className={actionClass + " border border-slate-700 text-slate-200"}>Mi cuenta ↓</a>
+          <div className={styles.headerActions}>
+            {hasPortalOrganizationContext(view.context) ? (
+              <Link href="/portal" prefetch={false} className={styles.guideAction}>
+                Abrir mi trabajo <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            ) : null}
+            <a href="#mi-cuenta" className={styles.accountLink + " " + actionClass}>Mi cuenta ↓</a>
+          </div>
         </header>
 
         <nav aria-label="Accesos de Mi espacio" className={styles.jump}>
@@ -260,7 +275,7 @@ async function MyToroContent({
             {pending.length ? <ul className="mt-3 flex flex-wrap gap-2">{pending.map(item => <li key={item.key} className="rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300">{item.label} · pendiente</li>)}</ul> : null}
             {!menu ? <p className="mt-3 text-sm text-amber-100">Todavía no hay opciones asignadas a tu perfil de trabajo.</p> : null}
           </details>
-          <details id="mi-cuenta" className="scroll-mt-4 rounded-2xl border border-slate-700 bg-slate-900/30 p-4">
+          <details id="mi-cuenta" open={reviewingContext || undefined} className="scroll-mt-4 rounded-2xl border border-slate-700 bg-slate-900/30 p-4">
             <summary className="min-h-11 cursor-pointer content-center font-semibold">Mi cuenta y ayuda para entrar</summary>
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
               <div><dt className="text-slate-400">Entraste con</dt><dd className="mt-1 break-all text-white">{view.context.email ?? view.preferredDisplayName}</dd></div>
@@ -268,12 +283,11 @@ async function MyToroContent({
             </dl>
             <p className="mt-4 text-sm leading-6 text-slate-300">Ya tienes sesión en TORO. Si otra herramienta pide acceso, usa tu cuenta de ese servicio. Entrar aquí no inicia sesión automáticamente en las demás.</p>
             {isPortalDeployment() && view.context.availableOrgIds.length > 1 ? (
-              <form action={CONTEXT_SELECTION_ENDPOINT} method="post" className="mt-3">
-                <input type="hidden" name="intent" value="clear" />
+              <ContextSelectionForm intent="clear" returnView={returnView} className="mt-3">
                 <button type="submit" className={actionClass + " border border-slate-700 text-cyan-200"}>
                   Cambiar de contexto
                 </button>
-              </form>
+              </ContextSelectionForm>
             ) : null}
             {!isPortalDeployment() ? <Link href="/onboarding" className={actionClass + " mt-3 border border-slate-700 text-cyan-200"}>Revisar mi perfil</Link> : null}
             {view.profileSummary.length ? <details className="mt-4 border-t border-slate-700 pt-3">

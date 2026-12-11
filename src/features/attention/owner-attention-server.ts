@@ -4,6 +4,7 @@ import { internalCapabilityEnabled } from "@/lib/server/public-demo";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { ToroResolvedContext } from "@/features/context/types";
+import { resolveToroContextWithSupabase } from "@/features/context/resolver";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createToroReportingContext } from "@/lib/reporting-policy";
 import { readPortalAttentionRpc, portalReadRpcSelected } from "@/lib/server/portal-read-rpc";
@@ -45,6 +46,7 @@ export async function loadOwnerAttentionProjectionWithClient(
   if (!canViewOwnerAttention(context) || !context.orgId) {
     throw new Error("Owner Attention requires an authorized organization context.");
   }
+  const requested = { userId: context.userId, orgId: context.orgId };
 
   let asOf = input.asOf ?? new Date();
   let reportContext = createToroReportingContext(asOf, input.today);
@@ -65,7 +67,7 @@ export async function loadOwnerAttentionProjectionWithClient(
       .select(
         "followup_key,subject,followup_state,priority,owner_agent,human_owner,due_date,source_url,mailbox,related_obligation_key",
       )
-      .eq("org_id", context.orgId)
+      .eq("org_id", requested.orgId)
       .eq("active", true)
       .order("followup_key", { ascending: true })
       .limit(100),
@@ -75,7 +77,7 @@ export async function loadOwnerAttentionProjectionWithClient(
       .select(
         "obligation_key,obligation_name,counterparty,status,verification_status,next_due_date,next_review_date,current_amount,current_amount_currency,owner_agent,human_owner,source_system,source_path",
       )
-      .eq("org_id", context.orgId)
+      .eq("org_id", requested.orgId)
       .eq("active", true)
       .order("obligation_key", { ascending: true })
       .limit(150),
@@ -85,11 +87,27 @@ export async function loadOwnerAttentionProjectionWithClient(
       .select(
         "invoice_key,issuer_name,document_number,due_date,currency,total,payment_status,obligation_key,mailbox,source_url",
       )
-      .eq("org_id", context.orgId)
+      .eq("org_id", requested.orgId)
       .eq("active", true)
       .order("invoice_key", { ascending: true })
       .limit(200),
   ]);
+
+  // RPC already checks the live session after its await. Direct reads must
+  // revalidate as well before any financial row reaches the projection.
+  if (!bundle) {
+    let current: ToroResolvedContext | null;
+    try {
+      current = await resolveToroContextWithSupabase(supabase, { mode: "organization", orgId: requested.orgId });
+    } catch {
+      throw new Error("Owner Attention session could not be verified.");
+    }
+    if (!current || !canViewOwnerAttention(current) ||
+      current.userId !== requested.userId || current.orgId !== requested.orgId ||
+      !canViewOwnerAttention(context) || context.userId !== requested.userId || context.orgId !== requested.orgId) {
+      throw new Error("Owner Attention session changed.");
+    }
+  }
 
   for (const result of [followupsResult, obligationsResult, invoicesResult]) {
     if (result.error) {

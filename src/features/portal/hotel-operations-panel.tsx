@@ -7,22 +7,22 @@ import { HotelTaskList } from "./hotel-task-list";
 import { HotelStaySources } from "./hotel-stay-sources";
 
 /** Native read-only view over TORO's existing records; it does not complete hotel work. */
-export function HotelOperationsPanel({ view, bookingStatus }: { view: HotelOperationsView; bookingStatus?: WebsiteBookingStatus }) {
+export function HotelOperationsPanel({ view, bookingStatus, includeTasks = true }: { view: HotelOperationsView; bookingStatus?: WebsiteBookingStatus; includeTasks?: boolean }) {
   const allowed = view.state !== "denied";
   if (!allowed) return null;
   return <section className={hotel.panel} aria-labelledby="hotel-operations-heading">
     <div className={styles.sectionHeading}><h2 id="hotel-operations-heading"><ClipboardList size={18} aria-hidden="true" />Operación · Dreamcatcher</h2>
       <span>Consulta de TORO · sin escrituras</span></div>
     <div className={hotel.sourceGrid}>
-      <div className={hotel.source}><strong>Trabajo registrado</strong><span>{view.tasks.state === "ready" ? `${view.tasks.items.length} tareas visibles · muestra parcial` : "No disponible"}</span></div>
+      {includeTasks ? <div className={hotel.source}><strong>Trabajo registrado</strong><span>{view.tasks.state === "ready" ? `${view.tasks.items.length} tareas disponibles · muestra parcial` : "No disponible"}</span></div> : null}
       <div className={hotel.source}><strong>Ocupación Kross</strong><span>Sin dato actual verificado</span></div>
     </div>
     {view.readAt ? <p className={hotel.cut}>Consulta: {formatAttentionCut(view.readAt)}. Cada tarea conserva la fecha de su último cambio.</p> : null}
     {view.state === "disabled" ? <p role="status" className={hotel.note}>La lectura canónica no está habilitada en este entorno.</p> : null}
-    {view.tasks.state === "ready" ? <>
-      <HotelTaskList items={view.tasks.items} />
+    {includeTasks && (view.tasks.state === "ready" ? <>
+      <HotelTaskList items={view.tasks.items} source={view.tasks} readAt={view.readAt} />
       <p className={hotel.note}>{view.tasks.rowsRead} filas leídas{view.tasks.limitReached ? " · límite alcanzado" : ""}. Se prioriza dentro del lote; total del hotel no verificado.</p>
-    </> : <p role="status" className={hotel.note}>{view.tasks.state === "transport_unavailable" ? "El transporte actual aún no entrega tareas de esta propiedad. No se sustituyen por datos manuales." : "No se pudieron comprobar las tareas. La ausencia de lectura no significa cero pendientes."}</p>}
+    </> : <p role="status" className={hotel.note}>{view.tasks.state === "transport_unavailable" ? "El transporte actual aún no entrega tareas de esta propiedad. No se sustituyen por datos manuales." : "No se pudieron comprobar las tareas. La ausencia de lectura no significa cero pendientes."}</p>)}
     <details className={hotel.coverage}><summary>Fuentes y cobertura Kross</summary>
       <p>Esta vista no calcula ocupación, disponibilidad o tarifas desde copias históricas. Consulta Kross antes de comprometer una reserva.</p>
       {view.kross.state === "ready" ? <>

@@ -3,15 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ToroResolvedContext } from "@/features/context/types";
 import type { InvoiceRow } from "@/features/attention/owner-attention";
 
-const { resolveContext, createClient, loadBrainView } = vi.hoisted(() => ({
+const { resolveContext, revalidateContext, createClient, loadBrainView } = vi.hoisted(() => ({
   resolveContext: vi.fn(),
+  revalidateContext: vi.fn(),
   createClient: vi.fn(),
   loadBrainView: vi.fn(),
 }));
 
 // Only external identity/database boundaries are replaced. The route, provider,
 // authorization policy and projection builder all execute their real code.
-vi.mock("@/features/context/resolver", () => ({ resolveToroContext: resolveContext }));
+vi.mock("@/features/context/resolver", () => ({
+  resolveToroContext: resolveContext,
+  resolveToroContextWithSupabase: revalidateContext,
+}));
 vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: createClient }));
 // Priorities must not depend on this unrelated read boundary. MCP and the
 // Owner Attention provider, policy and projection still execute real code.
@@ -63,6 +67,8 @@ type Query = { source: string; filters: Array<[string, unknown]>; limit?: number
 let queries: Query[];
 let failingSource: string | undefined;
 let invoiceRows: InvoiceRow[];
+let sourceReadGate: Promise<void> | undefined;
+let onSourceRead: (() => void) | undefined;
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -74,7 +80,10 @@ beforeEach(() => {
   queries = [];
   failingSource = undefined;
   invoiceRows = [invoice];
+  sourceReadGate = undefined;
+  onSourceRead = undefined;
   resolveContext.mockResolvedValue(ownerContext());
+  revalidateContext.mockResolvedValue(ownerContext());
   loadBrainView.mockResolvedValue({
     runtime: { realData: true },
     projection: {
@@ -114,15 +123,76 @@ beforeEach(() => {
           limit: (limit: number) => {
             expect(ordered).toBe(true);
             query.limit = limit;
-            return Promise.resolve({
+            onSourceRead?.();
+            return Promise.resolve(sourceReadGate).then(() => ({
               data: rows.get(source),
               error: source === failingSource ? { message: "synthetic-private-source-error" } : null,
-            });
+            }));
           },
         };
         return chain;
       },
     }),
+  });
+});
+
+describe("Owner Attention direct reads revalidate before releasing financial data", () => {
+  // Removing the provider's post-read check must release the synthetic invoice
+  // and fail these tests. Only the external identity/database boundaries are fake.
+  it.each([
+    "revoked session", "changed actor", "changed organization", "removed role",
+    "mutated requested context", "unavailable revalidation",
+  ] as const)("discards in-flight rows after %s", async change => {
+    const requested = ownerContext();
+    resolveContext.mockResolvedValue(requested);
+    let releaseReads!: () => void;
+    sourceReadGate = new Promise<void>(resolve => { releaseReads = resolve; });
+    const readsStarted = new Promise<void>(resolve => { onSourceRead = resolve; });
+    const pendingResponse = GET();
+    await readsStarted;
+
+    const current = ownerContext();
+    if (change === "revoked session") revalidateContext.mockResolvedValue(null);
+    if (change === "changed actor") current.userId = "other-synthetic-owner";
+    if (change === "changed organization") {
+      current.orgId = "other-synthetic-org";
+      current.membership!.orgId = "other-synthetic-org";
+    }
+    if (change === "removed role") current.membership!.roles = ["CONTABILIDAD"];
+    if (change === "mutated requested context") {
+      requested.orgId = "other-synthetic-org";
+      requested.membership!.orgId = "other-synthetic-org";
+    }
+    if (change === "unavailable revalidation") {
+      revalidateContext.mockRejectedValue(new Error("synthetic-private-revalidation-error"));
+    } else if (change !== "revoked session") {
+      revalidateContext.mockResolvedValue(current);
+    }
+    releaseReads();
+
+    const response = await pendingResponse;
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control")).toContain("private, no-store");
+    await expect(response.json()).resolves.toEqual({ state: "runtime_unavailable", ownerAttentionAllowed: false });
+  });
+
+  it("keeps the scoped projection available when fresh identity and role remain authorized", async () => {
+    let releaseReads!: () => void;
+    sourceReadGate = new Promise<void>(resolve => { releaseReads = resolve; });
+    const readsStarted = new Promise<void>(resolve => { onSourceRead = resolve; });
+    const pendingResponse = GET();
+    await readsStarted;
+    const current = ownerContext();
+    current.membership!.roles = ["GERENCIA"];
+    revalidateContext.mockResolvedValue(current);
+    releaseReads();
+
+    const response = await pendingResponse;
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      ownerAttentionAllowed: true,
+      projection: { items: [{ key: "synthetic-invoice", title: "Synthetic supplier — TEST-1" }] },
+    });
   });
 });
 

@@ -99,6 +99,52 @@ operating_configuration:
   configured_binding_is_not_runtime_or_delivery_proof: true
   bounded_model_tools_time_cost_and_retries_required_before_enablement: true
   minimal_task_context_and_authoritative_retrieval: true
+  tool_session_batching:
+    directive_date: "2026-12-10"
+    timezone: America/Costa_Rica
+    status: adopted_operating_design_runtime_consumption_unverified
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: TORO_TOOL_SESSION_BATCHING_20261210
+    contract: docs/product/TORO_TOOLS_V1.md#19-sesiones-de-trabajo-por-herramienta
+    canonical_project: toro_executive_control
+    existing_task: toro_connector_learning_runtime_20260929
+    policy_record: toro_master_execution_contract_v1.tool_session_batching_v1
+    functional_owner: SOBRESITO
+    grouping_requires: [organization, business_scope, provider, account, environment, actor, compatible_authority, privacy_class]
+    task_identity_and_per_action_authority_preserved: true
+    urgent_work_must_not_wait_for_batch_size: true
+    sessions_reuse_existing_runs_receipts_and_source_registry: true
+    cross_task_grouping_uses_correlation_not_synthetic_parent_task: true
+    current_inference_reservation_is_not_cross_task_or_global_budget: true
+    incremental_extraction_requires_coverage_checkpoint_and_custody: true
+    unknown_effect_requires_destination_reconciliation_before_retry: true
+    planning_is_not_claim_or_provider_dispatch: true
+    automatic_tool_grouping_and_consumer_ack: unverified
+    no_new_task_queue_scheduler_permissions_or_spend: true
+  adaptive_management:
+    directive_date: "2026-12-10"
+    timezone: America/Costa_Rica
+    status: adopted_design_runtime_acceptance_pending
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: TORO_GERENCIA_ADAPTATIVA_100_20261210_R8
+    catalog: docs/product/TORO_CATALOGO_DE_EJECUCION.md#gerencia-adaptativa-google-y-continuidad
+    guide: docs/product/TORO_INTEGRATED_EVOLUTION_GUIDE_V1.md#18-gerencia-adaptativa-y-continuidad-comprobable--10122026
+    tools_matrix: docs/product/TORO_TOOLS_V1.md#20-google-mercadeo-y-directorio-de-uso
+    registry_record: toro_product_capability_registry_v1.gerencia_adaptativa_100_20261210_r8
+    master_record: toro_master_execution_contract_v1.gerencia_adaptativa_100_20261210_r8
+    additional_acceptance_criteria: 100
+    criteria_range: G101-G200
+    extends_existing_capabilities_and_tasks: true
+    implementation_and_real_acceptance_require_separate_evidence: true
+    technical_success_is_not_business_resolution: true
+    check_cadence_deadline_and_delivery_window_are_distinct: true
+    external_messages_require_applicable_authorization: true
+    personal_google_connection_is_not_business_custody: true
+    database_backup_is_not_storage_object_backup: true
+    restore_requires_outbound_isolation_and_effect_reconciliation: true
+    automatic_consumer_ack: unverified
+    measured_time_or_cost_savings: unknown
+    no_new_tasks_scheduler_permissions_or_spend: true
   no_new_gateway_scheduler_database_or_ledger_by_default: true
   no_advisor_fix_without_scope_consumers_and_rollback_review: true
   production_promotion_requires_exact_sha_config_auth_scope_receipts_and_rollback: true
@@ -197,8 +243,20 @@ finance_document_control:
 
 target_navigation:
   daily_navigation_authority: docs/superpowers/specs/2026-12-08-portal-integral-design.md
-  daily_navigation_target: [Hoy, Operación, Comunicación, Dinero]
-  additional_capabilities_by_role: Más
+  daily_navigation_target: [Hoy, Trabajo, Gestión]
+  daily_navigation_revision: "2026-12-10-R3"
+  daily_navigation_status: candidate_e1_e2_e3_e4a_durable_and_production_acceptance_pending
+  management_areas: [Dinero, Equipo, Negocio, Plan, Sistemas]
+  contributor_module_projection: personal_only_before_client_serialization
+  full_tool_catalogue: mount_on_first_request_keep_document_state
+  people_schedule_reader: pending_capability_property_timezone_and_source_acceptance
+  cash_count: local_unknown_until_explicit_quantity_per_currency
+  response_drafts: per_template_document_state_last_delete_recoverable
+  cash_reset: last_snapshot_recoverable_until_new_edit_or_calculation
+  durable_drafts: no_eligible_binding_observed_minimal_extension_proposed
+  browser_content_persistence: not_added
+  plan_panel: links_only_or_unavailable_no_inferred_progress
+  additional_capabilities_by_role: Secciones autorizadas de Gestión o Mi jornada
   portfolio_axes_are_not_daily_navigation: true
   decision_date: "2026-10-10"
   visible_cross_cutting_module: "Cerebro"

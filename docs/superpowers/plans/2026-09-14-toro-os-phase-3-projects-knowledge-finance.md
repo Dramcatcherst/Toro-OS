@@ -45,12 +45,14 @@
 
 ### Task 2: Knowledge workspace + provenance
 
+**Continuación del 11/12/2026:** el [contrato de lectura V1](../../product/TORO_KNOWLEDGE_READ_V1.md) reutiliza esta tarea. La presentación se integra en Plan dentro de `/portal`, conservando la navegación compacta vigente, y el MCP usa `search_toro` con dominio de conocimiento explícito. No crea otra pantalla principal. El adaptador, RPC invoker y las proyecciones curadas mantienen sus verificaciones y aceptación real separadas; preparar esta implementación no cierra Stage D ni autoriza retirar fuentes anteriores.
+
 **Files:**
-- Create: `src/features/knowledge/types.ts`
+- Create: `src/features/knowledge/contract.ts`
 - Create: `src/features/knowledge/server.ts`
 - Create: `src/features/knowledge/server.test.ts`
-- Create: `src/features/knowledge/knowledge-browser.tsx`
-- Create: `src/app/toro/conocimiento/page.tsx`
+- Create: `src/features/knowledge/knowledge-panel.tsx`
+- Integrate: `src/app/portal/page.tsx` and explicit MCP knowledge domain
 
 - [ ] Write failing tests for verified vs needs-review, audience/visibility filtering, provenance and review timestamps.
 - [ ] Implement authorized read/search over `operations.knowledge_items`, governance rules, hotel facts, room/villa truth and SOPs.
@@ -58,6 +60,18 @@
 - [ ] Build filters: `SOP · Habitaciones/Villas · Políticas · Operación · Sistemas · Archivo`.
 - [ ] Surface source, verification and freshness badges.
 - [ ] Verify tests/lint/build PASS.
+
+#### Lectura acotada de conocimiento — continuación 11/12/2026
+
+**Transición de PR558 al RPC invoker.** La preparación de clave exacta no tenía consumidores fuera de sus pruebas. El [contrato V1](../../product/TORO_KNOWLEDGE_READ_V1.md) la sustituye por un único lector compartido por Portal y MCP. Actor, membresía canónica, organización y propiedad se comprueban en la misma operación de backend, conservando RLS y privilegios de tablas. La revalidación del cliente exige también membresía canónica y descarta respuestas si cambia la autorización.
+
+**Audiencia y visibilidad nativas.** La selección ADMIN/GERENCIA deriva de roles reales y membresía activa; `audience` describe destinatarios y no concede permisos. Las visibilidades de esta lectura son `internal` y `guest_safe`; `private` queda excluida. No se amplían grants ni políticas para resolver una propiedad que RLS no permite. El ámbito nulo consulta únicamente registros de organización con `property_id IS NULL`, sin agregar otras propiedades.
+
+**Fechas y procedencia.** Se conserva la defensa de PR558: las cuatro columnas `date` son etiquetas de calendario, sin medianoche UTC ni vencimiento inferidos. El consumidor muestra «Vigencia por comprobar» y las fechas declaradas hasta disponer de una política explícita. `updated_at` no prueba frescura de fuente; la verificación del cuerpo no aprueba los extractos históricos. Estos solo se leen desde la proyección curada, acotada y vinculada a sus fuentes, nunca serializando `structured_content` completo.
+
+**Coste medido en fixtures.** Con resolver real y transporte sintético en modo interno, la ruta de contexto ya canónico usa cinco operaciones remotas; la frontera Portal transicional, nueve. Los conteos excluyen menú y controles adicionales del despliegue Portal. La preparación de PR558 estimaba quince; no se declara latencia ni aceptación operacional con estas pruebas.
+
+**NEXT y recuperación.** Revisar y desplegar el artefacto exacto; acreditar una lectura con sesión legítima, una denegación de otro ámbito y un recibo en destino. La indisponibilidad conserva el bloqueo sin RPC legado ni cliente privilegiado. La implementación no cierra esta tarea, Stage D ni U1. Aplicación, función y proyección tienen recuperación separada, conservando fuentes y permisos previos.
 
 ### Task 3: DreamTeam Knowledge residual quick win
 

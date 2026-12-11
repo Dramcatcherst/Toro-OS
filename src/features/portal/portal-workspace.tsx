@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowRight, LayoutGrid, Search, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home } from "lucide-react";
 import { PortalToolLinks, getToolPresentation } from "@/features/tools/portal-tool-links";
@@ -10,89 +11,155 @@ import type { PortalModule } from "./model";
 import { PortalCashTools } from "./portal-cash-tools";
 import { PortalResponseTools } from "./portal-response-tools";
 import { PortalKrossWidget } from "./portal-kross-widget";
-import { PortalAgents } from "./portal-header";
-import { initialPortalTab, type PortalTab } from "./hotel-operations";
+import { PortalShell } from "./portal-shell";
+import { portalAvailableViews, portalSectionDestination, portalSectionForView, portalViewHref, resolvePortalView, type PortalView, type PortalNavigationPresentation, type PortalSection } from "./portal-navigation-state";
 import styles from "./portal.module.css";
-type Tab = PortalTab;
+import { PortalPeoplePanel } from "./portal-people-panel";
+import { PortalManagementPanel, PortalCapabilityList, PortalSourceLinks } from "./portal-management-panel";
+import { PortalPlanPanel } from "./portal-plan-panel";
+import type { OwnScheduleView } from "@/features/people/own-schedule";
+import type { PortalWorkProjection } from "./portal-case";
+import { PortalCaseWorkspace, notifyPortalCaseNavigation } from "./portal-case-workspace";
+import { PortalTodayWork, PortalWorkList } from "./portal-work-list";
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, initialTab }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, ownScheduleView, initialView, navigation, work, planLink, knowledgePanel, hotelResourcesOpen = false, scopeLabel = "Organización activa" }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
-  hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; initialTab?: PortalTab;
+  hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; ownScheduleView?: OwnScheduleView; initialView?: PortalView;
+  navigation?: PortalNavigationPresentation; scopeLabel?: string;
+  planLink?: {href:string; label:string};
+  knowledgePanel?: ReactNode;
+  work?: PortalWorkProjection; hotelResourcesOpen?: boolean;
 }) {
-  const [selectedTab, setTab] = useState<Tab>(() => initialPortalTab(initialTab, hotelAllowed));
-  const tab = initialPortalTab(selectedTab, hotelAllowed);
+  const searchParams = useSearchParams();
+  const available = portalAvailableViews(hotelAllowed);
+  const allowedViews = new Set(navigation ? navigation.views.filter(view => available.has(view)) : available);
+  const experience = navigation?.experience ?? "management";
+  const contributor = experience === "contributor";
+  const workDestination: PortalView = allowedViews.has("operations") ? "operations" : "communication";
+  const queryValue = (key: "view" | "tab") => {
+    const values = searchParams?.getAll(key);
+    return values && values.length > 1 ? values : values?.[0];
+  };
+  // Next synchronizes this query with Link, native History API and Back/Forward.
+  // Preserve duplicate parameters for the same strict parser used by the server.
+  const tab = resolvePortalView(searchParams
+    ? { view: queryValue("view"), tab: queryValue("tab") }
+    : { view: initialView }, allowedViews);
   const [favorites, setFavorites] = useState(() => [...preferred.filter(key => links.some(link => link.id === key)), ...links.filter(link => !preferred.includes(link.id)).map(link => link.id)].slice(0, 9));
+  const [catalogueOpen, setCatalogueOpen] = useState(false);
+  const [catalogueVisited, setCatalogueVisited] = useState(false);
   const id = useId();
   const controls = useRef<Array<HTMLButtonElement | null>>([]);
+  const pendingFocus = useRef<PortalView | null>(null);
   const tabs = [
-    { key: "home" as Tab, label: "Inicio", Icon: Home },
-    ...(hotelAllowed ? [{ key: "operations" as Tab, label: "Operación", Icon: BedDouble }] : []),
-    { key: "money" as Tab, label: "Dinero", Icon: Wallet },
-    { key: "people" as Tab, label: "Personas", Icon: Users },
-    { key: "growth" as Tab, label: "Mercadeo", Icon: Megaphone },
-    { key: "tools" as Tab, label: "Herramientas", Icon: Wrench },
-    { key: "reports" as Tab, label: "Reportes", Icon: ChartNoAxesCombined },
-    { key: "modules" as Tab, label: "Más", Icon: LayoutGrid },
-  ];
+    { key: "today", label: "Hoy", Icon: Home },
+    { key: "operations", label: "Operación", Icon: BedDouble },
+    { key: "money", label: "Dinero", Icon: Wallet },
+    { key: "people", label: contributor ? "Mi jornada" : "Equipo", Icon: Users },
+    { key: "communication", label: contributor ? "Mi trabajo" : "Comunicación", Icon: Megaphone },
+    { key: "tools", label: "Negocio", Icon: Wrench },
+    { key: "reports", label: "Plan", Icon: ChartNoAxesCombined },
+    { key: "modules", label: "Sistemas", Icon: LayoutGrid },
+  ] as const satisfies readonly { key: PortalView; label: string; Icon: typeof Home }[];
+  const visibleTabs = tabs.filter(item => allowedViews.has(item.key));
+  const managementViews = visibleTabs.map(item => item.key);
+  const section = portalSectionForView(tab);
+  const sections = [...new Set(visibleTabs.map(item => portalSectionForView(item.key)))];
   const motor = links.find(link => link.id === "LINK-002");
   const people = modules.find(module => module.ordinal === 6 && module.href);
   const modulesFor = (...ordinals: number[]) => modules.filter(module => ordinals.includes(module.ordinal));
   const toolsFor = (...sections: string[]) => links.filter(link => sections.includes(getToolPresentation(link).category));
   const favoritesLinks = favorites.flatMap(key => links.filter(link => link.id === key));
   useEffect(() => {
-    const restoreTab = () => setTab(initialPortalTab(new URL(window.location.href).searchParams.get("tab") ?? undefined, hotelAllowed));
-    window.addEventListener("popstate", restoreTab);
-    return () => window.removeEventListener("popstate", restoreTab);
-  }, [hotelAllowed]);
-  useEffect(() => {
     const active = controls.current.find(control => control?.getAttribute("aria-selected") === "true");
     active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-  }, [tab]);
-  function openTab(next: Tab) {
-    const allowed = initialPortalTab(next, hotelAllowed);
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("tab") !== allowed) {
-      url.searchParams.set("tab", allowed);
-      window.history.pushState(window.history.state, "", url);
+    if (pendingFocus.current === tab) {
+      const group = active?.closest('[role="tablist"]');
+      if (group && !group.hasAttribute("hidden")) active?.focus();
+      else document.getElementById(`${id}-panel-${tab}`)?.focus();
+      pendingFocus.current = null;
     }
-    setTab(allowed);
-    controls.current[tabs.findIndex(item => item.key === allowed)]?.focus();
+  }, [tab, id]);
+  function openTab(next: PortalView) {
+    const destination = resolvePortalView({ view: next }, allowedViews);
+    const url = new URL(window.location.href);
+    const href = portalViewHref(url, destination);
+    // Normalize an active view too: duplicate keys and one-shot actions may remain.
+    if (href !== `${url.pathname}${url.search}${url.hash}`) {
+      pendingFocus.current = destination;
+      window.history.pushState(null, "", href);
+      notifyPortalCaseNavigation();
+    }
+  }
+  function openCatalogue() {
+    setCatalogueVisited(true); setCatalogueOpen(true); openTab("tools");
   }
   function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const next = event.key === "ArrowRight" ? (index + 1) % tabs.length : event.key === "ArrowLeft" ? (index - 1 + tabs.length) % tabs.length : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
+    const group = visibleTabs.filter(item => portalSectionForView(item.key) === section);
+    const current = group.findIndex(item => item.key === visibleTabs[index].key);
+    const next = event.key === "ArrowRight" ? (current + 1) % group.length : event.key === "ArrowLeft" ? (current - 1 + group.length) % group.length : event.key === "Home" ? 0 : event.key === "End" ? group.length - 1 : null;
     if (next === null) return;
-    event.preventDefault(); openTab(tabs[next].key);
+    event.preventDefault(); openTab(group[next].key);
   }
-  function panel(key: Tab, content: ReactNode) { return <div role="tabpanel" id={`${id}-panel-${key}`} aria-labelledby={`${id}-tab-${key}`} hidden={tab !== key} tabIndex={0} className={styles.tabPanel}>{content}</div>; }
+  function openSection(next: PortalSection) {
+    if (next !== section) openTab(portalSectionDestination(next, allowedViews, experience));
+  }
+  function panel(key: PortalView, content: ReactNode) { return allowedViews.has(key) ? <div role="tabpanel" id={`${id}-panel-${key}`} aria-labelledby={`${id}-tab-${key}`} hidden={tab !== key} tabIndex={0} className={styles.tabPanel}>{content}</div> : null; }
   const peoplePanel = <section className={styles.panel + " " + styles.peoplePanel} aria-labelledby="portal-people-heading">
-    <div className={styles.panelHeading}><h2 id="portal-people-heading"><Users size={20} aria-hidden="true" />Personas</h2>{people?.href ? <Link href={people.href} prefetch={false} className={styles.textLink}>Ver equipo<ArrowRight size={15} aria-hidden="true" /></Link> : null}</div>
-    <p className={styles.panelBody}>{people ? "Horarios · Asistencia · Planilla" : "Accesos de equipo según tu cuenta"}</p>
+    <div className={styles.panelHeading}><h2 id="portal-people-heading"><Users size={20} aria-hidden="true" />{contributor ? "Mi jornada" : "Equipo"}</h2>{people?.href ? <Link href={people.href} prefetch={false} className={styles.textLink}>{contributor ? "Consultar" : "Abrir equipo"}<ArrowRight size={15} aria-hidden="true" /></Link> : null}</div>
+    <p className={styles.panelBody}>{contributor ? "Horario, solicitudes e instrucciones de tu trabajo." : "Personas, jornada y trabajo."}</p>
     <details className={styles.subtleDisclosure}><summary>Acceso y cobertura</summary><p>{people?.note ?? "Selecciona Personas para consultar tu cobertura."}</p></details>
   </section>;
-  return <>
-    <div role="tablist" aria-label="Vistas del Portal" className={styles.workspaceTabs}>{tabs.map((item, index) => <button key={item.key} ref={element => { controls.current[index] = element; }} type="button" role="tab" id={`${id}-tab-${item.key}`} aria-selected={tab === item.key} aria-controls={`${id}-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1} onClick={() => openTab(item.key)} onKeyDown={event => navigateTabs(event, index)}><item.Icon size={17} aria-hidden="true" />{item.label}</button>)}</div>
-    <PortalAgents />
-    <div className={styles.workspaceToolbar}><h1 className={styles.srOnly}>{tabs.find(item => item.key === tab)?.label}</h1><Link href="/my-toro" prefetch={false} className={styles.searchEntry}><Search size={18} aria-hidden="true" /><span>Pide o busca…</span><ArrowRight size={17} aria-hidden="true" /></Link></div>
-    {panel("home", <>
-      <div className={styles.homeGrid} data-hotel={hotelAllowed} data-attention={Boolean(attention)}>
-        <div className={styles.homeColumn}>{attention}{peoplePanel}</div>
+  return <PortalShell section={section} scopeLabel={scopeLabel} allowedSections={sections} experience={experience} onNavigate={openSection}>
+    <div className={styles.workspaceToolbar}><h1>{visibleTabs.find(item => item.key === tab)?.label}</h1><Link href="/my-toro" prefetch={false} className={styles.searchEntry}><Search size={18} aria-hidden="true" /><span>Consultar TORO</span><ArrowRight size={17} aria-hidden="true" /></Link></div>
+    {sections.map(group => <div key={group} role="tablist" aria-label={`Vistas de ${group === "work" ? "Trabajo" : group === "manage" ? "Gestión" : "Hoy"}`} hidden={section !== group || visibleTabs.filter(item => portalSectionForView(item.key) === group).length < 2} className={styles.workspaceTabs}>{visibleTabs.map((item, index) => portalSectionForView(item.key) === group ? <button key={item.key} ref={element => { controls.current[index] = element; }} type="button" role="tab" id={`${id}-tab-${item.key}`} aria-selected={tab === item.key} aria-controls={`${id}-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1} onClick={() => openTab(item.key)} onKeyDown={event => navigateTabs(event, index)}><item.Icon size={17} aria-hidden="true" />{item.label}</button> : null)}</div>)}
+    <PortalCaseWorkspace items={work?.items ?? []} activeView={tab} enabled={Boolean(work)}>
+    {panel("today", <>
+      <div className={styles.homeGrid} data-work-overview data-hotel={hotelAllowed} data-attention={Boolean(work || attention)}>
+        <div className={styles.homeColumn}>{work ? <PortalTodayWork work={work} onViewAll={() => openTab(workDestination)} /> : attention}{peoplePanel}</div>
         {hotelAllowed ? <>
           <section className={styles.panel + " " + styles.favoritesPanel} aria-labelledby="portal-favorites-heading">
-            <div className={styles.panelHeading}><h2 id="portal-favorites-heading"><Star size={20} aria-hidden="true" />Favoritos</h2><button type="button" className={styles.textLink} onClick={() => openTab("tools")}>Ver todas<ArrowRight size={15} aria-hidden="true" /></button></div>
+            <div className={styles.panelHeading}><h2 id="portal-favorites-heading"><Star size={20} aria-hidden="true" />Favoritos</h2><button type="button" className={styles.textLink} onClick={openCatalogue}>Ver todas<ArrowRight size={15} aria-hidden="true" /></button></div>
             {favoritesLinks.length ? <PortalToolLinks links={favoritesLinks} favorites idPrefix="favorite" /> : <p className={styles.emptyNote}>Selecciona tus favoritos abajo.</p>}
             {catalogueMode === "fallback" ? <p role="status" className={styles.panelNote}>La lista completa no está disponible ahora. Mostramos solo accesos públicos revisados.</p> : null}
             <details className={styles.subtleDisclosure}><summary>Personalizar · {favoritesLinks.length}/9</summary><p>Selecciona hasta nueve accesos para esta sesión.</p><div className={styles.favoriteOptions}>{links.map(link => <label key={link.id}><input type="checkbox" checked={favorites.includes(link.id)} disabled={!favorites.includes(link.id) && favorites.length >= 9} onChange={event => setFavorites(current => event.target.checked ? [...current, link.id].slice(0, 9) : current.filter(key => key !== link.id))} />{getToolPresentation(link).name}</label>)}</div></details>
           </section><PortalKrossWidget available={Boolean(motor)} motorUrl={motor?.url} />
         </> : null}
       </div>
-      <div className={styles.utilityRail}><button type="button" onClick={() => openTab("money")}><Wallet size={19} aria-hidden="true" /><span>Caja CRC + USD</span></button><button type="button" onClick={() => openTab("tools")}><Wrench size={19} aria-hidden="true" /><span>Mensajes y utilidades</span></button>{hotelAllowed ? <a href="https://home.google.com/" target="_blank" rel="noopener noreferrer"><Home size={19} aria-hidden="true" /><span>Google Home ↗</span></a> : null}<Link href="/brain" prefetch={false}><LayoutGrid size={19} aria-hidden="true" /><span>Cerebro TORO</span></Link></div>
+      <div className={styles.utilityRail}>{allowedViews.has("money") ? <button type="button" onClick={() => openTab("money")}><Wallet size={19} aria-hidden="true" /><span>Conteo CRC + USD</span></button> : null}{allowedViews.has("tools") ? <button type="button" onClick={() => openTab("tools")}><Wrench size={19} aria-hidden="true" /><span>Herramientas del negocio</span></button> : null}{hotelAllowed ? <a href="https://home.google.com/" target="_blank" rel="noopener noreferrer"><Home size={19} aria-hidden="true" /><span>Google Home ↗</span></a> : null}{modules.some(module => module.ordinal === 0 && module.href) ? <Link href="/brain" prefetch={false}><LayoutGrid size={19} aria-hidden="true" /><span>Cerebro TORO</span></Link> : null}</div>
     </>)}
-    {hotelAllowed ? panel("operations", <section className={styles.panel + " " + styles.viewPanel}>{hotelOperations ?? <><div className={styles.sectionHeading}><h2>Operación del hotel</h2><span>Fuentes oficiales</span></div><p className={styles.sectionNote}>Reservas, entradas, salidas, cobros y seguimiento del turno.</p></>}<PortalToolLinks links={toolsFor("Operación", "Comunicación")} wide idPrefix="operations" /><div className={styles.grid}>{modulesFor(1, 5, 9).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>La ocupación, habitaciones vacías y precios del día se confirman en Kross. Las tareas muestran su estado registrado y cobertura; no certifican ejecución física.</p></section>) : null}
-    {panel("money", <><div className={styles.sectionHeading}><h2>Dinero y cierre de caja</h2><span>Conteo manual · CRC + USD</span></div><PortalCashTools /><div className={styles.grid}>{modulesFor(2).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div>{hotelAllowed ? <PortalToolLinks links={toolsFor("Dinero").concat(links.filter(link => link.id === "PORTAL-POS"))} wide idPrefix="money" /> : null}<p className={styles.panelNote}>Ingresos, gastos, bancos y comprobantes: consulta el sistema contable. Este conteo no registra movimientos ni confirma pagos.</p></>)}
-    {panel("people", <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>{hotelAllowed ? "Personas y DreamTeam" : "Personas"}</h2><span>Accesos por perfil</span></div><div className={styles.grid}>{modulesFor(6).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div>{hotelAllowed ? <PortalToolLinks links={toolsFor("Equipo").concat(links.filter(link => link.id === "LINK-056"))} wide idPrefix="people" /> : null}<p className={styles.panelNote}>{hotelAllowed ? "DreamTeam conserva sus horarios, asistencia y planillas. La sesión compartida entre sitios requiere completar la integración de identidad." : "Las consultas de equipo se habilitan según tu cuenta y organización."}</p></section>)}
-    {panel("growth", <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>Mercadeo y comunicación</h2><span>Respuestas listas para adaptar</span></div>{hotelAllowed ? <><PortalToolLinks links={toolsFor("Mercadeo")} wide idPrefix="marketing-tools" /><PortalResponseTools prefix="marketing" /></> : <p className={styles.panelNote}>Las herramientas de comunicación se habilitan según el contexto de tu cuenta.</p>}<div className={styles.grid}>{modulesFor(3, 4, 7).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div></section>)}
-    {panel("tools", <section className={styles.panel + " " + styles.viewPanel} aria-labelledby="portal-tools-heading"><div className={styles.sectionHeading}><h2 id="portal-tools-heading">Catálogo de herramientas</h2><span>{catalogueItems.length} fichas visibles</span></div>{hotelAllowed ? <><PortalToolCatalogue items={catalogueItems} idPrefix="catalog" mode={catalogueMode} /><div className={styles.toolsFooter}><Link href="/my-toro/herramientas" prefetch={false} className={styles.guideLink}>Directorio y guía del turno<ArrowRight size={17} aria-hidden="true" /></Link></div></> : <p className={styles.panelNote}>Los accesos del hotel no corresponden al contexto de esta cuenta.</p>}{hotelAllowed ? <PortalResponseTools prefix="tools" /> : null}</section>)}
-    {panel("reports", <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>Reportes y seguimiento</h2><span>Cobertura indicada en cada consulta</span></div><div className={styles.grid}>{modulesFor(1, 2, 5, 6, 10, 11).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>{hotelAllowed ? "Los reportes de Kross, Alegra y DreamTeam conservan su fuente oficial. La sincronización de reservas, aseo, mantenimiento y finanzas sigue pendiente." : "Cada consulta indica las fuentes y cobertura disponibles para tu cuenta."}</p></section>)}
-    {panel("modules", <section aria-labelledby="portal-modules-heading"><div className={styles.sectionHeading}><h2 id="portal-modules-heading">Cerebro y módulos</h2><span>Plan General · 00–11</span></div><p className={styles.sectionNote}>Abre una consulta o guía disponible. Cada vista informa su cobertura.</p><div className={styles.grid}>{modules.map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div></section>)}
-  </>;
+    {hotelAllowed ? panel("operations", <section className={styles.panel + " " + styles.viewPanel}>{work ? <PortalWorkList work={work} /> : null}<details className={styles.subtleDisclosure} open={work ? hotelResourcesOpen : true}><summary>Reservas y recursos del hotel</summary>{hotelOperations ?? <><div className={styles.sectionHeading}><h2>Operación del hotel</h2><span>Fuentes oficiales</span></div><p className={styles.sectionNote}>Reservas, entradas, salidas, cobros y seguimiento del turno.</p></>}<PortalToolLinks links={toolsFor("Operación", "Comunicación")} wide idPrefix="operations" /><div className={styles.grid}>{modulesFor(1, 5, 9).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>La ocupación, habitaciones vacías y precios del día se confirman en Kross. Las tareas muestran su estado registrado y cobertura; no certifican ejecución física.</p></details></section>) : null}
+    {panel("money", <PortalManagementPanel area="money" allowedViews={managementViews} heading="Dinero · conteo y consultas">
+      <PortalCashTools />
+      <PortalCapabilityList modules={modulesFor(2)} />
+      {hotelAllowed ? <PortalSourceLinks links={toolsFor("Dinero").concat(links.filter(link => link.id === "PORTAL-POS"))} label="Fuentes de dinero" /> : null}
+      <p className={styles.panelNote}>Ingresos, gastos, bancos y comprobantes se consultan en su sistema de origen. La suma local no confirma pagos ni conciliación.</p>
+    </PortalManagementPanel>)}
+    {panel("people", <PortalPeoplePanel experience={experience} module={people}
+      links={hotelAllowed ? toolsFor("Equipo").concat(links.filter(link => link.id === "LINK-056")) : []}
+      ownScheduleView={tab === "people" ? ownScheduleView : undefined} />)}
+    {panel("communication", <>{work && workDestination === "communication" ? <PortalWorkList work={work} /> : null}{contributor ? <section className={styles.panel + " " + styles.viewPanel} aria-labelledby="my-work-heading"><div className={styles.sectionHeading}><h2 id="my-work-heading">Mi trabajo</h2></div><p className={styles.panelBody}>Consulta las tareas e instrucciones disponibles para tu cuenta.</p><Link href="/my-toro" prefetch={false} className={styles.personalLink}>Abrir mis consultas<ArrowRight size={16} aria-hidden="true" /></Link><p className={styles.panelNote}>Cada consulta indica su fuente y cobertura.</p></section> : <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>Mercadeo y comunicación</h2><span>Respuestas listas para adaptar</span></div>{hotelAllowed ? <><PortalToolLinks links={toolsFor("Mercadeo")} wide idPrefix="marketing-tools" /><PortalResponseTools prefix="marketing" /></> : <p className={styles.panelNote}>Las herramientas de comunicación se habilitan según el contexto de tu cuenta.</p>}</section>}</>)}
+    {panel("tools", <PortalManagementPanel area="business" allowedViews={managementViews} heading="Negocio · clientes, contenido y operación">
+      <p className={styles.sectionNote}>Consultas y accesos para trabajar. Cada sistema conserva su sesión y sus permisos.</p>
+      {hotelAllowed ? <PortalSourceLinks links={toolsFor("Operación", "Mercadeo").filter(link => link.id !== "PORTAL-POS")} label="Fuentes del negocio" /> : null}
+      <PortalCapabilityList modules={modulesFor(3, 4, 5, 7, 9)} />
+      {hotelAllowed && allowedViews.has("communication") ? <button type="button" className={styles.utilityButton} onClick={() => openTab("communication")}>Preparar un mensaje<ArrowRight size={17} aria-hidden="true" /></button> : null}
+      {hotelAllowed ? <details className={styles.managementDisclosure} open={catalogueOpen} onToggle={event => {
+        const open = event.currentTarget.open; setCatalogueOpen(open); if (open) setCatalogueVisited(true);
+      }}>
+        <summary>Abrir catálogo completo · {catalogueItems.length} fichas disponibles</summary>
+        {catalogueVisited ? <PortalToolCatalogue items={catalogueItems} idPrefix="catalog" mode={catalogueMode} /> : null}
+      </details> : <p className={styles.panelNote}>Los accesos del hotel no corresponden al contexto de esta cuenta.</p>}
+    </PortalManagementPanel>)}
+    {panel("reports", <><PortalPlanPanel allowedViews={managementViews} modules={modules} planLink={planLink} />{knowledgePanel}</>)}
+    {panel("modules", <PortalManagementPanel area="systems" allowedViews={managementViews} heading="Sistemas y capacidades">
+      <p className={styles.sectionNote}>Revisa las consultas disponibles y su cobertura. Un enlace no confirma conexión ni sincronización.</p>
+      <PortalCapabilityList modules={modulesFor(0, 11)} />
+      <details className={styles.managementDisclosure}>
+        <summary>Ubicación y cobertura de las {modules.length} capacidades</summary>
+        <PortalCapabilityList modules={modules} includeUnavailable showPlacement />
+      </details>
+    </PortalManagementPanel>)}
+    </PortalCaseWorkspace>
+  </PortalShell>;
 }

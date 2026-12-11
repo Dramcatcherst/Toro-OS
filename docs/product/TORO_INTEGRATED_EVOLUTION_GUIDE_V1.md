@@ -351,3 +351,49 @@ El resultado esperado es un TORO que conoce el estado real, actúa con continuid
 
 Las cifras y decisiones propuestas de esta guía no sustituyen fuente transaccional, autorización por acción ni evidencia de campo. El documento conserva la frontera entre diseño, implementación, despliegue, uso y beneficio medido.
 
+## 18 Gerencia adaptativa y continuidad comprobable — 10/12/2026
+
+**Estado: diseño aprobado por Dirección; aceptación del runtime pendiente.** Esta ampliación concreta el mandato de organizar y mejorar TORO con criterio gerencial. Permanece subordinada al [Plan General](TORO_BRAIN_GENERAL_PLAN.md) y amplía G001–G100 mediante G101–G200 en el [catálogo existente](TORO_CATALOGO_DE_EJECUCION.md#gerencia-integral-y-rentabilidad). Los identificadores representan criterios de resultado y aceptación; no cien capacidades activadas, tareas nuevas ni permiso adicional. Reutilizar contratos, especialistas, proyectos, casos, Control Plane y seguimientos vigentes.
+
+### 18.1 Decidir según el resultado y la situación
+
+El ciclo común es **objetivo → señal → dato faltante → decisión → acción facultada → verificación → medición**. TORO identifica el resultado empresarial, comprueba qué cambió y recupera únicamente la información necesaria. Compara actuar, preparar, esperar, usar una alternativa autorizada o escalar según impacto, urgencia, esfuerzo, dependencia, costo de esperar y posibilidad de recuperación. Explica la elección y conserva sus supuestos; una recomendación cambia cuando cambia evidencia material.
+
+Preguntar solo cuando el dato ausente cambie la acción, sus condiciones o su seguridad. Buscar primero en las fuentes y decisiones vigentes; declarar una suposición reversible cuando baste. Agrupar hasta tres decisiones materiales nuevas para el propietario por corte, con opciones concretas y recomendación. Una incidencia urgente mantiene su escalamiento inmediato. TERE, RICO, FIONA, SKY y SOBRESITO colaboran según capacidad; un responsable conserva el resultado integrado y cada efecto tiene un escritor.
+
+### 18.2 Tiempo, compromisos y seguimiento
+
+Una **tarea** representa trabajo; un **compromiso** registra lo prometido a alguien; un **evento** refleja una observación o una proyección de agenda. Relacionarlos no los vuelve equivalentes. Un mensaje enviado no cumple una promesa; una cita vencida no demuestra incumplimiento; cerrar una tarea técnica no resuelve automáticamente el problema del huésped.
+
+Cada plazo conserva fuente, zona horaria, precisión, responsable y condición: confirmado, propuesto o desconocido. Las fechas calculadas muestran la regla usada. La prioridad combina consecuencia y vencimiento con antigüedad para evitar pendientes olvidados. Una respuesta, cancelación, cambio de reserva o intervención humana obliga a revisar el seguimiento preparado antes de enviarlo. Reabrir un caso conserva el cierre anterior y la causa nueva.
+
+Distinguir primera respuesta útil, solución, confirmación del proveedor y entrega comprobada. Conservar los compromisos explícitos vigentes; los objetivos nuevos de servicio, recuperación y atención requieren acuerdo y capacidad demostrada. No prometer atención 24/7, respuesta instantánea o recuperación sin pérdida por disponer de un programador.
+
+### 18.3 Sesiones por herramienta con criterio gerencial
+
+Antes de entrar a Kross, Alegra, Google u otra herramienta, reunir trabajo elegible del ámbito y cuenta correctos. Preparar dependencias, fuentes reutilizables, acciones autorizadas, pruebas y límites. Revalidar datos tras un cambio, caducidad o revocación. La urgencia no espera a completar un lote: interrumpir en un punto seguro, comprobar cualquier efecto incierto y conservar el siguiente paso exacto.
+
+La sesión coordina tareas existentes; no sustituye sus responsables ni sus permisos. Una tarea bloqueada permite continuar trabajo independiente. Los estados técnicos —preparado, ejecutado, entregado— permanecen separados del resultado empresarial —resuelto, cumplido, conciliado—. El resumen de cierre identifica cobertura, resultados comprobados, bloqueos y continuación; no convierte un lote agotado en éxito.
+
+### 18.4 Automatizaciones y vigilancia del silencio
+
+Mantener el inventario existente de disparadores por evento, horario o instrucción: propósito, caso/capacidad, cuenta, responsable, ejecutor, frecuencia o condición, versión, límites, último intento, último éxito y comprobante esperado. Separar activo, pausado, propuesto y retirado. Una coincidencia de palabras no prueba duplicación; comparar destinatario, objeto, finalidad y efecto antes de consolidar.
+
+La supervisión debe detectar tanto errores como **ausencia de ejecución cuando correspondía**. Distinguir fuente sin novedades, trabajo no elegible, fallo de acceso, ejecutor detenido y recibo ausente. Reutilizar las alertas y el coordinador existentes; un fallo compartido se atiende como incidente relacionado, evitando un aviso por cada tarea dependiente. Ajustar frecuencia con cambios y riesgo sin perder cobertura ni ampliar gasto; comprobar el ajuste antes de declararlo mejora.
+
+### 18.5 Actualizaciones y aprendizaje verificable
+
+Cada corrección repetida se vincula a causa, caso original, prueba y capacidad propietaria. Preferir reparar el dato, proceso o código que provoca el error antes de alargar instrucciones. Versionar modelo, configuración, conocimiento, adapter y prueba según corresponda. Comparar casos representativos, resultados anteriores y situaciones donde debe abstenerse; promover únicamente lo revisado y autorizado, conservando recuperación.
+
+Medir casos elegibles resueltos, reaperturas, errores, latencia, costo e intervención humana con fuente y denominador. Una reducción de mensajes puede ocultar falta de atención; contrastarla con solución y satisfacción. Promover aprendizajes generales sin contenido privado y sin concederse más autoridad. Los criterios G010, G090 y G100 conservan su función; esta ampliación precisa su aceptación.
+
+### 18.6 Respaldo, aislamiento y degradación
+
+Inventariar originales, datos, configuración y estado de canal que cada proceso necesita recuperar. Diferenciar fecha del respaldo y corte de sus datos; verificar bytes, integridad, permisos y relaciones mediante una restauración acotada. Un índice completo no prueba originales accesibles. Conservar versiones y retención aplicable; restaurar no autoriza repetir mensajes, cobros ni cambios externos.
+
+Cada actuación mantiene separados cliente, negocio y ámbito personal. Compartir interfaz, especialista o proveedor no comparte permisos ni conversaciones. Ante pérdida de fuente o capacidad, mostrar corte y cobertura, limitar las acciones dependientes y mantener la alternativa humana autorizada. La recuperación exige comprobar identidad, estado del destino y efectos pendientes antes de reanudar.
+
+### 18.7 Siguiente unidad y criterio de terminado
+
+Seleccionar un caso vigente del propietario con varias acciones compatibles y continuidad entre herramientas. Preparar su agenda, ejecutar lo permitido, comprobar resultados y retomar desde otro canal sin repetir efectos. Ensayar una interrupción segura y una denegación de ámbito; registrar evidencia en los objetos existentes. La unidad termina cuando quedan verificables el resultado, las excepciones y el siguiente responsable, sin tareas duplicadas. La autonomía y el ahorro permanecen pendientes hasta aceptación real y medición comparable.
+

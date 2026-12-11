@@ -1,0 +1,18 @@
+.panel { min-width:0; }
+.scheduleStatus { padding:5px 0 8px; min-width:0; overflow-wrap:anywhere; }
+.scheduleStatus h3 { font-size:15px; font-weight:650; line-height:1.4; margin:0 0 3px; }
+.scheduleStatus p { font-size:14px; line-height:1.5; margin:3px 0; }
+.panel .note { color:#52626b; font-size:13px; line-height:1.5; margin:5px 0; overflow-wrap:anywhere; }
+.links { display:grid; min-width:0; }
+.link { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; min-height:44px; padding:7px 2px; border-top:1px solid #c7d1d3; color:#215b73; text-decoration:none; }
+.link:hover strong { text-decoration:underline; text-underline-offset:3px; }
+.linkCopy { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+.linkCopy strong { font-size:14px; line-height:1.4; font-weight:650; }
+.linkCopy small { color:#52626b; font-size:12px; line-height:1.5; }
+.link svg { flex-shrink:0; }
+.panel a.link:focus-visible { outline:3px solid #946312; outline-offset:2px; }
+@media(forced-colors:active) {
+  .panel .note,.linkCopy small { color:CanvasText; }
+  .link { color:LinkText; border-color:CanvasText; }
+  .panel a.link:focus-visible { outline-color:Highlight; }
+}
