@@ -193,6 +193,45 @@ and these narrow reader policies do not make unrelated Data API surfaces read-on
 or establish global client isolation. Review the actual JWT/Data API behavior and
 the policies applicable to the registered client before OAuth activation.
 
+### 5.5 Dedicated read ingress and authentication metadata — 2026-12-11
+
+The exact `TORO_DEPLOYMENT_MODE=mcp` profile admits only GET/POST `/api/mcp`,
+GET/HEAD/OPTIONS `/.well-known/oauth-protected-resource`, and GET/HEAD
+`/api/system/runtime-health`. It denies other routes, methods, Next Actions,
+framework data paths and ambiguous encoded paths that reach the proxy. It does
+not refresh Portal sessions. The existing Portal and internal profiles retain
+their contracts. Framework-owned redirects before the proxy must be checked
+against the canonical destination and the same OAuth/perimeter checks in hosted QA.
+
+Only MCP, canonical Brain reads, Owner Attention reads and the protected health
+diagnostic may be independently enabled. Inherited writer/legacy flags do not
+open capabilities. Caller-bound bearer clients remain available; session,
+worker and writer factories and privileged Control Plane entry points reject
+this profile before I/O. No worker or service-role credential belongs here.
+
+The health diagnostic can report `configuration_only` with `runtimeVerified=false`;
+it never proves database connectivity, OAuth acceptance, a business read or an
+internal worker. Missing public/resource configuration or the presence of a
+privileged Supabase secret yields an unconfigured response. The dedicated health
+token and existing feature gate are still required. Full MCP/PUMBA execution
+acceptance retains its independent worker/canary and receipt gates.
+
+Each business tool declares OAuth in `_meta.securitySchemes`, without inventing
+a business scope. Missing credentials return an MCP authentication challenge;
+`withMcpAuth` remains required at the transport. Authorization denials are not
+converted into login challenges. This complements transport discovery; neither
+metadata nor tests prove that the user's connection is established.
+
+Use the callback shown by the actual ChatGPT connection. Verify asymmetric
+signing compatibility when discovery advertises `openid`, which ChatGPT may
+request by default. Check authorization, refresh, reconnect and specific grant
+revocation with the real provider. Restoring the token hook does not invalidate
+previously issued JWTs; closing MCP does not revoke direct Data API access.
+
+Primary references: [OpenAI authentication](https://developers.openai.com/plugins/build/auth),
+[Supabase OAuth setup](https://supabase.com/docs/guides/auth/oauth-server/getting-started),
+and [token security](https://supabase.com/docs/guides/auth/oauth-server/token-security).
+
 Consent may reuse `/login` without adding Portal POST routes or exposing `/api/mcp`.
 The deployed Site URL, registered callback, client, token issuance, isolated MCP
 host and live positive/negative identity tests remain activation dependencies.

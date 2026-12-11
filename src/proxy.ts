@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
+import { isMcpDeployment, isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
 
@@ -20,6 +20,23 @@ const portalAssets = new Set([
 function privateResponse(response: NextResponse) {
   response.headers.set("Cache-Control", "private, no-store, max-age=0");
   return response;
+}
+
+function mcpResponse(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const canonical = !request.nextUrl.buildId && !request.headers.has("Next-Action") &&
+    !/[\\%\u0000-\u0020\u007f]/.test(path);
+  // Exact existing handlers only. Do not normalize encoded paths, admit suffixes,
+  // expose UI/session routes or inherit the internal worker surface.
+  const allowed =
+    (path === "/api/mcp" && (request.method === "GET" || request.method === "POST")) ||
+    (path === "/.well-known/oauth-protected-resource" &&
+      (request.method === "GET" || request.method === "HEAD" || request.method === "OPTIONS")) ||
+    (path === "/api/system/runtime-health" && (request.method === "GET" || request.method === "HEAD"));
+  if (canonical && allowed) return privateResponse(NextResponse.next());
+  return privateResponse(NextResponse.json(
+    { state: "mcp_route_unavailable", operationalAccess: false }, { status: 404 },
+  ));
 }
 
 function portalResponse(request: NextRequest) {
@@ -59,6 +76,7 @@ function surfaceDecision(request: NextRequest) {
       : NextResponse.json({ state: "canonical_portal_required", url: destination.href }, { status: 421 }));
   }
   if (isPortalDeployment()) return portalResponse(request);
+  if (isMcpDeployment()) return mcpResponse(request);
   if (!isPublicDemo()) return NextResponse.next();
 
   const path = request.nextUrl.pathname;
