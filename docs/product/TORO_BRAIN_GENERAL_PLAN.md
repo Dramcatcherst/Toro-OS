@@ -178,7 +178,7 @@ La [matriz prioritaria del hotel](TORO_CATALOGO_DE_EJECUCION.md#intervenciones-p
 
 ### Un ciclo de avance con menos intervención del dueño
 
-**Primero las excepciones del turno.** Recepción verifica reservas, peticiones y relevo con Kross y WeSpeak. Aseo y Mantenimiento cierran el trabajo físico con una unidad identificada e inspección. Restauración y Experiencias confirman prestación y costo con su operador. People conserva el ámbito laboral. Revenue y Web siguen reserva directa, villas, canal, marca y conversión. Finanzas llega desde la estancia o compra hasta el soporte fiscal y la liquidación bancaria. El mismo proyecto y la misma tarea acompañan todos los traspasos.
+**Primero las excepciones del turno.** Recepción verifica reservas, peticiones y relevo con Kross y WeSpeak. Aseo y Mantenimiento identifican la unidad y documentan su estado; una inspección, cuando corresponda, es evidencia separada y no es requisito general de liberación. Restauración y Experiencias confirman prestación y costo con su operador. People conserva el ámbito laboral. Revenue y Web siguen reserva directa, villas, canal, marca y conversión. Finanzas llega desde la estancia o compra hasta el soporte fiscal y la liquidación bancaria. El mismo proyecto y la misma tarea acompañan todos los traspasos.
 
 **Después, una prueba repetible.** Priorizar un caso de recepción desde la fuente vigente hasta su acuse en Portal y WhatsApp, con denegación de otro ámbito y reconexión sin duplicado. En paralelo, Finanzas puede conciliar una estancia y Sistemas comprobar la identidad del artefacto servido. Una dependencia bloqueada detiene el efecto que depende de ella. El equipo continúa las unidades independientes dentro del presupuesto y autorización actuales.
 
@@ -200,6 +200,16 @@ La **Biblia TORO OS / Dreamcatcher, edición 4.0 del 22 de septiembre de 2026**,
 | ¿Cuál es el expediente de trabajo? | En el ámbito autorizado, `operations.projects` y `operations.tasks` conservan identidad, dueño y estado. El mapa privado `toro_portfolio_relationship_map_v1` relaciona los objetos. El contrato `toro_master_execution_contract_v1` conserva los recibos y la siguiente unidad. [Control Plane](TORO_CONTROL_PLANE_RUNTIME_V1.md) |
 | ¿Qué fuente confirma un hecho del hotel? | Kross confirma reservas, inventario y condiciones de venta. Quovis acredita la emisión, Hacienda el estado fiscal, Alegra los registros contables y bancos o procesadores la liquidación. DreamTeam conserva el ámbito laboral autorizado. Dropbox custodia los originales. Airtable sirve de proyección humana según el ámbito. Un conflicto conserva ambas observaciones, su fecha y la comprobación pendiente. [Control financiero](DREAMCATCHER_FINANCIAL_CONTROL_CENTER_V1.md) · [People](TORO_PEOPLE_DREAMTEAM_INTEGRATION.md) |
 | ¿Qué se entregó al usuario? | GitHub identifica código y revisión, Vercel identifica el artefacto que sirve el dominio y el recibo de destino demuestra el resultado para el perfil probado. Portal y WhatsApp consultan los mismos objetos autorizados. [Contrato de despliegue](TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md) · [WhatsApp y Portal](TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md) · [Pruebas de producto](TORO_PRODUCT_PROOF_WORKFLOW_BOARD_V1.md) |
+
+### Relevo, cierre de caja y prueba móvil · decisión de Dirección, 10/12/2026 CR
+
+**Dreamcatcher, alcance vigente.** Este bloque ajusta H11, H21–H22 y el cierre financiero H61–H69 en el mismo Plan. No abre una agenda ni un registro de caja paralelo.
+
+1. **Relevo:** la persona que entra a Recepción recibe las excepciones del turno saliente: referencia mínima, qué falta, plazo y quién sigue. Usa el grupo de Recepción existente. Para un asunto contable, usar Contabilidad; para trabajo físico, Aseo o Mantenimiento según corresponda. Mandar solo lo necesario al área autorizada, sin reenviar expedientes completos; si cruza áreas, una misma referencia, una sola responsabilidad primaria y acuse del turno entrante. Publicación, entrega, acuse y cierre son datos distintos. Un destinatario no verificado deja el mensaje preparado, sin envío.
+2. **Caja:** obtener en solo lectura el corte y los pagos recibidos de Kross del área con el icono de dinero, descrita como Administración por Dirección; verificar nombre, filtros de propiedad, caja y turno, fecha local, moneda, medios, anulaciones y exportación nativa con una cuenta autorizada. No confundir captura o reporte histórico con acceso vigente. Objetivo: Recepción solo aporta el cierre de cada datáfono y el conteo físico separado en CRC y USD; no pedir pantallazos de Kross cuando el lector reproduzca ese corte. TORO coteja cobros Kross con cierres brutos de terminal y efectivo esperado (fondo inicial más entradas menos salidas y devoluciones); separa SINPE/transferencias y concilia luego con banco y Alegra. No iguala el bruto del datáfono al neto bancario ni convierte monedas para ocultar diferencias. Faltante o fuente incompleta se rotula como pendiente, no como cero ni como cierre confirmado. No implica registrar cobros, mover fondos o escribir en Alegra.
+3. **Reserva móvil:** conservar un solo incidente del paso de selección. En el Android físico, comparar Chrome y otro navegador con la misma unidad, fechas, ocupación, tarifa y moneda; guardar si llega a Servicios y al total o el texto exacto del aviso. Parar antes de reservar o pagar; sin contactar a soporte de Kross.
+
+**Aceptación mínima:** un turno con reporte nativo recuperado sin pantallazo, cierres y efectivo por moneda cotejados, y un relevo con el acuse de quien entra. Validar los grupos y qué puede ver cada uno antes del primer envío. Sin cambiar la API de Kross ni habilitar envíos, permisos o automatizaciones desde esta decisión.
 
 ### Organización de la cartera
 
@@ -254,7 +264,7 @@ TORO conserva su raíz. El proyecto madre `dreamcatcher_hotel_master` reúne dat
 | Frente que se revisa | Ejemplo de resultado verificable |
 | --- | --- |
 | Huéspedes y recepción | Una solicitud tiene responsable, respuesta o relevo confirmado. |
-| Pisos y mantenimiento | Una habitación o incidencia tiene inspección y estado operativo fechados. |
+| Pisos y mantenimiento | Una habitación o incidencia tiene estado operativo fechado; las rondas o inspecciones se anotan aparte cuando correspondan. |
 | Ventas y Revenue | Una reserva, cotización o brecha de cobertura se contrasta con las fuentes internas del hotel. |
 | Marketing y web | Una consulta atribuida o un recorrido de reserva se comprueba en el canal y fecha correspondientes. |
 | Alegra y cierre financiero | Una excepción contable llega al responsable de cierre con comprobante, entidad, período y moneda. |
@@ -357,8 +367,8 @@ P0 protege huéspedes, seguridad, identidad, obligaciones o dinero ante efectos 
 
 | ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
 | --- | --- | --- | --- | --- |
-| H21 | P0 | Afinar control vigente | <a name="h21"></a>Distinguir habitación desocupada, limpia e inspeccionada. | Una salida real o simulada deja tres estados con hora y responsable; recepción ofrece la unidad cuando se acredita su disponibilidad en la fuente autorizada. |
-| H22 | P0 | Afinar control vigente | <a name="h22"></a>Verificar la reapertura de una unidad fuera de servicio. | Una avería de muestra conserva bloqueo, reparación, inspección y decisión autorizada en el inventario físico antes de ofrecer la unidad. |
+| H21 | P0 | Afinar control vigente | <a name="h21"></a>Distinguir habitación desocupada y limpieza reportada. | Una salida real o simulada deja ambos estados con hora y responsable; Recepción usa la disponibilidad de la fuente autorizada. Una inspección no es requisito para liberar. |
+| H22 | P0 | Afinar control vigente | <a name="h22"></a>Verificar la reapertura de una unidad fuera de servicio. | Una avería conserva bloqueo, resolución y decisión autorizada en el inventario físico. Las verificaciones técnicas que correspondan a la incidencia no añaden una inspección general obligatoria a la liberación. |
 | H23 | P1 | Ensayo propuesto | Localizar acumulación de cambios de habitación en la misma franja. | El turno contrasta salidas, llegadas y tiempos efectivamente capturados; prioriza una sola ronda y registra retrasos sin inferir productividad personal. |
 | H24 | P1 | Ensayo propuesto | <a name="h24"></a>Controlar una reposición de lencería por unidad y turno. | El recuento distingue entregado, usado, enviado a lavado y faltante; una discrepancia se localiza por lote y responsable. |
 | H25 | P1 | Afinar control vigente | <a name="h25"></a>Revisar una avería recurrente después de la reparación. | El siguiente control usa el mismo activo, síntoma y prueba funcional. Una repetición reabre su expediente en lugar de contar otra reparación exitosa. |
