@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import type { ToroResolvedContext } from "../context/types";
 import { canUseMailboxBinding, mailboxBindingHealth, type ToroMailboxHealthPolicy } from "./mailbox-bindings";
 import { isMailReference, parseSingleMailAddress, toroMailMessageKey } from "./mail-message-identity";
+import { classifyHotelMailTrigger, type HotelMailSignal } from "./hotel-mail-trigger";
 import type { ToroMailOrganizationAccount } from "./toro-mail";
 
 export type ToroMailReplyClass = "R1" | "R2" | "R3";
@@ -53,6 +54,8 @@ export type ToroMailReplyPreparationInput = {
     precedence: string | null;
     autoResponseSuppress: string | null;
     deliveryReport: boolean;
+    /** Optional metadata from this same native message readback, never request/model assertions. */
+    metadata?: { subject: string; snippet?: string; labels?: readonly string[] };
   };
   caseState: Readback & {
     orgId: string;
@@ -95,6 +98,8 @@ export type ToroMailReplyPreparation = {
   messageKey: string | null;
   actionKey: string | null;
   blockers: string[];
+  /** Metadata classification is additional restriction, never reply or send authority. */
+  sourceIntents: HotelMailSignal[];
   /** Required even for a prepared result; there is deliberately no dispatcher here. */
   dispatchRequirements: readonly string[];
 };
@@ -140,12 +145,14 @@ function costaRicaDay(nowMs: number): string {
 export function prepareToroMailReply(input: ToroMailReplyPreparationInput): ToroMailReplyPreparation {
   const blockers: string[] = [];
   const review: string[] = [];
+  let sourceIntents: HotelMailSignal[] = [];
   const result = (messageKey: string | null = null, actionKey: string | null = null): ToroMailReplyPreparation => ({
     state: blockers.length ? "blocked" : review.length ? "review" : "prepared",
     canSend: false,
     messageKey,
     actionKey: blockers.length || review.length ? null : actionKey,
     blockers: [...blockers, ...review],
+    sourceIntents,
     dispatchRequirements: DISPATCH_REQUIREMENTS,
   });
   if (!input || !input.context || !input.account || !input.account.binding ||
@@ -182,6 +189,33 @@ export function prepareToroMailReply(input: ToroMailReplyPreparationInput): Toro
   if (!instant(message.receivedAtMs) || message.receivedAtMs > healthPolicy.nowMs ||
       !instant(policy.effectiveActivationAtMs) || message.receivedAtMs <= policy.effectiveActivationAtMs) blockers.push("outside_activation_cutoff");
   if (!recent(message, healthPolicy) || message.checkedAtMs < message.receivedAtMs) blockers.push("message_readback_missing_or_stale");
+
+  if (message.metadata !== undefined) {
+    const metadata = message.metadata;
+    if (!metadata || typeof metadata !== "object" || Array.isArray(metadata) ||
+        typeof metadata.subject !== "string" ||
+        (metadata.snippet !== undefined && typeof metadata.snippet !== "string") ||
+        (metadata.labels !== undefined && (!Array.isArray(metadata.labels) ||
+          metadata.labels.some((label) => typeof label !== "string")))) {
+      blockers.push("invalid_message_metadata");
+    } else if (messageKey) {
+      // Identity and freshness above remain mandatory. This can only add a
+      // review requirement; a benign classification cannot remove any gate.
+      const intake = classifyHotelMailTrigger({
+        physicalAccountRef: message.physicalAccountRef,
+        providerMessageId: message.providerMessageId,
+        from: message.from,
+        subject: metadata.subject,
+        snippet: metadata.snippet,
+        labels: metadata.labels,
+      });
+      sourceIntents = intake.intents.map((intent) => intent.signal);
+      if (sourceIntents.some((intent) => intent === "payment_review" ||
+        intent === "reservation_change_candidate" || intent === "security_alert")) {
+        review.push("source_metadata_requires_review");
+      }
+    }
+  }
 
   const sender = parseSingleMailAddress(message.from);
   const nativeSender = parseSingleMailAddress(message.nativeSenderAddress);

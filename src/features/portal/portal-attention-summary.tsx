@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CircleAlert, ExternalLink } from "lucide-react";
 import type { OwnerAttentionProjection } from "@/features/attention/owner-attention";
+import { OwnerAttentionEvidence } from "@/features/attention/owner-attention-evidence";
 import { formatAttentionAmountWithBasis, formatAttentionCut, formatAttentionDate, safeEvidenceHref } from "@/features/attention/owner-attention-presentation";
 import styles from "./portal.module.css";
 
@@ -29,6 +30,7 @@ export function PortalAttentionSummary({ state, projection }: { state: PortalAtt
             <p>Responsable: {item.humanOwner ?? item.ownerAgent ?? "Sin asignación verificada"}</p>
             {item.kind !== "communication" || item.amount !== null ? <p>{formatAttentionAmountWithBasis(item.kind, item.amount, item.currency)}</p> : null}
             {href ? <a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={styles.textLink}>Abrir origen<ExternalLink size={15} aria-hidden="true" /></a> : null}
+            {item.sources && item.sources.length > 1 ? <OwnerAttentionEvidence sources={item.sources} /> : null}
           </div>
         </details>;
       })}</div>
