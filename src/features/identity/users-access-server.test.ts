@@ -121,4 +121,13 @@ describe("organization users and permissions reader", () => {
     const c = client(); mocks.create.mockResolvedValue(asClient(c)); mocks.resolve.mockRejectedValue(new Error("private detail"));
     expect(await loadUsersAccess(context())).toEqual({ state: "unavailable" }); expect(c.rpc).not.toHaveBeenCalled();
   });
+  it.each(["actor", "organization"])("rejects a changed %s at the initial canonical resolution", async kind => {
+    const c = client(); mocks.create.mockResolvedValue(asClient(c));
+    const current = context();
+    if (kind === "actor") current.userId = foreign;
+    else { current.orgId = foreign; current.membership!.orgId = foreign; current.availableOrgIds = [foreign]; }
+    mocks.resolve.mockResolvedValue(current);
+    expect(await loadUsersAccess(context())).toEqual({ state: "denied" });
+    expect(c.rpc).not.toHaveBeenCalled();
+  });
 });
