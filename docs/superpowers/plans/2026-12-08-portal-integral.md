@@ -1,20 +1,32 @@
-# Portal TORO R3 — Implementation Plan
+# Portal TORO — diseño desde cero y continuidad de implementación
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Reutilizar el escritor y los carriles existentes. Dirección pidió continuar E1–E3 tras el diseño R3. El candidato de código, el prototipo ficticio y la publicación tienen evidencias separadas.
+> **Unidad vigente, 11/12/2026:** investigación, opciones, recorridos y prototipo de una experiencia completamente nueva; no implementar frontend ni publicar en esta fase. Reutilizar este plan, el escritor y el expediente existentes. Las entregas R3/E1–E6 siguientes conservan su historia y no son instrucciones de ejecución automática. Cuando exista un diseño nuevo revisado y corresponda implementar, usar superpowers:subagent-driven-development o superpowers:executing-plans según el carril acordado. Los checks conservan su evidencia, sin convertir preparación en aceptación.
 
-**Goal:** entregar el nuevo acceso y tres destinos Hoy, Trabajo y Gestión, adaptados al rol, con continuidad de casos, fuentes honestas e IA contextual verificable.
+**Goal:** preparar el diseño integral del reemplazo desde cero, desde el login hasta los recorridos de valor, con arquitectura de información y raíz visual nuevas. No fijar menú, cantidad de pantallas ni composición antes del estudio. Conservar alcance funcional, legibilidad, IA útil y continuidad por identidad/ámbito.
 
-**Architecture:** conservar identidad, contexto, proyecciones y escritores canónicos. Reemplazar la experiencia con un marco común y vistas de objetos autorizados; adaptar enlaces antiguos, incorporar el trabajo útil de Personas/T1 y conectar capacidades progresivamente con recibos. Los contratos de presentación nuevos de este plan no son endpoints ni permisos existentes.
+**Architecture:** mismo proyecto y Plan General; conservar datos, identidades, IDs, contexto, integraciones, contratos y escritores canónicos. Separar esa continuidad funcional de la presentación: no usar los layouts, prototipos, componentes visuales ni CSS anteriores como base. Estudiar opciones nuevas y su transición compatible; un contrato de presentación no es un endpoint ni un permiso existente.
 
-**Tech Stack:** Next 16.3.8, React 19.2.4, TypeScript, CSS Modules/Tailwind existente, Supabase SSR 0.7.0 y JS 2.120.0, Vitest 4.1.11 y Playwright existente. La actualización de Supabase JS, MCP 2.5.0 y Zod 4.6.7 procede de main/PR537, conciliado con E1; se conserva su lockfile. Passkeys queda fuera de la primera entrega: E1 no actualiza dependencias por ese motivo.
+**Tech Stack — referencia del corte R3, por verificar antes de construir:** Next 16.3.8, React 19.2.4, TypeScript, CSS Modules/Tailwind existente, Supabase SSR 0.7.0 y JS 2.120.0, Vitest 4.1.11 y Playwright existente. La actualización de Supabase JS, MCP 2.5.0 y Zod 4.6.7 procedió de main/PR537, conciliado con E1. Este estudio no actualiza dependencias, instala herramientas ni cambia el proveedor de acceso. Passkeys conserva su evaluación y condiciones independientes.
 
-**Spec:** [diseño integral R3](../specs/2026-12-08-portal-integral-design.md). Esta revisión sustituye el TARGET pendiente anterior dentro del mismo Plan General; no abre planes por subsistema.
+**Spec:** [documento de diseño integral existente](../specs/2026-12-08-portal-integral-design.md), subordinado al [mandato desde cero del 11/12](../../product/TORO_BRAIN_GENERAL_PLAN.md#portal-desde-cero-20261211). Las propuestas R3 se conservan como antecedentes no vinculantes; se consolida la revisión en los mismos documentos, sin planes por subsistema.
+
+## Unidad vigente de investigación y diseño — 11/12/2026
+
+**Responsable:** TORO/SOBRESITO y responsables de los resultados de negocio; revisión de Dirección. **Producción preservada:** `fa13b96b8f71ef2ef62bd4347e36a9b77fede1cc` en el dominio oficial, hasta aceptar el reemplazo. **Candidato incremental de densidad:** suspendido, conservado y sin publicar.
+
+- [ ] Recuperar los requisitos funcionales del Plan, roles, ámbitos, capacidades existentes, fuentes y evidencia de los recorridos. Distinguir diseñado, implementado, desplegado y aceptado, sin deducir funciones de la apariencia anterior.
+- [ ] Comparar opciones nuevas de arquitectura de información mediante conceptos visuales y recorridos por los trabajos que las personas deben completar. No imponer Hoy/Trabajo/Gestión ni otro menú antes del estudio. Explicar cobertura, complejidad, pasos y dependencias; elegir una dirección fundamentada sin exigir prototipos completos de todas las alternativas o combinaciones de arquitectura y estilo.
+- [ ] Definir organigrama funcional, responsabilidades y cooperación de TORO/TERE/RICO/FIONA/SKY/SOBRESITO sobre los mismos casos. Investigar capacidades reales de IA/ejecución, identidad, frescura, escritor, idempotencia, acuse y recuperación; no presentar simulaciones como integración.
+- [ ] Después de elegir la dirección, profundizar una raíz visual revisable desde el acceso, componentes y estados, con legibilidad, densidad útil y operación multidispositivo. No heredar layout/CSS del Portal anterior. Preparar un único prototipo de esa opción con datos ficticios, sin acciones externas ni cambios de permisos.
+- [ ] Consolidar decisiones, brechas, herramientas evaluadas por costo completo/beneficio/salida, cobertura y criterios de aceptación/transición en estos documentos y el expediente existente. Preparación aislada y preview protegido cuando corresponda; un único corte oficial después de aceptar el reemplazo.
+
+**Criterio de cierre de la comparación:** requisitos trazables, opciones y conceptos comparados, recorridos, límites y una recomendación fundamentada para elegir dirección. El prototipo detallado no es requisito previo para esa elección: se profundiza después solo la opción elegida y se revisan sus criterios y secuencia de implementación. Ninguna de estas etapas declara construido, publicado ni aceptado todo TORO. El diseño se revisa antes de ejecutar frontend; los checks históricos E1–E6 no autorizan esa ejecución por sí solos.
 
 ## Global Constraints
 
-- Estado actual: **E1–E3 y continuidad local E4a en el mismo candidato sobre R3; persistencia E4 y E5–E6 conservan sus dependencias. No equivale a publicación ni aceptación por todos los roles**.
-- Tres destinos principales: **Hoy, Trabajo y Gestión**. Colaborador: **Hoy, Mi trabajo y Mi jornada**, por capacidades efectivas.
-- Compacidad global por instrucción de Dirección: separaciones base de 6 px, rellenos de 8 px, cabeceras breves, filtros agrupados y detalle progresivo. Aplicar al login y a todas las superficies. Medir altura del primer asunto y filas visibles con contenido idéntico, sin reducir controles, fuente/cobertura ni tamaño legible de entrada.
+- Estado actual: **estudio del reemplazo desde cero; producción fa13 preservada y candidato de densidad suspendido sin publicar**. E4b, People, Identity e IA mantienen sus dependencias funcionales, sin imponer su diseño visual ni reactivar el plan anterior.
+- Navegación y pantallas por decidir tras el estudio. Hoy/Trabajo/Gestión y Hoy/Mi trabajo/Mi jornada describen el antecedente R3, no una restricción del reemplazo.
+- Densidad útil y legibilidad en todas las superficies; escoger medidas y composición nuevas, sin heredar tokens 6/8 px ni reducir controles, fuente/cobertura o tamaño legible de entrada. Comparar recorridos equivalentes antes de atribuir mejoras.
 - Un solo Portal oficial: `https://toro.dreamcatcherhotel.com/portal`; mismo repositorio `Dramcatcherst/Toro-OS`.
 - Usar wordmark TORO hasta disponer de bytes autorizados/verificados del maestro; no generar un logo sustituto.
 - La UI no concede permisos. Actor, organización, membresía, ámbito y capacidad se comprueban en servidor antes y después de lecturas pertinentes desde E1 y en todas las entregas. No se difiere ningún control a E4 o a la aceptación final.
@@ -29,7 +41,7 @@
 - D01–D20 son criterios de experiencia/consumidor; AI01–AI50 son endurecimiento ya incorporado al núcleo. No reimplementar sus mecanismos.
 - No pedir al usuario seleccionar un método de ejecución ni repetir autorizaciones satisfechas. Revisar diseño primero; la ejecución continúa por el carril acordado cuando corresponda.
 
-## Review Focus
+## Review Focus — riesgos vigentes, referencias históricas E1–E6
 
 1. Sesión vencida, revocación o cambio de contexto mientras llega una respuesta: ningún resultado o borrador ajeno aparece; reautenticación legítima vuelve al asunto sin reenviar. **E1/E4**.
 2. Lote parcial, filtro que coincide después de la primera página o fuente antigua consultada hoy: la coincidencia es accesible y la cobertura/frescura no se convierte en un total actual. **E2**.
@@ -39,9 +51,9 @@
 
 ---
 
-## 0. Preparación y continuidad
+## 0. Preparación y continuidad — antecedente R3
 
-Esta preparación pertenece a E1; no es un séptimo proyecto.
+Esta preparación perteneció a E1; no es un séptimo proyecto. Desde aquí, E1–E6 y su mapa T1–T9 se conservan como historial de decisiones, capacidades y pruebas. Sus pendientes no sustituyen la unidad vigente de estudio del 11/12 ni fijan el frontend nuevo. Reutilizar requisitos y evidencia pertinentes, sin ejecutar automáticamente esta secuencia anterior.
 
 - [x] Recuperar main y PR535 preservando cambios concurrentes. Corte E1: main `f9f282fb58323ecd2b1a267da01300244c9b4b1b`; PR535 `f2fa84bbf306655f684924abb46b95d66b657a8e`.
 - [x] Leer las instrucciones y las secciones pertinentes de contexto, Plan General, Constitución y spec R3. Ejecutar `npm run --silent plan:verificar -- --documentos`: salida **DIFERENTE**, esperada por propuesta530/535 respecto a main; diferencias revisadas, no equivale a PASS ni se borran para forzarlo.
@@ -94,7 +106,7 @@ Existencia comprobada en el corte de main: `src/app/login/page.tsx`, `src/app/po
 
 ### Continuación de acceso administrativo — 11/12/2026
 
-La petición de Dirección incorpora **Usuarios y accesos** en Gestión → Sistemas, enlazado desde Equipo según facultad. Continúa el mismo trabajo de Identity/PR281; no constituye una séptima entrega R3 ni marca como operativa la administración de usuarios.
+La petición de Dirección incorpora la capacidad **Usuarios y accesos**, según facultad. Su ubicación R3 en Gestión → Sistemas, enlazada desde Equipo, es histórica y se revisa desde cero. Continúa el mismo trabajo funcional de Identity/PR281; no constituye una séptima entrega R3 ni marca como operativa la administración. Los checks siguientes conservan sus dependencias y no ordenan implementar frontend durante el estudio vigente.
 
 - [ ] Implementar y aceptar el lector administrativo mínimo descrito en [Identity §15](../../product/TORO_IDENTITY_USER_VAULT_V1.md#15-administración-de-usuarios-y-accesos-desde-el-portal--11122026), con organización activa y facultad por acción comprobadas en servidor.
 - [ ] Absorber el flujo individual de invitación/recuperación que resulte válido, con credencial definida por la persona, entrega comprobada y primer acceso; no pedir al dueño contraseñas de colaboradores.
