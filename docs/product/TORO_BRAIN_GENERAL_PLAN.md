@@ -5281,6 +5281,14 @@ Key rules:
 
 This cognitive model is implemented through existing TORO subsystems and current task/project/governance/data contracts. It does **not** create another brain, project hierarchy, agent universe or database.
 
+### Consumo de IA, parada y continuidad — propuesta 10/12/2026
+
+**PROPUESTO / INACTIVO.** Dirección solicita definir el consumo de IA, cuándo detener o cambiar un proceso, cómo explicarlo al usuario y cómo recuperar confiabilidad antes de aplicar cambios funcionales. El alcance es todo TORO y sus ejecutores/canales autorizados, incluidos OpenClaw, Portal, ChatGPT/Codex y TERE/WeSpeak según la capacidad real de cada integración. La responsabilidad se conserva en TORO Agents, Systems, Governance y Finance dentro de los carriles existentes.
+
+El detalle único queda en el [modelo cognitivo §12.1](TORO_BRAIN_COGNITIVE_OPERATING_MODEL_V1.md#121-consumo-global-de-ia-parada-y-continuidad--propuesta-inactiva). Completa las reglas de configuración operativa, F23 M089–M092, las [sesiones por herramienta de Tools §19, incorporadas en main por PR549](https://github.com/Dramcatcherst/Toro-OS/blob/2644b792f9aa29ce98190eeffa19e51ee15ba21b/docs/product/TORO_TOOLS_V1.md) y Control Plane: identidad efectiva de autenticación/facturación/cuota; asignación agregada entre ejecuciones; parada por causa y falta de avance; alternativa acotada; explicación comprobable y reanudación desde evidencia. No cambia presupuestos privados ni concede gasto, acceso, autonomía o contratación.
+
+**Estado y próxima entrega.** El preflight y la reserva por padre/hijos de una misma tarea están preparados en el carril de IA; no prueban control global, binding de proveedor ni inferencia productiva. Primero completar el inventario de solo lectura por agente/ruta y distinguir API, suscripción u otro modo; después revisar los escenarios pertinentes dentro de los 60 casos de aceptación existentes. Los umbrales de §12.1 son candidatos sin activar. Requieren versión, consumidor, controles de servidor, prueba independiente y recibo antes de habilitarse. Esta incorporación registra diseño; conserva los estados reales de cada runtime y el resto del Plan.
+
 ## Dreamcatcher proof requirement
 
 Canonical proving-ground contract:
