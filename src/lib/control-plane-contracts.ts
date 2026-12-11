@@ -99,6 +99,16 @@ export function resolveToroExecutionAuthorityLevel(input: {
   externalImpact: boolean;
   specificallyBlocked?: boolean;
 }): ToroExecutionAuthorityLevel {
+  const actionLevels: readonly string[] = [
+    "observe", "analyze", "draft", "recommend", "prepare_fields",
+    "queue_task", "execute_low_risk", "execute_with_approval", "blocked",
+  ];
+  const risks: readonly string[] = ["Low", "Medium", "High", "Critical"];
+  if (!input || !actionLevels.includes(input.actionLevel) ||
+      !risks.includes(input.risk) || typeof input.externalImpact !== "boolean" ||
+      (input.specificallyBlocked !== undefined && typeof input.specificallyBlocked !== "boolean")) {
+    return "L4";
+  }
   if (input.specificallyBlocked || input.actionLevel === "blocked") {
     return "L4";
   }

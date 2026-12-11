@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   admitApprovedAlegraExecutionRun,
   claimToroExecutionRunById,
+  claimNextToroExecutionRun,
   completeToroExecutionRun,
   finalizeAlegraExecutionRun,
   heartbeatAlegraExecutionRun,
@@ -472,3 +473,71 @@ describe("TORO targeted worker primitives", () => {
 // Keep this file free of live Supabase calls. Integration proof belongs in
 // governed runtime/sandbox tests, not unit tests.
 vi.mock("@/lib/supabase/worker", () => ({}));
+
+// Synthetic AI-worker contract tests; no live claims or external effects.
+const aiClaimRow = {
+  id: "ai-run", org_id: "ai-org", task_id: "ai-task",
+  run_key: "ai:run", idempotency_key: "ai:idem", correlation_id: "ai:corr",
+  actor_kind: "agent", actor_ref: "ai-worker", action_key: "control_plane.noop",
+  execution_authority_level: "L1", business_risk: "Low", status: "claimed",
+  verification_status: "pending", attempt_count: 1, max_attempts: 3,
+  fencing_token: 2, lease_owner: "ai-worker", lease_expires_at: "2030-01-01T00:00:00Z",
+};
+
+describe("AI worker claim and evidence safeguards", () => {
+  it("AI36 rejects unknown execution authority", () => {
+    expect(normalizeToroWorkerRun({ ...aiClaimRow, execution_authority_level: "L99" })).toBeNull();
+  });
+  it("AI37 rejects unknown execution state", () => {
+    expect(normalizeToroWorkerRun({ ...aiClaimRow, status: "invented" })).toBeNull();
+  });
+  it("AI38 rejects unknown verification state", () => {
+    expect(normalizeToroWorkerRun({ ...aiClaimRow, verification_status: "verified-by-model" })).toBeNull();
+  });
+  it("AI39 rejects unknown risk", () => {
+    expect(normalizeToroWorkerRun({ ...aiClaimRow, business_risk: "safe" })).toBeNull();
+  });
+  it("AI40 requires a nonnegative safe integer attempt count", () => {
+    for (const attempt_count of [-1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(normalizeToroWorkerRun({ ...aiClaimRow, attempt_count })).toBeNull();
+    }
+  });
+  it("AI41 requires a positive safe integer attempt budget", () => {
+    for (const max_attempts of [0, -1, 0.5, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(normalizeToroWorkerRun({ ...aiClaimRow, max_attempts })).toBeNull();
+    }
+  });
+  it("AI42 rejects invalid fencing tokens", () => {
+    for (const fencing_token of [-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(normalizeToroWorkerRun({ ...aiClaimRow, fencing_token })).toBeNull();
+    }
+  });
+  it("AI43 never accepts attempts above the declared budget", () => {
+    expect(normalizeToroWorkerRun({ ...aiClaimRow, attempt_count: 4 })).toBeNull();
+  });
+  it("AI44 distinguishes no work from malformed or cross-scope claim evidence", async () => {
+    const input = { orgId: "ai-org", workerId: "ai-worker" };
+    const call = (data: unknown) => claimNextToroExecutionRun(
+      { rpc: vi.fn().mockResolvedValue({ data, error: null }) } as never, input,
+    );
+    await expect(call([])).resolves.toBeNull();
+    await expect(call([aiClaimRow])).resolves.toMatchObject({ id: "ai-run", orgId: "ai-org" });
+    for (const data of [null, {}, [null], [aiClaimRow, aiClaimRow], [{ ...aiClaimRow, org_id: "other" }]]) {
+      await expect(call(data)).rejects.toThrow("invalid");
+    }
+  });
+  it("AI45 binds targeted claims to run, worker, allowed authority and lease", async () => {
+    const input = { orgId: "ai-org", runId: "ai-run", workerId: "ai-worker" };
+    const call = (row: unknown) => claimToroExecutionRunById(
+      { rpc: vi.fn().mockResolvedValue({ data: [row], error: null }) } as never, input,
+    );
+    await expect(call(aiClaimRow)).resolves.toMatchObject({ id: "ai-run" });
+    for (const patch of [
+      { id: "another" }, { lease_owner: "another" }, { execution_authority_level: "L3" },
+      { execution_authority_level: "L4" }, { status: "queued" }, { fencing_token: 0 },
+      { attempt_count: 0 }, { lease_expires_at: null }, { lease_expires_at: "not-a-date" },
+    ]) {
+      await expect(call({ ...aiClaimRow, ...patch })).rejects.toThrow("invalid");
+    }
+  });
+});
