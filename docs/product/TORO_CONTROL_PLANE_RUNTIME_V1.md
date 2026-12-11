@@ -188,6 +188,25 @@ Minimum receipt content:
 
 A receipt without verification must not be presented as verified completion.
 
+### 8.1. Reanudación desde evidencia — propuesta inactiva
+
+**PROPUESTO / INACTIVO — 10/12/2026.** Precisar la recuperación de todos los ejecutores y canales autorizados mediante una proyección de sus runs, recibos y comprobantes de dominio. Estas etapas no crean otra máquina de estados, enum, tabla o cola. Una etapa solo se acredita por su propia evidencia; un recibo posterior no rellena automáticamente etapas desconocidas. Conservar la prohibición de retorno silencioso de un estado terminal a `running`; un fence perdido no concede autoridad para reanudar. La implementación requiere validar esquema, consumidor y controles existentes.
+
+| Última evidencia comprobable | Continuación propuesta y límite |
+| --- | --- |
+| Evento visible en la fuente, sin persistencia TORO acreditada | Conciliar un intervalo acotado de la cuenta y fuente autorizadas; recuperar eventos por identidad/revisión nativa sin duplicar los ya persistidos. Registrar huecos y cobertura. No asumir que todos llegaron ni procesar el historial completo. |
+| Entrada/caso durables, sin resultado preparado ni intento externo | Retomar el tramo pendiente del mismo caso, revalidando identidad, facultades, fuente, plazo y presupuesto. Conservar intentos y límites ya consumidos; no repetir etapas verificadas. Si hubo un intento externo, aplicar primero su conciliación. |
+| Resultado o respuesta preparados, sin intento de despacho | Reutilizar el artefacto versionado y su vínculo al caso. Antes del despacho, comprobar destinatario, vigencia y cambios posteriores, incluida intervención humana; un borrador obsoleto se sustituye de forma trazable. Si no se sabe si hubo intento, tratarlo como incierto. |
+| Efecto de negocio comprobado, respuesta al usuario pendiente | Preparar o completar únicamente la comunicación permitida desde ese recibo. No repetir la reserva, pago, tarea u otro efecto para volver a producir la respuesta. |
+| Despacho intentado, aceptación o efecto inciertos | Conciliar la referencia y el destino mediante la vía autorizada. Distinguir aceptación, entrega/lectura, persistencia local y acuse humano. Silencio, falta de recibo local o búsqueda incompleta no prueban ausencia; conservar incertidumbre y bloqueo del efecto hasta disponer de evidencia suficiente. |
+| Entrega parcial, por fragmentos o destinos | Conservar cuáles quedaron acreditados. Reconciliar los restantes y reanudar solo partes elegibles que el transporte permita identificar sin duplicar; si no ofrece esa prueba, mantener la excepción y el relevo autorizado. |
+
+El corte de fuente, la captura, el archivo, el procesamiento, el efecto empresarial y la comunicación conservan checkpoints separados. Reutilizar `toro_execution_runs`, el envelope append-only de `toro_execution_receipts`, recibos especializados y checkpoints actuales; guardar referencias de etapa, evidencia, incertidumbre y condición/responsable de continuación, no otra copia del chat. La revisión del resultado preparado y sus destinatarios queda vinculada antes del intento; metadata declarada no prueba persistencia ni exclusión concurrente. Al recuperar una copia, conciliar los efectos posteriores a su corte antes de reutilizar deduplicación antigua. Un cursor de captura no cierra los casos admitidos pendientes.
+
+Deduplicar el evento por proveedor/cuenta/ID y resolver por separado la intención empresarial: correo y WhatsApp pueden aportar dos fuentes al mismo caso; solicitudes legítimas similares y correcciones posteriores no se descartan por parecido. El orden de llegada no sustituye autoridad, revisión y fecha de origen. Al cambiar de canal, revalidar permisos, audiencia, binding y toma humana; compartir un caso no transfiere automáticamente contenido personal. Una cuota agotada solo permite continuidad independiente autorizada; la propuesta de [consumo y parada §12.1](TORO_BRAIN_COGNITIVE_OPERATING_MODEL_V1.md#121-consumo-global-de-ia-parada-y-continuidad--propuesta-inactiva) conserva sus límites y reservas de resultado incierto.
+
+**Aceptación pendiente.** Dentro de la [suite existente de 60 casos](../../data/toro_agent_eval_cases_v1.json) y su [runbook](../runbooks/TORO_AGENT_RUNTIME_EVAL_V1.md), vincular ingreso sin respuesta, ACK perdido, reserva con respuesta perdida, duplicado entre canales, cuota agotada y cambio de ámbito a `TORO-03/05/08/09`, `TERE-03/05/06/08/09` y `SOBRESITO-08/09`. Son condiciones propuestas, no pruebas ejecutadas ni garantía de que sus prompts actuales ejerciten el transporte. Una futura revisión conserva versión y evidencia independiente; incluir interrupción en cada límite, toma humana, reanudación parcial y efectos posteriores a una copia. No prometer ejecución exactamente una vez si el destino no la respalda. Este registro no activa consumidores, pruebas productivas ni envíos.
+
 ## 9. Dots contract
 
 A ChatGPT Dot is a persistent mission worker, not a database, queue, approval engine or Brain.

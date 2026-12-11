@@ -406,6 +406,135 @@ Ante bloqueo informar capacidad afectada, evidencia, responsable, intervención 
 
 La aceptación documental se distingue de implementación, deployment, runtime y resultado medido. Esta actualización no modifica cloud, grants, tablas, envíos, reserva o pago alguno. Las pruebas, referencias y límites de la preparación están en [evidencia del 25/11](../evidence/TORO_WHATSAPP_CLOUD_PLANNING_20261125.md).
 
+### 14.7. Modelo operativo consolidado: mensajes, fuentes y acciones — 10/12/2026 CR
+
+**Estado: planificación integrada, ejecución por capacidad pendiente.** Esta revisión desarrolla el mandato de Dirección de usar WhatsApp para consultar y realizar las tareas del hotel, contrastando mensajes, correo y Kross. Actualiza este contrato y el Plan General existentes. Reutiliza Comms §7/19, el Control Plane, el catálogo de capacidades, los ocho paquetes de ejecución Same-Brain y los expedientes actuales. OpenClaw es el adaptador y ejecutor que debe consumir TORO; la expresión coloquial «OpenCloud» no introduce otro producto.
+
+**Resultado humano:** una persona autorizada expresa su necesidad con texto, voz, foto o documento. TORO reconoce el contexto, recupera las fuentes necesarias, distingue hechos de instrucciones, resuelve lo permitido, comprueba el resultado y continúa el mismo caso desde WhatsApp o Portal. Si falta un dato esencial, pregunta solo ese dato; si ya existe una delegación vigente, no exige repetirla. La amplitud se entrega por capacidades verificadas, preservando las facultades del dominio.
+
+#### 14.7.1. Lo que existe y la brecha de integración
+
+El inventario de Supabase y la inspección del código confirman piezas reutilizables: bindings/sesiones/recibos de canal, identidades de empleados, permisos, manifiestos, conflictos, seguimiento de comunicaciones, reservas espejo, finanzas y cola/ejecuciones/recibos del Control Plane. Existen preparación de respuestas y extracción de varias intenciones; el clasificador actual no acredita comprensión contextual completa. Los validadores del canal, los adaptadores de datos y el intake interno son componentes, no una prueba del flujo productivo completo.
+
+La revisión encontró la proyección PMS fuera de vigencia, ausencia de sesiones y recibos en el diario canónico de canal consultado y una entrega manual al propietario documentada por separado. Esos hechos pueden coexistir: no implican que ningún mensaje llegue a AWS. Las cuentas observadas del Gateway requieren correspondencia explícita con los roles personal, interno y atención pública; dos cuentas enlazadas no prueban la cobertura del teléfono de recepción ni de sus grupos. La revisión productiva del Portal es distinta de los candidatos más recientes. Los números, identificadores privados, cortes y comprobantes se conservan en los checkpoints existentes de Supabase; el repositorio mantiene la arquitectura.
+
+La incidencia de recepción y el estado de recuperación ya registrados en el Plan General conservan prioridad. Esta planificación no instala versiones, reinicia, enlaza cuentas ni reproduce mensajes pendientes. La recuperación del Gateway, la disponibilidad del modelo, la identidad TORO y la ejecución empresarial se verifican de forma independiente.
+
+#### 14.7.2. Canales y audiencia
+
+| Entrada o destino | Función prevista | Regla de contexto y entrega |
+| --- | --- | --- |
+| WhatsApp de Dirección | Consultas, decisiones, documentos y ejecución del ámbito seleccionado | Separar hotel y personal; destinatario y cuenta explícitos; facultades vigentes |
+| WhatsApp público del hotel / TERE | Atención multilingüe, cotizaciones, reservas y servicios habilitados | Vincular cada huésped a su caso/estancia; datos mínimos y frontera de ejecución sin herramientas administrativas |
+| Cuenta o grupos internos | Turno, incidencias, mantenimiento, caja y coordinación según grupo | Verificar cuenta, grupo y remitente; membresía no concede rol; compartir solo lo visible a toda la audiencia |
+| Correo y mensajes OTA/Kross | Evidencia comercial, respuestas humanas, facturas, cambios y compromisos | Conservar mensaje nativo e IDs; leer enviados/respuestas y suprimir duplicados; respetar el canal contractual |
+| Portal TORO | Ver, corregir, aprobar cuando corresponda, tomar control y continuar | Mismo objeto, permisos, fuentes, revisión y recibos; la pantalla no es otro escritor |
+| Fotos, PDF/XML, voz, video y ubicación | Documentar necesidades y evidencias | Original privado, hash/referencia, extracción y confianza; transcribir o analizar solo cuando aporta al caso |
+| Avisos, resúmenes y llamadas | Informar excepciones y pedir intervención útil | Usar coordinadores existentes y destinatarios autorizados; llamadas/video son capacidad separada aún por verificar |
+
+En grupos distinguir observar una entrada pertinente, contestar cuando corresponde y enviar un aviso proactivo. Definir por grupo propósito, roles, disparador, horario, privacidad y criterio de cierre. Un audio, mensaje citado, reenvío o documento puede aportar hechos; no convierte a su autor en administrador. Una toma humana suspende la respuesta automática del mismo caso hasta un relevo conocido.
+
+#### 14.7.3. Un recorrido común que conserva evidencia
+
+1. **Recibir y persistir:** cuenta/proveedor, ID del mensaje, conversación, remitente, hora de origen y recepción, adjuntos y referencia privada. Deduplicar el evento antes de inferencia y confirmar recepción durable cuando el transporte lo permita.
+2. **Resolver identidad y ámbito:** persona verificada, organización/propiedad, rol, audiencia y facultades de la acción. Usar identidad compuesta proveedor + cuenta/empresa + identificador de sujeto; el teléfono es un atributo, no la única clave. Si identidad o permiso faltan, limitar el acceso sin inventar un rol.
+3. **Entender todas las intenciones:** separar solicitud, corrección, evidencia y conversación. Una compra de gas puede aportar gasto, movimiento de caja y reposición de inventario al mismo expediente; no genera tres compras. Marcar ambigüedades, fechas relativas y monedas antes del efecto.
+4. **Relacionar y contrastar:** recuperar reserva, huésped, factura, pago, tarea o activo por IDs y contexto. La coincidencia de nombre, importe o texto es candidata, no confirmación. Conservar las fuentes distintas del mismo hecho y abrir discrepancia donde proceda.
+5. **Decidir y preparar:** escoger capacidades registradas y secuencia útil; revisar autoridad de fuente, corte, cobertura, permisos, límites, toma humana y resultado esperado. Pedir únicamente la aclaración o aprobación material que realmente falta.
+6. **Ejecutar y verificar:** un escritor por efecto bajo claim/lease; revalidar facultades y precondiciones antes de actuar; guardar referencia externa y releer el destino. Ante timeout o respuesta ambigua, conciliar antes de repetir.
+7. **Responder y seguir:** comunicar resultado real, referencia, estado, pendiente y responsable. Distinguir aceptado por proveedor, entrega/lectura si existen, acuse humano y cumplimiento del negocio. Reanudar el mismo expediente desde otro canal.
+
+Las correcciones editan una revisión del hecho, no borran el historial. Conservar linaje desde original a dato extraído, interpretación, decisión, ejecución y resultado. El chat aporta contexto; la memoria duradera del caso vive en los objetos canónicos. La recuperación de información siempre filtra por ámbito antes de dar contexto al modelo.
+
+Aplicar, cuando su consumidor sea aceptado, la [matriz global de reanudación desde evidencia](TORO_CONTROL_PLANE_RUNTIME_V1.md#81-reanudación-desde-evidencia--propuesta-inactiva), todavía **PROPUESTA / INACTIVA**. Un efecto hotelero comprobado y una respuesta pendiente se recuperan por separado; este contrato no autoriza reenviar mensajes anteriores.
+
+#### 14.7.4. Datos existentes y autoridad por hecho
+
+| Necesidad | Reutilización existente | Autoridad y regla |
+| --- | --- | --- |
+| Canal y continuidad | `integrations.communication_channel_bindings/sessions/receipts` | Configuración y eventos acreditados por separado; validar compatibilidad antes de ampliar esquema |
+| Identidad y facultades | `identity.organization_memberships`, identidades/grants de empleados y resolvers TORO | Autorización en servidor por recurso/acción; cuenta compartida no identifica al empleado |
+| Correos y pendientes | `mail_ingest_census/checkpoints`, `operations.communication_followups` | Fuente nativa y cursor; cobertura completa solo con denominador y recuperación comprobados |
+| Originales y contradicciones | `document_manifest`, `source_authority_rules`, `data_conflicts`, evidencias financieras | Original en custodio autorizado; hash y versión; no promover texto extraído a hecho conciliado |
+| Reservas y operación | `operations.reservations/stays/tasks`, mappings y snapshots Kross | Kross manda en disponibilidad, condiciones y reserva; espejo con corte y cobertura explícitos |
+| Dinero y cierre | `finance.evidence_documents/invoices/bank_transactions/reconciliations/daily_close_*` y escritor existente | Quovis emisión; Hacienda estado fiscal; Alegra registro contable; banco/procesador liquidación |
+| Efectos y aprendizaje | tareas/proyectos, `toro_execution_runs/receipts`, contratos y evaluaciones existentes | Un resultado verificable por efecto; evidencia técnica y aceptación humana distintas |
+
+No prevalece simplemente el mensaje más nuevo. «Ya pagué» inicia comprobación; una transferencia adjunta no acredita abono bancario. Una notificación OTA antigua no revierte un cambio posterior válido en Kross. Fuente desconocida, espejo incompleto o conflicto conservan esa condición. La tolerancia informativa PMS de hasta 60 minutos ya aprobada permanece; nunca autoriza confirmar cupo o ejecutar una reserva con información desactualizada.
+
+#### 14.7.5. Cartera de capacidades del hotel
+
+| Dominio y responsable funcional | Qué debe poder pedir la persona | Resultado que permite cerrar |
+| --- | --- | --- |
+| Reservas y ventas · TERE | Consultar disponibilidad, cotizar, reservar, modificar, cancelar, recuperar pago pendiente | ID/estado real del PMS, condiciones aceptadas y efecto verificado dentro de facultades |
+| Estancia y atención · TERE/RICO | Llegada, instrucciones, idioma, solicitud especial, incidencia, salida y seguimiento | Servicio aceptado/realizado; incidente resuelto o escalado; continuidad con recepción |
+| Limpieza y habitaciones · RICO | Asignar turno, reportar limpieza y comprobar el estado aplicable | Limpieza y disponibilidad separadas; inspección solo cuando la política o criticidad la exige; Recepción conserva la liberación |
+| Mantenimiento · RICO | Foto/voz de falla, diagnóstico, prioridad, repuesto, técnico y prevención | Responsable, prueba funcional, evidencia y actualización del activo |
+| Desayunos y servicios · TERE/RICO | Distinguir incluido, pedido, preparado, entregado y cobrado; coordinar tours/transporte | Reserva/proveedor y prestación comprobados; evitar duplicar cobro o comisión |
+| Caja y conciliación · FIONA | Arqueo, soporte de gasto, ingresos, datáfonos, diferencias y cierre | CRC/USD separados; vínculo de pago, factura y caja; registro en destino y diferencias abiertas |
+| Compras e inventario · RICO/FIONA | Necesidad, cotizaciones, pedido permitido, recepción, consumo y reposición | Pedido, recepción y pago independientes; cantidades/unidades y costo verificables |
+| Equipo y formación · FIONA/especialista | Tareas propias, horarios, solicitudes, documentación privada y práctica | Identidad individual, permisos del rol y competencia demostrada; remuneración bajo su política |
+| Proveedores y obligaciones · FIONA/TORO | Vencimientos, renovaciones, seguros, contratos y seguimientos | Obligación vigente con fecha/fuente y actuación permitida, no cierre por aviso enviado |
+| Dirección y crecimiento · TORO/SKY | Pendientes, ventas, margen, oportunidades, reportes y contenido | Métrica con período/denominador, recomendación y efecto comercial medido |
+| Sistemas y mejora · SOBRESITO | Reportar fallo, explicar estado, proponer y ejecutar reparación permitida | Cambio versionado, pruebas, despliegue autorizado, recuperación y observación posterior |
+
+Esta cartera amplía el diseño; el catálogo efectivo del runtime muestra por capacidad qué está disponible, preparada, probada o bloqueada. La misma IA interpreta contexto y selecciona pasos; cálculos, permisos, presupuestos y transacciones se verifican con código determinista. No hace falta invocar un modelo para sumar caja ni leer un estado ya inequívoco.
+
+#### 14.7.6. Tres recorridos de aceptación prioritarios
+
+**Disponibilidad y reserva.** Recuperar fechas, ocupación y edades cuando afecten la tarifa, habitaciones/unidades, moneda y condiciones. Consultar Kross por la ruta autorizada realmente disponible; mostrar corte para información basada en copia. Preparar una oferta con revisión, vencimiento, alojamiento/tarifa, total e inclusiones comprobados. Una consulta no es orden de reserva. La instrucción de un actor con facultades sobre esa oferta identifica el efecto permitido; no exigir otra confirmación si la orden vigente cubre exactamente sus datos y nada material cambió. Si cambian precio, fechas, ocupación, unidad o condiciones, volver a la decisión afectada.
+
+Antes del efecto, reconsultar inventario, precio y restricciones; usar referencia idempotente persistida, crear por escritor habilitado y releer ID, estado, fechas e importes en Kross. Distinguir oferta, bloqueo temporal, solicitud pendiente, reserva confirmada y pago: confirmar alojamiento no prueba cobro. El bloqueo o transacción atómica solo se usa si el proveedor lo soporta y está documentado, con expiración y recuperación conocidas. El lock TORO evita competencia propia, pero no garantiza exclusión frente a OTAs. Si se agota cupo durante la operación, presentar la alternativa real sin afirmar éxito ni sustituir condiciones silenciosamente.
+
+Probar el mismo pedido por WhatsApp y aviso de correo, y dos actores intentando confirmarlo: ambos conservan el mismo caso y un único efecto PMS, sin unir solicitudes distintas por nombre o importe. Un timeout posterior a una posible creación obliga a consultar la referencia y conciliar antes de repetir. Si falta transporte de escritura, entregar oferta o solicitud preparada con estado claro, sin afirmar reserva creada. La API pagada continúa bajo su decisión vigente.
+
+**Factura de gas recibida por WhatsApp y correo.** Relacionar ambos originales por emisor, número fiscal, fecha, moneda, importe y huella; distinguir compra de pago. Consultar si ya existe en Alegra/Quovis según dominio. Si se informa pago en efectivo, vincular al arqueo y evidencia; si fue banco/tarjeta, conciliar con su fuente. Preparar o ejecutar el registro permitido con el escritor existente, comprobar su ID y actualizar el mismo caso, inventario y cierre cuando corresponda. Si falta certeza del medio, monto o duplicado, retener ese efecto y continuar las comprobaciones independientes.
+
+**Incidencia y habitación lista.** Un mensaje como «el aire del 25 no enfría» crea o recupera la incidencia de esa habitación; cruza ocupación Kross, huésped afectado y mantenimiento. RICO prioriza y coordina al responsable; TERE conserva el seguimiento del huésped. Un «listo» del técnico registra trabajo reportado; el cierre exige prueba aplicable. La liberación comercial respeta recepción y PMS. WhatsApp y Portal muestran la misma tarea y evidencia, sin repetir el trabajo.
+
+#### 14.7.7. Portal compacto y operación continua
+
+Conservar la navegación canónica vigente y el [candidato R3 del carril de integración existente](https://github.com/Dramcatcherst/Toro-OS/tree/feat/people-portal-integration-20261210). Hoy, operación, comunicación y dinero son funciones o vistas accesibles por rol, sin imponer otro menú. El candidato conserva su propia aceptación; esta referencia no lo acredita en producción. Comunicación reúne conversaciones y casos relacionados con filtros por cuenta, huésped/reserva, habitación, proveedor, responsable, estado y vencimiento. Cada ficha prioriza solicitud, resultado/pendiente, fuente/corte, responsable y una acción principal; detalle desplegable para evidencias. Ofrecer continuar, corregir, aprobar cuando corresponda, tomar control y consultar recibo. Evitar otra bandeja de tareas o transcripción masiva de chats.
+
+La salud del canal muestra por separado transporte, entrada durable, modelo/herramientas, dato fuente, efecto verificado y salida. Un proceso activo sin recepción ni recibos queda identificado. El trabajador duradero permanece fuera de la visita al Portal; cerrar navegador/ChatGPT o apagar el PC no cancela una tarea admitida. Cola existente con límites, backpressure, plazo, cancelación, deduplicación, leasing y recuperación; ninguna segunda cola por canal.
+
+Si el modelo o proveedor falla, conservar el mensaje y estado, emitir solo el aviso operativo permitido y recuperar sin duplicar. El fallback requiere capacidad y cuota independientes verificadas; otro nombre de modelo del mismo proveedor no las garantiza. Una intervención del Gateway exige recuperación específica al alcance autorizado, revisión de efectos pendientes, reversión y conservación de las protecciones técnicas; el respaldo integral no es requisito para investigar el piloto según la decisión posterior del propietario. Un fallo de canal no debe depender exclusivamente de ese mismo canal para alertar.
+
+#### 14.7.8. Elección del transporte y compatibilidad
+
+La documentación oficial de [OpenClaw WhatsApp](https://docs.openclaw.ai/channels/whatsapp) describe sesiones vinculadas mediante WhatsApp Web/Baileys: no requiere operar una ventana de navegador, pero sí ese protocolo. Se propone conservar el adaptador existente y evaluar su fiabilidad por resultados antes de sustituirlo. La documentación actual no acredita opciones compatibles con la versión instalada; verificar versión/plugin/configuración y recuperación antes de cambios.
+
+La [Groups API de Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/) existe, exige Official Business Account y limita grupos a ocho participantes; excluye números de WhatsApp Business App/coexistence. La [coexistencia](https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users/) admite chats individuales y no sincroniza grupos existentes. Por ello no sirve como sustitución general acreditada de CONTABILIDAD o MANTENIMIENTO. Evaluar Cloud API para atención individual en un piloto posterior, con costo, requisitos y recuperación comprobados; no activar ambos emisores sobre la misma intención.
+
+La adopción de Cloud API debe verificar consentimiento y bajas, aplicar la ventana de atención de 24 horas y plantillas aprobadas fuera de ella, ofrecer atención humana y separar aceptación, `sent`, `delivered`, `read` y fallo. Estas reglas de ventana y plantillas corresponden a ese adaptador; no se presuponen configuración del transporte actual. Fuentes: [política de WhatsApp Business](https://business.whatsapp.com/policy) y [estados en webhooks de mensajes](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages).
+
+Los [webhooks de Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview/) documentan identificadores de usuario con alcance de negocio; no suponer teléfono presente en cada evento. La [seguridad de OpenClaw](https://docs.openclaw.ai/gateway/security/access-control) distingue aislamiento conversacional de frontera de confianza: usar scopes por cuenta/remitente y credenciales/herramientas restringidas; el acceso público de huéspedes requiere frontera efectiva separada del administrador. Mantener el Gateway actual durante la recuperación; cualquier separación física necesaria se justifica como aislamiento del mismo TORO, no como otra autoridad o cola.
+
+Para correo reutilizar la ingesta actual. Si el transporte usa [Gmail push](https://developers.google.com/workspace/gmail/api/guides/push), renovar watch, conservar cursor y comprobar expiración; [sincronizar incrementalmente](https://developers.google.com/workspace/gmail/api/guides/sync) y recuperar la cobertura si historyId deja de ser válido. Eventos perdidos, reconexión y ediciones/cancelaciones deben reconciliarse. Un webhook no acredita todo el buzón leído.
+
+#### 14.7.9. Optimización y automejora con resultado medido
+
+La ampliación global de consumo, parada y explicación al usuario permanece **PROPUESTA / INACTIVA** en el [modelo cognitivo §12.1](TORO_BRAIN_COGNITIVE_OPERATING_MODEL_V1.md#121-consumo-global-de-ia-parada-y-continuidad--propuesta-inactiva); este canal reutiliza esa única definición y no activa sus umbrales ni una asignación adicional.
+
+Reducir costo con recuperación selectiva de contexto, resumen por caso con fuentes, extracción reutilizable por hash/versión, cambios incrementales y modelos proporcionales a la dificultad. Lotes de adjuntos conservan el orden y relación; priorizar incidencias actuales sobre importaciones históricas. Reutilizar la reserva de presupuesto IA ya preparada en el Control Plane, verificando primero su estado real. El presupuesto tecnológico es el global aprobado para todo el portafolio, incluidos compromisos, conservado en el registro privado vigente. El umbral de alerta mantiene su estado de aprobación separado. No crear un presupuesto adicional para WhatsApp ni publicar sus importes en el repositorio. Los límites por unidad y por ciclo global del Plan son ámbitos distintos; aplicar todos los límites pertinentes sin multiplicar cupos por trabajador.
+
+Aprendizaje: corrección/resultado → clasificación de causa → ejemplo minimizado → cambio de dato, procedimiento, herramienta, instrucción o software → evaluación independiente → publicación autorizada → medición y conservación/reversión. Una preferencia de huésped queda en su caso; una política global requiere autoridad. TORO puede optimizar dentro de facultades, pero no ampliarlas, levantar un bloqueo, aumentar presupuesto ni atribuirse acceso a otro grupo. Nunca usar datos privados de otro negocio como ejemplos compartidos.
+
+Medir por período y capacidades elegibles: porcentaje completado con prueba, primera respuesta útil, p95 del ciclo completo, mensajes sin respuesta, exactitud de extracción, duplicados/acciones indebidas, frescura/cobertura de fuentes, casos reabiertos, intervención humana y costo por resultado correcto. La meta de 60 segundos de primera respuesta útil dentro de la ventana aprobada de atención se mide aparte del tiempo de completar una reserva. Atención segura 24/7 continúa como objetivo propuesto; no acredita una guardia humana ni un SLA. Cambiar solo lo que mejora el resultado sin empeorar aislamiento, errores o costo.
+
+#### 14.7.10. Ejecución dentro del trabajo existente
+
+| Secuencia | Responsable funcional y objeto existente | Criterio para avanzar |
+| --- | --- | --- |
+| 1. Recuperar entrada/respuesta | SOBRESITO; tarea de auditoría OpenClaw | El respaldo integral no es requisito para investigar el piloto, según la decisión posterior del Plan. Toda intervención conserva recuperación específica, originales, pendientes, reversión y protecciones técnicas; DM neutro, respuesta única, adjunto no sensible y recibos; cuotas diagnosticadas aparte |
+| 2. Identidad y continuidad | SOBRESITO/TORO; tarea de paridad de superficies | Cuenta/remitente/rol verificados, negativa de otro ámbito, revocación y mismo caso Portal/WhatsApp |
+| 3. Fuentes y correlación | SOBRESITO con TERE/FIONA; Comms y fuentes existentes | Correo/WhatsApp/Kross vinculados al mismo objeto; dato reciente, cobertura y conflicto visibles |
+| 4. Primera operación útil | TERE/RICO; piloto de recepción vigente | Lectura vigente y una acción reversible autorizada con readback; sin duplicado tras replay |
+| 5. Reserva y dinero | TERE/FIONA; escritores y proyectos existentes | Reserva PMS y gasto/cierre con su propia autoridad, idempotencia, conciliación y prueba en destino |
+| 6. Ampliar y mejorar | TORO y dueño de cada capacidad | Consumo real, aislamiento, recuperación y métrica comparativa; ampliar gradualmente el catálogo probado |
+
+Las preparaciones independientes pueden avanzar en paralelo. La dependencia del efecto mantiene el orden anterior. Conservar las tres prioridades ejecutivas vigentes, los ocho paquetes Same-Brain y sus tareas; estas filas son criterios y responsabilidades, no seis proyectos, schedulers o permisos nuevos. La siguiente continuación recupera el último checkpoint, confirma la fuente/versión del incidente, ejecuta la primera unidad elegible y devuelve evidencia al mismo expediente.
+
 ## 15. Especialistas, desarrollo propio y canal compartido — 10/12/2026
 
 **Estado:** contrato actualizado; las capacidades y configuraciones del host requieren aceptación. Esta sección concreta las mejoras **41–50** de la revisión del mismo Plan General. Reutiliza las identidades, objetos, runtime y pilotos existentes; no crea diez tareas ni otro programa. OpenClaw ejecuta capacidades de TORO; WhatsApp comunica; TORO conserva la dirección, el contexto autorizado y el resultado.
