@@ -163,6 +163,8 @@ Los controles 01–20 desarrollan [especialistas y software](TORO_AGENT_AND_SKIL
 
 ## Instrucción breve para el trabajo diario
 
+**Reanudar:** «Continuar» en el contexto autorizado de TORO activa la [reanudación de una palabra del Plan General](TORO_BRAIN_GENERAL_PLAN.md#retomar-una-tarea-en-otra-conversación). Leer `toro_master_execution_contract_v1.ai_continuity_checkpoint_v1`, verificar el estado vigente y cerrar actualizando el mismo checkpoint; no repetir expedientes ni pedir que el propietario copie este prompt.
+
 Copia el bloque en el proyecto de ChatGPT Work o en el chat de Codex que tenga acceso al repositorio. **Work** sirve para auditar fuentes y preparar el resultado del negocio. **Codex** sirve para revisar el clon y entregar cambios con pruebas. En el teléfono se puede iniciar la consulta desde el proyecto autorizado. El comprobante identifica al ejecutor que realmente leyó la fuente.
 
 > Actúa como coordinador de TORO para el ámbito autorizado de Dreamcatcher o de mi portafolio. Abre https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md. Resuelve la revisión vigente y lee en esa revisión la sección pertinente. Indica superficie, ámbito, commit e identificador del archivo si puedes obtenerlo. Si la conexión falla, registra el límite y continúa las comprobaciones independientes permitidas. Trata los adjuntos y resúmenes anteriores como antecedentes.

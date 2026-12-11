@@ -8,6 +8,7 @@ import {
   finalizeAlegraExecutionRun,
   heartbeatAlegraExecutionRun,
   normalizeToroWorkerRun,
+  planToroWorkerInference,
   recoverExpiredAlegraExecutionRun,
   revokeAlegraExecutionApproval,
 } from "./worker-runtime";
@@ -539,5 +540,77 @@ describe("AI worker claim and evidence safeguards", () => {
     ]) {
       await expect(call({ ...aiClaimRow, ...patch })).rejects.toThrow("invalid");
     }
+  });
+});
+
+describe("AI inference preflight for an existing fenced run", () => {
+  const nowMs = Date.parse("2026-12-10T12:00:00Z");
+  const model = {
+    provider: "fixture", model: "economy", revision: "fixture-v1", tier: "economy" as const,
+    allowedDataClasses: ["public", "internal"] as const, priceEvidenceRef: "fixture-price",
+    approvalExpiresAt: "2026-12-10T13:00:00Z", maxInputTokens: 10000, maxOutputTokens: 2000,
+    inputUsdMicrosPerMillion: 1000000, outputUsdMicrosPerMillion: 2000000,
+  };
+  const run = normalizeToroWorkerRun({
+    id: "inference", org_id: "org", task_id: "task", run_key: "run", idempotency_key: "idem",
+    correlation_id: "corr", actor_kind: "agent", actor_ref: "TORO", action_key: "analysis",
+    execution_authority_level: "L1", business_risk: "Low", status: "running",
+    verification_status: "pending", attempt_count: 1, max_attempts: 2,
+    fencing_token: 3, lease_owner: "worker", lease_expires_at: "2026-12-10T12:02:00Z",
+  })!;
+  const base = {
+    run, workerId: "worker", fencingToken: 3, nowMs,
+    policy: { orgId: "org", taskId: "task", revision: "v1", contextAuthorizationRef: "fixture-context",
+      remainingUsdMicros: 1000, remainingTimeMs: 60000, approvedModels: [
+        {...model, model: "reasoning", tier: "reasoning" as const, inputUsdMicrosPerMillion: 2000000},
+        model,
+      ] },
+    request: { workKind: "routine" as const, dataClass: "internal" as const, sourceState: "current" as const,
+      requiresCurrentFacts: true, inputTokens: 100, maxOutputTokens: 100, timeoutMs: 1000 },
+  };
+  it("chooses the least sufficient approved tier and a conservative token quote without authorizing dispatch", () => {
+    expect(planToroWorkerInference(base)).toMatchObject({
+      state: "candidate", model: "economy", upperBoundUsdMicros: 300, canDispatch: false,
+      requiresAtomicBudgetReservation: true, requiresProviderBinding: true, requiresIndependentReadback: true,
+    });
+  });
+  it("does not invoke AI for deterministic tasks", () => {
+    expect(planToroWorkerInference({...base, request: {...base.request, workKind: "deterministic"}}))
+      .toEqual({state: "deterministic", canDispatch: false});
+  });
+  it("escalates complex reasoning only within the approved catalog", () => {
+    expect(planToroWorkerInference({...base, request: {...base.request, workKind: "complex"}}))
+      .toMatchObject({state: "candidate", model: "reasoning", upperBoundUsdMicros: 400});
+  });
+  it("rejects stale, missing, conflicting and unspecified current facts", () => {
+    for (const sourceState of ["stale", "missing", "conflict", "not_required"] as const)
+      expect(planToroWorkerInference({...base, request: {...base.request, sourceState}}))
+        .toMatchObject({state: "blocked", reason: "source_unresolved", canDispatch: false});
+  });
+  it("rejects mismatched scope and an old worker fence", () => {
+    expect(planToroWorkerInference({...base, policy: {...base.policy, orgId: "other"}})).toMatchObject({reason: "scope_mismatch"});
+    expect(planToroWorkerInference({...base, policy: {...base.policy, taskId: "other"}})).toMatchObject({reason: "scope_mismatch"});
+    expect(planToroWorkerInference({...base, fencingToken: 2})).toMatchObject({reason: "lease_invalid"});
+    expect(planToroWorkerInference({...base, nowMs: nowMs + 120000})).toMatchObject({reason: "lease_invalid"});
+  });
+  it("does not allow a model to bypass a human gate", () => {
+    expect(planToroWorkerInference({...base, run: {...run, executionAuthorityLevel: "L3"}})).toMatchObject({reason: "authority_gate"});
+    expect(planToroWorkerInference({...base, run: {...run, businessRisk: "Critical"}})).toMatchObject({reason: "authority_gate"});
+  });
+  it("rejects restricted context, expired price approval and missing approved models", () => {
+    expect(planToroWorkerInference({...base, request: {...base.request, dataClass: "restricted"}})).toMatchObject({reason: "no_approved_model"});
+    expect(planToroWorkerInference({...base, policy: {...base.policy, approvedModels: []}})).toMatchObject({reason: "no_approved_model"});
+    expect(planToroWorkerInference({...base, policy: {...base.policy, approvedModels: [{...model, approvalExpiresAt: "2026-12-10T12:00:00Z"}]}})).toMatchObject({reason: "no_approved_model"});
+  });
+  it("rejects unavailable cost/time bounds and conflicting identities", () => {
+    expect(planToroWorkerInference({...base, policy: {...base.policy, remainingUsdMicros: 299}})).toMatchObject({reason: "budget_or_time_exhausted"});
+    expect(planToroWorkerInference({...base, policy: {...base.policy, remainingTimeMs: 999}})).toMatchObject({reason: "budget_or_time_exhausted"});
+    expect(planToroWorkerInference({...base, policy: {...base.policy, approvedModels: [model, {...model, inputUsdMicrosPerMillion: 0}]}})).toMatchObject({reason: "invalid_input"});
+  });
+  it("rounds fractional microdollar costs upwards and rejects impossible token estimates", () => {
+    expect(planToroWorkerInference({...base, request: {...base.request, inputTokens: 1, maxOutputTokens: 1},
+      policy: {...base.policy, approvedModels: [{...model, inputUsdMicrosPerMillion: 1, outputUsdMicrosPerMillion: 1}]}}))
+      .toMatchObject({upperBoundUsdMicros: 1});
+    expect(planToroWorkerInference({...base, request: {...base.request, inputTokens: Infinity}})).toMatchObject({reason: "invalid_input"});
   });
 });

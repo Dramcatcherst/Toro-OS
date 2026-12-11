@@ -1,4 +1,5 @@
 import "server-only";
+export { planToroWorkerInference } from "./inference-routing";
 import { assertInternalRuntime } from "@/lib/server/public-demo";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
