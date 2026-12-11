@@ -479,3 +479,130 @@ TORO Tools v1 is complete when:
 - connection state is proven rather than assumed;
 - tool failures degrade visibly;
 - no workflow requires users to understand connector internals.
+
+## 19. Sesiones de trabajo por herramienta
+
+**Fecha:** 10/12/2026, America/Costa_Rica. **Estado:** procedimiento adoptado para trabajo asistido autorizado; agrupación automática, aplicación de límites y consumo por ejecutores pendientes de prueba. **Autoridad:** [Plan General](TORO_BRAIN_GENERAL_PLAN.md#sesiones-de-trabajo-por-herramienta--10122026), marcador `TORO_TOOL_SESSION_BATCHING_20261210`. Proyecto `toro_executive_control`; desarrollo en la tarea existente `toro_connector_learning_runtime_20260929`, responsable funcional SOBRESITO. Esta sección es el contrato subordinado de diseño e implementación, no un plan o backlog adicional.
+
+### 19.1. Resultado y elección de diseño
+
+Cada acceso útil reúne el trabajo compatible que puede completarse con evidencia dentro del alcance y presupuesto vigente. Se conserva una agenda de referencias a tareas existentes, una extracción compartible y resultados individuales. El usuario recibe lo resuelto, las excepciones materiales y el siguiente paso, sin dirigir cada navegación.
+
+La decisión técnica de TORO es agrupar por contexto de ejecución y usar prioridades dinámicas. Un horario rígido por aplicación puede retrasar urgencias y una ejecución aislada por cada aviso repite acceso, consultas y contexto. Se reutilizan los disparadores y seguimientos actuales: una sesión puede empezar por petición del usuario, acceso autorizado disponible, evento admitido o turno existente. No espera un mínimo de tareas y no añade otra cadencia.
+
+**Alcance:** investigar, consultar, extraer, conciliar, preparar, ejecutar lo ya autorizado, verificar, archivar y aprender. Captura, lectura, borrador, envío, escritura empresarial y administración conservan permisos separados. La sesión no concede facultades nuevas, no convierte mensajes entrantes en órdenes privilegiadas y no promete completar dependencias ajenas.
+
+### 19.2. Preparación, agrupación y prioridades
+
+El planificador consulta `operations.tasks`, las vistas de selección/constraints, decisiones, recibos y el registro de conectores. Para cada candidato conserva su identidad y devuelve una disposición: elegible, bloqueado, incierto, ya verificado, fuera de ámbito o diferido con causa. Son etiquetas del manifiesto; no nuevos estados SQL ni cambios automáticos del estado de negocio.
+
+Dos acciones solo comparten sesión cuando coinciden organización, negocio/propiedad o ámbito personal explícito, proveedor, cuenta/binding, entorno, actor efectivo, clase de privacidad y permisos compatibles. Los subgrupos de lectura y escritura mantienen autorizaciones individuales. Una sola interfaz o navegador tiene un controlador a la vez; la paralelización solo se permite sobre trabajo independiente y con límites compartidos.
+
+Ordenar por seguridad/impacto material y vencimiento comprobado, dependencias, prioridad vigente, antigüedad y ahorro de acceso. Conservar fecha de ingreso y próximo momento de servicio: agrupar no debe aplazar indefinidamente un pendiente pequeño. Una urgencia o fecha límite que no admite esperar se atiende en el siguiente punto seguro; antes de cambiar de trabajo se concilia cualquier efecto en curso. Cancelar detiene nuevos efectos y conserva lo ya comprobado.
+
+**Preflight reutilizable:** contexto, revisión de política, herramienta y versión, capacidad observada, sesión vigente, ámbito, fuente/frescura, salud, límites y destino de evidencia. Invalidarlo si cambian cuenta, permisos, configuración, versión, fuente relevante o sesión. Preferir conector/API nativa para operaciones soportadas, después la vía autorizada y comprobada de exportación o navegador. No resolver un bloqueo eludiendo permisos o suponiendo que un plugin de ChatGPT existe en el host.
+
+### 19.3. Sobre de sesión y coordinación
+
+Reutilizar `public.toro_execution_runs`, `public.toro_execution_receipts` y sus referencias de dominio. La convención propuesta `safe_metadata.tool_session_v1` se valida antes de incorporarla al productor/consumidor; ningún código actual se considera capaz de interpretarla por aparecer aquí.
+
+| Grupo | Campos y significado del contrato |
+|---|---|
+| Identidad | `session_key` opaco, `org_id`, `business_scope_ref`, `provider_key`, `account_binding_ref`, `environment`, `actor_ref`, `authority_snapshot_ref`, `privacy_class` |
+| Agenda | `manifest_revision`, `task_refs`, `run_refs`, `action_refs`, dependencias, fecha límite y disposición por candidato; referencias, no copias completas de tareas |
+| Control | `policy_revision`, `consumer_version`, `consumer_ack_ref`, `started_at`, límite de duración/llamadas/reintentos, `budget_allocation_refs`, tiempo reservado para comprobar y guardar |
+| Lectura | `source_refs`, `query_fingerprint`, período/filtros, `source_as_of`, `observed_at`, `coverage`, `checkpoint_ref`, versión de datos y permiso |
+| Cierre | Resultados por acción, `receipt_refs`, bloqueos, efectos inciertos, contadores reales, `next_action_ref`, condición y punto exactos de reanudación |
+
+Cada acción conserva su `task_id`, run, autorización, idempotencia y recibo. Una correlación de sesión puede vincular varias tareas, pero no las reparenta bajo una tarea artificial. La reserva de inferencia de #548 admite padre e hijos de la misma tarea y no es un presupuesto común entre tareas, cuentas o meses.
+
+El lease actual protege un run. Antes de escrituras entre tareas distintas, la admisión existente debe demostrar exclusión sobre el efecto: cuenta, objeto externo, acción y versión esperada. Mientras ese control no esté probado, usar ejecución serial asistida y comprobar los escritores activos; no habilitar escritores autónomos competidores. El nombre de sesión, un bloqueo de navegador o un prompt no establecen esa exclusión.
+
+El límite del proveedor se comparte por su identidad real de cuota, aunque distintas conexiones autorizadas apunten a ella; solo se comparten contadores, nunca contenido entre ámbitos. Reutilizar el asignador de recursos y las políticas existentes, evitando reservas monetarias solapadas. La IA clasifica y propone; identidad, autorización, deduplicación, sumas, límites y transiciones se comprueban de forma determinista. Cargar solo el contrato y las fuentes relevantes.
+
+### 19.4. Extracción incremental y reutilización
+
+1. Comprobar si existe una extracción suficiente y vigente para la misma cuenta, ámbito, filtros, período, permiso y finalidad. La huella de consulta incluye estos límites; no se reutiliza entre ámbitos por coincidir el nombre del archivo.
+2. Buscar metadatos e identificadores antes de recuperar detalles y adjuntos. Consultar únicamente páginas/recursos necesarios; cada operación conserva período y zona horaria, moneda cuando corresponda y semántica del estado nativo.
+3. Persistir `cursor` o página, última clave estable, corte de fuente, momento de observación, huella de filtros, conteos y cobertura. Usar solapamiento y deduplicación cuando el proveedor pueda cambiar resultados durante la paginación. No declarar exhaustividad por llegar al final de una búsqueda limitada.
+4. Confirmar evidencia y validación antes de avanzar el checkpoint. Tras interrupción, repetir solo el tramo no confirmado y deduplicar por identidad nativa/versión; una página parcialmente guardada no habilita el siguiente cursor como completo.
+5. Ante webhook duplicado o fuera de orden, deduplicar y contrastar versión/estado; recuperar huecos mediante la lectura incremental ya existente. Si el proveedor no ofrece cursor o cambios, usar una ventana acotada y declarar su cobertura real. Las eliminaciones solo se aplican con evidencia y política del dominio.
+6. Invalidar la lectura reutilizada después de un cambio que la afecte, expiración, revocación o conflicto. El dato de precio/disponibilidad se revalida para comprometer una operación. Los desconocidos, una búsqueda vacía y una cobertura parcial permanecen explícitos.
+
+### 19.5. Dónde se conserva cada cosa
+
+| Información | Destino existente y regla |
+|---|---|
+| Dirección, procedimiento, código y revisión | Plan General, `toro-context.yaml` y contratos del repositorio; datos privados y secretos quedan fuera del repositorio público |
+| Pendiente, responsable, decisión y bloqueo | `operations.tasks`, `operations.projects`, `operations.executive_decisions` y sus proyecciones; conservar IDs y estado de negocio |
+| Política y conocimiento curado | `operations.knowledge_items`, contrato maestro y contratos de cada conector; hechos con fuente, vigencia y ámbito, sin volcar conversaciones enteras |
+| Intento y prueba de acción | `public.toro_execution_runs` / `public.toro_execution_receipts`; referencias a recibos específicos y evidencia inmutable |
+| Extracción, cobertura y continuidad | `integrations.import_runs` y checkpoints del dominio ya existentes, como `integrations.mail_ingest_checkpoints`; extensiones de metadatos solo tras validar consumidor/esquema |
+| Originales y versiones | Custodio autorizado de origen o archivo privado aprobado; Dropbox cuando sea su ruta canónica. `integrations.document_manifest` indexa identificador, ruta, SHA-256, versión, ámbito, clasificación y retención |
+| Soporte financiero | `finance.evidence_documents` y manifiesto existente enlazan documento, pago y conciliación; Alegra, Quovis/Hacienda y banco conservan sus autoridades distintas |
+| Mensaje, entrega y continuidad de canal | `integrations.communication_channel_sessions` / `communication_channel_receipts` más referencia al mensaje/adjunto original; no duplicar el expediente empresarial |
+| Credenciales | Almacén de secretos autorizado del entorno; los registros solo contienen referencias. No guardar valores, cookies o tokens en chats, SQL de negocio, archivos de evidencia o Git |
+| Aprendizaje y narrativa | Hecho validado en su registro canónico; memoria narrativa en el custodio vigente cuando aporte una explicación útil. Una hipótesis no sustituye un hecho ni cambia permisos |
+
+Un original idéntico puede tener varias referencias de llegada. Una versión diferente conserva su linaje; no sobrescribir el original por un derivado OCR o resumen. Propósito, acceso, retención y eliminación se rigen por la política existente: no copiarlo todo ni inventar plazos legales. El historial temporal del ejecutor no es el archivo duradero de TORO.
+
+### 19.6. Perfiles iniciales por herramienta
+
+Estos perfiles ordenan trabajo elegible; no acreditan módulos habilitados ni autorizan todos sus efectos.
+
+| Herramienta | Agenda compatible | Verificación y límite específico |
+|---|---|---|
+| Kross | Urgencias del huésped; reservas/condiciones; cobros/documentos; operación; motor, contenido, extras, idiomas y reseñas dentro del mandato vigente. TORO coordina TERE/RICO/SKY/FIONA según resultado | Reutilizar el caso R15 y las tareas existentes. Comprobar cuenta, unidad, fechas, canal y estado nativo. API pagada pausada; no repetir HTTP403 sin nueva evidencia ni contactar soporte contra la instrucción vigente |
+| Alegra | FIONA reúne comprobación de cuenta, cambios del período, documentos/pagos, soportes, diferencias y candidatos autorizados | El conector de consulta disponible no acredita writer ni credenciales del host. Cuenta correcta, IDs nativos, moneda/fecha y comprobante; contabilidad no demuestra liquidación bancaria. Las cuotas se comparten y las páginas se verifican por endpoint |
+| OpenClaw / WhatsApp | SOBRESITO comprueba instalación, identidad, bindings, salud, entrada y salida; el especialista trabaja el caso; recepción, clasificación, adjuntos y continuidad por cuenta | Separar personal, TORO y hotel. Cola conversacional no sustituye Control Plane. Ejecutado, aceptado, entregado y cumplido son pruebas diferentes. Propietario primero; un reinicio o envío incierto exige conciliación |
+| Correo, Drive y Dropbox | Buscar por caso/período, recuperar adjuntos necesarios, indexar y conciliar referencias comunes | Una lectura compartida conserva ámbito; evitar descargar repetidamente el mismo original. Enviar, mover, borrar o compartir conserva su autorización específica |
+| Supabase | Reunir consultas independientes pertinentes; preparar cambios relacionados y verificar en una transacción cuando corresponda | Conservar organización, políticas y revisiones concurrentes. Solo rutas/objetos autorizados; inspeccionar antes de DDL. No convertir al modelo en un escritor SQL universal |
+| GitHub y Vercel | Revisar rama, cambios, dependencias, CI, despliegue y recibo del mismo candidato | No mezclar publicación con documentación. Preservar cambios ajenos; aceptación y reversión corresponden a SHA/entorno exactos |
+| Otras herramientas | Aplicar el mismo contrato a una capacidad ya registrada que resuelva un caso real | Descubierta, disponible, conectada, autorizada, operativa y medida son evidencias distintas; ninguna selección de herramienta activa una suscripción |
+
+**Fuentes técnicas consultadas el 10/12/2026:** [Kross PMS](https://www.krossbooking.com/en/features/pms) acredita módulos, no acceso API del hotel. [Límites Alegra](https://developer.alegra.com/reference/l%C3%ADmite-de-request) publica 150 solicitudes/minuto/usuario y cabeceras de cuota; aplicar límites más estrictos y comprobar la respuesta vigente. [Webhooks Alegra](https://developer.alegra.com/reference/descripci%C3%B3n-general) exige deduplicación/orden y recuperación de huecos, sin asumir suscripción instalada. [Cola OpenClaw](https://docs.openclaw.ai/concepts/queue) condiciona `collect` a compatibilidad de ruta, autorización y ejecución; no acredita bloqueo del efecto empresarial. Verificar la versión instalada antes de trasladar una receta de documentación actual.
+
+### 19.7. Límites, fallos y cierre
+
+Reutilizar para el piloto el perfil documentado en [WhatsApp §14.6](TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md#146-paralelo-costos-continuidad-y-terminado): 12 minutos, 40 llamadas y hasta dos reintentos transitorios seguros, más checkpoint. Son máximos de gobierno, no evidencia de enforcement, dinero autorizado ni obligación de consumirlos. Reservar parte del límite para verificación/custodia. Un proveedor/flujo más estricto prevalece. El presupuesto monetario real debe estar asignado y comprobado antes de cualquier consumo facturable.
+
+| Situación | Conducta |
+|---|---|
+| Herramienta no expuesta, endpoint deshabilitado, configuración incompleta, autenticación rechazada, ámbito denegado o lector ausente | Distinguir la causa observada; no llamar a todo «falta autenticación». Reusar el mismo incidente y continuar unidades independientes |
+| `429`, cuota agotada o fallo transitorio seguro | Respetar cabeceras/tiempo de reanudación y reintentos finitos; checkpoint y siguiente turno existente, sin bucle activo |
+| Timeout después de posible efecto, guardado dudoso o envío sin acuse | Estado incierto; verificar destino y recibos antes de reintentar. No consumir un reintento automáticamente |
+| Credencial caducada, revocación, cambio de cuenta o configuración | Invalidar preflight y detener los efectos afectados; una nueva identidad exige nuevo cálculo de alcance |
+| Fallo de una tarea independiente | Conservar su bloqueo y avanzar otras elegibles; no marcar éxito global ni descartar la evidencia ya válida |
+| Problema repetido sin información nueva | Una excepción deduplicada con dueño y condición de reanudación. No nueva tarea ni aviso reiterado por reloj |
+
+Al cerrar, cada candidato tiene disposición y cada acción ejecutada su resultado. El resumen muestra elegibles/ejecutadas/verificadas/bloqueadas/inciertas/excluidas, cobertura y recursos reales, sin sumar categorías incompatibles. El siguiente paso apunta al mismo objeto y checkpoint. Una sesión agotada puede estar correctamente cerrada con trabajo pendiente. Los fallos, revocaciones y resultados inciertos conservan sus estados reales del Control Plane.
+
+### 19.8. Implementación incremental en la tarea existente
+
+**Objetivo:** un planificador sin efectos que prepare una sesión y un consumidor existente que pruebe una lectura agrupada con continuidad. **Arquitectura:** TypeScript del Control Plane y adaptadores actuales, PostgreSQL/Supabase para estado; sin nueva dependencia, cola, motor ni scheduler. **Especificación:** §19.1–19.7. Las unidades siguientes son criterios de entrega dentro de la tarea vigente, no tareas nuevas. Desarrollo con pruebas proporcionales, revisión y recibos; conservar el método de ejecución autorizado.
+
+- [ ] **U1 — planificador puro y manifiesto lector.** Crear `src/features/control-plane/tool-session-plan.ts` y su prueba contigua; consumir candidatos ya autorizados con referencias a tarea/run y devolver agrupación, orden, límites y exclusiones, sin SQL, claim, IA ni llamadas de proveedor. Contrato propuesto `buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPlanResult`, con tipos exportados derivados de §19.3 y ausencia de actor/binding/política como rechazo explícito. Probar tareas compatibles, cuentas distintas, permisos incompatibles, prioridad, antigüedad, presupuesto, datos incompletos y trabajo ya verificado. Cierre: fixtures deterministas y manifiesto real de solo lectura con cobertura declarada.
+- [ ] **U2 — admisión y concurrencia.** Integrar el plan en `src/features/control-plane/worker-runtime.ts` conservando `claimToroExecutionRunById`, leases, fencing y `task_id`. Probar cambio entre planificación y claim, revocación, dos runs del mismo efecto y cuota compartida sin filtrar contenidos. Diseñar cualquier ampliación SQL bajo la ruta existente, con revisión, prueba aislada, carrera y reversión antes de producción. No reinterpretar `inference-budget.ts` como presupuesto entre tareas. Cierre: un escritor por efecto y ningún gasto/llamada por encima de la asignación vigente.
+- [ ] **U3 — extracción/custodia reanudable.** Adaptar primero el lector Alegra existente y su custodia; reutilizar `src/features/finance/alegra-document-custody.ts`, `integrations.import_runs`, manifiesto y checkpoints pertinentes. Probar corte entre páginas, respuesta repetida/desordenada, archivo duplicado, cobertura parcial y dato que cambia después de la primera lectura. Cierre: repetir el mismo tramo no duplica evidencia ni adelanta cursor; una fuente obsoleta no habilita operación. Kross/OpenClaw se incorporan después con sus adaptadores y gates propios.
+- [ ] **U4 — consumidor y piloto real.** En una cuenta autorizada, una sesión lectora con al menos dos acciones compatibles y un bloqueo explicado; preservar tareas originales, identidad, política/revisión consumida, receipts y punto de continuidad. Repetir desde otro turno y comprobar que no se repite un efecto. Prueba negativa de ámbito y resultado incierto antes de cualquier writer. Cierre: recibo comprobado por un consumidor distinto del preparador; registrar si fue asistido o autónomo. Escrituras solo después de sus gates vigentes.
+
+Para U1 usar pruebas de Vitest de la unidad; U2 añade pruebas aisladas reales de transacción/concurrencia cuando haya SQL. U3/U4 requieren comprobaciones nativas acotadas, sin inventar datos del negocio ni contactar terceros. Antes de promover: revisión de rama/CI del SHA exacto, lectura en destino y recuperación. Eliminar o deshabilitar solo la admisión nueva si falla; nunca borrar tareas, recibos o cursores comprobados para simular reinicio limpio.
+
+### 19.9. Aceptación y mejora continua
+
+| Prueba | Resultado exigido |
+|---|---|
+| Dos pendientes compatibles | Una agenda; dos tareas, autorizaciones y resultados conservados |
+| Cuenta/organización/privacidad diferente | Sesiones separadas y ninguna evidencia cruzada |
+| Revocación o sesión caducada a mitad | Efecto detenido, checkpoint válido y evidencia anterior preservada |
+| Urgencia durante el lote | Reordenar en punto seguro sin duplicar el efecto en curso |
+| Dos trabajadores sobre el mismo efecto | Solo uno admitido; el lease de un run no basta como prueba entre runs |
+| Resultado incierto del proveedor | Conciliación antes de reintento y sin éxito ficticio |
+| Interrupción de extracción | Cobertura parcial y cursor hasta el último tramo confirmado |
+| Lectura reutilizada que cambia | Reutilización válida antes del cambio e invalidación después |
+| Tiempo/llamadas/cuota/dinero agotados | Fin controlado y continuidad exacta sin nueva admisión |
+| Bloqueo de una tarea independiente | Otras tareas elegibles continúan; resultado parcial visible |
+| Mismo archivo por dos canales | Un original y varias referencias; versión nueva con linaje |
+| «Continuar» desde otro canal | Mismo caso/revisión/recibo; identidad revalidada; sin repetir efectos |
+
+Medir por proveedor, cuenta/ámbito y período comparable: accesos por resultado aceptado, solicitudes repetidas evitadas con referencia, costo por resultado, antigüedad y vencimientos, reaperturas por omisión, cobertura, errores/reintentos y minutos/intervenciones del propietario. Registrar numerador y denominador; no atribuir ahorro sin línea base. Primero recoger dos sesiones comparables y revisar el cuello de botella. Ampliar tamaño, paralelismo o autonomía solo con prueba y dentro del presupuesto; si la calidad cae, reducir alcance. Guardar la causa/aprendizaje validado en el contrato del conector y mantener una sola decisión de cambio, prueba y reversión.
