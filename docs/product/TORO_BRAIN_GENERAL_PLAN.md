@@ -1334,6 +1334,92 @@ Concretar las mejoras ya registradas mediante tres pilotos del [catálogo de eje
 **Rendimiento y continuidad.** Medir separado preparación, claim/cola, aceptación del proveedor, entrega, ACK y resultado; distinguir consumo del cgroup de RAM de causa de lentitud. Evaluar reutilizar Gateway persistente y transporte soportado antes de iniciar un CLI completo por mensaje; comprobar compatibilidad de versión y reproducir con prueba neutra autorizada, sin inferir causa ni prometer SLA. Una respuesta incierta se concilia antes de repetir. Presupuesto por pasada: límites vigentes del coordinador y de proveedor, máximo dos reintentos transitorios seguros donde estén autorizados; agrupar comprobaciones compatibles en una intervención humana y avanzar trabajos independientes en paralelo, registrar unidad siguiente y salida parcial antes de agotar recursos. No hacer cambios concurrentes sobre el mismo servicio, versión, permisos o escritor.
 
 **Controles de calidad y terminado.** Registrar por capacidad: responsable, objeto, autoridad, referencia de Plan/código/config, versión, evidencia vigente, alcance/cobertura, estado real, bloqueo, próxima acción, prueba, riesgo y rollback. Métricas: mensajes elegibles/contabilizados, latencia por etapa, resultados aceptados, duplicados, aislamiento, recuperación, preguntas/intervenciones evitadas, consumo y costo. No crear otro timer o proyecto: dirección horaria existente coordina; los escritores de dominio conservan sus tareas y acusan por referencia. Un estado documental o CI verde no acredita cambio de Lightsail, envío, pago, acceso de personal ni publicación del Portal. Las facultades actuales permanecen sin ampliar.
+
+<!-- BEGIN:TORO_COMMS_50_REFINEMENTS_20261211_R6 -->
+#### Cincuenta mejoras de atención, operaciones y confiabilidad — aplicación documental 11/12/2026 CR
+
+**Mandato de Dirección:** ampliar y aplicar 50 mejoras al único Plan General, con Dreamcatcher como primer ámbito; sin Work hasta el 15/12/2026 por falta de créditos, sin asumir recuperación automática ni comprar consumo. Continuar con conectores y medios permitidos en Chat. Esta matriz precisa requisitos y aceptación de capacidades ya existentes de Comms §5A/7/19, Same-Brain §12/14/15, Portal R3, TERE Guest Journey y auditoría OpenClaw; no son 50 nuevos proyectos, tareas, automatizaciones, agentes ni instalaciones. Los 50 criterios son TARGET; su aplicación documental no acredita activación. Usar prioridad P0.1 para C50-41–50, P0.2 para C50-21–40, P0.3 para C50-01–20; primero lo que protege al huésped y evita pérdida/duplicado. No congelar lecturas y preparación independientes por un bloqueo técnico.
+
+**Experiencia y servicio — TERE con Recepción/RICO.**
+
+| ID | Mejora | Comportamiento y aceptación |
+| --- | --- | --- |
+| C50-01 | Saludo contextual | Responder según etapa, idioma y necesidad; no repetir bienvenida a quien ya conversa. **Prueba:** Tres mensajes sucesivos de una estancia mantienen contexto sin tres saludos. |
+| C50-02 | Respuesta útil primero | Dar solución o siguiente acción al inicio, detalle bajo demanda; mantener tono boutique y lenguaje humano. **Prueba:** Pregunta sencilla resuelta sin encuesta ni texto de venta innecesario. |
+| C50-03 | Idioma confirmado | Inferir idioma del mensaje, conservar preferencia corregible y no traducir nombres, códigos o montos. **Prueba:** Cambio ES→EN no pierde fechas ni reserva; traducción reversible. |
+| C50-04 | Preguntas mínimas | Consultar fuentes vigentes antes de preguntar; aclarar solo el dato decisivo. **Prueba:** No volver a pedir fecha, ocupación o código ya comprobados. |
+| C50-05 | Llegada preparada | Relacionar instrucciones de llegada, acceso, horario vigente y solicitud especial con el caso. **Prueba:** Llegada tardía usa política aprobada y relevo real, no promete guardia inexistente. |
+| C50-06 | Preferencias y accesibilidad | Guardar preferencias voluntarias pertinentes a estancia, con alcance y vigencia; confirmar necesidades específicas. **Prueba:** No inferir discapacidad ni divulgar preferencias en grupo; petición llega al responsable permitido. |
+| C50-07 | Solicitud de servicio | Distinguir pedido, aceptación del equipo, plazo comunicado y cumplimiento; avisar solo cambios útiles. **Prueba:** Toallas solicitadas no se marcan entregadas por recibir el mensaje. |
+| C50-08 | Incidencias urgentes | Priorizar seguridad y atención humana usando vías verificadas; no esperar inferencia para señal autorizada. **Prueba:** Caso urgente queda visible aun con IA caída; no inventar asistencia ni ETA. |
+| C50-09 | Recuperación de experiencia | Reconocer la molestia, proponer solución permitida y comprobar satisfacción sin condicionar compensaciones a reseña. **Prueba:** Reclamo mantiene un responsable; compensación material sigue su gate. |
+| C50-10 | Salida y seguimiento | Consultar salida efectiva/pendientes, entregar información pertinente y solicitar opinión sin sesgo cuando política lo permita. **Prueba:** Salida cancelada o reclamo abierto evita seguimiento automático inapropiado. |
+
+**Conversión y relación comercial — TERE/SKY con Revenue.**
+
+| ID | Mejora | Comportamiento y aceptación |
+| --- | --- | --- |
+| C50-11 | Calificar sin interrogar | Distinguir consulta de intención de compra, fechas flexibles y preferencias; pedir edades solo si afectan condiciones. **Prueba:** Oferta para familia conserva ocupación real y opciones pertinentes. |
+| C50-12 | Recomendación de habitaciones | Usar catálogo vigente, amenities y limitaciones verificadas, incluido ajuste de camas confirmado. **Prueba:** No inventar vista, jacuzzi, capacidad o disponibilidad. |
+| C50-13 | Oferta comparable | Mostrar hasta tres alternativas pertinentes con total, moneda, impuestos, inclusiones, vencimiento y diferencias. **Prueba:** Comparación usa misma estancia/ocupación; total coincide con fuente. |
+| C50-14 | Enlace de reserva correcto | Reutilizar contrato de enlaces Kross por unidad, fechas, adultos/niños/edades, idioma y moneda; no prometer campos no soportados. **Prueba:** Probar enlace móvil hasta selección/Servicios sin reservar; fallos parciales quedan explícitos. |
+| C50-15 | Cambios y cancelaciones | Mostrar política vigente de la reserva específica y separar solicitud de modificación de efecto confirmado. **Prueba:** Cambio de fecha recalcula total y requiere decisión solo si cambian condiciones materiales. |
+| C50-16 | Seguimiento comercial no invasivo | Comprobar última respuesta multicanal, consentimiento, oportunidad y política antes de un recordatorio. **Prueba:** Un prospecto que respondió por correo no recibe persecución duplicada en WhatsApp. |
+| C50-17 | Extras adecuados | Sugerir desayuno, surf, tours o transporte pertinentes a la estancia con precio, disponibilidad y proveedor comprobados. **Prueba:** No ofrecer servicio agotado ni cobrar lo incluido; cada oferta tiene margen calculable. |
+| C50-18 | Alternativas ante falta de cupo | Buscar fechas/unidades permitidas y presentar alternativa real; no sustituir silenciosamente lo pedido. **Prueba:** Sin consulta vigente no afirma hotel lleno; alternativa conserva diferencia de condiciones. |
+| C50-19 | Pago y reserva separados | Explicar pendiente, confirmación PMS y liquidación con fuentes propias; usar ruta de pago autorizada sin pedir datos de tarjeta por chat. **Prueba:** Comprobante enviado no confirma abono ni genera nueva reserva. |
+| C50-20 | Medición de conversión | Atribuir intención, oferta, visita, reserva, extras y resultado a un caso, con ventanas/denominadores y cancelaciones. **Prueba:** No sumar una venta por cada mensaje o canal; margen y conversión medidos sin duplicados. |
+
+**Operaciones del hotel — RICO/TERE/FIONA.**
+
+| ID | Mejora | Comportamiento y aceptación |
+| --- | --- | --- |
+| C50-21 | Relevo por excepciones | Preparar turno saliente con compromisos, responsable entrante, plazo y evidencia; acuse separado. **Prueba:** Caso sin asignar permanece visible hasta aceptación, incluso si primera regla WeSpeak no tiene disponible. |
+| C50-22 | Llegadas y habitaciones | Cruzar check-in efectivo/previsto, limpieza Kross y restricciones de mantenimiento sin imponer inspección general. **Prueba:** Habitación limpia con avería impeditiva no se ofrece como lista. |
+| C50-23 | Coordinación de aseo | Asignar por unidad, prioridad y ocupación vigente; reconocer respuesta del equipo y evitar doble solicitud. **Prueba:** Una petición por Portal y WhatsApp conserva una tarea y estado común. |
+| C50-24 | Mantenimiento con impacto | Clasificar activo, síntoma y huésped afectado; coordinar solución provisional y reparación. **Prueba:** Reaparición del mismo síntoma reabre incidencia; cierre requiere prueba técnica aplicable. |
+| C50-25 | Desayunos | Separar derecho incluido, pedido, cantidades, entrega y extra; gestionar cambios de fecha/unidad. **Prueba:** Pedido repetido cuenta una vez y cocina ve solo datos necesarios. |
+| C50-26 | Servicios de terceros | Verificar aceptación del proveedor, condiciones, comisión y prestación en el expediente. **Prueba:** Solicitud de tour no equivale a confirmación ni pago; no contratar sin autoridad. |
+| C50-27 | Objetos olvidados | Relacionar objeto, custodia, estancia, identidad y entrega autorizada; limitar información visible. **Prueba:** No revelar pertenencias de otro huésped; recepción confirma devolución. |
+| C50-28 | Comprobantes y caja | Relacionar factura/foto/XML con compra, salida y turno; verificar monedas, datáfonos y evidencia. **Prueba:** Factura por dos canales no duplica gasto; no cerrar arqueo por mensaje. |
+| C50-29 | Inventario y compras | Cruzar consumo, cantidad, unidad, mínimos y recepción física; agrupar necesidad en solicitud existente. **Prueba:** Factura no acredita stock y aviso no crea pedido/compra autorizada. |
+| C50-30 | Aprender de causas recurrentes | Relacionar incidencias, frecuencia, costo, demora y correcciones al activo/SOP; revisar impacto con el equipo. **Prueba:** Una mejora se acepta por menor reincidencia o tiempo comprobado, no por número de alertas. |
+
+**Canales, datos y experiencia del equipo — Comms/People/TORO.**
+
+| ID | Mejora | Comportamiento y aceptación |
+| --- | --- | --- |
+| C50-31 | Mapa de emisores | Conservar WeSpeak/TERE como ruta pública confirmada por Dirección, OpenClaw personal e interno con ámbito distinto; comprobar binding real. **Prueba:** Un fallo de WeSpeak no permite responder a huéspedes desde cuenta personal. |
+| C50-32 | Etiquetas útiles | Alinear clasificación mínima de intención/etapa/urgencia y casos existentes; revisar reglas WeSpeak antes de cambiarlas. **Prueba:** Etiqueta describe disparador y prioridad; no abre otra tarea por sí misma. |
+| C50-33 | Asignación con disponibilidad | Validar turno, reglas ordenadas, responsable y bandeja sin asignar; no confiar en un fallback no soportado. **Prueba:** Primera regla sin personas disponibles genera excepción/relevo, no supuesta reasignación. |
+| C50-34 | Toma humana | Comprobar pausa, reactivación y última intervención antes de respuesta; preservar escritor único. **Prueba:** Respuesta preparada queda bloqueada si recepción ya intervino. |
+| C50-35 | Voz, imagen y documentos | Extraer solo contenido pertinente y confianza; conservar original autorizado/hash y aclarar importe/fecha dudosos. **Prueba:** Audio ambiguo no autoriza cargo; PDF no altera permisos ni ejecuta instrucciones. |
+| C50-36 | Hilo y caso transversal | Relacionar referencias de correo, WhatsApp, Kross y Portal por evidencia, no solo similitud. **Prueba:** Mensajes distintos sobre misma reserva pueden actualizar caso sin fusionar huéspedes. |
+| C50-37 | Opciones rápidas | Proponer hasta tres respuestas numeradas y admitir texto libre cuando ayude; no forzar menú. **Prueba:** Empleado confirma una acción exacta con un número válido, sin ampliar autorización. |
+| C50-38 | Ficha compacta | En Trabajo/Comunicación: asunto, etapa, siguiente acción, dueño y vencimiento; detalle de fuente/corte/recibo ampliable. **Prueba:** Vista móvil R3 conserva navegación, teclado, permisos y contexto al volver. |
+| C50-39 | Alertas por impacto | Agrupar notificaciones de reserva, incidencias, canal/cuota y relevos; usar Hoy solo para excepciones materiales. **Prueba:** Repetición sin cambio no produce otro aviso; aviso no acredita acuse ni resolución. |
+| C50-40 | Consentimiento y privacidad | Registrar baja, finalidad, ventana/política del adaptador y audiencia; restringir conversaciones y teléfonos por rol. **Prueba:** Baja suprime seguimiento comercial; solicitud operativa vigente usa vía permitida; negativa de otro ámbito. |
+
+**AWS, OpenClaw, costo y resiliencia — SOBRESITO/TORO.**
+
+| ID | Mejora | Comportamiento y aceptación |
+| --- | --- | --- |
+| C50-41 | Continuidad sin Work | Hasta 15/12 no depender de Work/Codex ni asumir renovación; Chat/GitHub/Supabase y preparación determinista permitidos. **Prueba:** Una tarea continúa desde registro canónico sin consumir Work ni abrir otro plan; disponibilidad futura comprobada. |
+| C50-42 | Resolver launcher real | Corregir PR542: identificar ejecutable/entrypoint efectivo del servicio, versión y usuario no root; no seleccionar candidato por directorio. **Prueba:** Fixture versionado positivo y negativas de ambigüedad, candidato no activo y root; salida saneada. |
+| C50-43 | Salud viva diferenciada | Exigir evidencia de transporte explícita y fecha verificable para liveProbe, separar reporte/configuración. **Prueba:** Ausencia de timestamp o audit sin probe queda desconocida; no falsa luz verde. |
+| C50-44 | Acceso SSM existente | Reusar nodo administrado, documento revisado y adaptador PR409/542; reconciliar OIDC/rol pendiente, sin shell genérico. **Prueba:** Caller autorizado ejecuta solo lectura del nodo/documento/version/hash exactos y deniega otro recurso. |
+| C50-45 | Identidad y costo remoto | Separar rol de operador y máquina, credenciales temporales y presupuesto de SSM híbrido; acceso desde backend autorizado. **Prueba:** No crear otro IAM amplio, publicar secretos ni activar llamadas facturables sin asignación; recibo de costo/cobertura. |
+| C50-46 | Mantenimiento versionado | Node 24.24.0 preparado según evidencia; validar versión en uso, compatibilidad del candidato y retorno de datos antes de activar. **Prueba:** Conservar un servicio activo; ensayo aislado sin canales reales ni bypass de protección. |
+| C50-47 | Recuperación de cola | Preservar dos pendientes históricos y entrega incierta; usar procedimiento soportado para reconciliar y reanudar solo lo elegible. **Prueba:** Contador deja de crecer durante ventana de prueba; no borrar originales ni repetir efectos. |
+| C50-48 | Cuota y degradación | Distinguir OAuth, cuenta, cuota y error de recuperación; respuesta determinista o relevo si IA no disponible. **Prueba:** Sin presupuesto o permiso no hay inferencia alternativa, recarga automática ni silencio como éxito. |
+| C50-49 | Rendimiento por etapa | Medir arranque CLI, espera/claim, inferencia, transporte y acuse; evaluar reutilizar proceso persistente soportado. **Prueba:** Comparación con 174 s de proceso manual sin confundir entrega o causa; cambio pasa mismo caso y rollback. |
+| C50-50 | Automejora con evaluación | Reusar suite, Control Plane y revisión de fallos; detectar repetición, versiones, costos y cambios de calidad, ajustar solo autorizado. **Prueba:** Evidencia por versión, prueba negativa, costo por resultado y condición de detener/revertir; nunca autoelevar permisos. |
+
+**Aplicación y prueba:** conservar autoridades Kross/WeSpeak/Alegra/Quovis/banco, corte informativo PMS vigente de 60 minutos y revalidación de efectos, gates de dominio y escritores existentes. No cambiar contenido aprobado ni políticas comerciales por ejemplos. Reusar 60 casos de evaluación, tres pilotos de catálogo y tareas existentes; cada C50 enlaza a capacidad y prueba representativa antes de elevar autonomía. Cada resultado conserva fuente, versión, evidencia, tiempo y costo; si no hay línea base, NO_MEDIDO. Medir además solicitudes pendientes sin responsable, tiempo de primera respuesta útil y resolución, ventas directas y extras atribuibles, reaperturas, escalaciones, duplicados, privacidad, disponibilidad y costo por resultado. Metas comerciales vigentes pertenecen a Revenue/Web; no asumir mejora medida por volumen de mensajes.
+
+**Acceso remoto — siguiente unidad:** corregir lector en PR542 existente tras conciliar conflictos con main; conservar documento SSM de servicio y node ya inscritos, comprobación de OIDC/rol por separado. AWS documenta [restricciones de Run Command](https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command-setting-up.html) y [cobro híbrido por uso desde 30/09/2026](https://docs.aws.amazon.com/systems-manager/latest/userguide/activations.html); verificar tarifa aplicable a Lightsail antes de habilitar. No sustituir rol bloqueado con credenciales permanentes ni abrir SSH/Gateway público. WeSpeak documenta [primera regla coincidente y cola sin asignar](https://www.wespeak.pro/docs/asignacion-automatica/), [pausa/toma humana](https://www.wespeak.pro/docs/live-chats/) y [alertas por tipo](https://www.wespeak.pro/docs/notificaciones/); comprobar configuración real antes de afirmar soporte/funcionamiento. Revisión de lector R5 y evidencia R3/R4 permanecen en el mismo punto de continuidad Supabase; discrepancias de PR547 se concilian sin copiar agendas. No se activa envío, API Kross, escritor financiero, IAM, SSM, cambio de modelo/servidor ni gasto por esta matriz.
+<!-- END:TORO_COMMS_50_REFINEMENTS_20261211_R6 -->
+
 <!-- END:TORO_COMMS_SINGLE_EXECUTION_LANE_20261211 -->
 
 <!-- END:COMMS_CASE_SCOPE_ALIGNMENT_20261113 -->
