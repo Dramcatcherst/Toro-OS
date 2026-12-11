@@ -120,7 +120,7 @@ export function planToroWorkerInference(input: {
     boundedString(m.model) && boundedString(m.revision) && boundedString(m.priceEvidenceRef) &&
     (m.tier === "economy" || m.tier === "reasoning") &&
     (request.workKind !== "complex" || m.tier === "reasoning") &&
-    Array.isArray(m.allowedDataClasses) && m.allowedDataClasses.every(c => classes.includes(c)) &&
+    Array.isArray(m.allowedDataClasses) && m.allowedDataClasses.every((c: unknown) => typeof c === "string" && classes.includes(c)) &&
     m.allowedDataClasses.includes(request.dataClass) &&
     Number.isFinite(Date.parse(m.approvalExpiresAt)) &&
     Date.parse(m.approvalExpiresAt) > nowMs + request.timeoutMs &&
