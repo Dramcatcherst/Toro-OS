@@ -14,6 +14,7 @@ import {
 import { canonicalScopeRefForOrgId } from "@/features/brain/canonical-read";
 import { CANONICAL_BRAIN_SEARCH_READ_LIMITS } from "@/features/brain/canonical-projection";
 import { resolveToroContext } from "@/features/context/resolver";
+import { readKnowledgeWithClient } from "@/features/knowledge/server";
 import type { ToroResolvedContext } from "@/features/context/types";
 import {
   assertMcpReceiptTimeRange,
@@ -314,6 +315,45 @@ export async function runToroMcpReadTool(
 
   const correlationId = input.correlationId ?? randomUUID();
   const asOf = new Date();
+
+  if (tool === "search_toro") {
+    if ((input.searchDomain !== undefined && input.searchDomain !== "brain" && input.searchDomain !== "knowledge") ||
+      (input.searchDomain !== "knowledge" && (input.propertyId !== undefined || input.knowledgeKey !== undefined))) {
+      return errorResponse(tool,{...input,correlationId},"invalid_request","Choose the knowledge domain for document or property filters.",false);
+    }
+    if (input.searchDomain === "knowledge") {
+      const scopeRef=canonicalScopeRefForOrgId(resolved.context.orgId);
+      if (input.scopeRef !== undefined && input.scopeRef !== scopeRef) {
+        return errorResponse(tool,{...input,correlationId},"forbidden","The requested knowledge scope is not the active organization.",false);
+      }
+      if (!internalCapabilityEnabled("TORO_MCP_ENABLED")) {
+        return errorResponse(tool,{...input,correlationId},"capability_unavailable","TORO MCP reads are disabled.",false);
+      }
+      if (!runtime.context || !runtime.supabase) {
+        return errorResponse(tool,{...input,correlationId},"runtime_unconfigured","A caller-bound client is required to read TORO knowledge.",false);
+      }
+      if (typeof input.query !== "string" || !input.query.trim() ||
+        (input.kinds !== undefined && (!Array.isArray(input.kinds) || input.kinds.some(kind => kind !== "knowledge")))) {
+        return errorResponse(tool,{...input,correlationId},"invalid_request","Knowledge search requires a query and supports only the knowledge kind.",false);
+      }
+      const result=await readKnowledgeWithClient(resolved.context,runtime.supabase,{
+        query:input.query,propertyId:input.propertyId,knowledgeKey:input.knowledgeKey,limit:input.limit,
+      });
+      if (result.state !== "ready" || !result.data) {
+        const code = result.state === "denied" ? "forbidden" : result.state === "invalid_request" ? "invalid_request" : "capability_unavailable";
+        return errorResponse(tool,{...input,correlationId},code,
+          result.state === "denied" ? "This identity cannot read the requested knowledge scope." :
+          result.state === "invalid_request" ? "The knowledge request is invalid." : "The scoped knowledge reader is unavailable.",false);
+      }
+      return {
+        contractVersion:TORO_MCP_CONTRACT_VERSION,tool,generatedAt:result.data.generatedAt,correlationId,
+        context:{mode:"organization",scopeRef,actorRef:`auth.users/${resolved.context.userId}`},
+        sources:[{sourceSystem:"operations.knowledge_items",authoritySystem:"TORO registered knowledge",
+          freshness:"unknown",verification:"unverified",authoritative:false,observedAt:result.data.generatedAt}],
+        partial:true,data:{...result.data,coverage:{returnedCount:result.data.rows.length,complete:false}},
+      };
+    }
+  }
 
   if (tool === "get_pending_decisions" || tool === "get_execution_receipts") {
     return readCanonicalLedger(tool, input, runtime, resolved.context, correlationId, asOf);

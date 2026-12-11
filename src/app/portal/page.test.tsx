@@ -5,7 +5,7 @@ import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtu
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { emptyHotelOperations } from "@/features/portal/hotel-operations";
 
-const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), portalDeployment: vi.fn(), cookies: vi.fn(), redirect: vi.fn(), searchParams: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), bookingStatus: vi.fn() }));
+const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), portalDeployment: vi.fn(), cookies: vi.fn(), redirect: vi.fn(), searchParams: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), bookingStatus: vi.fn(), knowledge: vi.fn() }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
@@ -13,6 +13,7 @@ vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperation
 vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment }));
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: mocks.searchParams }));
+vi.mock("@/features/knowledge/server", () => ({ loadKnowledge: mocks.knowledge }));
 import PortalPage from "./page";
 import { PortalWorkspace } from "@/features/portal/portal-workspace";
 import { Children, isValidElement, type ReactNode } from "react";
@@ -44,6 +45,7 @@ beforeEach(() => {
   mocks.searchParams.mockReturnValue(null);
   mocks.attentionEnabled.mockReturnValue(false);
   mocks.operations.mockResolvedValue(emptyHotelOperations("disabled"));
+  mocks.knowledge.mockResolvedValue({state:"unavailable"});
 });
 it("projects only personal capabilities before serializing the contributor workspace", async () => {
   const data = view(); data.context.membership!.roles = ["EMPLEADO"];
@@ -469,4 +471,22 @@ it("does not deny the presence of personal data when a permitted own-schedule vi
       coverage: { read: "complete", returnedRows: 0, visibleRows: 0, schedulingCompleteness: "unknown" } }} />);
   expect(html).toContain("No hay turnos publicados visibles en este período");
   expect(html).not.toContain("Esta vista no muestra datos de personal");
+});
+
+
+it.each(["organization_memberships","legacy_user_roles"] as const)("opens the canonical reader boundary only from the requested management view with %s context",async source=>{
+  const data=view();data.context.membership!.source=source;data.context.membership!.membershipId=source==="organization_memberships" ? "00000000-0000-4000-8000-000000000099" : null;
+  mocks.menu.mockResolvedValue(data);
+  await PortalPage({searchParams:Promise.resolve({view:"today"})});expect(mocks.knowledge).not.toHaveBeenCalled();
+  const page=await PortalPage({searchParams:Promise.resolve({view:"reports",knowledgeQuery:"relevo"})});
+  expect(mocks.knowledge).toHaveBeenCalledExactlyOnceWith(data.context,{query:"relevo",propertyId:null,knowledgeKey:undefined});
+  expect(workspaceProps(page)!.knowledgePanel).toBeDefined();
+});
+it("does not read knowledge for contributor profiles or ambiguous query parameters",async()=>{
+  const data=view();data.context.membership!.source="organization_memberships";data.context.membership!.membershipId="00000000-0000-4000-8000-000000000099";
+  mocks.menu.mockResolvedValue(data);
+  await PortalPage({searchParams:Promise.resolve({view:"reports",knowledgeQuery:["one","two"]})});expect(mocks.knowledge).not.toHaveBeenCalled();
+  data.context.membership!.positionCode="RECEPTION";
+  const page=await PortalPage({searchParams:Promise.resolve({view:"reports",knowledgeQuery:"relevo"})});
+  expect(mocks.knowledge).not.toHaveBeenCalled();expect(workspaceProps(page)!.knowledgePanel).toBeUndefined();
 });
