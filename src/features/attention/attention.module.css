@@ -16,5 +16,9 @@
 .sourceTable :is(th,td) { text-align: left; border-bottom: 1px solid #293b52; padding: 7px 6px; }
 .sourceTable th { color: #9bb6d8; font-weight: 500; }
 .sourceTable td { color: #c7d5e7; }
+.evidenceList { display: grid; gap: 8px; list-style: none; padding: 0; margin: 8px 0; }
+.evidenceItem { min-width: 0; border-top: 1px solid currentColor; padding-top: 8px; overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; }
+.evidenceLink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 1px solid currentColor; border-radius: 6px; color: inherit; }
+.evidenceLink:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (max-width: 760px) { .list { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 360px) { .source { padding: 7px; } .source span { font-size: 10px; } }
