@@ -13,10 +13,11 @@ export type PortalPeoplePanelProps = {
   module?: PortalModule;
   links: ToolLink[];
   ownScheduleView?: OwnScheduleView;
+  usersAccessHref?: string;
 };
 
 /** Presentation only: the parent supplies authorized consultations, links and self-view. */
-export function PortalPeoplePanel({ experience, module, links, ownScheduleView }: PortalPeoplePanelProps) {
+export function PortalPeoplePanel({ experience, module, links, ownScheduleView, usersAccessHref }: PortalPeoplePanelProps) {
   const consultation = module?.consultation;
   const dreamTeamAvailable = links.some(link => link.id === "LINK-086");
   return <section className={`${portalStyles.panel} ${portalStyles.viewPanel} ${styles.panel}`} aria-labelledby="people-module-heading">
@@ -32,6 +33,11 @@ export function PortalPeoplePanel({ experience, module, links, ownScheduleView }
 
     {consultation ? <Link href={consultation.href} prefetch={false} className={styles.link}>
       <span className={styles.linkCopy}><strong>{consultation.label}</strong><small>Consulta disponible · según tu cuenta</small></span>
+      <ArrowRight size={18} aria-hidden="true" />
+    </Link> : null}
+
+    {usersAccessHref ? <Link href={usersAccessHref} prefetch={false} className={styles.link}>
+      <span className={styles.linkCopy}><strong>Usuarios y accesos</strong><small>Consultar cuentas y roles de la organización</small></span>
       <ArrowRight size={18} aria-hidden="true" />
     </Link> : null}
 
@@ -53,3 +59,4 @@ export function PortalPeoplePanel({ experience, module, links, ownScheduleView }
     {dreamTeamAvailable ? <p className={styles.note}>Se abre con su propia sesión. Los permisos de DreamTeam se conservan.</p> : null}
   </section>;
 }
+

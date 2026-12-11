@@ -22,12 +22,14 @@ import type { PortalWorkProjection } from "./portal-case";
 import { PortalCaseWorkspace, notifyPortalCaseNavigation } from "./portal-case-workspace";
 import { PortalTodayWork, PortalWorkList } from "./portal-work-list";
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, ownScheduleView, initialView, navigation, work, planLink, knowledgePanel, hotelResourcesOpen = false, scopeLabel = "Organización activa" }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, ownScheduleView, initialView, navigation, work, planLink, knowledgePanel, usersAccessPanel, usersAccessHref, hotelResourcesOpen = false, scopeLabel = "Organización activa" }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
   hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; ownScheduleView?: OwnScheduleView; initialView?: PortalView;
   navigation?: PortalNavigationPresentation; scopeLabel?: string;
   planLink?: {href:string; label:string};
   knowledgePanel?: ReactNode;
+  usersAccessPanel?: ReactNode;
+  usersAccessHref?: string;
   work?: PortalWorkProjection; hotelResourcesOpen?: boolean;
 }) {
   const searchParams = useSearchParams();
@@ -137,7 +139,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     </PortalManagementPanel>)}
     {panel("people", <PortalPeoplePanel experience={experience} module={people}
       links={hotelAllowed ? toolsFor("Equipo").concat(links.filter(link => link.id === "LINK-056")) : []}
-      ownScheduleView={tab === "people" ? ownScheduleView : undefined} />)}
+      ownScheduleView={tab === "people" ? ownScheduleView : undefined} usersAccessHref={usersAccessHref} />)}
     {panel("communication", <>{work && workDestination === "communication" ? <PortalWorkList work={work} /> : null}{contributor ? <section className={styles.panel + " " + styles.viewPanel} aria-labelledby="my-work-heading"><div className={styles.sectionHeading}><h2 id="my-work-heading">Mi trabajo</h2></div><p className={styles.panelBody}>Consulta las tareas e instrucciones disponibles para tu cuenta.</p><Link href="/my-toro" prefetch={false} className={styles.personalLink}>Abrir mis consultas<ArrowRight size={16} aria-hidden="true" /></Link><p className={styles.panelNote}>Cada consulta indica su fuente y cobertura.</p></section> : <section className={styles.panel + " " + styles.viewPanel}><div className={styles.sectionHeading}><h2>Mercadeo y comunicación</h2><span>Respuestas listas para adaptar</span></div>{hotelAllowed ? <><PortalToolLinks links={toolsFor("Mercadeo")} wide idPrefix="marketing-tools" /><PortalResponseTools prefix="marketing" /></> : <p className={styles.panelNote}>Las herramientas de comunicación se habilitan según el contexto de tu cuenta.</p>}</section>}</>)}
     {panel("tools", <PortalManagementPanel area="business" allowedViews={managementViews} heading="Negocio · clientes, contenido y operación">
       <p className={styles.sectionNote}>Consultas y accesos para trabajar. Cada sistema conserva su sesión y sus permisos.</p>
@@ -153,6 +155,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     </PortalManagementPanel>)}
     {panel("reports", <><PortalPlanPanel allowedViews={managementViews} modules={modules} planLink={planLink} />{knowledgePanel}</>)}
     {panel("modules", <PortalManagementPanel area="systems" allowedViews={managementViews} heading="Sistemas y capacidades">
+      {usersAccessPanel}
       <p className={styles.sectionNote}>Revisa las consultas disponibles y su cobertura. Un enlace no confirma conexión ni sincronización.</p>
       <PortalCapabilityList modules={modulesFor(0, 11)} />
       <details className={styles.managementDisclosure}>
@@ -163,3 +166,4 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     </PortalCaseWorkspace>
   </PortalShell>;
 }
+
