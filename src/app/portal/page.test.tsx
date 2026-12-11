@@ -5,12 +5,13 @@ import { authorizedContext, completeCatalogueRows } from "@/features/tools/fixtu
 import type { ToroRealMenuView } from "@/features/menu/server";
 import { emptyHotelOperations } from "@/features/portal/hotel-operations";
 
-const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), redirect: vi.fn(), searchParams: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), bookingStatus: vi.fn() }));
+const mocks = vi.hoisted(() => ({ menu: vi.fn(), directory: vi.fn(), publicDemo: vi.fn(), portalDeployment: vi.fn(), cookies: vi.fn(), redirect: vi.fn(), searchParams: vi.fn(), attentionEnabled: vi.fn(), attention: vi.fn(), operations: vi.fn(), bookingStatus: vi.fn() }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations, checkWebsiteBookingStatus: mocks.bookingStatus }));
-vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo }));
+vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment }));
+vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: mocks.searchParams }));
 import PortalPage from "./page";
 import { PortalWorkspace } from "@/features/portal/portal-workspace";
@@ -35,7 +36,15 @@ function view(): ToroRealMenuView {
 function reviewedDirectory(links: ToolLink[]) {
   return { state: "ready", links, catalogueItems: catalogueItemsFromLinks(links), catalogueMode: "reviewed" } as const;
 }
-beforeEach(() => { vi.resetAllMocks(); mocks.searchParams.mockReturnValue(null); mocks.attentionEnabled.mockReturnValue(false); mocks.operations.mockResolvedValue(emptyHotelOperations("disabled")); });
+beforeEach(() => {
+  vi.resetAllMocks();
+  mocks.portalDeployment.mockReturnValue(true);
+  mocks.cookies.mockResolvedValue({ getAll: () => [] });
+  mocks.redirect.mockImplementation((path: string) => { throw new Error(`redirect:${path}`); });
+  mocks.searchParams.mockReturnValue(null);
+  mocks.attentionEnabled.mockReturnValue(false);
+  mocks.operations.mockResolvedValue(emptyHotelOperations("disabled"));
+});
 it("projects only personal capabilities before serializing the contributor workspace", async () => {
   const data = view(); data.context.membership!.roles = ["EMPLEADO"];
   mocks.menu.mockResolvedValue(data);
@@ -125,15 +134,53 @@ it("keeps the public demo from resolving any private navigation", async () => {
   await expect(PortalPage({})).rejects.toThrow("redirect:/brain");
   expect(mocks.menu).not.toHaveBeenCalled();
 });
-it("shows login without private navigation to anonymous visitors", async () => {
+it("opens the existing login directly when the Portal request has no session cookie", async () => {
   mocks.menu.mockResolvedValue(null);
-  const html = renderToStaticMarkup(await PortalPage({}));
-  expect(html).toContain("/login?next=/portal");
-  expect(html).not.toContain('aria-label="Portal TORO"');
-  expect(html).not.toContain("Dreamcatcher");
-  expect(html).not.toContain("Expediente de actualización");
+  await expect(PortalPage({})).rejects.toMatchObject({ message: "redirect:/login?next=/portal" });
   expect(mocks.directory).not.toHaveBeenCalled();
   expect(mocks.operations).not.toHaveBeenCalled();
+});
+
+it("does not treat a context preference or another project's cookie as a Portal session", async () => {
+  mocks.menu.mockResolvedValue(null);
+  mocks.cookies.mockResolvedValue({ getAll: () => [
+    { name: "toro_active_organization_v1", value: "synthetic-preference" },
+    { name: "sb-other-auth-token", value: "synthetic-session" },
+  ] });
+  await expect(PortalPage({})).rejects.toMatchObject({ message: "redirect:/login?next=/portal" });
+});
+
+it.each([
+  { name: "sb-abtyrbqlqbsastmridzp-auth-token", value: "synthetic-unverified-session" },
+  { name: "sb-abtyrbqlqbsastmridzp-auth-token.0", value: "synthetic-incomplete-chunk" },
+  { name: "sb-abtyrbqlqbsastmridzp-auth-token.9", value: "" },
+])("keeps unresolved access recoverable instead of forcing login when $name is present", async cookie => {
+  mocks.menu.mockResolvedValue(null);
+  mocks.cookies.mockResolvedValue({ getAll: () => [cookie] });
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain('href="/login?next=/portal"');
+  expect(html).not.toContain('aria-label="Portal TORO"');
+  expect(html).not.toContain("Dreamcatcher");
+  if (cookie.value) expect(html).not.toContain(cookie.value);
+  expect(mocks.directory).not.toHaveBeenCalled();
+  expect(mocks.operations).not.toHaveBeenCalled();
+});
+
+it("keeps the existing internal entry when Portal-only session absence cannot apply", async () => {
+  mocks.portalDeployment.mockReturnValue(false);
+  mocks.menu.mockResolvedValue(null);
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain('href="/login?next=/portal"');
+});
+
+it("recovers without redirecting when incoming session cookies cannot be read", async () => {
+  mocks.menu.mockResolvedValue(null);
+  mocks.cookies.mockRejectedValue(new Error("PRIVATE_COOKIE_DIAGNOSTIC"));
+  const html = renderToStaticMarkup(await PortalPage({}));
+  expect(html).toContain("No pudimos verificar tu acceso ahora");
+  expect(html).toContain('href="/portal"');
+  expect(html).not.toContain("PRIVATE_COOKIE_DIAGNOSTIC");
+  expect(mocks.directory).not.toHaveBeenCalled();
 });
 
 it("recovers safely from a thrown identity lookup without querying private tools", async () => {
@@ -150,9 +197,8 @@ it("recovers safely from a thrown identity lookup without querying private tools
 it("keeps the resolved section through login without forwarding conflicting inputs", async () => {
   mocks.menu.mockResolvedValue(null);
   const query = { view: "money", tab: "operations", checkBooking: "1" };
-  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve(query) }));
-  expect(html).toContain('href="/login?next=%2Fportal%3Fview%3Dmoney"');
-  expect(html).not.toContain("checkBooking");
+  await expect(PortalPage({ searchParams: Promise.resolve(query) }))
+    .rejects.toMatchObject({ message: "redirect:/login?next=%2Fportal%3Fview%3Dmoney" });
   expect(mocks.bookingStatus).not.toHaveBeenCalled();
   expect(mocks.directory).not.toHaveBeenCalled();
 });
@@ -171,9 +217,8 @@ it("keeps a safe section when retrying failed identity resolution", async () => 
 
 it.each(["https://outside.example", "//outside.example", "../../api", "PEOPLE"])("does not forward an unrecognized view %s through login", async requested => {
   mocks.menu.mockResolvedValue(null);
-  const html = renderToStaticMarkup(await PortalPage({ searchParams: Promise.resolve({ view: requested }) }));
-  expect(html).toContain('href="/login?next=/portal"');
-  expect(html).not.toContain(requested);
+  await expect(PortalPage({ searchParams: Promise.resolve({ view: requested }) }))
+    .rejects.toMatchObject({ message: "redirect:/login?next=/portal" });
 });
 
 it.each(["denied", "unavailable"])("does not expose supplied directory rows when %s", async state => {

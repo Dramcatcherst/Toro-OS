@@ -466,3 +466,43 @@ Reversión E4a: retirar solo el delta de componentes y sus pruebas correspondien
 - [MDN, beforeunload](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event): un aviso de salida no garantiza recuperación, especialmente en móvil. No bloquear logout o invalidación para aparentar continuidad.
 - [Supabase, RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) y [PostgreSQL, políticas de fila](https://www.postgresql.org/docs/current/ddl-rowsecurity.html): separar concesiones efectivas, propiedad y ámbito; verificar USING/WITH CHECK y rechazos, sin trasladar privilegios de servidor al usuario.
 - La guía de seguridad incluida en Next 16.3.8 orienta la mínima proyección desde servidor y autorización explícita. No se actualiza el framework por consultar documentación ni se interpreta esta revisión como certificación.
+
+## Ajuste de ingreso directo — sesión ausente comprobada
+
+**Recibo:** `TORO-PORTAL-ACCESS-DIRECT-20261210-R1`. **Estado:** implementado y verificado localmente en el mismo carril PR530; preview y aceptación autenticada de este delta pendientes. Aplica la ampliación de acceso sencillo del Plan General, conservando el formulario existente de usuario o correo y contraseña.
+
+### Cambio y frontera de decisión
+
+El ingreso habitual por `/portal` tenía una pantalla previa con el botón Iniciar sesión. El ajuste elimina ese clic únicamente cuando el lector termina sin excepción, no devuelve una vista y la petición del modo Portal no contiene ninguna cookie de sesión del proyecto. Reutiliza `isPortalAuthCookieName`; no interpreta valores ni añade otra comprobación remota de identidad.
+
+Una vista nula también puede proceder de fallos de identidad, sesión, rol o contexto. Por eso no basta para redirigir. Cualquier cookie canónica presente, incluso vacía o fragmentada, conserva la salida anterior sin conceder acceso. Si falla la lectura del menú o de cookies, permanece `PortalAccessRecovery`. Una vista autenticada sin contexto permitido sigue hacia Mi espacio. El runtime interno conserva su entrada anterior. La redirección ocurre fuera del `try/catch`, conforme a la documentación local de Next 16.3.8.
+
+El destino procede del normalizador finito de vistas existente; no se reenvían parámetros conflictivos, comprobaciones de reserva ni destinos externos. Formulario, adaptador, consentimiento OAuth, actualización obligatoria de contraseña, revocación, roles y proveedor conservan su implementación.
+
+### TDD y revisión
+
+La unidad de código es `ddd98fe`, sobre el head E3 `6110f759afb7062755516118daa2601e58d33e23`, y modifica solo `src/app/portal/page.tsx` y su prueba. La suite completa de la base terminó con salida 0 antes de editar. La prueba conductual mostró **8 fallos esperados y 44 casos aprobados**: faltaba la redirección directa y la recuperación ante un error de lectura de cookies. Después del cambio, la misma prueba aprobó **52/52**. Se comprueban también cookie de otro proyecto, preferencia de contexto sin sesión, cookies canónicas incompletas, runtime interno, error del lector y normalización del destino.
+
+Una revisión independiente del delta y sus dependencias no encontró defectos materiales P0/P1/P2. Las pruebas ejecutan la página y sus componentes con fronteras externas controladas; no son una sesión real ni una comprobación HTTP del despliegue.
+
+### Conciliación concurrente y árbol comprobado
+
+Se incorporó main `77148b621543d5bb0125ebf5d79f3066b4791234` mediante `0ac0a33`, conservando íntegra la ampliación G101–G200 y las dos coberturas del script: suite People del candidato y `portal-read-rpc.test.ts` de main. Durante el trabajo avanzó PR530 a E4a `5f1c6da7f9d58b81be1d6fd732eeaf4c64597246`; se incorporó con merge normal `59a1d841221b2d16caedef3a133cf0b4d83a415b`, sin conflictos de código de acceso.
+
+El árbol fuente comprobado es `9f0a966a6f3c3dd57a03d3ab1495c79e2db11918`. La comparación Git conserva sin cambios los archivos de E4a, su catálogo, contexto, script y lockfile; las dos piezas del ajuste conservan exactamente el commit revisado. No se atribuyen las pruebas anteriores a E4a: se ejecutaron de nuevo los gates sobre el árbol combinado.
+
+| Comando sobre el árbol combinado | Resultado observado |
+|---|---|
+| `npm test` | Salida 0; bloque principal **1541/1541**, Portal/herramientas **408/408**, acceso/contexto **260/260**. Incluye la cobertura RPC añadida por main; no sumar subconjuntos superpuestos. |
+| `npm run lint` | Salida 0, cero errores; una advertencia preexistente por `request` sin usar en la ruta OAuth ajena al ajuste. |
+| `npm run build` | Salida 0, incluida compilación TypeScript. |
+| `npm run --silent plan:verificar -- --check-tree` | `UNICO_EN_DOCUMENTOS_TRACKED`, 179 documentos, sin conflictos. |
+| `npm run --silent plan:verificar -- --documentos` | `DIFERENTE` frente a main `77148b6`, salida 1 por el contenido propio del candidato; no se etiqueta como PASS. |
+
+Los avisos existentes de configuración npm `http-proxy` y carga de configuración Vite permanecen visibles en los registros. No se cambiaron dependencias para ocultarlos.
+
+### Aceptación pendiente y recuperación
+
+La siguiente comprobación es abrir `/portal` sin sesión en el preview del SHA combinado y confirmar la llegada al formulario sin el clic intermedio, seguida del ingreso y retorno autorizados. Se mantienen las pruebas reales de identidad, alcance restringido, expiración/revocación y cierre del mismo candidato. Las cookies caducadas, incompletas o forjadas pueden conservar la pantalla previa; es la decisión conservadora cuando no está acreditada la ausencia de sesión.
+
+Este recibo no acredita publicación ni promoción al dominio oficial. La reversión retira selectivamente el delta `ddd98fe`, preservando E1–E4a, main concurrente y el historial de evidencia; no necesita cambios de datos, permisos o proveedor.

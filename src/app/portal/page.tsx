@@ -11,11 +11,13 @@ import { canViewOwnerAttention, type OwnerAttentionProjection } from "@/features
 import { loadOwnerAttentionProjection, ownerAttentionReadEnabled } from "@/features/attention/owner-attention-server";
 import { PortalConnectionNote, PortalHeader } from "@/features/portal/portal-header";
 import styles from "@/features/portal/portal.module.css";
-import { isPublicDemo } from "@/lib/server/public-demo";
+import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { PortalSignOut } from "@/features/auth/portal-sign-out";
 import { PortalAccessRecovery } from "@/features/auth/portal-access-recovery";
 import { portalContextChoiceHref } from "@/features/auth/safe-next";
+import { isPortalAuthCookieName } from "@/features/auth/portal-cookie-names";
 import { canReadHotelOperations } from "@/features/portal/hotel-operations";
 import { portalAvailableViews, resolvePortalView } from "@/features/portal/portal-navigation-state";
 import { checkWebsiteBookingStatus, loadHotelOperations } from "@/features/portal/hotel-operations-server";
@@ -31,18 +33,29 @@ async function PortalContent(query: PortalQuery) {
   const requestedView = resolvePortalView(query, portalAvailableViews(true));
   const destination = requestedView === "today" ? "/portal" :
     `/portal?view=${requestedView}` as const;
+  const loginHref = `/login?next=${destination === "/portal" ? destination : encodeURIComponent(destination)}`;
   let view;
-  try { view = await resolveCurrentToroReadOnlyMenu(); }
+  let missingPortalSession = false;
+  try {
+    view = await resolveCurrentToroReadOnlyMenu();
+    // A null view also covers session/role failures. Only absent Portal cookies
+    // establish that this request has no cookie-backed Portal session; their
+    // presence never grants access or converts an unresolved context into one.
+    if (!view && isPortalDeployment()) {
+      missingPortalSession = !(await cookies()).getAll().some(({ name }) => isPortalAuthCookieName(name));
+    }
+  }
   catch {
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <PortalAccessRecovery retryPath={destination} />
     </div></main>;
   }
+  if (missingPortalSession) redirect(loginHref);
   if (!view || view.state !== "resolved" || !hasPortalOrganizationContext(view.context)) {
     return <main id="portal-content" className={styles.page}><div className={styles.content}>
       <p className={styles.eyebrow}>TORO</p><h1 className={styles.accessHeading}>Tu espacio de trabajo</h1>
       <p className={styles.contextNote}>{view ? "Revisa tu contexto autorizado en Mi espacio para abrir el Portal." : "Inicia sesión con tu cuenta de trabajo para acceder al Portal."}</p>
-      <Link className={styles.personalLink} href={view ? portalContextChoiceHref(requestedView) : `/login?next=${destination === "/portal" ? destination : encodeURIComponent(destination)}`} prefetch={false}>
+      <Link className={styles.personalLink} href={view ? portalContextChoiceHref(requestedView) : loginHref} prefetch={false}>
         {view ? "Ir a Mi espacio" : "Iniciar sesión"}<ArrowRight size={16} aria-hidden="true" />
       </Link>
       {view ? <PortalSignOut className={styles.textLink} /> : null}
