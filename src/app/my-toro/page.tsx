@@ -178,7 +178,14 @@ async function MyToroContent({
             <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">Mi espacio</h1>
             <p className={styles.pageLead}>Prioridades, consultas y accesos de tu cuenta.</p>
           </div>
-          <a href="#mi-cuenta" className={actionClass + " border border-slate-700 text-slate-200"}>Mi cuenta ↓</a>
+          <div className={styles.headerActions}>
+            {hasPortalOrganizationContext(view.context) ? (
+              <Link href="/portal" prefetch={false} className={styles.guideAction}>
+                Abrir mi trabajo <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            ) : null}
+            <a href="#mi-cuenta" className={styles.accountLink + " " + actionClass}>Mi cuenta ↓</a>
+          </div>
         </header>
 
         <nav aria-label="Accesos de Mi espacio" className={styles.jump}>

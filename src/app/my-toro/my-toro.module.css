@@ -89,7 +89,9 @@
 .panel { border-radius:var(--toro-panel-radius,6px); padding:var(--toro-panel-padding,8px); }
 .pageHeader { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:6px; }
 .pageHeader h1 { font-size:20px; margin-top:0; }
-.pageHeader > a { color:#075d8b; border-color:#b9c6cb; }
+.headerActions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; min-width:0; }
+.accountLink { color:#075d8b; border:1px solid #b9c6cb; }
+@media(max-width:600px) { .pageHeader { grid-template-columns:minmax(0,1fr); } .headerActions { justify-content:flex-start; } }
 .pageHeader .eyebrow { display:none; }
 .pageLead { margin-top:2px; line-height:1.4; }
 .guideGrid,.projectGrid { gap:var(--toro-panel-gap,6px); margin-top:6px; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); }
