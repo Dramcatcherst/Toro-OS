@@ -109,6 +109,18 @@ La estructura se explica con **tres componentes del mismo TORO**: método común
 
 **NEXT.** Completar el control real de perfil/ámbito del contrato de despliegue y verificar el artefacto exacto en el dominio oficial después de promoverlo. La autorización ya existe; la prueba pendiente no se sustituye por otra aprobación. E4b, Identity, People y ejecución IA conservan sus dependencias. El [relevo vigente](../runbooks/TORO_PORTAL_RELEVO_2026-12-08.md#comprobación-autenticada-y-entrada-al-trabajo--11122026) identifica qué está aceptado y qué falta, sin crear otro plan o seguimiento.
 
+### Usuarios y accesos desde el Portal — 11/12/2026
+
+**Mandato de Dirección — TARGET autorizado.** El Portal debe permitir administrar usuarios, accesos y permisos desde **Gestión → Sistemas → Usuarios y accesos**, con entrada contextual desde Equipo para quien tenga esa facultad. Mantener Hoy, Trabajo y Gestión como destinos principales. Esta capacidad pertenece a TORO Identity y reutiliza cuentas, membresías, roles, sesiones y auditoría existentes; People acredita la relación laboral. No crear otro sistema de usuarios.
+
+**CURRENT comprobado.** El candidato de PR559 permite ingresar, elegir el ámbito del hotel y abrir el trabajo desde Mi espacio mediante teclado. Equipo y Sistemas todavía no ofrecen administración de otras personas. El código inspeccionado resuelve identidad, sesión y roles propios; no contiene un lector administrativo ni las acciones de alta, recuperación o cambio de permisos del Portal. La base dispone de membresías, roles, sesiones y auditoría; su existencia no acredita el flujo integrado. La aceptación del artefacto y la publicación conservan su expediente independiente.
+
+**Resultado requerido.** Consultar personas y cuentas del ámbito autorizado, distinguir cuenta, membresía, puesto y permiso efectivo; preparar y entregar invitaciones individuales; recuperar acceso; asignar o retirar roles dentro de la facultad del administrador; suspender o dar de baja el acceso al negocio; revisar y cerrar las sesiones permitidas; y consultar quién cambió qué, por qué y con qué resultado. Mostrar el alcance y efecto antes de confirmar una acción sensible. El administrador no necesita conocer las contraseñas del equipo: cada persona establece o recupera la suya mediante el flujo comprobado del proveedor. Un alias legado sin buzón no se presenta como destino de recuperación.
+
+**Controles y aceptación.** La organización activa y la facultad se comprueban en servidor por acción; ver Sistemas o tener una experiencia de Dirección no concede administración de identidades. Conservar separación personal/empresa, menor privilegio, protección del último administrador efectivo, revalidación, idempotencia, recuperación y comprobante. La IA puede explicar permisos o preparar un cambio; la política y la ejecución son deterministas. El [contrato Identity §15](TORO_IDENTITY_USER_VAULT_V1.md#15-administración-de-usuarios-y-accesos-desde-el-portal--11122026) define acciones, pruebas y límites; el [diseño R3](../superpowers/specs/2026-12-08-portal-integral-design.md#usuarios-y-accesos-desde-el-portal) fija la experiencia.
+
+**NEXT único.** SOBRESITO continúa en los carriles existentes de Identity y Portal, recuperando la investigación de PR281. Primero, lector administrativo mínimo y matriz efectiva de facultades; después, primera invitación o recuperación individual mediante una acción habilitada, con aceptación y acceso comprobados; posteriormente, roles, suspensión y sesiones. El censo antiguo se relee por persona cuando haga falta; completar todas las fuentes históricas o conseguir contraseñas ajenas no es requisito para desarrollar el flujo. La prueba restringida del candidato reutiliza la identidad de QA autorizada que ya consta en el expediente. El [plan subordinado existente](../superpowers/plans/2026-09-22-toro-identity-user-vault-people-integration.md#continuación-vigente--11122026) conserva responsables y criterios. El registro de este mandato no acredita administración operativa ni cambia accesos.
+
 ### Mapa de módulos y responsables
 
 Los doce módulos son capacidades internas del mismo trabajo, no doce aplicaciones ni pestañas obligatorias. La ficha autorizada del proyecto identifica al responsable vigente; el dueño del efecto conserva la tarea y las otras áreas aportan evidencia. El siguiente cruce orienta el diseño del Portal, no habilita rutas o capacidades nuevas.
@@ -3596,7 +3608,9 @@ No se enviaron invitaciones en esta unidad. Antes de cualquier envío real se ex
 | GitHub y este Plan | Contrato, código, decisiones y evidencia versionada | No duplicar el roster vivo ni datos privados. |
 | Notion/Airtable/Sheets | Superficie narrativa o revisión transitoria | No segunda fuente de verdad ni escritor de permisos. |
 
-**NEXT único — reconciliación antes del primer piloto**
+**NEXT al corte del 20/10/2026 — reconciliación antes del primer piloto (antecedente)**
+
+La continuación vigente se encuentra en [Usuarios y accesos desde el Portal](#usuarios-y-accesos-desde-el-portal--11122026). Los conteos de este corte no sustituyen el censo actual ni obligan a repetirlo completo para desarrollar una acción ya acotada.
 
 Completar una matriz privada y actual de los 12 empleados activos, resolver el principal canónico Toro/Mauricio, corregir la cadena incompleta de Mantenimiento y la baja contradictoria, confirmar alcance/puesto y obtener un canal real verificado o una entrega presencial autorizada. Criterio de terminado: cada persona queda clasificada sin duplicados, la cuenta canónica de Mauricio conserva acceso y auditoría, el candidato piloto de Aseo tiene identidad/entrega/rol mínimo/rollback aprobados y todavía no se ha enviado nada. Solo entonces se implementa y prueba el flujo, y una aprobación de envío separada autoriza una primera invitación real individual.
 
@@ -8587,3 +8601,59 @@ La ficha comercial, su revisión mensual y los gates de Agente y Productos se ri
 
 **Secuencia de ejecución futura / aceptación.** Etapa 0: contraste de fuentes y decisiones ya respondidas, matriz por 23 fichas y por páginas, baseline 74 rutas y CWV móviles. Etapa 1: resolver foto/identidad y media de #7/#8/#9 y villas; seleccionar oro/azul en prototipo; inventariar vídeos; diseño mobile-first sin publicar. Etapa 2: contrato de publicación desde catálogo único a web/Portal/TERE con pruebas de sincronización y RLS. Etapa 3: fichas completas, galerías, videos optimizados, CTA TERE y compartir; instrumentación con consentimiento. Etapa 4: navegador 320-1440, ES/EN, imágenes/autorizaciones, SEO, accesibilidad, tests de navegación y consulta WhatsApp sin envíos automáticos, pruebas de seguridad y rollback; solo entonces autorización de release y medición post-publicación. El cambio no se considera terminado por un build verde: comprobar identidad de fotos, coherencia de catálogo, dispositivo móvil real y recepción/handoff de TERE. **Estado ahora: PLAN REGISTRADO, SIN CAMBIOS A LA WEB, sin publicación ni promesa de integración IA funcionando.**
 <!-- END:DC_WEB_UNIFIED_AUDIT_20261210_R17_PLANNING_ONLY -->
+
+
+## Antecedente de investigación de PR281 — corte del 13/10/2026
+
+**HISTÓRICO.** Se conserva la aportación de la rama original para no perder fuentes y decisiones. Sus conteos, estados CURRENT/NEXT, dependencia de PC y OWNER_ONLY_PROOF pertenecen al corte de octubre; no sustituyen la continuación del 11/12, el censo vivo ni autorizaciones posteriores. La lectura de un conector no prueba un archivo adjunto ni una sesión de producto. Los detalles permanecen en Identity §§12–14.
+
+### Usuarios y Personas — integración antes de incorporación, 13/10/2026
+
+**Dirección de Mauricio:** actualmente es el único usuario humano real; priorizar alineación, activación verificable e integración entre todos los proyectos antes de incorporar personas. La cuenta administrativa la usa solo Mauricio. Cada persona tendrá identidad propia; el acceso administrativo del propietario a Margot no convierte esa cuenta en la identidad de Margot. No nuevas invitaciones, grants o cuentas por esta unidad de planificación. No borrar cuentas existentes ni inferir usuarios reales desde registros.
+
+**Clasificación y ownership:** TARGET plan investigado, sección23 y carriles existentes TORO Identity, People, Projects, Data, Governance, Comms y Human Experience. El detalle y la matriz de etapas se incorporan al contrato vigente `docs/product/TORO_IDENTITY_USER_VAULT_V1.md`, sección12; permanece subordinado a este único Plan General. Sin nuevo proyecto maestro, base, cola o scheduler.
+
+**CURRENT verificado:** Supabase contiene6 cuentas Auth/app_users;12 empleados activos,5 vinculados y7 sin vínculo, más1 terminado no vinculado;5 membresías activas;18 roles activos y1 rol EMPLEADO sin membresía activa.13 perfiles privados de RRHH,0 employment_profiles; Airtable Central conserva12 perfiles laborales con estados/calidad mezclados.12 perfiles IA not_started y cero filas de progreso onboarding/identidades de canal/capability grants en las tablas consultadas. No son usuarios integrados ni evidencia de canal operativo. Corte agregado, sin salarios/contactos/personas publicados.
+
+**Diferencia estructural:** organización_memberships ya existe pero Portal aún usa roles como pertenencia; helper RLS de rol no exige membresía y DreamTeam elige contexto mediante prioridad de rol. DreamTeam sí tiene flujos de cuentas/invitaciones: reutilizarlos, conciliar membresía y efectos parciales, no crear sistema paralelo. No se demostró filtración o explotación. User Vault continúa TARGET sin tablas visibles en su esquema; no ingerir memoria personal antes de gates.
+
+**Orden acordado:** conciliar cuentas/expedientes/carriles -> contrato común de autorización y ciclo de vida -> recorrido completo de Mauricio -> altas/bajas gobernadas y recuperación -> RRHH/tareas/canales por objeto canónico -> gate con pruebas negativas -> piloto de una persona -> optimización medida. DreamTeam conserva runtime hasta paridad. Cada etapa requiere evidencia, rollback y estado preparado/implementado/probado/activo/usado separado. PR207 y PR265 siguen sus carriles; esta investigación no los activa o publica.
+
+**NEXT único:** mapa de consumidores Portal/DreamTeam/RLS/RPC/canales/workers y matriz de aceptación de identidad, contexto, suspensión/revocación y recorrido del propietario. Primero resolver diferencias de autoridad; no iniciar invitaciones ni modificar permisos para hacer pasar pruebas. Readiness significa recorridos críticos aceptados, aislamiento, recuperación y pendientes explícitos, no promesa de software sin errores. Segunda identidad de QA y release de consumidores requieren evidencia propia.
+
+**Límites:** lecturas de metadata/agregados/código y12 filas Airtable minimizadas, no auditoría exhaustiva ni pruebas autenticadas de dos usuarios. No writes runtime, migraciones, sesión compartida activada, publicación o ampliación de permisos. Revertir solo este delta documental preservando cambios humanos/concurrentes.
+
+
+#### Ampliación de identidades externas y actores — 13/10/2026
+
+**TARGET del mismo carrilPR281:** Mauricio amplía investigación a DreamTeam/TORO, Alegra, Dropbox, Chrome/Windows, reloj y otros registros; agentes pueden ser actores usuarios del sistema con identidad técnica, sin convertirse en empleados humanos. Diseñar un lugar gobernado para consultar sujetos/relaciones/cuentas/vínculos y evidencia autorizada. Reutilizar Auth/app_users, memberships, employees, clock mappings y Control Plane; no tabla universal, credenciales centralizadas ni permisos heredados.
+
+**CURRENT investigado:** DreamTeam repositorio y parser/readbackRPC revisados. Reloj:13 mappings marked confirmed,11/12 empleados activos cubiertos;1642 punches,6imports y0 ambigüedades temporales en ese corte, período más reciente septiembre. analyze tiene lista local/fallback por alias; commitv6 delega a cadena cuyo v2 usa mapping org/reloj/fecha único. Resolver concordancia preview/commit; no reemplazar mapping canónico. Un import presenta fecha de marca posterior a imported_at local, causa pendiente con original.
+
+Alegra:3 conectores consultados, muestras/metadata distintas;2 muestran mismo contacto de muestra y mismo total, sin certificar misma empresa. Nómina404Organization not found en3; POSlista vacía sin estación explícita no inventario general. Dropboxcuenta/raíz y listados acotadosHR verificados; no ACL/documentos originales certificados. Actorregistry/capabilitycatalog y runs/receipts consultados; etiquetaagent no identidadmachine probada. Chrome local y rosteractual del dispositivo pendientes.
+
+**Fuente humana:** reloj sin marca conocida, descarga manual por llaveUSB y posible conexión alPC; ExcelDreamTeam anunciado, pendiente de recibir. Evaluar primero importación asistida del mismoarchivo, luego protocolo/capacidad directa con recuperación. No asumirred/API por puerto. CapturasWindows muestran discoCsinlibre; diagnóstico local es dependencia, sin limpieza/borrados autorizados por este plan.
+
+**Contratos y plan:** secciones12–13 de TORO_IDENTITY_USER_VAULT_V1.md y plan subordinado existente docs/superpowers/plans/2026-09-22-toro-identity-user-vault-people-integration.md actualizado con interfaces, rutas, tests, fases y cobertura. Superpowerswriting-plans consultado como metodología; MasterBrain no cambia autoridad del único Plan. Match porIDfuerte+proveedor/cuenta+tipo+scope+vigencia; nombres/aliases/carpeta/contacto no conceden identidad o acceso. Human, external_party, agent y machine son tipos distintos. Registrar responsable y delegación de agente por principalvalidado, action/scope/expiry y recibo.
+
+**NEXT único actualizado:** completar inventario y contrato de vínculos antes de activarusuarios: recibirExcel, contrastaroriginalreloj, consultarChrome en sesiónlocal y resolver cuenta/empresa/ACL externa; preparar índicelectura/candidatos y matrizautorización con fuentesdisponibles. Roles/membresías, ciclo devida y recorridoowner siguen gates previos. No nuevasinvitaciones/grants/fusiones/migraciones, retiroDreamTeam, cambioscontables/biométricos o limpiezaPC.
+
+
+#### DreamTeam export y código servido — mismo carril, 13/10/2026
+
+Mauricio adjunta dream-team-empleados.xlsx y URL dream-team-public.vercel.app/dreamteam. Archivo RECIBIDO_NO_LEÍDO: downloader requiere workspace no disponible y no hay sesiónExcel. Comparaciónporfila aún pendiente; no colocar datos privados enGitHub ni afirmar que losconteosDB provienen deladjunto.
+
+Sitio HTTP200 sin sesión muestra acceso. Deployment READY producción dpl_EZ1wLBsq7z6tf97wCQ7LFtBQCLcK sirve rama fix/manual-attendance-20261001 commitb9cf10606f410a0e6a6cdb5162dac1b735230a27, doscommits por delante delmainDreamTeam observado4d8374194b59d044bf67e703f5b854ad0105cf05. Mantener código publicado/paridad y no sustituirlo por mainantiguo.
+
+Código exportador indica expedientelaboral con16columnas y datos restringidos, sin identidadAuth/membresía/reloj. «Con cuenta registrada» significa cuenta bancaria en su resumen; hasAccess en directorio solo user_id vinculado. Plan requiere separar cuenta bancaria/cuentaTORO/vínculo/membresía/permisoefectivo y usar mappingtemporal actual/histórico. BaselineDBindependiente:13no borrados/12activos/5vinculados/7activos sincuenta/1vinculado sinmembresía.
+
+NEXT delmismo plan: lectura minimizada delExcel y comparaciónprivada pororg+IDcorroborado, más corregirsemántica delreader/exportador en unidadprobada posterior. Archivo pendiente no bloquea investigación deorigen/código, pero impide certificar alineaciónporfila. Sin writesruntime, datos sensibles publicados o release.
+
+
+#### Conciliación por fuente canónica y autonomía de investigación
+
+Owner solicita usarconectores y evitar transcripciones. Revisadas13fichasDreamTeam enSupabase con camposminimizados:12activas/5vinculadas,1vínculo sinmembresía,9activos siningreso,5sin nombrelegal,1retirado conmappingreloj abierto,1ficha condobleclockID,1activo sinmapping y0canalesverificados. No son efectos de esta sesión ni errores todos: vigencia y necesidaddereloj requieren regla/evidencia. Inventarioporpersona permaneceprivado; soloagregados alPlan.
+
+La informacióncanónica fue recuperada; ya no se requiere transcripciónmanual para investigarla. Revisar candidatos confuentes antes de preguntar; no autoconcederroles/membresía, fecharcontratos conmarcaciones, fusionarIDs o eliminarhistorias. Las preguntas se limitan a decisioneshumanas no resueltas porfuentes, con propuestasconcretas.
+
+Lectura delarchivo adjunto y sesiónUI permanecen noverificadas porlimitacionesdeherramienta; navegadorlocal no conectado y perfilremoto sin signinDreamTeam registrado. Consultardatosporconector no certifica lecturaExcel o comportamientoRLSinteractivo. Continuar matrizautorización/fieldauthority bajoPR281, sin pedircopy/paste delarchivo ni haceraltausuarios.

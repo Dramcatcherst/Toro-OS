@@ -91,6 +91,16 @@ Después de verificar identidad, se selecciona contexto únicamente cuando es ne
 
 La consulta rutinaria no debe repetir verificación adicional sin necesidad. Una acción sensible exige el nivel aplicable y después vuelve al mismo asunto. Autenticar no equivale a autorizar.
 
+### Usuarios y accesos desde el Portal
+
+**Mandato del 11/12/2026 — TARGET.** Gestión → Sistemas reúne **Usuarios y accesos** para el actor facultado; Equipo abre la misma ficha de acceso cuando corresponde. Se mantienen tres destinos principales y una identidad común. El [contrato Identity §15](../../product/TORO_IDENTITY_USER_VAULT_V1.md#15-administración-de-usuarios-y-accesos-desde-el-portal--11122026) gobierna lector, invitación, recuperación, roles, suspensión, sesiones y auditoría.
+
+La lista compacta distingue persona, cuenta, membresía, rol y acceso efectivo. La ficha muestra qué puede hacer la persona, en qué negocio y qué cambiaría con una acción. Buscar y filtrar conserva organización y permisos; un usuario de Finanzas o Auditoría no obtiene administración por ver Sistemas. Cada acción muestra resultado y siguiente paso; los estados sin fuente o sin implementación no se presentan como opciones activas.
+
+Dirección administra el acceso sin recopilar contraseñas: cada usuario establece o recupera la propia mediante el flujo comprobado del proveedor. No mostrar credenciales, tokens ni enlaces de recuperación completos. La gestión de sesiones explica el alcance real del cierre. La cuenta propia actual permanece en Mi espacio; administración de terceros, recuperación e invitación siguen pendientes de implementación y aceptación.
+
+Primera entrega: lector mínimo autorizado y prueba negativa de otro rol/ámbito. Las acciones siguientes necesitan ejecutor facultado, idempotencia, protección del último administrador, lectura posterior y aceptación en teclado/móvil. El Portal no incorpora secretos privilegiados para habilitarlas. La dependencia se resuelve dentro de E1/Identity y E6; no añade otra entrega maestra.
+
 ## 6. Contratos de pantalla
 
 ### Hoy
