@@ -271,6 +271,16 @@ revisión del SQL poblado, prueba aislada y autorización de este permiso concre
 La política limita cliente, audiencia, organización, rol ejecutivo, membresía,
 tipos/estados y once columnas de metadata; conserva el escritor y los datos.
 
+La vigencia de membresía se alinea con los lectores Knowledge: estado `active`,
+`offboarded_at IS NULL` y `joined_at <= statement_timestamp()` en la consulta de
+membresías, decisiones y la política de comprobantes. Una incorporación futura o
+sin fecha impide esas lecturas. La regresión local cubre las tres superficies y
+conserva el caso vigente; el fixture incluye las fechas y la restricción de baja
+de la tabla canónica. Las políticas de origen del fixture permanecen intactas.
+Antes de una futura aplicación, revisar el impacto de fechas desconocidas o futuras
+en el ámbito autorizado y resolverlas en su fuente. No rellenar fechas por inferencia.
+El borrador conserva sus bindings nulos y no está aplicado por esta corrección.
+
 La inspección de funciones existentes encontró `list_my_decisions`, pero no cubre
 el filtro explícito por organización ni el contrato mínimo de fuente y fecha.
 Se conserva esa función. El borrador prepara dos RPC `SECURITY INVOKER` con
