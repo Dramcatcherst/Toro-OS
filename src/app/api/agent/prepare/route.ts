@@ -5,13 +5,16 @@ import { evaluatePolicy } from "@/lib/policy-engine";
 export async function POST(request: Request) {
   const demo = publicDemoResponse();
   if (demo) return demo;
-  const body = await request.json().catch(() => ({}));
-  const action = String(body.action ?? "draft_business_recommendation");
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid policy input." }, { status: 400 });
+  }
+  const action = body.action === undefined ? "draft_business_recommendation" : body.action;
   const decision = evaluatePolicy({
     action,
-    actionLevel: body.actionLevel ?? "draft",
-    risk: body.risk ?? "High",
-    externalImpact: Boolean(body.externalImpact ?? true),
+    actionLevel: body.actionLevel === undefined ? "draft" : body.actionLevel,
+    risk: body.risk === undefined ? "High" : body.risk,
+    externalImpact: body.externalImpact === undefined ? true : body.externalImpact,
   });
 
   return NextResponse.json({
