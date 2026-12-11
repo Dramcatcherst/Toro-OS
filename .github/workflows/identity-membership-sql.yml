@@ -4,7 +4,8 @@ on:
   pull_request:
     paths:
       - "supabase/drafts/20260923_identity_organization_memberships*.sql"
-      - "supabase/drafts/20261211_identity_access_read_v1*.sql"
+      - "supabase/drafts/20261211_identity_access_read_v1_rollback.sql"
+      - "supabase/migrations/20261211194852_toro_identity_access_read_v1.sql"
       - "tests/sql/identity_memberships_*.sql"
       - "tests/sql/identity_access_reader_*.sql"
       - ".github/workflows/identity-membership-sql.yml"
@@ -89,8 +90,8 @@ jobs:
           psql --version
       - name: Build isolated access-reader fixture
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/identity_access_reader_fixture.sql
-      - name: Apply scoped access-reader draft
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/drafts/20261211_identity_access_read_v1.sql
+      - name: Apply recorded access-reader migration
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261211194852_toro_identity_access_read_v1.sql
       - name: Assert authorization, minimization and bounded coverage
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/sql/identity_access_reader_assertions.sql
       - name: Verify isolated reader rollback

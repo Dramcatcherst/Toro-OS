@@ -605,6 +605,8 @@ No mostrar acciones como disponibles por existir un botón o una fila. Fuente in
 
 ### Primera consulta administrativa — PR564
 
+**Corte de implementación 11/12.** La migración `20261211194852_toro_identity_access_read_v1` está aplicada; la lectura posterior confirmó el cuerpo revisado, modo invoker, exclusión de `anon` y conservación de ACL/políticas de las fuentes. La interfaz continúa en PR564, con CI y preview del candidato; aceptación autenticada y publicación de esta función todavía pendientes. El recibo `TORO-PORTAL-USERS-ACCESS-READER-20261211-R1` conserva revisión, pruebas y estado.
+
 La primera unidad usa exclusivamente ADMIN y una membresía canónica vigente comprobados con el cliente de la sesión en servidor. Consulta la unión acotada de membresías y roles de la organización seleccionada, hasta 100 cuentas, con indicador de cobertura parcial y paginación/filtros locales. No consulta Auth global ni User Vault; el nombre preferido solo se proyecta desde un vínculo laboral inequívoco y autorizado. No ofrece altas ni cambios de acceso todavía.
 
 Los roles asignados y la vigencia de la membresía son datos organizacionales registrados, no una prueba de contraseña disponible, entrega de recuperación ni primer ingreso. Las cuentas sin membresía, con discrepancias o sin nombre verificable requieren revisión; no se unen por nombre. Una respuesta vacía de este lector sin filtros es inválida, porque el propio administrador pertenece a su población. Las pruebas cubren también a un administrador de dos organizaciones, revocación durante la consulta, respuestas extra y recuperación. SQL preparado, aplicado, UI publicada y aceptación real son estados separados.
