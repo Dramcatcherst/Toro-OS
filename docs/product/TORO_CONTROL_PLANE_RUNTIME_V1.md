@@ -318,3 +318,9 @@ This change does not:
 - replace Kross/Alegra/domain authority;
 - replace the current General Plan;
 - create another Brain or task registry.
+
+## AI inference and lease observation — 2026-12-10
+
+The existing worker exports a provider-neutral preflight for a fenced run: exact org/task and current lease, L0–L2, current authoritative facts when required, privacy class, approved versioned model and pricing, conservative token budget in USD micro-units and available time. Routine reasoning chooses the smallest sufficient approved tier; deterministic work does not require inference. A selected candidate is **not dispatch authority**: atomic cost reservation, a verified provider binding, cancellation/usage handling and independent evidence remain required. No provider credentials, prices or paid calls are installed by this change.
+
+The existing token-gated runtime-health read includes the count of claimed/running/verifying records without a valid lease (null or expired). Unknown or positive count is degraded, even if database reads succeed. This is aggregate observation, not a recovery writer. Reconcile provider effect and receipts before retrying; never reset a stale worker blindly. Existing specialized L3 recovery remains unchanged. No new scheduler or API surface.
