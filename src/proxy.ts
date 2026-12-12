@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isMcpDeployment, isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
+import { isPortalDesignReviewHost, portalDesignReviewPath } from "@/features/portal/design-review";
 
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
 const portalContextSelectionApi = "/api/brain/context/selection";
@@ -67,8 +68,18 @@ function portalResponse(request: NextRequest) {
   ));
 }
 
+function isPortalDesignReviewRequest(request: NextRequest) {
+  return request.nextUrl.pathname === portalDesignReviewPath &&
+    !request.nextUrl.buildId && !request.headers.has("Next-Action") &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    isPortalDesignReviewHost(request.nextUrl.hostname);
+}
+
 /** Public surface allowlist, not a replacement for internal auth/RLS. */
 function surfaceDecision(request: NextRequest) {
+  if (isPortalDesignReviewRequest(request)) {
+    return privateResponse(NextResponse.next());
+  }
   if (isPortalDeployment() && portalAliases.has(request.nextUrl.hostname)) {
     const destination = new URL(request.nextUrl.pathname + request.nextUrl.search, "https://toro.dreamcatcherhotel.com");
     return privateResponse(request.method === "GET" || request.method === "HEAD"
@@ -108,7 +119,9 @@ export function publicSurfaceDecision(request: NextRequest) {
   const response = surfaceDecision(request);
   // Restrict who may embed TORO without restricting its own Kross iframe or
   // Next scripts. Apply to failures and redirects as well as admitted pages.
-  response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  if (!isPortalDesignReviewRequest(request)) {
+    response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  }
   response.headers.set("X-Frame-Options", "DENY");
   const revision = process.env.VERCEL_GIT_COMMIT_SHA;
   if (revision && /^[a-f0-9]{40}$/.test(revision)) response.headers.set("X-Toro-Revision", revision);

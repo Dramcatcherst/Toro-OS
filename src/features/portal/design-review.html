@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>TORO · Vista previa del nuevo Portal</title>
+<style>
+:root{font:16px Inter,Geist,system-ui,sans-serif;color:#101d36;background:#fff;--navy:#091632;--nav-active:#1749bc;--blue:#064bfa;--blue-dark:#0639bc;--muted:#414e62;--line:#dce1e9;--wash:#e1effc;--side:clamp(232px,17.61vw,262px)}
+*{box-sizing:border-box}
+body{margin:0;min-width:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:#0644ca;text-underline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #3871ff;outline-offset:3px}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+svg{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand{display:flex;align-items:center;gap:9px;color:white;font-weight:850;font-size:31px;letter-spacing:-.05em;text-decoration:none;min-height:44px}
+.brand-mark{width:21px;height:21px;border-radius:4px;background:#1456ff}
+.shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.sidebar{min-width:0;position:sticky;top:0;height:100vh;background:var(--navy);display:flex;flex-direction:column;color:white;padding:18px 0 44px}
+.sidebar .brand{margin:0 26px;font-size:34px}
+.context{margin:29px 13px 26px;border:1px solid #8997b4;border-radius:7px;padding:9px 13px;min-height:45px;display:flex;align-items:center;justify-content:space-between;gap:4px;font:600 15px/1.3 Arial,sans-serif;color:#fff;white-space:nowrap}.context svg{width:14px;height:14px}
+.sidebar nav{display:grid;gap:1px}
+.sidebar nav a{color:#f4f8ff;text-decoration:none;display:flex;align-items:center;gap:21px;padding:9px 26px;min-height:53px;font-weight:540;font-size:19px;border-radius:0 7px 7px 0}
+.sidebar nav a:hover{background:#203151}
+.sidebar nav a[aria-current="page"]{background:var(--nav-active)}
+.sidebar a:focus-visible{outline-color:#a6c3ff;outline-offset:-4px}
+.sidebar-foot{margin:auto 26px 0;display:grid;gap:7px;font-size:15px;color:#e3eafb}.sidebar-foot strong{color:#fff}
+.work{min-width:0}
+.topbar{min-height:69px;border-bottom:1px solid var(--line);padding:9px 23px 9px 33px;display:flex;align-items:center;gap:24px;justify-content:space-between}
+.crumb{margin:0;font-size:20px;color:var(--muted);display:flex;align-items:center;gap:9px}
+.crumb strong{color:#121e35}
+.top-actions{display:flex;align-items:center;gap:32px}
+.search-trigger{width:min(29vw,316px);min-height:42px;border:1px solid #788397;border-radius:6px;background:#fff;display:flex;gap:12px;align-items:center;color:#374962;padding:4px 12px;text-align:left}
+.search-trigger:hover{border-color:var(--blue);color:#153f9e}
+.search-trigger svg{width:19px;height:19px}
+.avatar{display:grid;place-items:center;width:41px;height:41px;background:#c8e5ff;border-radius:50%;color:#0a305d;font-weight:760}
+.mobile-brand,.bottom-nav{display:none}
+.wrapper{width:min(100%,1360px);margin-inline:auto;padding:50px clamp(23px,2.5vw,38px) 39px}
+.wrapper:focus{outline:none}
+.heading{margin-bottom:28px}
+h1,h2,h3,p{margin-top:0}
+h1,h2,h3{color:#0c1933;line-height:1.13}
+h1{font-size:clamp(31px,4.15vw,57px);letter-spacing:-.042em;margin-bottom:5px;font-weight:850}
+h2{font-size:clamp(22px,2.55vw,35px);letter-spacing:-.039em;margin-bottom:17px}
+h3{font-size:18px;letter-spacing:-.02em;margin-bottom:5px}
+p{line-height:1.5}
+.heading p{color:#40516a;font-size:clamp(15px,1.55vw,22px);margin:0}
+.focus-band{display:grid;grid-template-columns:minmax(0,1.47fr) minmax(0,1fr);gap:38px;align-items:center;background:linear-gradient(115deg,#e6f1fc,#d9ebfc);border-radius:9px;padding:23px 26px;min-height:230px;margin-bottom:55px}
+.focus-band p{margin:0 0 18px;color:#202d42;font-size:20px}
+.focus-band .caption{font-size:18px;margin-bottom:7px}
+.focus-band h2{font-size:clamp(29px,3.05vw,42px);margin:0 0 3px}.focus-band .primary{padding-inline:32px;font-size:18px}
+.primary,.secondary{display:inline-flex;min-height:48px;align-items:center;justify-content:center;gap:9px;padding:9px 16px;border:1px solid transparent;border-radius:7px;font-weight:740;text-decoration:none;line-height:1.27;text-align:center}
+.primary{color:white;background:var(--blue)}
+.primary:hover{background:var(--blue-dark)}
+.secondary{background:#fff;border-color:#a7b6cc;color:#16335c}
+.secondary:hover{border-color:#1d58cb;background:#f2f7ff}
+.progress-region{border-left:1px solid #aabed5;padding:26px 0 24px 46px;min-width:0}
+.progress-region strong{display:block;color:#102144;font-size:34px;letter-spacing:-.052em;padding-bottom:7px}
+.progress-region p{margin:10px 0 5px;font-weight:510;font-size:19px}
+.progress-region .source{font-size:12px;font-weight:500;color:#415571;margin-bottom:0}
+progress{appearance:none;display:block;width:100%;height:14px;border:0;border-radius:20px;overflow:hidden;background:#c5d9f5;color:var(--blue)}
+progress::-webkit-progress-bar{background:#c5d9f5;border-radius:20px}
+progress::-webkit-progress-value{background:var(--blue);border-radius:20px}
+progress::-moz-progress-bar{background:var(--blue);border-radius:20px}
+.today-columns{display:grid;grid-template-columns:minmax(0,1.51fr) minmax(0,1fr);gap:46px}
+.work-list{list-style:none;padding:0;margin:0}
+.work-list li{min-width:0;border-bottom:1px solid var(--line)}
+.work-list li:last-child{border-bottom:0}
+.row{display:flex;align-items:center;gap:13px;text-align:left;width:100%;padding:13px 4px;min-height:65px;background:white;border:0;color:#101c34}
+.row:hover{background:#f0f6ff}
+.row>svg:first-child{width:26px;height:26px;margin-inline:6px 8px;color:#13274e}
+.row .chevron{width:20px;height:20px;margin-left:auto;color:#354c70}.today-columns .work-list:not(.compact) .row{min-height:88px;gap:25px;padding:14px 10px}.today-columns .work-list:not(.compact) .row>svg:first-child{width:32px;height:32px;margin:0 9px 0 0}
+.row-copy{display:block;min-width:0;flex:1}
+.row-copy strong{display:block;line-height:1.22;font-size:18px;overflow-wrap:anywhere}.today-columns .row-copy strong{font-size:21px;letter-spacing:-.025em}
+.row-copy small{display:block;color:#47566e;font-size:14px;margin-top:4px;line-height:1.38}.today-columns .row-copy small{font-size:15px}
+.work-list.compact .row{min-height:63px;gap:8px;justify-content:space-between}
+.work-list.compact li:last-child{border-bottom:1px solid var(--line)}
+.work-list.compact .row strong{font-weight:560;font-size:19px}
+.status{display:inline-block;max-width:100%;padding:4px 12px;border-radius:11px;background:#eef2f7;color:#3c4c66;border:1px solid #dbe4ef;font-weight:570;font-size:14px;line-height:1.23;flex:0 0 auto}
+.status[data-state="En curso"]{background:#d3ebff;color:#0643d0;border-color:#cee6fb}
+.status[data-state="En uso"],.status[data-state="Verificado"]{background:#e5f4ef;color:#165b48;border-color:#cde9df}
+.status[data-state="Necesita decisión"],.status[data-state="Bloqueado"]{background:#fff0d7;color:#784b0a;border-color:#f0dfc2}
+.text-action{color:#0644ca;display:inline-flex;min-height:44px;align-items:center;gap:8px;font-weight:620;text-decoration:none}
+.text-action:hover{color:#063398;text-decoration:underline}
+.page-foot{margin-top:76px;padding-top:15px;border-top:1px solid #c8d3e3;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px}
+.page-foot a{min-height:44px;display:inline-flex;align-items:center;font-size:15px;font-weight:650}
+.flow-banner{display:flex;align-items:center;justify-content:space-between;gap:17px;padding:17px 20px;background:var(--wash);border-radius:8px;margin-bottom:25px}
+.flow-banner p{margin:0;color:#253c5f}
+.flow-banner strong{color:#12366e}
+.filterbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 15px}
+.filterbar label{display:grid;gap:3px;color:var(--muted);font-size:13px;flex:0 1 205px;min-width:0}
+select,input[type="search"],textarea{min-height:44px;width:100%;border:1px solid #8596b0;background:white;border-radius:6px;padding:9px 10px}
+.filter-count,.muted{color:var(--muted);font-size:13px}
+.list-standard{border-top:1px solid var(--line)}
+.list-standard .row{padding-inline:8px}
+.list-standard .row>svg:first-child{margin-inline:5px 4px}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 20px}
+.tab-segment{min-height:44px;background:#fff;border:1px solid #c7d4e5;border-radius:6px;padding:6px 13px;font-weight:650}
+.tab-segment[aria-pressed="true"],.tab-segment:hover{background:#eaf3ff;color:#163e8c;border-color:#9fbceb}
+.page-section{margin-top:27px}
+.links{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.links li{border-bottom:1px solid var(--line)}
+.links li a{width:100%;display:flex;gap:13px;align-items:center;text-decoration:none;min-height:52px;padding:7px 4px;font-weight:650}
+.links li a:hover{text-decoration:underline}
+.links li svg:last-child{margin-left:auto;width:16px;height:16px}
+.plan-grid{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:36px}
+.plan-list{padding-left:22px;margin:0;color:#243550}
+.plan-list li{margin-bottom:13px;padding-left:4px;line-height:1.4}
+.plan-list small{display:block;color:var(--muted);font-size:13px}
+dialog{border:1px solid #cbd9ee;background:white;color:#101d36;border-radius:11px;max-width:min(620px,calc(100% - 24px));width:620px;padding:0;max-height:min(87vh,850px);overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 76px #0b1c4937}
+dialog::backdrop{background:#0a17365c}
+.dialog-content{padding:25px;}
+dialog .dialog-header{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:16px}
+dialog .dialog-header h2{margin:8px 0 0}
+.close{display:grid;place-items:center;border:1px solid #9aaac3;color:#203755;background:white;min-width:44px;min-height:44px;border-radius:7px}
+.close:hover{background:#edf4ff}
+dialog p{margin-bottom:14px}
+.detail-data{display:grid;gap:10px;margin:0 0 15px;padding:12px 14px;background:#f2f6fd;border-radius:7px}
+.detail-data div{display:grid;grid-template-columns:120px 1fr;gap:10px}
+dt{color:#445875;font-size:14px}dd{margin:0;font-weight:660;overflow-wrap:anywhere}
+.detail-heading{margin:17px 0 5px}
+.detail-action{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+form fieldset{padding:0;border:0;margin:13px 0}
+legend{font-weight:740;margin-bottom:5px}
+.choice{display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--line);padding:6px 3px;min-height:44px}
+.choice input{width:18px;height:18px;accent-color:var(--blue)}
+textarea{resize:vertical}
+.search-results{margin-top:14px}
+.activity-status{min-height:1.3em;font-size:13px;margin:7px 0 0;color:#235088}
+.artifact-state{font-size:12px;color:var(--muted);line-height:1.3}
+.empty{padding:14px 3px;color:var(--muted)}
+.skip{position:absolute;top:7px;left:8px;background:white;padding:10px;transform:translateY(-170%);z-index:6}
+.skip:focus{transform:none}
+@media(max-width:990px){
+  :root{--side:198px}
+  .focus-band{gap:17px;padding-inline:20px}
+  .progress-region{padding-left:18px}
+  .today-columns{gap:24px}
+  .wrapper{padding-top:35px}
+}
+@media(max-width:750px){
+  .shell{display:block}
+  .sidebar,.avatar,.crumb{display:none}
+  .topbar{padding:8px 13px;background:var(--navy);color:white;min-height:61px;gap:12px}
+  .mobile-brand{display:flex;font-size:23px}
+  .brand-mark{width:17px;height:17px}
+  .search-trigger{width:auto;background:#132647;border-color:#6480a6;color:#f3f8ff;gap:6px;min-height:44px;font-size:13px;padding-inline:9px}
+  .search-trigger:hover{color:white;background:#264473}
+  .wrapper{padding:25px 14px 90px}
+  .heading{margin-bottom:20px}
+  .bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;background:#fbfdff;border-top:1px solid #cbd8e8;z-index:2;padding:3px 0 max(4px,env(safe-area-inset-bottom))}
+  .bottom-nav a{min-width:0;text-align:center;text-decoration:none;color:#344966;font-size:11px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow-wrap:anywhere}
+  .bottom-nav a svg{width:18px;height:18px}
+  .bottom-nav a[aria-current="page"]{color:#073caa;background:#e6f0ff;font-weight:750}
+  .today-columns,.plan-grid{grid-template-columns:1fr}
+  .focus-band{margin-bottom:29px}
+  .page-foot{margin-top:24px}
+}
+@media(max-width:520px){
+  .focus-band{grid-template-columns:1fr;padding:14px;gap:12px}
+  .focus-band p{margin-bottom:12px}
+  .focus-band .caption{margin-bottom:5px}
+  .progress-region{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 11px;border-left:0;border-top:1px solid #b9cde4;padding:8px 0 0}
+  .progress-region strong{font-size:26px;padding-bottom:0}
+  .progress-region p{grid-column:1/-1;margin:0;line-height:1.35}
+  .today-columns .row,.today-columns .work-list:not(.compact) .row{min-height:65px;padding:10px 4px;gap:10px}.today-columns .work-list:not(.compact) .row>svg:first-child{width:24px;height:24px;margin-right:2px}.today-columns .row-copy strong{font-size:16px}.today-columns .row-copy small,.focus-band p{font-size:14px}
+  .work-list.compact .row strong{font-size:14px}
+  .status{font-size:11px;white-space:normal}
+  .list-standard .row>.status{display:none}
+  .dialog-content{padding:17px}
+  .detail-data div{grid-template-columns:1fr;gap:2px}
+  .flow-banner{align-items:start;flex-direction:column}
+}
+@media(forced-colors:active){
+  .primary,.status,.brand-mark,.tab-segment{border:1px solid ButtonText}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="#/hoy"><span class="brand-mark"></span>TORO</a>
+    <div class="context">Dreamcatcher Hotel &amp; Villas<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+    <nav id="side-nav" aria-label="Principal"></nav>
+    <div class="sidebar-foot">
+      <strong>Vista previa del diseño</strong>
+      <span>Datos de ejemplo</span>
+    </div>
+  </aside>
+  <div class="work">
+    <header class="topbar">
+      <a class="brand mobile-brand" href="#/hoy"><span class="brand-mark"></span>TORO</a>
+      <p class="crumb"><span>Portal</span><span aria-hidden="true">/</span><strong id="crumb">Hoy</strong></p>
+      <div class="top-actions">
+        <button id="open-search" class="search-trigger" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>Buscar tareas</button>
+        <span class="avatar" title="Vista de Dirección" aria-label="Vista de Dirección">M</span>
+      </div>
+    </header>
+    <main id="contenido" class="wrapper" tabindex="-1">
+      <div id="screen"></div>
+      <footer class="page-foot"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md">Plan General</a><span>Vista previa del diseño · Datos de ejemplo</span></footer>
+    </main>
+  </div>
+</div>
+<nav id="bottom-nav" class="bottom-nav" aria-label="Principal móvil"></nav>
+<dialog id="detail" aria-labelledby="detail-title"><div id="detail-content" class="dialog-content"></div></dialog>
+<dialog id="search" aria-labelledby="search-title">
+  <div class="dialog-content">
+    <div class="dialog-header"><h2 id="search-title">Buscar tareas y entregas</h2><button class="close" id="close-search" type="button" aria-label="Cerrar búsqueda">×</button></div>
+    <label for="search-input">Buscar por asunto, área o responsable</label>
+    <input id="search-input" type="search" autocomplete="off" placeholder="Habitación, Booking, Portal…">
+    <div id="search-results" class="search-results"></div>
+  </div>
+</dialog>
+<script>
+"use strict";
+
+const LINKS = {
+  portal: "https://toro.dreamcatcherhotel.com/portal",
+  operations: "https://toro.dreamcatcherhotel.com/portal?tab=operations",
+  money: "https://toro.dreamcatcherhotel.com/portal?tab=money",
+  people: "https://toro.dreamcatcherhotel.com/portal?tab=people",
+  tools: "https://toro.dreamcatcherhotel.com/my-toro/herramientas",
+  brain: "https://toro.dreamcatcherhotel.com/brain",
+  plan: "https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md",
+  pending: "https://github.com/Dramcatcherst/Toro-OS/pull/521",
+  roomGate: "https://github.com/Dramcatcherst/Toro-OS/pull/413",
+  siteReport: "https://github.com/Dramcatcherst/Toro-OS/pull/523",
+  web: "https://dreamcatcherhotel.com/es",
+  kross: "https://dreamcatcherhotel.krossbooking.com/admin/dashboard#/admin/tableau/planner?id=dreamcatcherhotel",
+  weebly: "https://www.weebly.com/home/account/data"
+};
+
+const ICONS = {
+  home: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  tasks: '<path d="M9 10l3 3 8-8m0 7v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8"/>',
+  operate: '<path d="m12 3 10 5-10 5L2 8l10-5Zm10 9-10 5-10-5m20 4-10 5-10-5"/>',
+  build: '<path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M8 8h1m6 0h1m-8 5h1m6 0h1m-6 8v-4h4v4"/>',
+  plan: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  water: '<path d="M12 3C9 7 5 11.7 5 16a7 7 0 0 0 14 0c0-4.3-4-9-7-13Z"/>',
+  archive: '<rect x="4" y="4" width="16" height="13" rx="2"/><path d="M2 20h20"/>',
+  people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-4.2 2.3-6 6-6s6 1.8 6 6m1-15a3 3 0 0 1 0 6m2 4c2.5.6 3 2.4 3 5"/>',
+  chevron: '<path d="m9 5 7 7-7 7"/>',
+  external: '<path d="M13 5h6v6m0-6-9 9m8-1v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  money: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18m-5 6h2"/>'
+};
+const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24">' + ICONS[name] + '</svg>';
+
+const NAV = [
+  ["hoy","Hoy","home"], ["tareas","Tareas","tasks"], ["operar","Operar","operate"],
+  ["construir","Construir","build"], ["plan","Plan General","plan","Plan"]
+];
+
+const CASES = [
+  {id:"habitacion-22",name:"Confirmar prueba de la habitación 22",line:"Registra la prueba de agua y el relevo a Recepción.",area:"Mantenimiento",owner:"Mantenimiento · Gerencia · Recepción",state:"Necesita decisión",icon:"water",mine:true,when:"Prioridad inmediata",ref:"Ejemplo 01",
+   fact:"En este ejemplo, la reparación figura como lista y queda registrar la prueba de agua y el relevo.",
+   next:"Indica quién hizo la prueba, fecha y hora de Costa Rica, y qué observó con el agua en reposo y en uso. Adjunta la referencia privada si existe.",
+   done:"Prueba registrada, revisión de Gerencia y confirmación de Recepción en Kross.", primary:["Abrir Portal operativo",LINKS.operations],
+   options:["A · Hice la prueba personalmente","B · Otra persona hizo la prueba","C · La prueba sigue pendiente"]},
+  {id:"weebly",name:"Identificar la cuenta de Weebly",line:"Confirma el sitio y prepara la exportación.",area:"Web",owner:"Titular de la cuenta",state:"Necesita decisión",icon:"archive",mine:true,when:"Antes del vencimiento del sitio",ref:"Ejemplo 02",
+   fact:"La cuenta del sitio histórico requiere identificación y una copia comprobada.",
+   next:"Desde la cuenta autorizada, identifica el dominio y descarga My Data y el archivo de cada sitio pertinente.",
+   done:"Sitio y cuenta cotejados, archivos abiertos y partes excluidas identificadas.",primary:["Abrir My Data de Weebly",LINKS.weebly],
+   options:["A · Puedo abrir la cuenta","B · Puedo indicar quién tiene acceso","C · Puedo compartir el dominio histórico"]},
+  {id:"validar-portal",name:"Validar el Portal con Recepción",line:"Prueba el guardado y el acceso de cada rol.",area:"Sistemas",owner:"Gerencia y Recepción",state:"En pruebas",icon:"people",mine:true,when:"Antes de publicar Pendientes",ref:"Ejemplo 03",
+   fact:"La corrección de Pendientes está en vista previa con pruebas técnicas. Falta comprobar una respuesta guardada con Gerencia y una sesión real con el rol de Recepción.",
+   next:"Abre la vista previa con la organización Dreamcatcher y prepara una prueba de guardado y relectura. Recepción entra con su propia cuenta.",
+   done:"Evidencia autenticada de guardado, relectura y alcance de cada rol.",primary:["Ver revisión de Pendientes",LINKS.pending],
+   options:["A · Puedo validar con mi cuenta de Gerencia","B · Puedo indicar a quien valida por Recepción","C · Primero hay que recuperar el acceso"]},
+  {id:"grupo-diciembre",name:"Grupo del 11 al 13 de diciembre",line:"Confirma el cupo y el último mensaje.",area:"Recepción y ventas",owner:"Recepción",state:"Por verificar",icon:"people",when:"11–13 dic 2026",ref:"Ejemplo 04",
+   fact:"La solicitud incluye fechas y cantidad de huéspedes. Recepción confirma el cupo.",
+   next:"Revisa los hilos en Airbnb y confirma capacidad real y restricciones en Kross con tu sesión.",
+   done:"Disponibilidad o disposición final confirmada en el canal y registrada en la oportunidad.",primary:["Consultar en Kross",LINKS.kross]},
+  {id:"booking",name:"Conciliar estados de Booking",line:"Coteja los estados que requieren revisión.",area:"Recepción y ventas",owner:"Recepción y Reputación",state:"En curso",icon:"tasks",when:"Fecha por definir",ref:"Ejemplo 05",
+   fact:"Algunos registros requieren cotejo entre Kross y Extranet.",
+   next:"Busca cada reseña por propiedad e ID en Extranet y registra su respuesta o moderación antes de intentar otro envío.",
+   done:"Cada caso queda vinculado a su respuesta, estado de moderación o ausencia confirmada en la fuente.",primary:["Abrir Operación del hotel",LINKS.operations]},
+  {id:"santa-toro",name:"Revisar cargos de Santa Toro",line:"Cruza facturas y cargos antes de reclasificar.",area:"Finanzas",owner:"Finanzas y Contabilidad",state:"En curso",icon:"money",when:"Fecha por definir",ref:"Ejemplo 06",
+   fact:"Los documentos están listos para cotejar cargos y asignaciones con Contabilidad.",
+   next:"Comprueba por egreso el cargo de tarjeta, la propiedad de la factura y el estado de Booking.",
+   done:"Conciliación, aprobación y reclasificación verificadas en la fuente de Contabilidad.",primary:["Abrir Dinero en TORO",LINKS.money]},
+  {id:"revenue-junio",name:"Completar margen por canal de junio",line:"Cruza disponibilidad, restricciones y comisiones.",area:"Recepción y ventas",owner:"Revenue, Recepción y Finanzas",state:"En curso",icon:"operate",when:"Fecha por definir",ref:"Ejemplo 07",
+   fact:"El ejemplo parte de un bruto por canal y requiere conciliar el costo para calcular el margen.",
+   next:"Identifica el inventario abierto y las restricciones en fechas comparables. Concilia el costo atribuible a cada canal.",
+   done:"Margen por canal con origen, costos y período comprobados en el tablero existente.",primary:["Consultar Plan General",LINKS.plan]}
+];
+
+const BUILDS = [
+  {id:"nuevo-pendientes",name:"Nuevo Portal · Pendientes",line:"Candidato con revisión autenticada pendiente.",area:"Portal",owner:"Sistemas e Identity",state:"En pruebas",icon:"build",when:"Prueba de aceptación",ref:"Ejemplo 08",
+   fact:"La vista del candidato funciona en vista previa. La publicación requiere una lectura y escritura reales con alcance válido.",
+   next:"Completa las comprobaciones de Gerencia y Recepción registradas en el mismo expediente.",
+   done:"Publicación del candidato exacto, relectura en el dominio oficial y comprobación de ambas sesiones.",primary:["Ver PR #521",LINKS.pending],related:["Abrir decisión vinculada","validar-portal"]},
+  {id:"control-habitaciones",name:"Control de habitaciones",line:"Conserva el QA y la liberación manual.",area:"Portal",owner:"Sistemas y Operaciones",state:"En pruebas",icon:"build",when:"PR en revisión",ref:"Ejemplo 09",
+   fact:"El candidato consolida controles de inspección. La revisión técnica está separada de la aceptación con roles reales.",
+   next:"Probar el control con Gerencia y el perfil autorizado de Recepción, incluyendo denegación fuera de ámbito.",
+   done:"El control protege el QA, comprueba roles y conserva el relevo de la habitación.",primary:["Ver PR #413",LINKS.roomGate]},
+  {id:"web-dreamcatcher",name:"Web pública de Dreamcatcher",line:"Portadas, galería y recorrido de reserva.",area:"Web",owner:"Web y Revenue",state:"En uso",icon:"archive",when:"Ejemplo de publicación",ref:"Ejemplo 10",
+   fact:"Una entrega de la web puede mostrar su revisión publicada y las pruebas hechas en el dominio.",
+   next:"Medir el recorrido móvil a Kross y probar el pie de página a los cinco anchos definidos.",
+   done:"Medición documentada del recorrido y prueba del pie de página en ambas lenguas.",primary:["Abrir web oficial",LINKS.web],secondary:["Ver evidencia en GitHub",LINKS.siteReport]}
+];
+
+const RECORDS = new Map([...CASES,...BUILDS].map(record => [record.id,record]));
+const state = {area:"todas", owner:"todos", filter:"todos", op:"hotel", route:null, drafts:new Map()};
+const view = document.querySelector("#screen");
+const detail = document.querySelector("#detail");
+const search = document.querySelector("#search");
+const searchInput = document.querySelector("#search-input");
+
+function escapeText(value) {
+  return String(value).replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
+}
+function heading(title, subtitle) {
+  return '<div class="heading"><h1>' + escapeText(title) + '</h1><p>' + escapeText(subtitle) + '</p></div>';
+}
+function link(label, href, type = "text-action") {
+  return '<a class="' + type + '" href="' + escapeText(href) + '" target="_blank" rel="noopener noreferrer">' + escapeText(label) + '</a>';
+}
+function row(record, options = {}) {
+  const compact = options.compact ?? false;
+  const status = '<span class="status" data-state="' + escapeText(record.state) + '">' + escapeText(record.state) + '</span>';
+  return '<li><button class="row" type="button" data-record="' + record.id + '">' +
+    (compact ? "" : icon(record.icon)) + '<span class="row-copy"><strong>' + escapeText(record.name) + '</strong>' +
+    (compact ? "" : '<small>' + escapeText(options.subtitle ?? record.line) + '</small>') + '</span>' +
+    (options.showStatus ? status : icon("chevron")) + '</button></li>';
+}
+function postList(records, options = {}) {
+  if (!records.length) return '<p class="empty">No hay coincidencias en esta muestra.</p>';
+  return '<ul class="work-list ' + (options.compact ? "compact " : "") + (options.standard ? "list-standard" : "") + '">' +
+    records.map(record => row(record, {...options,subtitle:options.owner ? record.owner + " · " + record.when : undefined})).join("") + '</ul>';
+}
+function progress() {
+  return '<div class="progress-region"><strong>14 de 40</strong><progress max="40" value="14" aria-label="Ejemplo de avance del mandato">35%</progress><p>Tareas verificadas</p></div>';
+}
+function today() {
+  return heading("Qué necesita tu atención","Revisa tus decisiones y el trabajo que sigue.") +
+    '<section class="focus-band" aria-label="Prioridad y avance"><div><p class="caption">Primera decisión</p><h2>Habitación 22</h2><p>Confirma la prueba de agua y el relevo a Recepción.</p><button type="button" class="primary" data-record="habitacion-22">Abrir decisión</button></div>' + progress() + '</section>' +
+    '<div class="today-columns"><section><h2>Tus decisiones</h2>' + postList(CASES.filter(task => task.mine)) + '</section>' +
+    '<section><h2>En marcha</h2>' + postList([CASES[3],CASES[4],BUILDS[0]],{compact:true,showStatus:true}) +
+    '<a class="text-action" href="#/tareas">Ver todo el trabajo</a></section></div>';
+}
+function renderTaskResults() {
+  const items = CASES.filter(task =>
+    (state.area==="todas" || task.area===state.area) &&
+    (state.owner==="todos" || task.mine === (state.owner==="mias")) &&
+    (state.filter==="todos" || task.state===state.filter));
+  document.querySelector("#task-count").textContent = items.length + (items.length === 1 ? " asunto en esta muestra" : " asuntos en esta muestra");
+  document.querySelector("#task-list").innerHTML = postList(items,{showStatus:true,standard:true,owner:true});
+}
+function selectControl(id,label,choices,selected) {
+  return '<label for="' + id + '">' + label + '<select id="' + id + '">' +
+    choices.map(([value,key]) => '<option value="' + escapeText(value) + '"' + (value===selected ? " selected" : "") + '>' + escapeText(key) + '</option>').join("") + '</select></label>';
+}
+function tasks() {
+  const areas=[...new Set(CASES.map(task=>task.area))];
+  const states=[...new Set(CASES.map(task=>task.state))];
+  return heading("Tareas","Busca un asunto y abre la ficha para ver qué falta.") +
+    '<div class="filterbar">' +
+    selectControl("area","Área",[["todas","Todas"],...areas.map(key=>[key,key])],state.area) +
+    selectControl("owner","Me corresponde",[["todos","Todo el trabajo"],["mias","Mis decisiones"],["equipo","Trabajo del equipo"]],state.owner) +
+    selectControl("status","Estado",[["todos","Todos"],...states.map(key=>[key,key])],state.filter) + '</div>' +
+    '<p id="task-count" class="filter-count" role="status"></p><div id="task-list"></div>';
+}
+const OPERATIONS = {
+  hotel: {label:"Hotel",ids:["grupo-diciembre","habitacion-22","booking","revenue-junio"],links:[["Recepción y operación",LINKS.operations,"operate"],["Kross PMS",LINKS.kross,"external"]]},
+  finance: {label:"Dinero",ids:["santa-toro","revenue-junio"],links:[["Caja y finanzas en TORO",LINKS.money,"money"],["Herramientas autorizadas",LINKS.tools,"external"]]},
+  people: {label:"Personas y comunicación",ids:["validar-portal","booking"],links:[["Personas",LINKS.people,"people"],["Herramientas y canales autorizados",LINKS.tools,"external"]]}
+};
+function linkList(entries) {
+  return '<ul class="links">' + entries.map(([label,href,glyph]) =>
+    '<li><a href="' + escapeText(href) + '" target="_blank" rel="noopener noreferrer">' + icon(glyph) + escapeText(label) + icon("external") + '</a></li>').join("") + '</ul>';
+}
+function operate() {
+  return heading("Operar","Abre el trabajo del turno y consulta el sistema que lo controla.") +
+    '<div class="flow-banner"><p><strong>Prioridad del hotel</strong><br>Confirma el acceso a la habitación 22 y coordina el relevo con Recepción.</p><button type="button" class="primary" data-record="habitacion-22">Abrir verificación</button></div>' +
+    '<div class="tabs" aria-label="Áreas de operación">' + Object.entries(OPERATIONS).map(([key,op]) =>
+    '<button type="button" class="tab-segment" data-op="' + key + '" aria-pressed="' + (state.op===key) + '">' + escapeText(op.label) + '</button>').join("") + '</div>' +
+    '<div id="operational-view"></div>';
+}
+function renderOperations() {
+  const op = OPERATIONS[state.op];
+  document.querySelector("#operational-view").innerHTML =
+    '<div class="plan-grid"><section><h2>Trabajo del equipo</h2>' + postList(op.ids.map(id=>RECORDS.get(id)),{standard:true,showStatus:true,owner:true}) +
+    '</section><section><h2>Abrir una herramienta</h2>' + linkList(op.links) + '</section></div>';
+}
+function build() {
+  return heading("Construir","Sigue las entregas de Portal y Web. Cada ficha muestra la prueba que falta.") +
+    '<div class="plan-grid"><section><h2>Entregas</h2>' + postList(BUILDS,{standard:true,showStatus:true}) +
+    '</section><section><h2>Cómo llega un cambio a uso</h2><ol class="plan-list">'+
+    '<li><strong>Preparar</strong><small>Define el problema, el alcance y cómo comprobarlo.</small></li>' +
+    '<li><strong>Probar</strong><small>Valida el recorrido con datos y permisos adecuados.</small></li>' +
+    '<li><strong>Publicar</strong><small>Identifica la revisión que está en uso y comprueba su destino.</small></li>' +
+    '<li><strong>Medir</strong><small>Compara el resultado con la línea de base acordada.</small></li></ol></section></div>';
+}
+function plan() {
+  return heading("Plan General","Consulta las prioridades del portafolio y vuelve al caso que las ejecuta.") +
+    '<section class="focus-band"><div><h2>Mandato de ejecución</h2><p>Una tarea cuenta cuando su resultado y comprobante se verifican.</p>' +
+    link("Abrir Plan General oficial",LINKS.plan,"primary") + '</div>' + progress() + '</section>' +
+    '<div class="plan-grid"><section><h2>Vistas del portafolio</h2><ol class="plan-list">' +
+    ["TORO","Dreamcatcher Hotel & Villas","Patrimonio, propiedades y sociedades","Productos y proyectos","Ámbito personal autorizado"].map(label=>"<li>"+escapeText(label)+"</li>").join("") +
+    '</ol><p class="muted">Los casos y el avance de esta vista sirven para probar el diseño.</p></section>' +
+    '<section><h2>Fuentes de trabajo</h2>' + linkList([["Plan General vigente",LINKS.plan,"plan"],["Portal oficial",LINKS.portal,"home"],["Cerebro TORO",LINKS.brain,"operate"]]) + '</section></div>';
+}
+const VIEWS = {hoy:today,tareas:tasks,operar:operate,construir:build,plan:plan};
+
+function getRoute() {
+  const [page,id] = location.hash.replace(/^#\/?/,"").split("/");
+  return {page:Object.hasOwn(VIEWS,page) ? page : "hoy",id:RECORDS.has(id) ? id : null};
+}
+function renderNavigation() {
+  for (const mobile of [false,true]) {
+    document.querySelector(mobile ? "#bottom-nav" : "#side-nav").innerHTML = NAV.map(([name,label,glyph,short]) =>
+      '<a href="#/' + name + '"' + (name===state.route.page ? ' aria-current="page"' : "") + '>' + icon(glyph) + (mobile ? (short ?? label) : label) + '</a>').join("");
+  }
+}
+function renderPage() {
+  const page = state.route.page;
+  document.querySelector("#crumb").textContent = NAV.find(entry=>entry[0]===page)[1];
+  renderNavigation();
+  view.innerHTML = VIEWS[page]();
+  if (page==="tareas") {
+    renderTaskResults();
+    for (const [id,key] of [["area","area"],["owner","owner"],["status","filter"]]) {
+      document.querySelector("#"+id).addEventListener("change",event=>{state[key]=event.target.value;renderTaskResults();});
+    }
+  }
+  if (page==="operar") renderOperations();
+}
+function openRecord(id) {
+  if (!RECORDS.has(id)) return;
+  if (search.open) search.close();
+  const previous = getRoute();
+  const url = "#/" + previous.page + "/" + id;
+  if (previous.id) history.replaceState({openedCase: true}, "", url);
+  else history.pushState({openedCase: true}, "", url);
+  synchronizeRoute();
+}
+function showDetail(record) {
+  const box = document.querySelector("#detail-content");
+  const questions = record.options?.map(option => '<label class="choice"><input type="radio" name="choice" value="' + escapeText(option) + '" required>' + escapeText(option) + '</label>').join("");
+  box.innerHTML = '<div class="dialog-header"><div><span class="status" data-state="' + escapeText(record.state) + '">' + escapeText(record.state) + '</span><h2 id="detail-title">' + escapeText(record.name) + '</h2></div><button class="close" type="button" id="close-detail" aria-label="Cerrar ficha">×</button></div>' +
+    '<dl class="detail-data"><div><dt>Responsable</dt><dd>' + escapeText(record.owner) + '</dd></div><div><dt>Fecha</dt><dd>' + escapeText(record.when) + '</dd></div><div><dt>Referencia</dt><dd>' + escapeText(record.ref) + '</dd></div></dl>' +
+    '<h3 class="detail-heading">Qué sabemos</h3><p>' + escapeText(record.fact) +
+    '</p><h3 class="detail-heading">Qué hacer ahora</h3><p>' + escapeText(record.next) +
+    '</p><h3 class="detail-heading">Cómo se comprueba el cierre</h3><p>' + escapeText(record.done) + '</p>' +
+    (questions ? '<form id="draft-form"><fieldset><legend>Preparar una respuesta</legend>' + questions +
+      '</fieldset><label for="note">Evidencia o contexto, si corresponde</label><textarea id="note" rows="2" maxlength="600"></textarea>' +
+      '<p class="artifact-state">Probá con un dato de ejemplo. El borrador vive en esta pestaña y se puede copiar.</p>' +
+      '<div class="detail-action"><button class="primary" type="submit">Preparar borrador</button></div>' +
+      '<div id="draft-output" hidden><label for="draft-text">Texto para copiar</label><textarea id="draft-text" rows="3" readonly></textarea>' +
+      '<button type="button" class="secondary" id="copy-draft">Copiar borrador</button></div><p class="activity-status" id="draft-status" role="status"></p></form>' : "") +
+    '<div class="detail-action">' + link(...record.primary,"secondary") + (record.secondary ? link(...record.secondary,"secondary") : "") +
+    (record.related ? '<button data-record="' + record.related[1] + '" class="secondary" type="button">' + escapeText(record.related[0]) + '</button>' : "") + '</div>';
+  box.querySelector("#close-detail").addEventListener("click",()=>detail.close());
+  if (questions) setupDraft(box,record);
+  if (!detail.open) detail.showModal();
+  box.querySelector("#close-detail").focus();
+}
+function setupDraft(box,record) {
+  const form = box.querySelector("#draft-form");
+  const output = box.querySelector("#draft-output");
+  const note = box.querySelector("#note");
+  const status = box.querySelector("#draft-status");
+  const result = box.querySelector("#draft-text");
+  const saved = state.drafts.get(record.id);
+  if (saved) {
+    note.value = saved.note;
+    for (const option of form.querySelectorAll('input[name="choice"]')) {
+      option.checked = option.value === saved.choice;
+    }
+    if (saved.prepared) {
+      result.value = saved.prepared;
+      output.hidden = false;
+      status.textContent = "Borrador recuperado de esta vista.";
+    }
+  }
+  form.addEventListener("input",()=>{
+    state.drafts.set(record.id,{choice:new FormData(form).get("choice"),note:note.value});
+    output.hidden=true;
+    result.value="";
+    status.textContent="";
+  });
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const choice = new FormData(form).get("choice");
+    if (!choice) return;
+    result.value = record.name + "\n" + choice + "\n" + (note.value.trim() ? note.value.trim() + "\n" : "") + "Referencia " + record.ref;
+    state.drafts.set(record.id,{choice,note:note.value,prepared:result.value});
+    output.hidden=false;
+    status.textContent="Borrador preparado.";
+  });
+  box.querySelector("#copy-draft").addEventListener("click", async () => {
+    try {
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(result.value);
+      status.textContent="Borrador copiado.";
+    } catch {
+      result.focus();
+      result.select();
+      status.textContent="Texto seleccionado. Usa la opción Copiar de tu dispositivo.";
+    }
+  });
+}
+function synchronizeRoute() {
+  const before = state.route;
+  state.route = getRoute();
+  if (state.route.page !== before?.page) renderPage();
+  if (state.route.id && state.route.id !== before?.id) showDetail(RECORDS.get(state.route.id));
+  if (!state.route.id && detail.open) detail.close();
+  if (before && before.page !== state.route.page && !state.route.id) {
+    document.querySelector("#contenido").focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function normalized(value) {
+  return value.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function renderSearch() {
+  const query = normalized(searchInput.value.trim());
+  const matches = (query ? [...RECORDS.values()].filter(record=>normalized([record.name,record.area,record.owner,record.line].join(" ")).includes(query)) : [...CASES.slice(0,3),BUILDS[0]]);
+  document.querySelector("#search-results").innerHTML=postList(matches,{standard:true,showStatus:true});
+}
+detail.addEventListener("close",()=>{
+  const {page,id} = getRoute();
+  if (!id) return;
+  if (history.state?.openedCase) history.back();
+  else {
+    history.replaceState(null,"","#/" + page);
+    synchronizeRoute();
+  }
+});
+document.querySelector("#open-search").addEventListener("click",()=>{
+  searchInput.value="";
+  renderSearch();
+  search.showModal();
+  searchInput.focus();
+});
+document.querySelector("#close-search").addEventListener("click",()=>search.close());
+search.addEventListener("keydown",event=>{
+  if (event.key === "Escape") {
+    event.preventDefault();
+    search.close();
+  }
+});
+document.querySelector(".skip").addEventListener("click",event=>{
+  event.preventDefault();
+  document.querySelector("#contenido").focus();
+});
+searchInput.addEventListener("input",renderSearch);
+document.addEventListener("click",event=>{
+  const record=event.target.closest("[data-record]");
+  if (record) openRecord(record.dataset.record);
+  const tab=event.target.closest("[data-op]");
+  if (tab) {
+    state.op=tab.dataset.op;
+    view.querySelectorAll("[data-op]").forEach(el=>el.setAttribute("aria-pressed",String(el===tab)));
+    renderOperations();
+  }
+});
+window.addEventListener("hashchange",synchronizeRoute);
+window.addEventListener("popstate",synchronizeRoute);
+synchronizeRoute();
+</script>
+</body>
+</html>
