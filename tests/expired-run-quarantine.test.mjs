@@ -93,20 +93,26 @@ test("receipt failure rolls back the entire state change",async()=>{
  try{await assert.rejects(()=>call(args(id)));assert.deepEqual(await get(id),before);assert.equal((await receipts(id)).length,0);}finally{await db.exec("drop trigger synthetic_reject_receipt on public.toro_execution_receipts; drop function public.synthetic_reject_receipt()");}
 });
 
-test("quarantines exhausted medium-risk L2 communications without authorizing another attempt",async()=>{
+// Same primitive, two distinct interruption shapes. The fixture remains synthetic.
+for (const scenario of [
+ {name:"exhausted medium-risk running L2",risk:"Medium",status:"running"},
+ {name:"exhausted low-risk claimed L2",risk:"Low",status:"claimed"},
+]) test("quarantines "+scenario.name+" without authorizing another attempt",async()=>{
  // Synthetic analogue of an interrupted communications reconciliation; no real
  // business identifiers, provider access, sends, or production state.
- const id=await seed({authority:"L2",risk:"Medium"});
+ const id=await seed({authority:"L2",risk:scenario.risk,status:scenario.status});
  await db.query("update public.toro_execution_runs set max_attempts=1,updated_at=$2 where id=$1",[id,updated]);
  const before=await get(id);
  const taskBefore=(await db.query("select status from operations.tasks where id=$1",[task])).rows;
- assert.equal(before.status,"running");
+ assert.equal(before.status,scenario.status);
  assert.equal(before.execution_authority_level,"L2");
- assert.equal(before.business_risk,"Medium");
+ assert.equal(before.business_risk,scenario.risk);
  assert.equal(before.attempt_count,1);
  assert.equal(before.max_attempts,1);
  assert.equal((await receipts(id)).length,0);
- const a=args(id);
+ const a=args(id);a[5]=scenario.status;
+ const wrongStatus=[...a];wrongStatus[5]=scenario.status==="claimed"?"running":"claimed";
+ await assertNoChange(id,wrongStatus);
  const stale=[...a];stale[4]=2;
  await assertNoChange(id,stale);
  const wrongOrg=[...a];wrongOrg[0]=otherOrg;
@@ -138,7 +144,7 @@ test("quarantines exhausted medium-risk L2 communications without authorizing an
  assert.equal(rs[0].executed_state.externalActions,0);
  assert.equal(rs[0].observed_after.retryAuthorized,false);
  assert.equal(rs[0].observed_after.originalResult,"UNVERIFIED");
- assert.equal((await db.query("select public.toro_transition_execution_run_v1($1,'old-worker',1,'running','verifying') as ok",[id])).rows[0].ok,false);
+ assert.equal((await db.query("select public.toro_transition_execution_run_v1($1,'old-worker',1,$2,'verifying') as ok",[id,scenario.status])).rows[0].ok,false);
  assert.equal((await db.query("select public.toro_resolve_failed_execution_run_v1($1,2) as result",[id])).rows[0].result,null);
  assert.equal((await db.query("select * from public.toro_claim_execution_run_by_id_v1($1,$2,'new-worker',120)",[org,id])).rows.length,0);
  assert.deepEqual(await get(id),after);
