@@ -39,17 +39,20 @@ export type ToroCapabilityGateDecision = {
     | "approval_required";
 };
 
-const MODE_RANK: Record<ToroCapabilityMode, number> = {
-  none: 0,
-  read: 1,
-  simulate: 2,
-  write: 3,
-  approve: 4,
-  admin: 5,
+// Preserve the read/simulation preparation ceiling, but never infer one
+// mutation privilege from another. Approval and administration are separate
+// grants, not ranks above write. A single supplied mode is not a full ACL.
+const MODE_INCLUDES: Record<ToroCapabilityMode, readonly ToroCapabilityMode[]> = {
+  none: [],
+  read: ["read"],
+  simulate: ["read","simulate"],
+  write: ["read","simulate","write"],
+  approve: ["approve"],
+  admin: ["admin"],
 };
 
 function requiresExternalMutation(mode: ToroCapabilityMode) {
-  return MODE_RANK[mode] >= MODE_RANK.write;
+  return mode === "write" || mode === "approve" || mode === "admin";
 }
 
 function decision(
@@ -78,7 +81,7 @@ export function evaluateToroCapabilityGate(input: {
   policy: PolicyDecision;
 }): ToroCapabilityGateDecision {
   // This is a policy/preparation gate, not a provider session or claim grant.
-  // Reject malformed runtime values before using rank comparisons.
+  // Reject malformed runtime values before testing explicit capabilities.
   if (!input || !TORO_CAPABILITY_MODES.includes(input.capabilityMode) ||
       !TORO_CAPABILITY_MODES.includes(input.requestedMode) ||
       !["personal","organization"].includes(input.contextMode) ||
@@ -115,10 +118,10 @@ export function evaluateToroCapabilityGate(input: {
     return decision("blocked", "insufficient_capability", capabilityMode);
   }
 
-  if (MODE_RANK[capabilityMode] < MODE_RANK[requestedMode]) {
+  if (!MODE_INCLUDES[capabilityMode].includes(requestedMode)) {
     if (
       capabilityMode === "simulate"
-      && requiresExternalMutation(requestedMode)
+      && requestedMode === "write"
     ) {
       return decision("simulate", "simulation_only", capabilityMode, {
         allowed: true,

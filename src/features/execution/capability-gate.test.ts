@@ -182,3 +182,30 @@ describe("current authority contract compatibility",()=>{
     expect(evaluateToroCapabilityGate(read)).toMatchObject({state:"ready",executable:false});
   });
 });
+
+
+describe("independent mutation capabilities — PR121 review",()=>{
+  const policy={allowed:true,approval:"None" as const,executionAuthorityLevel:"L2" as const,reason:"fixture"};
+  const base={contextMode:"organization" as const,capabilityOwner:"organization" as const,
+    membershipActive:true,sourceFresh:true,connectorHealthy:true,policy};
+  it.each([
+    ["approve","write"],["admin","write"],["admin","approve"],
+    ["write","approve"],["write","admin"],["approve","admin"],
+    ["simulate","approve"],["simulate","admin"],
+    ["approve","read"],["admin","read"],
+  ] as const)("does not infer %s grants %s",(capabilityMode,requestedMode)=>{
+    expect(evaluateToroCapabilityGate({...base,capabilityMode,requestedMode}))
+      .toMatchObject({state:"blocked",reasonCode:"insufficient_capability",allowed:false,executable:false});
+  });
+  it.each(["write","approve","admin"] as const)("preserves distinct explicitly granted %s subject to policy",mode=>{
+    expect(evaluateToroCapabilityGate({...base,capabilityMode:mode,requestedMode:mode}))
+      .toMatchObject({state:"ready",effectiveMode:mode,allowed:true,executable:true});
+    expect(evaluateToroCapabilityGate({...base,capabilityMode:mode,requestedMode:mode,
+      policy:{...policy,executionAuthorityLevel:"L3",approval:"Owner approval"}}))
+      .toMatchObject({state:"approval_required",executable:false});
+  });
+  it("keeps simulation a preparation-only alternative to a write",()=>{
+    expect(evaluateToroCapabilityGate({...base,capabilityMode:"simulate",requestedMode:"write"}))
+      .toMatchObject({state:"simulate",executable:false});
+  });
+});
