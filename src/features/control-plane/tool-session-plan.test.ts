@@ -138,3 +138,40 @@ test("uses one allocation and separates independent quota contexts", () => {
   assert.deepEqual(r.order,["run-1","run-2"]);
   assert.equal(r.excluded[0]?.reason,"allocation_mismatch");
 });
+
+test("does not plan a read beyond its authorization window or waste capacity on it", () => {
+  const r = plan([make("1"), make("2"), make("3",b)], {
+    attestations:[
+      {...a,expiresAtMs:before+250,actions:["read"]},
+      {...b,expiresAtMs:before+1000,actions:["read"]},
+    ],
+  });
+  assert.deepEqual(r.order,["run-1","run-3"]);
+  assert.deepEqual(r.excluded,[{runRef:"run-2",reason:"preflight_expiring"}]);
+  assert.deepEqual(r.estimated,{calls:2,durationMs:400});
+});
+
+test("overlapping current preflights use the shortest validity regardless of order", () => {
+  const observations = [
+    {...a,expiresAtMs:before+1000,actions:["read"]},
+    {...a,expiresAtMs:before+199,actions:["read"]},
+  ];
+  const r = plan([make("1")],{attestations:observations});
+  assert.deepEqual(r.order,[]);
+  assert.deepEqual(r.excluded,[{runRef:"run-1",reason:"preflight_expiring"}]);
+  assert.deepEqual(plan([make("1")],{attestations:[...observations].reverse()}),r);
+});
+
+test("distinguishes an estimated end at expiry from an end after expiry", () => {
+  const attestations=[{...a,expiresAtMs:before+200,actions:["read"]}];
+  assert.deepEqual(plan([make("1")],{attestations}).order,["run-1"]);
+  assert.equal(plan([make("1",{durationMs:201})],{attestations}).excluded[0]?.reason,"preflight_expiring");
+});
+
+test("does not overflow arithmetic when planning near the maximum safe timestamp", () => {
+  const asOfMs=Number.MAX_SAFE_INTEGER-10;
+  const r=plan([make("1",{durationMs:20})],{
+    asOfMs,attestations:[{...a,expiresAtMs:Number.MAX_SAFE_INTEGER,actions:["read"]}],
+  });
+  assert.deepEqual(r.excluded,[{runRef:"run-1",reason:"preflight_expiring"}]);
+});
