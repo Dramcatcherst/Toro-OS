@@ -5,6 +5,7 @@ import { ArrowRight, MessageCircle, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { resolveToroMenuIntent } from "./resolver";
+import type { ToroCapabilitySafeAlternative } from "./server";
 import type { ToroResolvedMenu } from "./types";
 
 export function MyToroCommandBar({
@@ -12,15 +13,19 @@ export function MyToroCommandBar({
   focusableCapabilities,
   currentFocus,
   availableSubmenus,
+  capabilityAlternatives,
 }: {
   menu: ToroResolvedMenu;
   focusableCapabilities: string[];
   currentFocus?: string | null;
   availableSubmenus: Record<string, ToroResolvedMenu>;
+  capabilityAlternatives: Record<string, ToroCapabilitySafeAlternative>;
 }) {
   const router = useRouter();
   const [input, setInput] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [safeAlternative, setSafeAlternative] =
+    useState<ToroCapabilitySafeAlternative | null>(null);
   const [activeSubmenuKey, setActiveSubmenuKey] = useState<string | null>(null);
   const focusable = useMemo(
     () => new Set(focusableCapabilities),
@@ -31,11 +36,13 @@ export function MyToroCommandBar({
     (activeSubmenuKey && availableSubmenus[activeSubmenuKey]) || menu;
 
   const suggestions = activeMenu.items
-    .filter((item) => item.capability !== currentFocus)
+    .filter((item) => item.capability !== currentFocus && (
+      focusable.has(item.capability) || capabilityAlternatives[item.capability] || availableSubmenus[item.key]
+    ))
     .slice(0, currentFocus || activeSubmenuKey ? 2 : 3);
 
   function navigateToCapability(capability: string) {
-    router.push(`/my-toro?focus=${encodeURIComponent(capability)}`);
+    router.push(`/my-toro?focus=${encodeURIComponent(capability)}#focus-heading`);
   }
 
   function handleValue(raw: string) {
@@ -58,6 +65,7 @@ export function MyToroCommandBar({
 
       if (next && next.capability !== currentFocus) {
         setFeedback(null);
+        setSafeAlternative(null);
         navigateToCapability(next.capability);
       } else {
         setFeedback("No hay otra lectura disponible ahora. Puedes volver al inicio.");
@@ -69,6 +77,7 @@ export function MyToroCommandBar({
 
     if (resolution.kind === "home") {
       setFeedback(null);
+      setSafeAlternative(null);
       setActiveSubmenuKey(null);
       router.push("/my-toro");
       return;
@@ -76,6 +85,7 @@ export function MyToroCommandBar({
 
     if (resolution.kind === "back") {
       setFeedback(null);
+      setSafeAlternative(null);
       if (activeSubmenuKey) {
         setActiveSubmenuKey(null);
       } else {
@@ -102,18 +112,24 @@ export function MyToroCommandBar({
       const submenu = availableSubmenus[resolution.item.key];
       if (!activeSubmenuKey && submenu) {
         setFeedback(null);
+        setSafeAlternative(null);
         setActiveSubmenuKey(resolution.item.key);
         return;
       }
 
       if (focusable.has(resolution.item.capability)) {
         setFeedback(null);
+        setSafeAlternative(null);
         navigateToCapability(resolution.item.capability);
         return;
       }
 
+      const alternative = capabilityAlternatives[resolution.item.capability] ?? null;
+      setSafeAlternative(alternative);
       setFeedback(
-        `“${resolution.item.label}” pertenece a tu menú, pero todavía no tiene una lectura actual habilitada en esta superficie.`,
+        alternative
+          ? `Puedes abrir “${resolution.item.label}” con la opción de abajo.`
+          : `“${resolution.item.label}” todavía no está disponible. Prueba una de las opciones que puedes abrir.`,
       );
       return;
     }
@@ -126,44 +142,44 @@ export function MyToroCommandBar({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = input;
-    setInput("");
     handleValue(value);
   }
 
   return (
-    <section className="mt-5 rounded-[2rem] border border-cyan-300/15 bg-slate-950/75 p-4 md:p-5">
+    <section className="mt-2 border-t border-slate-700 pt-2">
       <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-cyan-200">
-        <MessageCircle className="h-4 w-4" /> Pregúntale a TORO
+        <MessageCircle className="h-4 w-4" /> Buscar una opción
       </div>
-      <p className="mt-2 text-sm text-slate-400">
+      <p className="mt-1 text-sm text-slate-400">
         {activeSubmenuKey
-          ? "Estás dentro de un submenú seguro. 9 vuelve un nivel."
-          : "Escribe un número, una palabra o una frase normal. Aquí solo navegamos lecturas autorizadas."}
+          ? "Elige una opción o pulsa Atrás para volver."
+          : "Escribe qué quieres consultar. Esta búsqueda abre las opciones de tu menú."}
       </p>
 
-      <form onSubmit={submit} className="mt-4 flex gap-2">
+      <form onSubmit={submit} className="mt-2 flex gap-2">
         <input
+          aria-label="Buscar una opción de TORO"
           value={input}
           onChange={(event) => setInput(event.target.value)}
           placeholder='Ej.: "proyectos", "2" o "quiero ver decisiones"'
-          className="min-w-0 flex-1 rounded-2xl border border-slate-700 bg-black/30 px-4 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-cyan-300/40"
+          className="min-h-11 min-w-0 flex-1 rounded-md border border-slate-700 bg-black/30 px-3 py-2 text-base text-white placeholder:text-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
         />
         <button
           type="submit"
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-300 text-slate-950 hover:bg-cyan-200"
-          aria-label="Enviar"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-cyan-300 text-slate-950 hover:bg-cyan-200"
+          aria-label="Buscar"
         >
           <Send className="h-4 w-4" />
         </button>
       </form>
 
-      {suggestions.length || currentFocus ? (
-        <div className="mt-3 flex flex-wrap gap-2">
+      {suggestions.length || currentFocus || activeSubmenuKey ? (
+        <div className="mt-2 flex flex-wrap gap-1">
           {activeSubmenuKey ? (
             <button
               type="button"
               onClick={() => handleValue("9")}
-              className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-3 py-2 text-xs font-medium text-cyan-100 transition hover:border-cyan-300/40"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-3 py-2 text-xs font-medium text-cyan-100 transition hover:border-cyan-300/40"
             >
               ↩️ Atrás
             </button>
@@ -172,7 +188,7 @@ export function MyToroCommandBar({
             <button
               type="button"
               onClick={() => handleValue("inicio")}
-              className="inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-3 py-2 text-xs font-medium text-cyan-100 transition hover:border-cyan-300/40"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.06] px-3 py-2 text-xs font-medium text-cyan-100 transition hover:border-cyan-300/40"
             >
               🏠 Inicio
             </button>
@@ -182,7 +198,7 @@ export function MyToroCommandBar({
               key={item.key}
               type="button"
               onClick={() => handleValue(String(item.index))}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-cyan-300/30 hover:text-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-cyan-300/30 hover:text-white"
             >
               <span>{item.emoji}</span>
               <span>{item.label}</span>
@@ -195,7 +211,7 @@ export function MyToroCommandBar({
             <button
               type="button"
               onClick={() => handleValue("continuar")}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-cyan-300/30 hover:text-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-cyan-300/30 hover:text-white"
             >
               ➡️ Continuar
             </button>
@@ -204,8 +220,23 @@ export function MyToroCommandBar({
       ) : null}
 
       {feedback ? (
-        <div className="mt-3 rounded-2xl border border-amber-300/15 bg-amber-300/[0.06] px-4 py-3 text-sm leading-6 text-amber-100/80">
-          {feedback}
+        <div role="status" className="mt-3 rounded-lg border border-amber-300/15 bg-amber-300/[0.06] px-4 py-3 text-sm leading-6 text-amber-100/80">
+          <div>{feedback}</div>
+          {safeAlternative ? (
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <a
+                href={safeAlternative.href}
+                target={safeAlternative.external ? "_blank" : undefined}
+                rel={safeAlternative.external ? "noreferrer" : undefined}
+                className="inline-flex items-center gap-2 self-start rounded-full border border-amber-200/25 bg-amber-200/10 px-3 py-2 text-xs font-semibold text-amber-50 hover:border-amber-200/45"
+              >
+                {safeAlternative.label} <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+              <span className="max-w-md text-xs leading-5 text-amber-100/60">
+                {safeAlternative.note}
+              </span>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </section>

@@ -1,4 +1,5 @@
 import type { PolicyDecision } from "@/lib/policy-engine";
+import { TORO_EXECUTION_AUTHORITY_LEVELS } from "@/lib/control-plane-contracts";
 
 export const TORO_CAPABILITY_MODES = [
   "none",
@@ -27,6 +28,7 @@ export type ToroCapabilityGateDecision = {
   effectiveMode: ToroCapabilityMode;
   reasonCode:
     | "ok"
+    | "invalid_input"
     | "cross_scope"
     | "inactive_membership"
     | "policy_blocked"
@@ -75,6 +77,18 @@ export function evaluateToroCapabilityGate(input: {
   connectorHealthy: boolean;
   policy: PolicyDecision;
 }): ToroCapabilityGateDecision {
+  // This is a policy/preparation gate, not a provider session or claim grant.
+  // Reject malformed runtime values before using rank comparisons.
+  if (!input || !TORO_CAPABILITY_MODES.includes(input.capabilityMode) ||
+      !TORO_CAPABILITY_MODES.includes(input.requestedMode) ||
+      !["personal","organization"].includes(input.contextMode) ||
+      !["personal","organization"].includes(input.capabilityOwner) ||
+      typeof input.sourceFresh!=="boolean" || typeof input.connectorHealthy!=="boolean" ||
+      !input.policy || typeof input.policy.allowed!=="boolean" ||
+      !["None","Human review","Owner approval","Blocked"].includes(input.policy.approval) ||
+      !TORO_EXECUTION_AUTHORITY_LEVELS.includes(input.policy.executionAuthorityLevel)) {
+    return decision("blocked","invalid_input","none");
+  }
   const {
     capabilityMode,
     requestedMode,
@@ -93,7 +107,7 @@ export function evaluateToroCapabilityGate(input: {
     return decision("blocked", "inactive_membership", capabilityMode);
   }
 
-  if (!policy.allowed || policy.approval === "Blocked") {
+  if (!policy.allowed || policy.approval === "Blocked" || policy.executionAuthorityLevel === "L4") {
     return decision("blocked", "policy_blocked", capabilityMode);
   }
 
@@ -115,7 +129,7 @@ export function evaluateToroCapabilityGate(input: {
     return decision("blocked", "insufficient_capability", capabilityMode);
   }
 
-  if (requiresExternalMutation(requestedMode) && !sourceFresh) {
+  if ((requiresExternalMutation(requestedMode) || requestedMode === "read") && !sourceFresh) {
     return decision("blocked", "stale_authority", capabilityMode);
   }
 
@@ -132,7 +146,7 @@ export function evaluateToroCapabilityGate(input: {
 
   if (
     requiresExternalMutation(requestedMode)
-    && policy.approval !== "None"
+    && (policy.approval !== "None" || policy.executionAuthorityLevel === "L3")
   ) {
     return decision("approval_required", "approval_required", capabilityMode, {
       allowed: true,
@@ -140,6 +154,10 @@ export function evaluateToroCapabilityGate(input: {
     });
   }
 
+  // Preserve preparation-only read behavior and do not let L0/L1 authorize a write.
+  if (requiresExternalMutation(requestedMode) && policy.executionAuthorityLevel !== "L2") {
+    return decision("blocked","policy_blocked",capabilityMode);
+  }
   return decision("ready", "ok", capabilityMode, {
     allowed: true,
     executable: requiresExternalMutation(requestedMode),

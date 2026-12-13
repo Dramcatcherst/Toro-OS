@@ -1,8 +1,11 @@
+import type { ToroExecutionAuthorityLevel } from "./control-plane-contracts";
+import { resolveToroExecutionAuthorityLevel } from "./control-plane-contracts";
 import type { ActionLevel, ApprovalRequirement, RiskLevel } from "./toro-types";
 
 export type PolicyDecision = {
   allowed: boolean;
   approval: ApprovalRequirement;
+  executionAuthorityLevel: ToroExecutionAuthorityLevel;
   reason: string;
 };
 
@@ -25,11 +28,26 @@ export function evaluatePolicy(input: {
   risk: RiskLevel;
   externalImpact: boolean;
 }): PolicyDecision {
-  if (blockedActions.has(input.action)) {
+  if (!input || typeof input.action !== "string" || !input.action.trim()) {
+    return {
+      allowed: false, approval: "Blocked", executionAuthorityLevel: "L4",
+      reason: "Invalid action identifier.",
+    };
+  }
+  const specificallyBlocked = blockedActions.has(input.action.trim().toLowerCase());
+  const executionAuthorityLevel = resolveToroExecutionAuthorityLevel({
+    actionLevel: input.actionLevel,
+    risk: input.risk,
+    externalImpact: input.externalImpact,
+    specificallyBlocked,
+  });
+
+  if (executionAuthorityLevel === "L4") {
     return {
       allowed: false,
       approval: "Blocked",
-      reason: "This action is blocked in TORO OS v0.3 because it can affect external systems or sensitive business state.",
+      executionAuthorityLevel,
+      reason: "This action or its input is blocked by TORO policy.",
     };
   }
 
@@ -37,6 +55,7 @@ export function evaluatePolicy(input: {
     return {
       allowed: true,
       approval: "Owner approval",
+      executionAuthorityLevel,
       reason: "Action may be prepared, but execution requires owner approval and audit logging.",
     };
   }
@@ -45,6 +64,7 @@ export function evaluatePolicy(input: {
     return {
       allowed: true,
       approval: "Human review",
+      executionAuthorityLevel,
       reason: "High-risk action may be queued for human review only.",
     };
   }
@@ -52,6 +72,7 @@ export function evaluatePolicy(input: {
   return {
     allowed: true,
     approval: "Human review",
+    executionAuthorityLevel,
     reason: "Action is safe to prepare and queue; no external write will be executed.",
   };
 }

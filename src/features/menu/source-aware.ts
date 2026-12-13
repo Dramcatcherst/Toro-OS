@@ -12,7 +12,10 @@ export type ToroMenuSourceSnapshot = {
   projects: ToroSourceProbe;
   tasks: ToroSourceProbe;
   maintenanceEvents: ToroSourceProbe;
+  inspectionFieldCapture: ToroSourceProbe;
   reservations: ToroSourceProbe;
+  currentReservationsSafe: ToroSourceProbe;
+  krossCurrentHealth: ToroSourceProbe;
   stays: ToroSourceProbe;
   rooms: ToroSourceProbe;
   villas: ToroSourceProbe;
@@ -97,9 +100,8 @@ export function evaluateSourceAwareCapabilityStates(
   enableRead(
     "guest.arrivals_departures",
     "Llegadas y salidas live",
-    usable(snapshot.reservations) &&
-      snapshot.reservations.fresh === true &&
-      usable(snapshot.stays),
+    usable(snapshot.currentReservationsSafe) &&
+      usable(snapshot.krossCurrentHealth),
   );
 
   // A snapshot is not live PMS authority, so quote remains blocked here.
@@ -118,7 +120,7 @@ export function evaluateSourceAwareCapabilityStates(
   enableRead(
     "maintenance.priorities",
     "Prioridades de mantenimiento",
-    current(snapshot.maintenanceEvents),
+    current(snapshot.inspectionFieldCapture) || current(snapshot.maintenanceEvents),
   );
   enableRead(
     "maintenance.my_tasks",

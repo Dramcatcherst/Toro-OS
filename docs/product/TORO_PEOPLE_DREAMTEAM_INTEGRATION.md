@@ -2,10 +2,41 @@
 
 **Status:** CURRENT MIGRATION MAP  
 **Date:** 2026-09-22  
+**Last live identity readback:** 2026-10-20
 **Legacy application:** `Dramcatcherst/dream-team`  
-**Canonical destination:** `TORO People` inside TORO OS
+**Canonical destination:** `TORO People` inside TORO (`TORO OS` is the same project's legacy technical alias)
+
+## Current integration checkpoint — 2026-12-10
+
+The owner reaffirmed that DreamTeam belongs inside the single TORO General Plan and Portal. The visible destination is **Personas**, ordinal 6, using the existing `people_hr` module. The [current Plan direction](TORO_BRAIN_GENERAL_PLAN.md#dirección-vigente-dreamteam-dentro-del-módulo-personas--10122026) governs this checkpoint.
+
+- **Prepared shell integration:** `/portal?tab=people` is the module entry. An authorized internal consultation keeps its existing destination. The temporary DreamTeam link retains its current URL and directory gate; a module entry grants no HR data access.
+- **Current dependency:** Portal authentication still calls the DreamTeam login endpoint. Preserve that service until a replacement passes identity, session, recovery and rollback acceptance. Sharing an Auth authority is not automatic cross-origin SSO.
+- **Historical branch evidence:** PR84/PR87/PR97 landed in the Phase 1 integration line. Their self-service routes/readers are absent from the inspected `main` revision `904f7ae5bc16bc353653e3714cc1cbd2d19a907d`. Reuse their domain logic without treating an old branch merge as Portal publication.
+- **Next functional slice:** own published schedule, read only, bounded date interval, explicit freshness and coverage. Validate the unique eligible employee/context before reading shifts; retain unknown break values and report truncation. Preserve existing RLS and session revocation. The hotel-directory gate is navigation permission, not People self-read authorization.
+- **One source graph:** HR transactions retain their existing IDs and tables. Legacy navigation/build/roadmap material is reconciled with the Plan and Portal contracts; SOPs belong to Knowledge; private HR remains private. A mapping or count does not prove content parity or authorize retirement.
+- **Content routing verified in source:** the three Airtable design tables contain 112 rows (30 navigation, 38 specifications, 44 roadmap). The navigation describes the historical `/dreamteam/rico/...` operations area, not an HR-only application. Cleaning, laundry, stock and incidents remain Operations/Assets work; SOPs and training use Knowledge. People supplies authorized workforce context without becoming a second operational task system. Source labels such as Active, Ready and Done are design-record states, not deployment receipts.
+- **Completion:** critical employee and HR workflows operate inside TORO with verified roles, parity, mobile use and recovery. No standalone-runtime retirement is performed by the shell change.
+
+Older dated counts below are historical snapshots. Do not use them as a current employee roster, payroll population or retirement decision.
 
 ## 1. Decision
+
+### Continuation — 2026-12-10 R2
+
+The integration direction is now registered in the four existing Supabase module/source/master/task records and independently read back. Their status, roles, scope and current Portal release/writer are preserved. The existing PR530 also prepares an unmounted own-schedule reader and model under `src/features/people/own-schedule*`; no employee workflow is newly activated by that source increment.
+
+Empty periods, unknown source freshness, malformed data, expired/revoked access and ambiguous employment must have distinct outcomes. Published/confirmed status requires a publication timestamp. Tests cover before/after authorization and bounded reads; hosted restricted identities, source parity and the integrated Portal remain acceptance work. The detailed source census stays in the existing private receipt, not in a public roster.
+
+At R2, navigation T1 existed separately in PR515. The R3 checkpoint below supersedes that pending source-convergence step; the own-schedule reader remains unmounted.
+
+### Navigation convergence — 2026-12-10 R3
+
+PR530 incorporates current `main` `cf6b25b7483a5cf19f3b9da9eeb67a70478e5aa0` and PR515's T1 commit `650346199d17cbc97588249db1dcf194dcf2934a`. It preserves the shared `view/tab` parser and page/login checks while keeping the URL authoritative through Next `useSearchParams` and `pushState(null)`. Existing `tab` links remain supported; navigation normalizes to `view`. Source convergence is complete in the candidate. Hosted authenticated acceptance and production promotion remain separate.
+
+The pending R2 metadata receipt was registered in the existing source/master/task records and read back on10 December at22:00:11 UTC, preserving task ownership/state and the Portal's next unit/release. The optional `ownScheduleView` presentation slot has no caller and grants no access. Its future caller needs the existing canonical/capability/focus guards, a verified property association and time-zone metadata available under its authenticated RLS scope. These are unresolved dependencies, not reasons to default to the browser's zone or to use a privileged read. The private source audit does not establish current shift coverage.
+
+T1 passed275 Portal tests and four real Next/Chromium fixture combinations across ADMIN/EMPLEADO and320/1440px. The [same integration receipt](../evidence/TORO_PEOPLE_PORTAL_INTEGRATION_2026-12-10.md#continuación-r3--navegación-t1-y-dependencias-reales) records limits and recovery. Daily-work navigation and portfolio responsibility axes retain their distinct roles under the latest General Plan; this increment does not claim the remaining redesign tasks.
 
 DreamTeam is not deleted and not rebuilt from scratch.
 
@@ -59,7 +90,7 @@ These capabilities should be absorbed, not recreated.
 | Slack alerts | TORO Comms/Tools | optional connector, not core |
 | employee portal | TORO People role experience | integrate into TORO portal |
 
-## 4. Current data gaps
+## 4. Historical data-gap snapshot — 2026-09-22
 
 Observed in canonical Supabase:
 - 12 active employees and 1 terminated employee record;
@@ -230,7 +261,7 @@ Training never grants authority automatically.
 DreamTeam/TORO People work today should preserve this future possibility without building robot-specific complexity now.
 
 
-## 11. Identity onboarding classification — 2026-09-23
+## 11. Historical identity onboarding classification — 2026-09-23
 
 Read-only reconciliation of the 8 active employee records without `user_id` found:
 
@@ -262,6 +293,26 @@ Do not invite or auto-link until the missing/discordant employment profile is re
 
 No account should be created solely because an employee is active or has a clock ID.
 
+## 11.1 Current identity rebaseline — 2026-10-20
+
+Read-only live evidence from canonical Supabase supersedes the counts in sections 4 and 11 for current decisions:
+
+- 13 employees: 12 active and 1 terminated;
+- 6 enabled Auth principals in the Dreamcatcher scope;
+- 5 active employees linked to Auth and 7 active employees without Auth;
+- only 4 active employees have the complete employee + Auth + membership + role chain;
+- 5 active Dreamcatcher organization memberships and 19 active role assignments; no inactive/revoked Dreamcatcher row in either set; Toro's separate Personal membership is outside the hotel workforce count;
+- 5 active Aseo employees have no Auth, membership or role;
+- one Maintenance identity has Auth + `EMPLEADO` but lacks membership;
+- 4 existing Auth addresses use the non-deliverable `@dreamteam.internal` legacy alias;
+- 0 channel enrollments and 0 employee-onboarding progress rows;
+- one terminated employee retains conflicting technical `status=active`;
+- the owner account labelled **Toro** and the employee-linked Mauricio Fernandez account represent the same human but remain separate Auth principals pending controlled reconciliation.
+
+Current canonical decision and full gates live in `TORO_BRAIN_GENERAL_PLAN.md`, section **CURRENT — identidad única, censo integral e invitación segura — 20/10/2026**. Do not copy a mutable person-by-person roster into this document.
+
+The old username/temporary-password path and `@dreamteam.internal` aliases are not the target onboarding flow. A real invite requires verified identity, an exact deliverable address or supervised in-person handoff, one-time expiry, user-created credentials, durable/idempotent state, atomic membership + least-privilege role activation after claim, receipt and rollback. No bulk invitation or name-based linking.
+
 
 ## 12. Code migration contract
 
@@ -271,3 +322,27 @@ Detailed implementation ownership, cutover waves and retirement rules are define
 - `data/toro_people_migration_map.json`
 
 This code migration contract is subordinate to the TORO Brain General Plan and supersedes any approach that would permanently embed DreamTeam as a second app inside TORO.
+
+## Contrato mínimo Portal/Personas — preparación 12/10/2026
+**Estado TARGET, migración NOT_STARTED, sin SQL ni acceso a empleados.** Subordinado al Plan; la dirección de simplificación está aprobada. Interfaz local puede empezar manteniendo las autorizaciones actuales y estados pendientes; sesión recíproca o lecturaPeople real requiere aceptación propia.
+
+CURRENT código inspeccionado: Portal SupabaseSSR/browser, auth.getUser(); roles activos/no revocados; organización explícita si varias; empleado por user_id+org_id no borrado. membership.source=legacy_user_roles y allowedTools=[] no conceden herramientas. No se demostró equivalencia con user_sessions/estado laboral del legado ni unicidad del vínculo seleccionado; no se observaron duplicados o explotación. Login actual avisa acceso separado. DreamTeam permanece en su origen hasta paridad; no copiar cookies/tokens entre aplicaciones.
+
+Contrato de contexto: userId, mode, orgId, membership.status/source, roles, employeeId, positionCode, requiresContextChoice, fecha de revalidación y estado de autorización. Campos de contrato, no nuevas columnas. Identidad/contexto/empleado concordantes; nombre/email/teléfono no crean vínculo. Datos laborales privados separados del User Vault personal.
+
+Primer alcance real: Mi horario publicado propio y período acotado. Proyección de inicio/fin/zona_horaria/estado_publicado/área permitida/fuente/corte/cobertura/advertencia. Mapear a consulta/RPC self-read actual antes de implementar; nada de directorio general/nómina/compañeros/marcaciones importadas/escrituras. Borrador/cancelado no cobertura; dato ausente no ausencia o cero. Rutas existentes /login,/portal,/my-toro y /my-toro/herramientas#equipo; Personas conserva ordinal6. Ruta del horario futura, sin anunciarla operativa. safeNextPath conserva rechazo a destinos externos/protocol-relative.
+
+| Prueba de aceptación | Resultado exigido |
+|---|---|
+| UsuarioA y usuarioB | Cada uno solo su horario; parámetros/petición directa no cruzan identidad |
+| Organización/contexto | Roles deA no autorizanB; ambigüedad no consultaPeople |
+| Vínculo empleado | Inexistente/duplicado/borrado/inelegible falla cerrado, sin elegir primero silenciosamente |
+| Publicación y corte | Solo turnos publicados; advertencia ante fuente vencida y cobertura parcial |
+| Sesión | Expiración/logout/reset/revocación/suspensión invalidan según contrato; refresh no revive sesión revocada |
+| Caché/cambio de usuario | Datos anteriores se eliminan antes de cargar nuevo contexto |
+| Ruta y cliente | RLS/cliente de sesión, sin service role interactivo ni secretos |
+| Paridad | Mismo usuario/período coincide con DreamTeam original; evidencia de corte, sin writes |
+| Retorno | safeNextPath mantiene destino interno solicitado; no redirección externa |
+| Recuperación | Retirar solo vista/adapter propio preserva legado y datos |
+
+Pendientes mínimos: consulta/RPC self-read y mapping; contrato de revocación efectivo; dos identidades elegibles de QA bajo autoridad existente. No crear cuentas/grants para completar documentación. Fuentes: TORO_IDENTITY_USER_VAULT_V1.md, TORO_PEOPLE_CODE_MIGRATION_V1.md, context/resolver.ts, lib/supabase/server.ts/browser.ts, auth/login-form.tsx/safe-next y portal/model.ts. No pruebas autenticadas ejecutadas ni retiradaDreamTeam. Sesión común no se presume por subdominio.

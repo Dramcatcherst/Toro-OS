@@ -1,13 +1,13 @@
-# TORO Brain — Brand Identity Contract
+# TORO — Brand Identity Contract
 
 **Status:** CURRENT  
 **Date:** 2026-09-23  
-**Owner:** TORO Brain / Mauricio  
+**Owner:** TORO / Mauricio  
 **Scope:** Official product identity, source-of-truth rules, logo masters, derivatives and production gates
 
 ## 1. Canonical brand
 
-The only visible product/brand is **TORO Brain**.
+The only visible product/brand is **TORO**. `TORO Brain` and `TORO OS` are deprecated visible names retained only for historical/technical compatibility.
 
 `TORO OS` is a technical legacy alias only where older keys, repository names or integrations still require it. It must not be presented as a second product, brand, brain or master plan.
 
@@ -21,24 +21,38 @@ The brain and microchip are not separate product identities.
 
 ## 3. Current official masters
 
-### Full logo
+### Legacy wordmark (do not use on new public surfaces)
 - Asset key: `toro_brain_logo_master_v1`
-- Canonical library path: `/TORO Brain/Brand/01_Master/TORO_BRAIN_LOGO_MASTER_v1.png`
+- Historical library path: `/TORO Brain/Brand/01_Master/TORO_BRAIN_LOGO_MASTER_v1.png`
 - Dimensions: 1536×1536
 - SHA-256: `8828b0d89b1fb2dc9aa2127c39c3322a7b6dc018f8c1baece7a7bf69f4457a98`
-- Status: **CURRENT MASTER**
+- Status: **LEGACY — contains deprecated TORO BRAIN wordmark**
 
-### Isotype
-- Asset key: `toro_brain_isotype_v1`
-- Canonical library path: `/TORO Brain/Brand/01_Master/TORO_BRAIN_ISOTYPE_MASTER_v1.png`
+### Current official master
+- Asset key: `toro_logo_master_v1`
+- Canonical library path: `/TORO/Brand/01_Master/TORO_LOGO_MASTER_v1.png`
 - Dimensions: 1536×1536
 - SHA-256: `15a1b661a12cc020b905188e1638d001cc0a21d2a2f47beb4077843b478be747`
 - Status: **CURRENT MASTER**
 
+### Owner-approved interim web icon — 15/10/2026
+
+Mauricio authorized using an available logo or favicon when the current master file could not be recovered. This exception is limited to favicon and app-icon surfaces.
+
+- Source: Dropbox asset `blue-bull-premium-close-up-gallery.png`
+- Dropbox file ID: `id:RAP-nKYFY_UAAAAAAAIwNA`
+- Source dimensions: `768×768`, transparent PNG
+- Source SHA-256: `3767585343327970af6fb4a39790089d4a765e155208458f9fea1620b23fc384`
+- Derived `src/app/favicon.ico` SHA-256: `94d0fd098cc99dd7cbca162e83bf55721dca224ba3df1dcf0a2c42a6718b4e01`
+- Derived `src/app/icon.png` SHA-256: `df2038d1e82e7ba71e73cfff00ddf0dfed6da594f9a5e9053acd48b1b670e3c9`
+- Derived `src/app/apple-icon.png` SHA-256: `4946c4c00b37ee7a2e3cffa65b9db7eb71ae459e013a6e5f69b7b3638b2c9ab4`
+- Status: **INTERIM OWNER-APPROVED DERIVATIVE** — not a new brand master.
+
+Replace these derivatives when the exact current master bytes are recovered. Do not use this exception to replace the canonical master in general branding.
+
 ### Brand documents
-- `/TORO Brain/Brand/01_Master/TORO_BRAIN_BRAND_MASTER_MANIFEST_v1.md`
-- `/TORO Brain/Brand/TORO_BRAIN_BRAND_SYSTEM_v1.md`
-- `/TORO Brain/Brand/TORO_BRAIN_CLEARANCE_BRIEF_v1.md`
+- `/TORO/Brand/01_Master/` = current master folder
+- Legacy TORO Brain manifests/documents remain historical references until superseded by TORO-named documents.
 
 ## 4. Legacy provenance
 
@@ -62,7 +76,7 @@ Official production surfaces must not:
 - present TORO OS as a second public product;
 - treat an unverified derivative as a new master.
 
-Derivatives must trace back to the current master asset key and hash.
+Production derivatives normally trace back to the current master asset key and hash. A documented owner-approved interim exception may be used for a bounded surface while the master bytes are unavailable; it must not be promoted to a new master.
 
 ## 6. Visual character
 
@@ -158,4 +172,19 @@ No filing, domain purchase bundle or high-investment public launch should be jus
 
 ## 12. Dreamcatcher boundary
 
-Dreamcatcher is the first proving ground. Its hotel branding must not replace TORO Brain product identity in universal product surfaces.
+Dreamcatcher is the first proving ground. Its hotel branding must not replace TORO product identity in universal product surfaces.
+
+
+## 13. Cross-product Design DNA
+
+The canonical cross-product visual and interaction contract is:
+`docs/product/TORO_DESIGN_DNA.md`.
+
+It defines the three presentation modes:
+- TORO Core
+- TORO Work
+- TORO Embedded
+
+These are modes of one TORO brand, not separate identities.
+
+Dreamcatcher remains a tenant brand with its own guest/public visual system. TORO components may power Dreamcatcher surfaces without replacing Dreamcatcher identity.

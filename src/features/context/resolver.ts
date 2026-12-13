@@ -1,12 +1,18 @@
 import "server-only";
+import { isMcpDeployment, isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
+import { portalSessionAllowed } from "@/features/auth/portal-session";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 import { deriveToroContextPolicy } from "./policy";
+import { readSelectedToroOrganizationPreference } from "./organization-selection";
 import type {
   ResolveToroContext,
   ToroCanonicalRole,
   ToroContextRequest,
+  ToroMembershipType,
   ToroResolvedMembership,
 } from "./types";
 
@@ -19,6 +25,10 @@ const CANONICAL_ROLES = new Set<ToroCanonicalRole>([
   "AUDITOR",
   "EMPLEADO",
 ]);
+
+export type ToroContextFailure = "auth_identity" | "password_change" | "session_transport" | "session_policy" |
+  "role_transport" | "role_shape" | "membership_source" | "membership_transport" |
+  "organization_membership" | "employee_context";
 
 function normalizeRoleCode(value: unknown): ToroCanonicalRole | null {
   if (typeof value !== "string") return null;
@@ -70,6 +80,58 @@ function displayNameFromUser(user: {
     : user.email ?? "Usuario TORO";
 }
 
+type CanonicalMembership = {
+  id: string;
+  membershipType: ToroMembershipType;
+  primaryEmployeeId: string | null;
+};
+
+const MEMBERSHIP_TYPES = new Set<ToroMembershipType>([
+  "employee", "owner", "contractor", "advisor", "provider", "other",
+]);
+const MAX_CONTEXT_MEMBERSHIPS = 100;
+
+/** Read only the caller's active relationships; roles retain their existing authority. */
+async function readCanonicalMemberships(
+  supabase: SupabaseClient,
+  userId: string,
+  diagnose?: (code: ToroContextFailure) => void,
+  knowledgeScope?: { orgId: string; actorId: string },
+): Promise<Map<string, CanonicalMembership> | null> {
+  const fail = (code: ToroContextFailure) => { diagnose?.(code); return null; };
+  try {
+    // Each invoker RPC keeps identity out of the exposed Data API schemas.
+    // MCP retains its OAuth boundary; knowledge opts into its exact actor/org.
+    const { data, error } = knowledgeScope
+      ? await supabase.rpc("toro_knowledge_membership_read_v1",{p_org_id:knowledgeScope.orgId,p_actor_id:knowledgeScope.actorId})
+      : await supabase.rpc("toro_mcp_memberships_read_v1");
+    // A truncated, ambiguous or malformed membership set cannot grant a context.
+    if (error) return fail(["42501", "42P01", "PGRST106", "PGRST202", "PGRST205"].includes(error.code)
+      ? "membership_source" : "membership_transport");
+    if (!Array.isArray(data) || data.length > (knowledgeScope ? 1 : MAX_CONTEXT_MEMBERSHIPS)) return fail("organization_membership");
+    const memberships = new Map<string, CanonicalMembership>();
+    for (const value of data) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return fail("organization_membership");
+      const row = value as Record<string, unknown>;
+      if (typeof row.id !== "string" || !row.id.trim() ||
+          typeof row.org_id !== "string" || !row.org_id.trim() ||
+          (knowledgeScope && row.org_id !== knowledgeScope.orgId) ||
+          row.user_id !== userId || row.status !== "active" ||
+          typeof row.membership_type !== "string" ||
+          !MEMBERSHIP_TYPES.has(row.membership_type as ToroMembershipType) ||
+          (row.primary_employee_id !== null &&
+            (typeof row.primary_employee_id !== "string" || !row.primary_employee_id.trim())) ||
+          memberships.has(row.org_id)) return fail("organization_membership");
+      memberships.set(row.org_id, {
+        id: row.id,
+        membershipType: row.membership_type as ToroMembershipType,
+        primaryEmployeeId: row.primary_employee_id as string | null,
+      });
+    }
+    return memberships;
+  } catch { return fail("membership_transport"); }
+}
+
 type ResolvedEmployeeContext = {
   id: string;
   preferredName: string | null;
@@ -80,7 +142,7 @@ type ResolvedEmployeeContext = {
 };
 
 async function resolveEmployeeContext(
-  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  supabase: SupabaseClient,
   userId: string,
   orgId: string,
 ): Promise<ResolvedEmployeeContext | null | undefined> {
@@ -90,10 +152,12 @@ async function resolveEmployeeContext(
     .eq("user_id", userId)
     .eq("org_id", orgId)
     .is("deleted_at", null)
-    .limit(1);
+    .limit(2);
 
   if (error) return undefined;
-  if (!Array.isArray(data) || data.length === 0) return null;
+  if (!Array.isArray(data) || data.length > 1) return undefined;
+  if (data.length === 0) return null;
+  if (!data[0] || typeof data[0] !== "object" || Array.isArray(data[0])) return undefined;
 
   const row = data[0] as {
     id?: unknown;
@@ -103,13 +167,20 @@ async function resolveEmployeeContext(
     positions?: unknown;
   };
 
-  if (typeof row.id !== "string" || !row.id) return undefined;
+  if (typeof row.id !== "string" || !row.id.trim()) return undefined;
+  for (const value of [row.preferred_name, row.position_id, row.work_area]) {
+    if (value != null && typeof value !== "string") return undefined;
+  }
 
+  if (Array.isArray(row.positions) && row.positions.length > 1) return undefined;
   const relation = Array.isArray(row.positions) ? row.positions[0] : row.positions;
+  if (relation != null && (typeof relation !== "object" || Array.isArray(relation))) return undefined;
   const position =
     relation && typeof relation === "object"
       ? (relation as { code?: unknown; name?: unknown })
       : null;
+
+  if (position && [position.code, position.name].some(value => value != null && typeof value !== "string")) return undefined;
 
   const cleanText = (value: unknown) =>
     typeof value === "string" && value.trim() ? value.trim() : null;
@@ -127,30 +198,52 @@ async function resolveEmployeeContext(
 /**
  * Transitional resolver.
  *
- * Until organization_memberships lands, active/non-revoked user_roles are used
- * only as membership evidence. The output labels that provenance so WhatsApp,
- * Portal and agents can migrate to the final membership model without changing
- * their context contract.
+ * Portal retains its transitional role-backed context. Callers that require
+ * canonical membership explicitly opt in and use the same authenticated client.
+ * Active/non-revoked user_roles remain the role authority in both paths.
  */
-export const resolveToroContext: ResolveToroContext = async (
+export async function resolveToroContextWithSupabase(
+  supabase: SupabaseClient,
   request: ToroContextRequest = {},
-) => {
-  const supabase = await createServerSupabaseClient();
+  accessToken?: string,
+  diagnose?: (code: ToroContextFailure) => void,
+  options: { requireCanonicalMembership?: boolean; knowledgeMembershipScope?: { orgId: string; actorId: string } } = {},
+) {
+  if (isPublicDemo()) return null;
   const {
     data: { user },
     error: userError,
-  } = await supabase.auth.getUser();
+  } = accessToken
+    ? await supabase.auth.getUser(accessToken)
+    : await supabase.auth.getUser();
 
-  if (userError || !user) return null;
+  if (userError || !user) { diagnose?.("auth_identity"); return null; }
+  if (isPortalDeployment()) {
+    if (user.app_metadata?.force_password_change) { diagnose?.("password_change"); return null; }
+    if (!await portalSessionAllowed(supabase, diagnose)) return null;
+  }
 
   const mode = request.mode ?? "organization";
+  const knowledgeScope=options.knowledgeMembershipScope;
+  if (knowledgeScope && (!options.requireCanonicalMembership || mode!=="organization" ||
+    request.orgId!==knowledgeScope.orgId || user.id!==knowledgeScope.actorId)) {
+    diagnose?.("organization_membership");return null;
+  }
 
-  const { data: roleRows, error: roleError } = await supabase
-    .from("user_roles")
-    .select("org_id, roles(code)")
-    .eq("user_id", user.id)
-    .eq("status", "active")
-    .is("revoked_at", null);
+  // Organization-store transport must not become authority or deny an already
+  // authenticated personal context. Auth/session failures above never fall back.
+  let roleRows: unknown;
+  let roleError: unknown;
+  try {
+    const response = await supabase
+      .from("user_roles")
+      .select("org_id, roles(code)")
+      .eq("user_id", user.id)
+      .eq("status", "active")
+      .is("revoked_at", null);
+    roleRows = response.data;
+    roleError = response.error;
+  } catch { roleError = true; }
 
   // Personal TORO depends on authenticated identity, not on organization
   // membership availability. A role-store outage may hide the org switcher,
@@ -173,12 +266,18 @@ export const resolveToroContext: ResolveToroContext = async (
     };
   }
 
-  if (roleError) return null;
+  if (roleError) { diagnose?.("role_transport"); return null; }
 
   const rolesByOrg = parseRoleRows(roleRows);
-  if (!rolesByOrg) return null;
+  if (!rolesByOrg) { diagnose?.("role_shape"); return null; }
 
-  const availableOrgIds = [...rolesByOrg.keys()].sort();
+  const canonicalMemberships = options.requireCanonicalMembership && mode === "organization"
+    ? await readCanonicalMemberships(supabase, user.id, diagnose, knowledgeScope)
+    : undefined;
+  if (canonicalMemberships === null) return null;
+  const availableOrgIds = [...rolesByOrg.keys()]
+    .filter(orgId => !canonicalMemberships || canonicalMemberships.has(orgId))
+    .sort();
 
   if (mode === "personal") {
     const policy = deriveToroContextPolicy({ mode: "personal" });
@@ -226,18 +325,23 @@ export const resolveToroContext: ResolveToroContext = async (
     };
   }
 
-  if (!orgId) return null;
+  if (!orgId) { diagnose?.("organization_membership"); return null; }
 
   const roles = rolesByOrg.get(orgId);
-  if (!roles?.length) return null;
+  if (!roles?.length) { diagnose?.("organization_membership"); return null; }
+  const canonicalMembership = canonicalMemberships?.get(orgId);
+  if (canonicalMemberships && !canonicalMembership) { diagnose?.("organization_membership"); return null; }
 
   const employee = await resolveEmployeeContext(supabase, user.id, orgId);
-  if (employee === undefined) return null;
+  if (employee === undefined) { diagnose?.("employee_context"); return null; }
+  if (canonicalMembership?.primaryEmployeeId && canonicalMembership.primaryEmployeeId !== employee?.id) {
+    diagnose?.("employee_context"); return null;
+  }
 
   const membership: ToroResolvedMembership = {
     orgId,
-    membershipId: null,
-    membershipType: employee ? "employee" : null,
+    membershipId: canonicalMembership?.id ?? null,
+    membershipType: canonicalMembership?.membershipType ?? (employee ? "employee" : null),
     status: "active",
     roles,
     employeeId: employee?.id ?? null,
@@ -246,7 +350,7 @@ export const resolveToroContext: ResolveToroContext = async (
     positionCode: employee?.positionCode ?? null,
     positionName: employee?.positionName ?? null,
     workArea: employee?.workArea ?? null,
-    source: "legacy_user_roles",
+    source: canonicalMembership ? "organization_memberships" : "legacy_user_roles",
   };
 
   const policy = deriveToroContextPolicy({
@@ -269,4 +373,34 @@ export const resolveToroContext: ResolveToroContext = async (
     canUseOrganizationData: policy.canUseOrganizationData,
     requiresContextChoice: false,
   };
+}
+
+export const resolveToroContext: ResolveToroContext = async (
+  request: ToroContextRequest = {},
+) => {
+  // MCP has no browser session, including during page prerender. Its explicit
+  // bearer path uses resolveToroContextWithSupabase without this session factory.
+  if (isPublicDemo() || isMcpDeployment()) return null;
+  const supabase = await createServerSupabaseClient();
+  const mode = request.mode ?? "organization";
+  const cookiePreference =
+    isPortalDeployment() && mode === "organization" && request.orgId === undefined
+      ? await readSelectedToroOrganizationPreference()
+      : null;
+  const selectedRequest = cookiePreference
+    ? { ...request, mode: "organization" as const, orgId: cookiePreference.organizationId }
+    : request;
+  const resolved = await resolveToroContextWithSupabase(supabase, selectedRequest);
+
+  if (!cookiePreference || (resolved && resolved.userId === cookiePreference.userId)) {
+    return resolved;
+  }
+
+  // The cookie is only a Portal preference, never authority. A revoked
+  // organization or a different signed-in user returns to explicit choice.
+  return resolveToroContextWithSupabase(supabase, {
+    ...request,
+    mode: "organization",
+    orgId: null,
+  });
 };

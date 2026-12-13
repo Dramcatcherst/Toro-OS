@@ -1,16 +1,16 @@
-# TORO Brain — Master Architecture
+# TORO — Master Architecture
 
 **Status:** CURRENT MASTER PRODUCT MODEL
 **Date:** 2026-09-22
-**Master product name:** TORO Brain
+**Master product name:** TORO
 **Repository:** `Dramcatcherst/Toro-OS`
 **Current proving ground:** Dreamcatcher Hotel
 
 ## 1. Product hierarchy
 
-### TORO Brain
+### TORO
 
-TORO Brain is the master intelligence, memory, governance and orchestration layer.
+TORO is the master intelligence, memory, governance and orchestration layer.
 
 It understands:
 - people;
@@ -33,9 +33,9 @@ It understands:
 
 It coordinates the whole portfolio while respecting isolation boundaries.
 
-### TORO Brain operating/execution capabilities
+### TORO operating/execution capabilities
 
-TORO Brain runs each business/workspace through the same product identity.
+TORO runs each business/workspace through the same product identity.
 
 Its execution capabilities are exposed through:
 - TORO Portal;
@@ -50,7 +50,7 @@ Its execution capabilities are exposed through:
 
 ### TORO subsystems
 
-Subsystems such as TORO People, TORO Comms, TORO Finance and TORO Tools are internal capabilities of TORO Brain, not standalone products.
+Subsystems such as TORO People, TORO Comms, TORO Finance and TORO Tools are internal capabilities of TORO, not standalone products.
 
 ## 2. Final target
 
@@ -59,7 +59,7 @@ The final product must support one human or owner controlling a complex portfoli
 Example:
 
 ```text
-TORO Brain
+TORO
 └── Principal: Mauricio
     ├── Personal
     │   └── TORO User Vault
@@ -97,7 +97,7 @@ The database must not assume every scope is a "client".
 
 ## 3. TORO Scope Graph
 
-TORO Brain needs a graph of entities and relationships rather than a flat client list.
+TORO needs a graph of entities and relationships rather than a flat client list.
 
 ### Entity types
 
@@ -136,7 +136,7 @@ The relationship determines permissions and cross-scope visibility.
 
 ## 4. Cross-scope intelligence
 
-TORO Brain may reason across scopes only when policy allows it.
+TORO may reason across scopes only when policy allows it.
 
 ### Safe examples
 
@@ -198,9 +198,9 @@ This requires two layers:
 
 Promotion from scope knowledge to reusable skill must be governed and testable.
 
-## 7. TORO Brain proactive loop
+## 7. TORO proactive loop
 
-TORO Brain continuously evaluates each authorized scope.
+TORO continuously evaluates each authorized scope.
 
 `Observe -> understand -> detect -> propose -> prioritize -> execute when allowed -> verify -> learn -> improve`
 
@@ -226,7 +226,7 @@ Proactivity does not override permissions.
 
 Every important connected system must have a governed configuration profile.
 
-TORO Brain must be able to answer:
+TORO must be able to answer:
 - Is it connected?
 - Is it configured correctly?
 - Is it secure?
@@ -322,7 +322,7 @@ This prevents useful ideas from remaining trapped in one conversation/business.
 
 ## 12. Version target
 
-TORO Brain should always maintain three views:
+TORO should always maintain three views:
 
 ### Current reality
 What is actually live and verified.
@@ -373,7 +373,7 @@ External companies testing TORO become isolated organizations/workspaces, even i
 
 **Not a current implementation priority.**
 
-Long-term TORO Brain may train and coordinate:
+Long-term TORO may train and coordinate:
 - human employees;
 - AI agents;
 - software agents;
@@ -394,7 +394,7 @@ A robot/AI worker must never receive permissions merely because it completed tra
 ## 16. Near-term priorities
 
 Do now:
-1. prove TORO Brain deeply with Dreamcatcher;
+1. prove TORO deeply with Dreamcatcher;
 2. finish identity/context;
 3. integrate DreamTeam into TORO People;
 4. audit OpenClaw;
@@ -413,7 +413,59 @@ Do later:
 
 There is one master brain:
 
-**TORO Brain.**
+**TORO.**
 
 OpenClaw, agents, portals, WhatsApp, Supabase and connected systems are runtimes, tools or surfaces. None of them becomes a competing brain.
+
+## 18. Base modular y ciclo de proveedores — 10 de diciembre de 2026
+
+**TARGET recomendado, sin reinicio productivo.** La preferencia del propietario por empezar con una estructura limpia se concreta en límites internos, contratos y navegación coherentes dentro del repositorio canónico. La comparación decide qué reutilizar, adaptar, reescribir o retirar. No crear otra base operativa, universo de identidades o Plan General. El [mandato integral](TORO_BRAIN_GENERAL_PLAN.md#arquitectura-integral-base-limpia-y-rescate-de-capacidades--10122026) conserva alcance, prioridades y responsables.
+
+Preferir una aplicación modular con un núcleo de identidad/ámbito, autoridad, tareas/decisiones, evidencia y permisos. Los módulos de negocio consumen adaptadores de proveedor mediante contratos versionados. Portal y WhatsApp exponen el mismo trabajo autorizado. La necesidad de procesos durables, trabajos largos o aislamiento del ejecutor puede justificar otro entorno; separar cada módulo en un microservicio requiere antes una necesidad medible de escala, despliegue o confianza.
+
+**AI-first sin complejidad innecesaria.** La [directriz del Plan](TORO_BRAIN_GENERAL_PLAN.md#inteligencia-antes-que-programación-rígida-ai-first) ubica la interpretación, planificación, selección de capacidades y decisión contextual en la inteligencia de TORO; los adaptadores y servicios existentes resuelven consultas exactas y efectos gobernados. Los componentes del Portal proyectan resultados autorizados y mantienen una alternativa manual. Cada llamada de herramienta valida en servidor identidad, ámbito, permiso, esquema, vigencia, límites y escritor; el modelo no adquiere autoridad por elegir una herramienta. Conservar evidencias y recuperación en el mismo objeto. Evaluar regla, IA o híbrido mediante resultados, costo, latencia y riesgo antes de sustituir una capacidad. Este diseño no añade otro motor de permisos ni implica su despliegue.
+
+### Contrato mínimo de una integración
+
+Se completa en los registros existentes, sin otra tabla genérica ni catálogo paralelo:
+
+| Grupo | Contenido y aceptación |
+| --- | --- |
+| Identidad y propósito | Proveedor, cuenta/tenant, entidad, propiedad, entorno, proceso, responsable y consumidor; una conexión duplicada puede ser solo otro acceso a la misma cuenta |
+| Autoridad | Hechos y campos que gobierna, proyecciones que consume, escritor activo y regla para conflictos; no resolverlos por fecha del registro únicamente |
+| Acceso | Capacidades de lectura/escritura, actor, ámbitos, denegaciones y referencia segura de credencial; nunca valores secretos en el registro |
+| Sincronización | Dirección, eventos o lectura incremental, cursor, cobertura/paginación, fecha de fuente, último éxito, tolerancia por uso y renovación de suscripciones |
+| Consistencia | Identificador externo y revisión, versión de esquema, correlación e idempotencia por efecto; reconciliar resultados inciertos antes de repetir |
+| Operación | Entorno real, límites de tiempo/reintento/costo, recuperación, señales de fallo y dependencia del computador; estado desconocido permanece explícito |
+| Portabilidad y salida | Exportación de originales y relaciones, consumidor sustituto, comparación semántica, restauración, reversión y criterio de retiro |
+
+Estados independientes: herramienta expuesta; cuenta autenticada/lectura comprobada; código implementado; integración desplegada; ciclo real verificado; resultado medido. Un fallo de licencia se clasifica como tal, sin confundirlo con OAuth. Una página que devuelve un checkpoint asistido conserva su fecha y no representa un feed vivo del proveedor. Los totales de catálogos, tablas o automatizaciones no miden cobertura funcional.
+
+### Flujos y límites comunes
+
+- Reservas/precios/disponibilidad: fuente PMS vigente. Factura emitida, aceptación fiscal, asiento contable y movimiento bancario conservan autoridades y estados diferentes.
+- Correo/contactos/calendario: los originales e identificadores nativos permanecen vinculados al caso y al ámbito correcto. Reutilizar calendarios empresariales existentes. No importar agendas personales ni crear otra identidad laboral desde un contacto.
+- Compras e inventario: pedido, recepción física, existencias, factura y pago son hechos relacionados; ninguno demuestra los otros por sí solo.
+- Personas: identidad global, relación organizacional, rol y expediente laboral separado de Personal; conservar la lógica madura de DreamTeam hasta aceptación por capacidad.
+- Documentos y conocimiento: original, versión, procedencia, aprobación y vigencia. Los registros derivados y las ideas de investigación no se convierten automáticamente en política.
+- Seguridad: comprobar permisos y políticas por fila, vistas, funciones y ejecutores; mantener el secreto y la facultad de escritura fuera de la interfaz pública. Una advertencia del asesor necesita análisis de alcance y consumidores antes de cambios.
+
+Para eventos, evaluar compatibilidad con CloudEvents en el adaptador existente: `source` + `id`, tipo y versión ayudan a identificar mensajes repetidos. No sustituyen autorización, entrega durable ni idempotencia de la acción. Gmail requiere renovar `watch` y recuperar cambios perdidos por historial; Calendar requiere reemplazar canales al caducar y consultar los recursos después del aviso. Reutilizar el trabajador y la conciliación existentes antes de añadir otro programador.
+
+### Aceptación de la transición
+
+Cada capacidad migra por una unidad: comportamiento anterior y fuentes; contrato y candidato; pruebas de identidad/ámbito, frescura, repetición/fallo y recuperación; comparación; activación acotada por el escritor autorizado; recibo del consumidor; observación y retiro de la parte sustituida. Una implementación de prueba puede coexistir sin convertirse en un segundo escritor productivo. No convertir un preview o pruebas sintéticas en paridad con usuarios reales.
+
+Medir tiempo para completar el trabajo, errores/doble efecto, cobertura con denominador, antigüedad de fuente, diferencias resueltas, restauraciones y costo recurrente conocido. El resultado buscado es menos complejidad para cada rol, manteniendo los límites de sociedad, propiedad, equipo y datos personales.
+
+### Fuentes de diseño y alcance
+
+Consultadas el 10/12/2026; sustentan patrones y límites, no certifican el runtime de TORO:
+
+- [AWS: migración gradual Strangler Fig](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html).
+- [Microsoft: complejidad y límites de microservicios](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices).
+- [CloudEvents 1.0.2: identidad y contrato del evento](https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md).
+- [Google Gmail: notificaciones y renovación](https://developers.google.com/workspace/gmail/api/guides/push).
+- [Google Calendar: canales y notificaciones](https://developers.google.com/workspace/calendar/api/guides/push).
+- [Supabase: Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 

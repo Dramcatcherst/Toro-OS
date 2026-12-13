@@ -5,6 +5,7 @@ import { evaluateToroCapabilityGate } from "./capability-gate";
 const safePolicy = {
   allowed: true,
   approval: "None" as const,
+  executionAuthorityLevel: "L2" as const,
   reason: "fixture",
 };
 
@@ -105,6 +106,7 @@ describe("evaluateToroCapabilityGate", () => {
       policy: {
         allowed: true,
         approval: "Owner approval",
+        executionAuthorityLevel: "L3",
         reason: "fixture",
       },
     })).toEqual({
@@ -149,5 +151,34 @@ describe("evaluateToroCapabilityGate", () => {
       state: "ready",
       executable: false,
     });
+  });
+});
+
+
+describe("current authority contract compatibility",()=>{
+  const input=()=>({contextMode:"organization" as const,capabilityOwner:"organization" as const,
+    membershipActive:true,capabilityMode:"write" as const,requestedMode:"write" as const,
+    sourceFresh:true,connectorHealthy:true,policy:safePolicy});
+  it.each([
+    {capabilityMode:"unknown"},{requestedMode:"unknown"},{contextMode:"unknown"},
+    {sourceFresh:"true"},{connectorHealthy:1},{policy:null},
+    {policy:{...safePolicy,executionAuthorityLevel:"unknown"}},
+    {policy:{...safePolicy,approval:"unknown"}},
+  ])("rejects malformed input %j",patch=>{
+    expect(evaluateToroCapabilityGate({...input(),...patch} as Parameters<typeof evaluateToroCapabilityGate>[0]))
+      .toMatchObject({state:"blocked",reasonCode:"invalid_input",allowed:false,executable:false});
+  });
+  it.each(["L0","L1","L4"] as const)("cannot derive write execution from %s",level=>{
+    expect(evaluateToroCapabilityGate({...input(),policy:{...safePolicy,executionAuthorityLevel:level}}))
+      .toMatchObject({state:"blocked",executable:false});
+  });
+  it("keeps L3 behind human approval even when the supplied approval label is None",()=>{
+    expect(evaluateToroCapabilityGate({...input(),policy:{...safePolicy,executionAuthorityLevel:"L3"}}))
+      .toMatchObject({state:"approval_required",executable:false});
+  });
+  it("rejects a stale cached read and never confers live provider authority",()=>{
+    const read={...input(),capabilityMode:"read" as const,requestedMode:"read" as const};
+    expect(evaluateToroCapabilityGate({...read,sourceFresh:false})).toMatchObject({state:"blocked",reasonCode:"stale_authority"});
+    expect(evaluateToroCapabilityGate(read)).toMatchObject({state:"ready",executable:false});
   });
 });

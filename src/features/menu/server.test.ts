@@ -61,6 +61,13 @@ describe("resolveCurrentToroReadOnlyMenu", () => {
     expect(view?.capabilityNotes["guest.arrivals_departures"]).toBe(
       "Falta verdad live de reservas/estancias del PMS.",
     );
+    expect(view?.capabilityAlternatives["hospitality.quote"]).toEqual({
+      label: "Preparar búsqueda en Kross",
+      href: "/booking-assist",
+      note:
+        "TORO prepara fechas y ocupación; Kross confirma tarifas, disponibilidad y reserva final.",
+      external: false,
+    });
   });
 
   it("does not choose an organization when explicit context choice is required", async () => {
