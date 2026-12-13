@@ -163,6 +163,28 @@ Una fuente vencida suspende nuevas escrituras dependientes; conserva la última 
 
 Conservar las pausas Work/Codex y BETORO, el presupuesto y los objetivos comprimidos vigentes. El marco 7/30/90 de investigación no sustituye fechas del negocio. El siguiente trabajo avanza por dependencias resueltas y evidencia nueva.
 
+## 11. Distribución Google y canales
+
+**TARGET subordinado; corte de investigación 12/12/2026, America/Costa_Rica.** Reutilizar el caso P0 `operations.tasks/google_hotels_price_accuracy_kross_p0_20260918`, su umbrella `rev_ws_google_hotels` y el [directorio Google existente](TORO_TOOLS_V1.md#20-google-mercadeo-y-directorio-de-uso). El recibo `TORO-GOOGLE-CHANNELS-20261212-R4` y el detalle privado `operations.knowledge_items/revenue_runtime_architecture_2026_09_17_v2#distribution_google_channels_20261212_r4` conservan configuración observada, fuentes, diagnósticos y pendientes. La investigación identifica brechas; no acredita causa definitiva, publicación reparada ni ingreso incremental.
+
+| Superficie | Función y prueba propia |
+|---|---|
+| Ficha hotelera | Identidad, ubicación, categoría y contenido del establecimiento; no demuestra que exista una oferta directa comprable. |
+| Free Booking Links / Official Site | Enlace de reserva directa y oferta transmitida por el proveedor verificado; comprobar publicación para el itinerario y llegada al motor correcto. |
+| Hotel Ads | Distribución publicitaria con cuenta, medición y presupuesto propios; no es condición para dar por configurados los enlaces gratuitos ni autorización para activar gasto. |
+| Vacation Rentals | Distribución de alojamientos vacacionales con identidad y elegibilidad propias; sus unidades o estados no prueban publicación del hotel. |
+| Comparador en el motor | Presentación de ofertas equivalentes para apoyar conversión; no publica por sí mismo el motor en Google Hotels. Evaluarlo después de resolver la distribución directa. |
+
+**Estados y autoridad.** Catálogo disponible, cuenta configurada, envío aceptado, publicación observada y reserva atribuida son hechos distintos. Cada evidencia conserva fecha, recurso, cobertura y fuente. Una lista vacía en una pantalla, una categoría general o un dato geográfico ausente son señales que contrastar con el diagnóstico nativo; por sí solos no explican todo el recorrido. No atribuir la falta de publicación a un supuesto bloqueo de Price Accuracy sin evidencia del proveedor o Google. El score orienta la prioridad; no sustituye motivos, rechazos, muestras y resultado de la corrección.
+
+**Identidad y escritor.** Resolver proveedor, cuenta, ámbito, entorno, tipo de recurso, ID nativo y vigencia antes de asociar hotel, anuncio, habitación, tipo y plan. Los números de Kross, Google, OTA y motor legacy viven en namespaces distintos; una coincidencia numérica o de nombre no autoriza fusionarlos. Para cada efecto seleccionar una cuenta de destino inequívoca y un único escritor activo. Las lecturas se agrupan por cuenta; las escrituras se serializan y conservan preimagen, autoridad, idempotencia, relectura y recuperación en los objetos actuales.
+
+**Observación comparable.** Reutilizar el contrato de §5: observación fechada, llegada/salida, ocupación solicitada y efectivamente cotizada, habitaciones, producto físico y plan, canal/cuenta, moneda, comida incluida y cantidades, cancelación, pago, elegibilidad/promoción, precio base, impuestos, cargos y total final del huésped. Conservar URL de origen y destino sin secretos y la evidencia de que el itinerario sobrevivió al clic. La comparación hotelera pendiente de habitaciones #1/#4 mantiene su criterio existente; otra habitación o una sola fecha no cierra la cobertura. Desconocido, no ofertado, desactualizado y no comparable son resultados diferentes.
+
+**Inventario y economía.** Reconstruir la composición física de cada villa y las exclusiones con sus habitaciones antes de reconciliar disponibilidad por canal. Productos completos y unidades componentes consumen las mismas noches físicas; los anuncios no se suman como inventario adicional. Comisiones y otros costos se verifican por cuenta, contrato, moneda y período, con su base de cálculo; una tasa general o un cero de configuración no prueba costo realizado. Conciliar liquidaciones y descuentos según §4 para evitar deducciones dobles. Validar función, consumidores, mapeos, reservas pendientes, alternativa y recuperación de SimpleBooking antes de retirarlo o borrar sus referencias históricas.
+
+**NEXT y aceptación.** Priorizar el mismo P0 de publicación directa: resolver identidad/ubicación y modalidad de distribución, proveedor/cuenta y mapeos; comprobar envío y diagnóstico nativo; verificar oferta pública y recorrido equivalente por una muestra pertinente de fechas y productos. Guardar qué pasa, qué falla y qué queda sin cobertura. Un recibo de configuración no cierra publicación, y un clic no acredita una reserva: atribución exige evidencia de origen y reserva válida conciliada con PMS; la contribución incorpora además cancelaciones y costos. TERE/SOBRESITO coordinan el expediente existente, con SKY para conversión y FIONA para contribución; se conservan responsables y acuses vigentes. La IA puede proponer prioridades, equivalencias y anomalías; el escritor solo aplica efectos cuya identidad, autoridad, costo y recuperación estén aceptados. Evaluar el comparador después de comprobar esta base, sin duplicar planes, tareas ni programadores.
+
 ## Fuentes de capacidades y políticas
 
 - [Kross: funciones](https://www.krossbooking.com/en/features).
