@@ -403,6 +403,63 @@ describe("executeBoundedToroRun", () => {
     );
   });
 
+  it.each([
+    ["expired", 60_000, "fenced_admission_mismatch"],
+    ["insufficient", 59_950, "insufficient_lease_budget"],
+  ] as const)("rejects a %s lease after the running RPC returns", async (_label, elapsed, expectedCode) => {
+    const { deps, handler } = dependencies();
+    const initial = Date.parse("2026-10-28T01:00:00.000Z");
+    let clock = initial;
+    deps.now = () => clock;
+    deps.transition = vi.fn(async (transition) => {
+      if (transition.nextStatus === "running") clock = initial + elapsed;
+      return true;
+    });
+
+    await expectCode(executeBoundedToroRun(input, deps), expectedCode);
+    expect(handler.execute).not.toHaveBeenCalled();
+    expect(handler.verify).not.toHaveBeenCalled();
+    expect(deps.complete).not.toHaveBeenCalled();
+    expect(deps.readReceipt).not.toHaveBeenCalled();
+    expect(deps.transition).toHaveBeenLastCalledWith(
+      expect.objectContaining({ expectedStatus: "running", nextStatus: "failed" }),
+    );
+  });
+
+  it.each(["execute", "verify"] as const)("rejects overdue %s even before the timer can fire", async (stage) => {
+    // Reproduce a synchronous event-loop stall: the deadline passes while the
+    // timer callback is unable to run. Promise continuations must not finalize.
+    const block = () => {
+      const until = performance.now() + 100;
+      while (performance.now() < until) { /* intentional synchronous stall */ }
+    };
+    const handler = allowedHandler({
+      execute: vi.fn(async () => {
+        if (stage === "execute") block();
+        return { refreshed: true };
+      }),
+      verify: vi.fn(async () => {
+        if (stage === "verify") block();
+        return {
+          verified: true as const,
+          observedAfter: { freshness: "current" },
+          verificationMethod: "canonical_readback",
+          evidenceRefs: ["source:v1"],
+        };
+      }),
+    });
+    const { deps } = dependencies({ handler });
+
+    await expectCode(executeBoundedToroRun({ ...input, timeoutMs: 50 }, deps), "execution_timeout");
+    expect(handler.execute).toHaveBeenCalledTimes(1);
+    expect(handler.verify).toHaveBeenCalledTimes(stage === "execute" ? 0 : 1);
+    expect(deps.complete).not.toHaveBeenCalled();
+    expect(deps.readReceipt).not.toHaveBeenCalled();
+    expect(deps.transition).toHaveBeenLastCalledWith(
+      expect.objectContaining({ expectedStatus: "running", nextStatus: "failed" }),
+    );
+  });
+
   it("rejects a handler that is not explicitly read-only", async () => {
     const handler = {
       ...allowedHandler(),

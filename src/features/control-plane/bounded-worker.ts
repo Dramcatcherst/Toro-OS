@@ -307,9 +307,18 @@ function assertVerifiedResult(
 
 async function runWithTimeout<T>(
   timeoutMs: number,
-  execute: (signal: AbortSignal) => Promise<T>,
+  execute: (signal: AbortSignal, assertWithinDeadline: () => void) => Promise<T>,
 ) {
   const controller = new AbortController();
+  // The timer is cooperative; synchronous work can delay its callback.
+  // Use a monotonic absolute deadline independently of wall-clock lease checks.
+  const deadline = performance.now() + timeoutMs;
+  const assertWithinDeadline = () => {
+    if (controller.signal.aborted || performance.now() >= deadline) {
+      controller.abort();
+      fail("execution_timeout");
+    }
+  };
   let timeout: ReturnType<typeof setTimeout> | undefined;
   const expired = new Promise<never>((_, reject) => {
     timeout = setTimeout(() => {
@@ -319,7 +328,12 @@ async function runWithTimeout<T>(
   });
 
   try {
-    return await Promise.race([execute(controller.signal), expired]);
+    const result = await Promise.race([
+      execute(controller.signal, assertWithinDeadline),
+      expired,
+    ]);
+    assertWithinDeadline();
+    return result;
   } finally {
     if (timeout) clearTimeout(timeout);
   }
@@ -398,16 +412,23 @@ export async function executeBoundedToroRun(
     if (!started) fail("run_transition_rejected");
     ownedStatus = "running";
 
-    const verified = await runWithTimeout(timeoutMs, async (signal) => {
+    // An RPC can commit the transition before its delayed response reaches us.
+    // Recheck the exact proof and full timeout budget before any handler starts.
+    const handlerNow = (dependencies.now ?? Date.now)();
+    assertFencedAdmission(fencedAdmission, admission, input, run, handlerNow);
+    assertRemainingLeaseBudget(run, timeoutMs, handlerNow);
+
+    const verified = await runWithTimeout(timeoutMs, async (signal, assertWithinDeadline) => {
+      assertWithinDeadline();
       const context = {
         run,
         admission: fencedAdmission,
         signal,
       } satisfies ToroBoundedRunContext;
       const result = await handler.execute(context);
-      if (signal.aborted) fail("execution_timeout");
+      assertWithinDeadline();
       const verification = await handler.verify(result, context);
-      if (signal.aborted) fail("execution_timeout");
+      assertWithinDeadline();
       return verification;
     });
     assertVerifiedResult(verified);
