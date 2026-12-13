@@ -6,6 +6,26 @@ export const OWNER_ATTENTION_CONTRACT_VERSION = "owner-attention-v1" as const;
 export type OwnerAttentionPriority = "critical" | "high" | "normal";
 export type OwnerAttentionKind = "communication" | "obligation" | "invoice";
 
+/** One origin record, never a sum or an inferred outstanding balance. */
+export type OwnerAttentionSource = {
+  key: string;
+  kind: OwnerAttentionKind;
+  title: string;
+  priority: OwnerAttentionPriority;
+  state: string;
+  dueDate: string | null;
+  amount: number | null;
+  currency: string | null;
+  ownerAgent: string | null;
+  humanOwner: string | null;
+  sourceSystem: string;
+  sourceUrl: string | null;
+  mailbox: string | null;
+  documentNumber: string | null;
+  /** Explicit source period only. A deadline or document number is not a period. */
+  periodLabel: string | null;
+};
+
 export type OwnerAttentionItem = {
   key: string;
   dedupeRef: string;
@@ -21,6 +41,8 @@ export type OwnerAttentionItem = {
   sourceSystem: string;
   sourceUrl: string | null;
   mailbox: string | null;
+  /** Additive grouping detail; older producers may return only the representative. */
+  sources?: OwnerAttentionSource[];
 };
 
 export type OwnerAttentionSelection = {
@@ -114,8 +136,13 @@ function parseNumber(value: number | string | null): number | null {
 }
 
 function isoDay(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000-")) return null;
   const parsed = new Date(`${value}T00:00:00Z`);
-  return Number.isFinite(parsed.getTime()) ? parsed : null;
+  // Date normalizes impossible civil days, such as 30 February, into March.
+  // A normalized date must not create an overdue-payment signal.
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+    ? parsed
+    : null;
 }
 
 function daysFromToday(date: string | null, today: string) {
@@ -124,6 +151,32 @@ function daysFromToday(date: string | null, today: string) {
   const base = isoDay(today);
   if (!target || !base) return null;
   return Math.round((target.getTime() - base.getTime()) / 86_400_000);
+}
+
+function sourceFor(item: OwnerAttentionItem, documentNumber: string | null = null): OwnerAttentionSource {
+  return {
+    key: item.key,
+    kind: item.kind,
+    title: item.title,
+    priority: item.priority,
+    state: item.state,
+    dueDate: item.dueDate,
+    amount: item.amount,
+    currency: item.currency,
+    ownerAgent: item.ownerAgent,
+    humanOwner: item.humanOwner,
+    sourceSystem: item.sourceSystem,
+    sourceUrl: item.sourceUrl,
+    mailbox: item.mailbox,
+    documentNumber,
+    // The existing authorized reader has no explicit period field. Preserve
+    // document identifiers verbatim and keep the missing period unknown.
+    periodLabel: null,
+  };
+}
+
+function withSource(item: OwnerAttentionItem, documentNumber: string | null = null): OwnerAttentionItem {
+  return { ...item, sources: [sourceFor(item, documentNumber)] };
 }
 
 export function canViewOwnerAttention(context: ToroResolvedContext) {
@@ -162,7 +215,7 @@ export function projectFollowupAttention(
     priority = "high";
   }
 
-  return {
+  return withSource({
     key: row.followup_key,
     dedupeRef: row.related_obligation_key ?? `followup:${row.followup_key}`,
     kind: "communication",
@@ -177,7 +230,7 @@ export function projectFollowupAttention(
     sourceSystem: "TORO Comms",
     sourceUrl: row.source_url,
     mailbox: row.mailbox,
-  };
+  });
 }
 
 export function projectObligationAttention(
@@ -216,7 +269,7 @@ export function projectObligationAttention(
     priority = "high";
   }
 
-  return {
+  return withSource({
     key: row.obligation_key,
     dedupeRef: row.obligation_key,
     kind: "obligation",
@@ -231,7 +284,7 @@ export function projectObligationAttention(
     sourceSystem: row.source_system ?? "TORO Finance",
     sourceUrl: row.source_path,
     mailbox: null,
-  };
+  });
 }
 
 export function projectInvoiceAttention(
@@ -270,7 +323,7 @@ export function projectInvoiceAttention(
     priority = "high";
   }
 
-  return {
+  return withSource({
     key: row.invoice_key,
     dedupeRef: row.obligation_key ?? row.invoice_key,
     kind: "invoice",
@@ -287,13 +340,51 @@ export function projectInvoiceAttention(
     sourceSystem: "TORO Finance",
     sourceUrl: row.source_url,
     mailbox: row.mailbox,
-  };
+  }, row.document_number);
 }
 
 function dueSortValue(value: string | null) {
   if (!value) return Number.POSITIVE_INFINITY;
-  const parsed = Date.parse(`${value}T00:00:00Z`);
-  return Number.isFinite(parsed) ? parsed : Number.POSITIVE_INFINITY;
+  return isoDay(value)?.getTime() ?? Number.POSITIVE_INFINITY;
+}
+
+function compareText(a: string, b: string) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function compareUrgency(a: OwnerAttentionItem | OwnerAttentionSource, b: OwnerAttentionItem | OwnerAttentionSource) {
+  const priorityDelta = PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority];
+  if (priorityDelta !== 0) return priorityDelta;
+  const aDue = dueSortValue(a.dueDate);
+  const bDue = dueSortValue(b.dueDate);
+  return aDue < bDue ? -1 : aDue > bDue ? 1 : 0;
+}
+
+function compareSources(a: OwnerAttentionSource, b: OwnerAttentionSource) {
+  const urgency = compareUrgency(a, b);
+  if (urgency !== 0) return urgency;
+  // Preserve the existing communication-first tie policy, then use stable
+  // record identity instead of whichever row happened to arrive first.
+  const kindRank = { communication: 0, obligation: 1, invoice: 2 } as const;
+  const kindDelta = kindRank[a.kind] - kindRank[b.kind];
+  if (kindDelta !== 0) return kindDelta;
+  return compareText(a.key, b.key);
+}
+
+function uniqueSourceRows<Row extends object>(rows: Row[], keyOf: (row: Row) => string): Row[] {
+  const unique = new Map<string, { row: Row; signature: string }>();
+  for (const row of rows) {
+    const key = keyOf(row);
+    const signature = JSON.stringify(Object.entries(row).sort(([a], [b]) => compareText(a, b)));
+    const existing = unique.get(key);
+    if (existing && existing.signature !== signature) {
+      // There is no source revision in this reader contract. Never silently
+      // choose between contradictory versions, including paid vs unpaid.
+      throw new Error("Owner Attention source identity has conflicting records.");
+    }
+    if (!existing) unique.set(key, { row, signature });
+  }
+  return [...unique.values()].map(value => value.row);
 }
 
 export function buildOwnerAttentionProjection(input: {
@@ -305,49 +396,47 @@ export function buildOwnerAttentionProjection(input: {
   limit?: number;
 }): OwnerAttentionProjection {
   const candidates = [
-    ...input.followups
+    ...uniqueSourceRows(input.followups, row => row.followup_key)
       .map((row) => projectFollowupAttention(row, input.today))
       .filter((item): item is OwnerAttentionItem => Boolean(item)),
-    ...input.obligations
+    ...uniqueSourceRows(input.obligations, row => row.obligation_key)
       .map((row) => projectObligationAttention(row, input.today))
       .filter((item): item is OwnerAttentionItem => Boolean(item)),
-    ...input.invoices
+    ...uniqueSourceRows(input.invoices, row => row.invoice_key)
       .map((row) => projectInvoiceAttention(row, input.today))
       .filter((item): item is OwnerAttentionItem => Boolean(item)),
   ];
 
-  const deduped = new Map<string, OwnerAttentionItem>();
+  const grouped = new Map<string, {
+    representative: OwnerAttentionItem;
+    sources: Map<string, OwnerAttentionSource>;
+  }>();
 
   for (const candidate of candidates) {
-    const existing = deduped.get(candidate.dedupeRef);
-    if (!existing) {
-      deduped.set(candidate.dedupeRef, candidate);
-      continue;
+    const source = candidate.sources?.[0] ?? sourceFor(candidate);
+    let group = grouped.get(candidate.dedupeRef);
+    if (!group) {
+      group = { representative: candidate, sources: new Map() };
+      grouped.set(candidate.dedupeRef, group);
+    } else {
+      const current = group.representative.sources?.[0] ?? sourceFor(group.representative);
+      if (compareSources(source, current) < 0) group.representative = candidate;
     }
 
-    const candidateRank = PRIORITY_RANK[candidate.priority];
-    const existingRank = PRIORITY_RANK[existing.priority];
-
-    if (
-      candidateRank > existingRank ||
-      (candidateRank === existingRank &&
-        dueSortValue(candidate.dueDate) < dueSortValue(existing.dueDate))
-    ) {
-      deduped.set(candidate.dedupeRef, candidate);
-    }
+    // Keys are scoped to their original source kind; equal strings from an
+    // obligation and an invoice remain two references. Exact replays add none.
+    const identity = JSON.stringify([source.kind, source.key]);
+    group.sources.set(identity, source);
   }
 
-  const items = [...deduped.values()]
+  const items = [...grouped.values()]
+    .map(group => ({
+      ...group.representative,
+      sources: [...group.sources.values()].sort(compareSources),
+    }))
     .sort((a, b) => {
-      const priorityDelta =
-        PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority];
-      if (priorityDelta !== 0) return priorityDelta;
-      const aDue = dueSortValue(a.dueDate);
-      const bDue = dueSortValue(b.dueDate);
-      if (aDue < bDue) return -1;
-      if (aDue > bDue) return 1;
-      // Stable tie-break, including when both due dates are unknown.
-      return a.dedupeRef < b.dedupeRef ? -1 : a.dedupeRef > b.dedupeRef ? 1 : 0;
+      const urgency = compareUrgency(a, b);
+      return urgency !== 0 ? urgency : compareText(a.dedupeRef, b.dedupeRef);
     })
     .slice(0, input.limit ?? 50);
 
@@ -360,9 +449,9 @@ export function buildOwnerAttentionProjection(input: {
     normal: items.filter((item) => item.priority === "normal").length,
     items,
     selection: {
-      matchedInReadBatch: deduped.size,
+      matchedInReadBatch: grouped.size,
       displayedCount: items.length,
-      truncated: deduped.size > items.length,
+      truncated: grouped.size > items.length,
     },
   };
 }

@@ -56,3 +56,28 @@ describe("TORO policy engine execution authority", () => {
     ).toBe("L2");
   });
 });
+
+// Untrusted AI outputs must pass the same deterministic policy checks.
+describe("AI policy fail-closed safeguards", () => {
+  const base = { action: "internal_draft", actionLevel: "draft", risk: "Low", externalImpact: false } as const;
+  const blocked = { allowed: false, approval: "Blocked", executionAuthorityLevel: "L4" };
+  it("AI46 rejects unknown action levels", () => {
+    expect(evaluatePolicy({ ...base, actionLevel: "execute_anything" } as never)).toMatchObject(blocked);
+  });
+  it("AI47 rejects unknown risk classifications", () => {
+    expect(evaluatePolicy({ ...base, risk: "no-risk" } as never)).toMatchObject(blocked);
+  });
+  it("AI48 rejects nonboolean external impact instead of coercing it", () => {
+    for (const externalImpact of ["false", 0, null, undefined]) {
+      expect(evaluatePolicy({ ...base, externalImpact } as never)).toMatchObject(blocked);
+    }
+  });
+  it("AI49 never reports a blocked action level as allowed", () => {
+    expect(evaluatePolicy({ ...base, actionLevel: "blocked" })).toMatchObject(blocked);
+  });
+  it("AI50 blocks normalized deny-list identifiers and invalid actions", () => {
+    for (const action of [" Refund_Payment ", "SEND_WHATSAPP", " ", "", null, 123]) {
+      expect(evaluatePolicy({ ...base, action } as never)).toMatchObject(blocked);
+    }
+  });
+});

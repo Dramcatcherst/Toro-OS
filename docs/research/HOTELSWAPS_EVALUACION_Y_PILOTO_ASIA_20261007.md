@@ -8,6 +8,8 @@
 
 ## Evidencias internas, no confundir con estados transaccionales
 
+Las observaciones de sesión que siguen corresponden al 7 de octubre de 2026. Para volver a comprobar el portal, aplica la [ruta de navegación vigente](../product/TORO_BRAIN_GENERAL_PLAN.md#navegación-web-autorizada).
+
 - Cuenta hotel: admin@dreamcatcherhotel.com; usuario visible Mauricio Fernández; Basic, member ID 1888663.
 - Gmail 2026-10-07: depósito **#1811446**, 3 habitaciones del 06/oct al 18/oct (12 noches, máximo teórico 36 room nights). Fuente: hilo de correo https://mail.google.com/mail/u/?authuser=admin%40dreamcatcherhotel.com#all/1a114c1203b601db.
 - Capturas proporcionadas por el propietario 2026-10-07: 08–17/oct muestra "3 room(s) deposited" sin números de reserva en las filas visibles. No demuestra ausencia de reservas en otras fechas/otras vistas. Cuenta hotel Coins balance **0**, huésped Mauricio **0**; interfaz muestra **1000 Coins available for transfer**, significado NO VERIFICADO: NO tratarlos como saldo canjeable.

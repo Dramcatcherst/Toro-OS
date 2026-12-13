@@ -4,44 +4,96 @@ import { useEffect, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 export const PRIVATE_VIEW_INVALIDATION_KEY = "toro_private_view_invalidation_v1";
+export const PRIVATE_VIEW_LOCAL_INVALIDATION_EVENT = "toro:private-view-invalidation";
 
-/** A content-free UI invalidation signal, never an identity or session grant. */
-export function notifyPrivateViews() {
+function publishInvalidation(kind: "logout" | "context") {
   try {
     window.localStorage.setItem(PRIVATE_VIEW_INVALIDATION_KEY,
-      globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2));
+      `${kind}:${Date.now()}:${globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)}`);
   } catch {
-    // Storage can be disabled. The native same-origin logout POST still works.
+    // Storage can be disabled. Full document navigation remains available.
   }
 }
 
-/** Discard private DOM before leaving or restoring a cached document. */
+/** A content-free UI invalidation signal, never an identity or session grant. */
+export function notifyPrivateViews() { publishInvalidation("logout"); }
+
+/** Call only after the existing endpoint acknowledges a verified scope change. */
+export function notifyPrivateContextChange() {
+  publishInvalidation("context");
+  // The initiating tab does not receive its own storage event. Its form will
+  // navigate to the finite destination immediately after discarding this DOM.
+  window.dispatchEvent(new Event(PRIVATE_VIEW_LOCAL_INVALIDATION_EVENT));
+}
+
+function newerDocumentSignal() {
+  try {
+    const value = window.localStorage.getItem(PRIVATE_VIEW_INVALIDATION_KEY);
+    const signal = value?.match(/^(context|logout):([0-9]{1,16}):[a-z0-9-]+$/);
+    const startedAt = window.performance?.timeOrigin;
+    if (!signal || !Number.isFinite(startedAt) || startedAt <= 0) return null;
+    const at = Number(signal[2]);
+    // Storage is untrusted UI metadata. Unknown/future clocks never authorize
+    // a reload loop or establish freshness; live invalidation still works.
+    if (!Number.isSafeInteger(at) || at > Date.now() || at < Math.floor(startedAt)) return null;
+    return signal[1] === "context" ? "context" : "logout";
+  } catch {
+    // Native server checks remain authoritative when storage is unavailable.
+    return null;
+  }
+}
+
+/** Hide an arriving SSR subtree until its document signal has been checked. */
 export function PrivateViewGuard({ children }: { children: ReactNode }) {
-  const [invalidated, setInvalidated] = useState(false);
+  const [phase, setPhase] = useState<"pending" | "ready" | "invalidated">("pending");
   useEffect(() => {
-    const discard = () => { flushSync(() => setInvalidated(true)); };
+    let disposed = false;
+    let navigating = false;
+    let discarded = false;
+    const discard = () => { discarded = true; flushSync(() => setPhase("invalidated")); };
+    const navigate = (kind: "context" | "logout") => {
+      if (disposed || navigating) return;
+      navigating = true;
+      discard();
+      if (kind === "context") window.location.reload();
+      else window.location.replace("/login?next=/my-toro");
+    };
     const storage = (event: StorageEvent) => {
       if (event.key !== PRIVATE_VIEW_INVALIDATION_KEY || !event.newValue) return;
-      discard();
       // A private-page reload could race the other tab's pending logout POST.
       // The login document never contains the old private page's server payload.
-      window.location.replace("/login?next=/my-toro");
+      navigate(event.newValue.startsWith("context:") ? "context" : "logout");
     };
     const pagehide = () => { discard(); };
     const pageshow = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
-      discard();
       // Authentication and scope are checked anew by the existing server page.
-      window.location.reload();
+      navigate("context");
     };
     window.addEventListener("storage", storage);
+    window.addEventListener(PRIVATE_VIEW_LOCAL_INVALIDATION_EVENT, discard);
     window.addEventListener("pagehide", pagehide);
     window.addEventListener("pageshow", pageshow);
+    // Subscribe before reading the snapshot so an intervening event cannot be
+    // lost. Keep SSR hidden; flush outside the effect before any navigation.
+    queueMicrotask(() => {
+      if (disposed || navigating || discarded) return;
+      const missed = newerDocumentSignal();
+      if (missed) navigate(missed);
+      else setPhase("ready");
+    });
     return () => {
+      disposed = true;
       window.removeEventListener("storage", storage);
+      window.removeEventListener(PRIVATE_VIEW_LOCAL_INVALIDATION_EVENT, discard);
       window.removeEventListener("pagehide", pagehide);
       window.removeEventListener("pageshow", pageshow);
     };
   }, []);
-  return invalidated ? null : children;
+  if (phase === "invalidated") return null;
+  return <>
+    <noscript><style>{"[data-toro-private-pending] { display: contents !important; }"}</style></noscript>
+    <div data-toro-private-pending={phase === "pending" ? "" : undefined}
+      style={{ display: phase === "ready" ? "contents" : "none" }}>{children}</div>
+  </>;
 }
