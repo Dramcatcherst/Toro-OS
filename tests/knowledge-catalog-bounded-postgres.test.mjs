@@ -53,6 +53,13 @@ before(async()=>{
   await db.query("insert into operations.knowledge_items(org_id,property_id,knowledge_key,title,content_es,updated_at,structured_content) values($1,$2,'property_record','Property only','routine','2030-01-01','{}')",[org,property]);
   await db.query("insert into operations.knowledge_items(org_id,knowledge_key,title,visibility,active,updated_at) values($1,'private_record','private secret','private',true,'2030-01-01'),($1,'inactive_record','inactive secret','internal',false,'2030-01-01')",[org]);
   await db.query("update operations.knowledge_items set structured_content=jsonb_build_object('fixture_source',jsonb_build_object('data','synthetic'),'knowledge_reader_projection_v1',jsonb_build_object('contract','knowledge-reader-projection-v1','orgId',org_id::text,'propertyId',property_id,'projectedAt','2026-12-10T00:00:00Z','historicalReferences',jsonb_build_array(jsonb_build_object('sourcePath','fixture_source','sourceFingerprint',case when knowledge_key='history_match' then md5(jsonb_build_object('data','synthetic')::text) else repeat('0',32) end,'sections',jsonb_build_array(jsonb_build_object('title','Fixture section','items',jsonb_build_array('historical needle'))))))) where knowledge_key in ('history_match','stale_match')");
+  // Identical content/fingerprint in another row or scope must not confer access.
+  await db.query("insert into operations.knowledge_items(org_id,knowledge_key,title,content_es,updated_at,structured_content) select org_id,'foreign_projection','Reference fixture','ordinary','2020-01-04',jsonb_set(structured_content,'{knowledge_reader_projection_v1,orgId}',to_jsonb($1::text)) from operations.knowledge_items where knowledge_key='history_match'",[other]);
+  await db.query("insert into operations.knowledge_items(org_id,knowledge_key,title,content_es,updated_at,structured_content) select org_id,'property_projection','Reference fixture','ordinary','2020-01-05',jsonb_set(structured_content,'{knowledge_reader_projection_v1,propertyId}',to_jsonb($1::text)) from operations.knowledge_items where knowledge_key='history_match'",[property]);
+  await db.query("insert into operations.knowledge_items(org_id,knowledge_key,title,content_es,updated_at,structured_content) select org_id,'missing_local_source','Reference fixture','ordinary','2020-01-06',structured_content-'fixture_source' from operations.knowledge_items where knowledge_key='history_match'");
+  await db.query("insert into operations.knowledge_items(org_id,property_id,knowledge_key,title,content_es,updated_at,structured_content) select org_id,$1,'property_local_source','Reference fixture','ordinary','2020-01-07',jsonb_set(structured_content,'{knowledge_reader_projection_v1,propertyId}',to_jsonb($1::text)) from operations.knowledge_items where knowledge_key='history_match'",[property]);
+  // Put a tie at the page boundary, not just outside the first page.
+  await db.query("update operations.knowledge_items set updated_at='2031-01-01' where knowledge_key in ('tie_one','tie_two')");
   await db.query(sql(original));
 });
 
@@ -78,7 +85,10 @@ async function fingerprint(){
 }
 test("candidate and rollback preserve full scoped envelopes, search beyond limit and denials",async()=>{
   const beforeMeta=await fingerprint();
-  const cases=[{l:1},{l:10},{l:25},{q:" "},{q:"lexical needle",l:1},{q:"historical needle",l:1},{k:"history_match",l:1},{k:"stale_match",l:1},{k:"private_record",l:1},{p:property,l:25},{q:"missing"}];
+  const cases=[{l:1},{l:10},{l:25},{q:" "},{q:"lexical needle",l:1},{q:"historical needle",l:1},{k:"history_match",l:1},{k:"stale_match",l:1},{k:"private_record",l:1},{p:property,l:25},{q:"missing"},
+    {k:"foreign_projection",l:1},{k:"property_projection",l:1},{k:"missing_local_source",l:1},
+    {k:"property_local_source",l:1},{k:"property_local_source",p:property,l:1},
+    {q:"historical needle",l:25},{q:"Tie",l:1}];
   await authenticated();
   const expected=[];
   for(const c of cases) expected.push(await read(c));
@@ -90,12 +100,30 @@ test("candidate and rollback preserve full scoped envelopes, search beyond limit
   assert.equal(expected[7].rows[0].historicalProjectionStatus,"needs_review");
   assert.equal(expected[8].rows.length,0);
   assert.equal(expected[9].rows[0].knowledgeKey,"property_record");
+  assert.ok(["tie_one","tie_two"].includes(expected[0].rows[0].knowledgeKey));
+  assert.equal(expected[0].hasMore,true);
+  assert.equal(expected[0].rows[0].id,expected[1].rows[0].id);
+  for(const index of [11,12,13]){
+    const row=expected[index].rows[0];
+    assert.equal(row.historicalProjectionStatus,"needs_review");
+    assert.equal(row.hasHistoricalReferences,false);
+    assert.deepEqual(row.historicalReferences,[]);
+  }
+  assert.equal(expected[14].rows.length,0);
+  assert.equal(expected[15].rows[0].historicalProjectionStatus,"ready");
+  assert.equal(expected[15].rows[0].historicalReferences.length,1);
+  assert.deepEqual(expected[16].rows.map(row=>row.knowledgeKey),["history_match"]);
+  assert.equal(expected[17].rows[0].id,expected[0].rows[0].id);
   for(const c of [{o:other},{a:other},{p:foreignProperty}]) await assert.rejects(read(c),{code:"42501"});
   await db.query("reset role");
   await db.query(sql(candidate));
   const afterMeta=await fingerprint();
   assert.equal(afterMeta.hash,"d6c25bd46bef5c83cdf57a013f2c1a40");
   assert.deepEqual({...afterMeta,hash:beforeMeta.hash},beforeMeta);
+  // A second application must fail instead of overwriting the verified version.
+  await assert.rejects(()=>db.query(sql(candidate)),/Knowledge reader changed/);
+  await db.query("rollback");
+  assert.deepEqual(await fingerprint(),afterMeta);
   await authenticated();
   for(let i=0;i<cases.length;i++) assert.deepEqual(await read(cases[i]),expected[i]);
   for(const c of [{o:other},{a:other},{p:foreignProperty}]) await assert.rejects(read(c),{code:"42501"});
@@ -106,6 +134,9 @@ test("candidate and rollback preserve full scoped envelopes, search beyond limit
   await db.query("reset role");
   await db.query("update identity.organization_memberships set status='active'");
   await db.query(sql(reversal));
+  assert.deepEqual(await fingerprint(),beforeMeta);
+  await assert.rejects(()=>db.query(sql(reversal)),/Knowledge reader changed/);
+  await db.query("rollback");
   assert.deepEqual(await fingerprint(),beforeMeta);
   await authenticated();
   for(let i=0;i<cases.length;i++) assert.deepEqual(await read(cases[i]),expected[i]);
