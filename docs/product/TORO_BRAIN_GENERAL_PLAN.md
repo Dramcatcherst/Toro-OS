@@ -1566,6 +1566,96 @@ Concretar las mejoras ya registradas mediante tres pilotos del [catálogo de eje
 <!-- BEGIN:DREAMCATCHER_WEB_CONTINUOUS_OPTIMIZATION_20261109 -->
 ## Web Dreamcatcher — optimización comercial continua
 
+### Dirección de la web pública — ampliación del 13/12/2026 CR (solo diseño)
+
+Mejorar conversión desde el primer contacto sin aumentar ruido ni ejecutar todavía el lote. Dar protagonismo al logo oficial transparente con las plumas por debajo de la barra si el recurso y el recorte lo permiten; movimiento discreto, opcional y con alternativa estática. Consolidar accesos a Experiencias, Sabores, Villas, Grupos y demás destinos en un conjunto sin repeticiones con la navegación superior. Amenidades verificadas, con iconos que revelen etiquetas al pasar el puntero, tocar o enfocar; no dar a entender que todas aplican a todas las unidades. Portada pública con video y fotos aptos para el formato, póster y controles, y rotación moderada de frases aprobadas sin alterar su significado. Usar más archivos elegibles ya recuperados, no generar ni publicar sustitutos como originales.
+
+En vitrinas públicas de habitaciones y villas, usar tarjetas más anchas y visuales, con carrusel opcional que se pause y permita control manual. Retirar la palabra repetida «Habitación» cuando el tipo y el número sigan claros. En Experiencias, mantener la lista compacta y filtrable de la decisión anterior; las vitrinas o destacados pueden ser más anchos sin agrandar la cuadrícula principal. Galería general: una sola cuadrícula de miniaturas, sin secciones que fragmenten la entrada, con ampliación voluntaria y navegación accesible. Mostrar más información verificada mediante detalles y fichas enlazadas sin alargar la primera pantalla. TERE visible con una entrada clara: estudiar chat en vivo vía capacidad OpenAI existente y un texto editable para consulta sin depender de respuesta inmediata, separado de WhatsApp y con paso humano. No habilitar chat, gastos, accesos ni envíos ahora.
+
+#### 50 oportunidades candidatas de diseño y conversión
+
+Complementan el carril Web/SKY existente: no son tareas nuevas, mejoras entregadas o autorización de implementación. Reutilizar evidencia y cerrar duplicados por efecto. Orden sugerido: reserva accionable y fotos fiables primero; después compacidad, galería, TERE y medición.
+
+**Portada y decisión rápida.**
+
+1. Separar una sola acción primaria de reserva y la alternativa consultiva de TERE.
+2. Mantener un acceso claro al catálogo aunque el video no cargue.
+3. Probar poster según hora local solo con derechos y señal de rendimiento.
+4. Mostrar propuesta de valor verificable en la primera pantalla.
+5. Usar pruebas de desplazamiento antes de elegir altura final del hero.
+
+**Navegación y embudo.**
+
+6. Unificar accesos redundantes por intención y reutilizar rutas canónicas.
+7. Usar migas y retorno al filtro desde fichas.
+8. Medir por separado entrada Kross, búsqueda enviada y reserva atribuida.
+9. Conservar origen/campaña permitido sin datos personales en URL.
+10. Distinguir destino Kross de consultas que siguen en TERE.
+
+**Alojamientos y villas.**
+
+11. Comparar máximo tres alojamientos por capacidad, camas y servicios fiables.
+12. Mostrar capacidad publicada separada de la capacidad por consultar.
+13. Separar unidades individuales de villas completas y evitar doble representación de inventario.
+14. Conservar número único e identidad de unidad al acortar títulos.
+15. Mostrar fotos verificadas que expliquen físicamente la distribución.
+
+**Experiencias y adicionales.**
+
+16. Recordar filtros dentro de la sesión al volver desde una ficha.
+17. Ofrecer búsqueda tolerante a acentos, plurales y sinónimos ES/EN.
+18. Hacer visible si la actividad es en el hotel o se coordina con terceros.
+19. Indicar fecha y grupo como requisitos de consulta sin inventar disponibilidad.
+20. Mostrar si un adicional se consulta o se selecciona en Kross, sin duplicarlo.
+
+**Galería y medios.**
+
+21. Reutilizar derivados nítidos del original y evitar duplicados por hash perceptual.
+22. Preservar un vínculo de procedencia, derecho y ámbito para cada imagen pública.
+23. Cargar miniaturas progresivas reservando sus proporciones.
+24. Dar a la vista ampliada teclado, swipe opcional y retorno al punto de origen.
+25. Ofrecer enlace a la ficha asociada desde la imagen, solo si la identidad está verificada.
+
+**TERE y servicio.**
+
+26. Ofrecer consulta iniciada por el visitante sin abrir otro canal automáticamente.
+27. Preparar texto editable de interés/fecha/personas sin incluir datos sensibles.
+28. Habilitar traspaso a humano con confirmación y evitar dos agentes respondiendo.
+29. Ofrecer respuestas con fecha y referencia de fuente; distinguir información de cotización.
+30. No prometer cobertura nocturna; indicar vía humana únicamente si está verificada.
+
+**Contenido, confianza y profundidad.**
+
+31. Mostrar resumen primero y detalles útiles expandibles, no repetir párrafos.
+32. Hacer fichas útiles para familias, parejas, grupos y accesibilidad sin suposiciones.
+33. Añadir orientación real de llegada, parqueo y traslado con fecha de revisión.
+34. Separar lo incluido, lo opcional y lo sujeto a consulta.
+35. Mostrar opiniones o credenciales comprobadas sin presentarlas como garantía.
+
+**Móvil y accesibilidad.**
+
+36. Mantener foco de teclado al cerrar filtros, menú, ficha o galería.
+37. Dar alternativas a hover que funcionen con toque y teclado.
+38. Comprobar contraste en amanecer, día y noche, incluso sobre video.
+39. Mantener controles táctiles amplios sin tapar el widget ni los avisos.
+40. Pausar carruseles al interactuar y respetar movimiento reducido en toda la web.
+
+**Rendimiento y resiliencia.**
+
+41. Medir portada y catálogo en laptop pequeña y teléfono con red lenta.
+42. Cargar un solo video inicial y diferir medios secundarios hasta que se necesiten.
+43. Evitar saltos de diseño con dimensiones reservadas de fotos y tarjetas.
+44. Vigilar 404 de archivos y ofrecer respaldo veraz sin ocultar fallos.
+45. Verificar idiomas, enlaces y comportamiento sin JavaScript cuando aplique.
+
+**Medición y gobernanza.**
+
+46. Atribuir contribución neta y no solo clics, con denominadores y períodos definidos.
+47. Priorizar hipótesis por impacto en reserva, esfuerzo y evidencia antes de ejecutar.
+48. Probar TERE fuera de producción con consultas ambiguas, fallas y privacidad.
+49. Revisar contenido contra contrato y fuentes aprobadas antes del cambio de versión.
+50. Registrar prueba previa, resultado real y criterio para conservar o revertir cada cambio.
+
 **Dirección, 13/12/2026 CR — Experiencias y embudo de reserva.** En la web pública de Dreamcatcher, mantener catálogo único de Experiencias, con búsqueda y filtros de categoría en lugar de secciones separadas. Priorizar tarjetas compactas y consistentes que integren foto y texto breve; aproximar un cuarto del área actual en laptop sin sacrificar lectura ni foco, y evitar desplazamiento lateral obligatorio en móvil. Añadir galerías donde existan alternativas inequívocas y autorizadas. La portada de Experiencias reutiliza el video costero publicado con una altura cercana a una pantalla de laptop, pausa, póster de respaldo y respeto a movimiento reducido/ahorro de datos. Diferenciar imagen ilustrativa de foto propia de una actividad; no publicar material generado bloqueado o fotos sin procedencia. Web pública no es Portal TORO y no reabre su pausa.
 
 **Regla de navegación.** El CTA superior «Ver disponibilidad»/«Check availability», también su equivalente en el menú móvil, abre la primera pantalla oficial de Kross en ES/EN según el idioma de origen, mediante el handoff gobernado, sin fechas ni desplazamiento al widget. La barra inferior conserva su propio flujo de búsqueda con fechas y viajeros, sin repetir las fechas ya visibles. Preservar validación, moneda, accesibilidad, continuidad del idioma y propuesta de consulta sin inventar precio o disponibilidad. Verificar ambos recorridos en vista previa sin finalizar reserva ni publicar sin autorización. Evidencia del corte: 40 fichas, 17 con imagen de actividad, 23 sin imagen asignada; muestras de 560–585 px de alto con ventana 1280×575. No confundir candidato con cambio en producción.
