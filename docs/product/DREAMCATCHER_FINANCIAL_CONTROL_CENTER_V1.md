@@ -851,3 +851,16 @@ La IA propone dónde buscar, extrae campos, agrupa copias y formula la pregunta 
 
 **Aceptación.** Otra persona autorizada puede abrir la referencia, distinguir original/copia/cálculo, explicar el período disponible y el faltante, y continuar desde el mismo caso sin repetir el barrido. Informar número de fuentes consultadas/localizadas/pendientes dentro del universo inventariado, con cuentas y períodos cubiertos; no declarar «todas las finanzas detectadas» o «todo conciliado» por tener un catálogo amplio. El diseño del mapa, su lector en el Portal, la recuperación de originales y el uso contable tienen estados propios.
 
+
+
+### 15.14. Reconstrucción contable y defensa fiscal asistidas por IA
+
+**Decisión de Dirección del 12/12/2026.** Es posible que la contabilidad previa tenga errores, faltantes o clasificaciones inconsistentes. No crear asientos artificiales para cuadrar: conservar el valor original, la discrepancia y la explicación candidata. Aplicar los [controles G01–G15 de las skills existentes](TORO_AGENT_AND_SKILL_SYSTEM_V1.md#196-quince-pruebas-transversales-de-evidencia-y-aprendizaje) en el caso `finance_controls` y en los expedientes vigentes, sin otro plan, ledger, tabla, agente ni automatización.
+
+**Cadena de prueba por impuesto, posición y período:** versión definitiva de la declaración y acuse -> factura/retención/pago que origina el crédito -> certificado/adquirencia -> banco -> contabilidad con cuenta y moneda verificadas -> movimientos de la autoridad fiscal y solicitudes/actos -> remanente -> evaluación profesional de elegibilidad/vigencia -> solicitud firmada/acuse si se autoriza -> resolución y devolución/aplicación corroborada. Un documento no demuestra todos los pasos.
+
+**Separación obligatoria:** crédito visible ≠ habilitado ≠ elegible ≠ solicitado ≠ aprobado ≠ abonado ≠ efectivo conciliado. Retenciones, arrastres y aplicaciones que son fases de una misma posición no se suman otra vez. El período fiscal no fija por sí solo la fecha legal de prescripción. Detectar antigüedad y proteger derechos con revisión profesional urgente sin esperar a que la reconstrucción contable global termine; no inventar actos interruptores ni presentar borradores automáticamente.
+
+**Método aplicado sin nuevos recursos:** identificar la siguiente diferencia material por riesgo, importe, fuente y urgencia; reutilizar los originales y el caso; comparar por entidad/moneda/período y registrar `EXACTO`, `CANDIDATO`, `DIFERENCIA_ABIERTA`, `NO_COMPARABLE`, `ACCESO_NO_VERIFICADO` o `CONCILIADO_CON_RECIBO`. La IA clasifica y propone el soporte faltante, no decide el derecho fiscal ni modifica asientos. Formular petición solamente después de validar vía, norma, representación, original, cuenta bancaria y permiso concretos.
+
+**Criterio de terminado:** cada posición tiene origen, aplicaciones, saldo y fuente actual; su diferencia queda resuelta o explícitamente pendiente; existe revisión profesional y, para un efecto, recibo del escritor autorizado y readback en origen/destino. Ahorros y recuperaciones se declaran realizados solo con evidencia externa y bancaria, nunca por el valor de una proyección. Los datos privados permanecen en Supabase/Dropbox autorizados; el Plan y GitHub reciben solo política pública, sin montos, personas ni claves sensibles.
