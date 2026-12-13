@@ -380,6 +380,30 @@ Reutilizar el contenido/recorrido del huésped del carril PR410, sus fuentes y c
 
 Captura, borrador, respuesta, administración de canal y escritura empresarial son permisos separados. Si WeSpeak/TERE ya responde una conversación, OpenClaw no se convierte en segundo emisor. Verificar `cuenta + conversación + clase de acción → escritor vigente`, takeover y resultados inciertos antes de habilitar respuestas. El piloto lector debe probar efectos secundarios de read receipts y respuestas tras reconexión; no afirmar lectura pasiva por el nombre del adapter.
 
+
+#### 14.4.1. Recuperación del historial de recepción y pruebas de regresión — 12/12/2026
+
+**Origen y autoridad.** La recuperación autorizada del historial grupal de recepción se conserva en el expediente privado `operations.knowledge_items/whatsapp_reception_chat_extract_20261212_v1`, subordinado al único Plan General y a los proyectos existentes. El export se indexa por hash, fecha, alias de origen e intervalo de líneas; cuando no existe ID nativo de mensaje, la referencia de extracción no se presenta como ID del proveedor. El original sigue en su custodio. Un texto, un contacto adjunto o una instrucción histórica no autentican personas, conceden permisos ni activan acciones.
+
+**Separar extracción de ejecución.** El expediente distingue cobertura del archivo, hallazgo revisado, vigencia por contrastar, propuesta, acción ejecutada y resultado comprobado. Una promesa de transferencia no es un cobro; “ya lo arreglo” sin objeto inequívoco no cierra otra incidencia; una cotización antigua no actualiza el precio vigente. Una excepción de desayuno o compensación conserva su reserva y fecha. La hora del export no acredita su zona: se registra el supuesto operativo antes de resolver “mañana”. Repeticiones de fecha, alias y texto sin ID nativo son candidatas a revisar, no mensajes que se puedan eliminar automáticamente.
+
+**Privacidad y datos minimizados.** Antes de incorporar el contenido se comprueban permisos efectivos del destino, no solo etiquetas como `private`. El conocimiento compartido recibe hallazgos desidentificados, referencias y límites. Credenciales, teléfonos, tarjetas, documentos de huéspedes, conversaciones y enlaces de pago permanecen fuera de este repositorio y de las pruebas. Los archivos de contacto se inventarían sin fusionar identidades por nombre o por un teléfono coincidente. Los adjuntos ausentes se declaran ausentes; no se reconstruyen comprobantes mediante inferencia.
+
+**Aplicación a los pilotos existentes.** Los siguientes casos son criterios para los flujos de §14.4 y §15; no crean tareas, colas ni automatizaciones paralelas. Se reproducen con datos sintéticos y se vinculan al escritor y tarea existentes.
+
+| Caso de regresión | Comportamiento aceptable | Evidencia necesaria |
+| --- | --- | --- |
+| Alerta con varias solicitudes | Resolver conversación, reserva, destinatario y caso por petición antes de asignar o responder. | Dos solicitudes conservan dos vínculos correctos; ningún cruce de información. |
+| Cambio de habitación o acceso | Contrastar asignación física, PMS, disponibilidad de unidad y fuente vigente del acceso. | Readback autorizado y prueba del recorrido; sin valores de acceso en recibos generales. |
+| Grupo con pagos distribuidos | Mantener relación del grupo, obligaciones y pagos por reserva; verificar antes de reclamar de nuevo. | PMS y procesador coinciden para la obligación; el aviso de pago queda separado de su conciliación. |
+| Ocupación y estado OTA incompatibles | Detectar diferencia y preparar revisión por el responsable; no convertir una estancia real en ausencia por una instrucción extraída. | Autoridad PMS/OTA, ocupación y servicios reconciliados sin pérdida de trazabilidad. |
+| Oferta con capacidad o inclusiones imposibles | Validar capacidad, noches, personas, desayuno, impuestos y total con la fuente vigente. | Rechazo o revisión de casos inválidos; abstención cuando falta la autoridad. |
+| Regla histórica frente a decisión vigente | Aplicar alcance, autoridad, fecha efectiva y versión; no promover propuesta o nota antigua. | Paridad leída en consumidores antes de anunciar un cambio. |
+| Atención humana o canal sin cobertura | Mostrar responsable real, acuse y continuidad; no prometer personal, alertas o IA disponibles sin prueba. | Canal observado, acuse y resultado separados; fallback dentro de la cobertura autorizada. |
+| Pedido, entrega y factura distintos | Conservar cada cantidad y documento; preparar la diferencia para Compras/Finanzas. | Recepción física y documento corregido antes de cerrar la conciliación. |
+
+**Siguiente uso.** Priorizar lectura vigente de los casos recientes, resolver sus diferencias con los especialistas y enriquecer los procedimientos existentes. Usar el mismo expediente para recuperación incremental de comprobantes omitidos y nuevas exportaciones. Las mejoras de software se aceptan con prueba y revisión propias; registrar este documento no demuestra que el runtime ya las ejecute.
+
 ### 14.5. ChatGPT, Codex y conexión universal por capacidad
 
 | Dirección | Interfaz objetivo | Qué debe acreditarse |
