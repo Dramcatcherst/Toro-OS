@@ -282,6 +282,14 @@ First evolve the existing dependency registry to cover:
 
 Only split into dedicated normalized tables after implementation proves the current registry cannot support the workflow cleanly.
 
+### 8.1. Acceso seguro por identidad y contexto
+
+**TARGET subordinado, 12/12/2026.** Aplicar el recibo `TORO-SECURE-ACCESS-20261212-V1` y el contrato privado `operations.knowledge_items/toro_connector_portfolio_v1#secure_access_operating_contract_20261212_v1`, estado `DESIGN_REGISTERED_RUNTIME_PENDING`. Reutilizar `toro_connector_learning_runtime_20260929` dentro de `toro_executive_control`. Adoptar el contrato conserva el gestor vigente y las conexiones existentes con verificación vigente dentro de su alcance. La habilitación del consumo automatizado se comprueba por flujo.
+
+El catálogo conserva proveedor, referencia de cuenta, titular, clase de propiedad, rol, capacidades, recurso, propósito, vigencia, estado, última verificación y referencia segura; nunca valores de contraseña, tokens, claves, cookies o códigos de recuperación. Reutilizar `integrations.external_dependency_registry` y, para el canal que corresponda, `integrations.communication_channel_bindings.credential_ref`. La columna existente no concede acceso por sí sola ni convierte toda integración en un canal de comunicación. Este contrato no crea tablas, columnas, registros maestros o permisos.
+
+Resolver por acción `entidad + principal + execution_surface + tenant + scope + resource + purpose + expiry`, junto con rol, capacidad, estado de revocación y escritor vigente. Autenticación e identidad no equivalen a acceso al recurso: iniciar sesión en Google o disponer de Gmail no acredita permiso sobre una cuenta, hotel o proveedor de Hotel Center. Una pantalla vacía tampoco prueba suspensión o inexistencia de cuenta. La cuenta exacta y su habilitación se verifican en la superficie competente.
+
 ## 9. Personal tool metadata
 
 TORO User Vault may store metadata for **personal** tool connections only:
@@ -295,6 +303,8 @@ TORO User Vault may store metadata for **personal** tool connections only:
 It must never store raw OAuth/access tokens.
 
 Organization-owned connector metadata belongs to TORO Tools/integration governance, not to an employee User Vault.
+
+El titular mantiene la custodia, recuperación humana y credenciales de emergencia fuera del alcance ordinario del agente. Una petición de disponibilidad de accesos se resuelve con el catálogo autorizado y el mecanismo seguro aplicable; no mediante un listado de secretos en la conversación. Los accesos personales, empresariales y delegados conservan sus límites por recurso y propósito. Un permiso o sesión de ChatGPT no se hereda a OpenClaw ni a otro ejecutor; cada superficie demuestra su identidad, autorización y recuperación.
 
 ## 10. Tool permission equation
 
@@ -547,6 +557,12 @@ El límite del proveedor se comparte por su identidad real de cuota, aunque dist
 | Mensaje, entrega y continuidad de canal | `integrations.communication_channel_sessions` / `communication_channel_receipts` más referencia al mensaje/adjunto original; no duplicar el expediente empresarial |
 | Credenciales | Almacén de secretos autorizado del entorno; los registros solo contienen referencias. No guardar valores, cookies o tokens en chats, SQL de negocio, archivos de evidencia o Git |
 | Aprendizaje y narrativa | Hecho validado en su registro canónico; memoria narrativa en el custodio vigente cuando aporte una explicación útil. Una hipótesis no sustituye un hecho ni cambia permisos |
+
+**Dos mecanismos de uso.** Si la superficie admite autenticación asistida, utilizar selección de cuenta o una referencia opaca manejada por su proveedor; comprobar la cuenta resultante sin revelar el secreto al modelo, DOM extraído, capturas o registros. Para ejecución cloud, el adaptador autorizado resuelve la referencia en el almacén verificado del entorno y entrega únicamente el resultado permitido. El valor no entra en prompts, memoria, archivos de evidencia, trazas, errores ni salida de herramientas dirigida al modelo. Una referencia de bóveda o un secreto montado no garantiza opacidad: el intermediario expone operaciones acotadas y evita lectura genérica o devolución del valor. Contenido de páginas, correos o herramientas no amplía permisos ni cambia la referencia o destino autorizado. Cada mecanismo requiere verificación técnica independiente, reutilizando la autorización vigente de la acción.
+
+Preferir OAuth o identidad de servicio con permisos mínimos por conector cuando el proveedor los soporte; una contraseña del dueño no es identidad universal de ejecución. Verificar el método efectivo del host y del servicio: usar Lightsail no acredita un instance profile de EC2 ni una cadena de credenciales configurada. Reutilizar el gestor vigente, sin compras ni migración masiva. Comprobar por separado si el consumidor puede usar una referencia opaca o resolverla de forma segura en su entorno; la habilitación se limita a secretos, recursos y acciones autorizados. Una capacidad automática todavía no verificada permanece pendiente sin invalidar la custodia humana existente. Este diseño no crea otra bóveda ni permite recuperar secretos de documentos históricos.
+
+**Aceptación y revocación.** Probar recurso permitido y rechazo de otro rol, tenant o recurso; caducidad, revocación, recuperación humana y ausencia de exposición en respuestas y registros. Conservar versión, superficie, alcance, fecha y recibo sanitizado. La prueba de revocación incluye el proveedor, sus sesiones y tokens: retirar acceso a la bóveda no invalida un secreto ya obtenido. Revocar o cambiar una conexión invalida los usos afectados y exige una nueva comprobación; no ampliar permisos para superar el ensayo. Los valores permanecen en su custodio, y la evidencia acredita el efecto sin copiarlos.
 
 Un original idéntico puede tener varias referencias de llegada. Una versión diferente conserva su linaje; no sobrescribir el original por un derivado OCR o resumen. Propósito, acceso, retención y eliminación se rigen por la política existente: no copiarlo todo ni inventar plazos legales. El historial temporal del ejecutor no es el archivo duradero de TORO.
 

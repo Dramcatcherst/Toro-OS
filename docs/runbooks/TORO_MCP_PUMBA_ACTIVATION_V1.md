@@ -318,11 +318,32 @@ solicitados y exige aceptar o rechazar. Usa el SDK contra Supabase y la sesión
 del usuario, sin nuevas rutas POST del Portal. La continuación debe coincidir con
 el callback HTTPS verificado del proveedor. Un cambio de usuario invalida la
 decisión; los errores no exponen tokens ni respuestas privadas del proveedor.
-El caso de consentimiento previo que entrega solo `redirect_url` sin permitir
-verificar el callback queda cerrado con `callback_unverified`; requiere completar
-esa verificación antes de aceptar una reconexión real. Login normal, cookies,
-logout, renovación y continuidad se verifican de nuevo con la configuración alojada.
-Las pruebas locales no acreditan publicación ni una autorización OAuth real.
+El binding se configura en el host de identidad con `TORO_MCP_OAUTH_CLIENT_ID`
+y `TORO_MCP_OAUTH_REDIRECT_URI`, tomados del cliente registrado y del callback
+literal de la conexión real. Son identificadores públicos; no sustituirlos por
+una clave administrativa ni deducirlos del nombre del complemento. El emisor se
+deriva del proyecto Supabase configurado. El servidor entrega este contrato mínimo
+a la pantalla; su ausencia o invalidez cierra el intento antes de consultar detalles.
+La respuesta completa debe coincidir con el UUID y callback registrados.
+El callback estable nuevo exige `iss` exactamente igual al emisor; el callback
+específico valida también `iss` cuando está presente. Comprobar el modo realmente
+anunciado por el proveedor y mostrado por ChatGPT antes de registrar la dirección;
+no añadir una compatibilidad imaginaria para superar el control.
+
+Cuando Supabase devuelve solo `redirect_url` por consentimiento previo, no incluye
+un client_id que TORO pueda comparar independientemente: la asociación queda bajo
+confianza explícita en el endpoint autenticado del proveedor. TORO verifica el
+destino literal permitido, parámetros de código/estado/emisor según el callback y
+la misma identidad antes y después; rechaza destinos ajenos y respuestas ambiguas.
+Consultar detalles puede autorizar y consumir el intento. No repetir el GET para
+buscar más datos ni llamar a approve después de recibir la redirección. Controlar
+montaje repetido, doble clic y navegación única, sin persistir códigos, bearer ni
+URLs de autorización. La deduplicación de identificadores está acotada al documento;
+una recarga o pestaña nueva depende también del rechazo del proveedor a una solicitud
+consumida y requiere iniciar una nueva conexión cuando corresponda.
+Login normal, cookies, logout, renovación y continuidad se
+verifican de nuevo con la configuración alojada. Las pruebas locales no acreditan
+publicación ni una autorización OAuth real.
 
 El token debe quedar ligado al recurso. Los scopes OIDC estándar no conceden acceso
 a tablas ni sustituyen membresías. El segundo borrador,
@@ -391,6 +412,21 @@ se transforma en solicitud de login. No inventar un scope empresarial ni anuncia
 que la credencial completa es de lectura por las anotaciones de seis herramientas.
 
 ### Orden de configuración, aceptación y recuperación
+
+**Estado comprobado R5 — 11/12/2026, 14:26 Costa Rica.** PR566 integrada y CI del
+merge `83f53b9eb10ac07b61874ff7627d26e48ff8c362` aprobada. Proyecto
+`prj_orIwW61MAOUAlt21JHVw89IncO8q`, despliegue
+`dpl_oyQ4STDijtEHTmdhqFpbb8MQ7Yrq` READY, alias
+`toro-mcp-acceptance.vercel.app` y recurso `/api/mcp` comprobados. Cinco GET
+autorizados por Vercel devolvieron404 con esa revisión: MCP, metadata, login,
+runtime-health y worker-canary. SSO sigue activo y los cuatro flags apagados;
+estas consultas no prueban acceso público, autenticación OAuth ni lectura de datos.
+El build alojado inicial falló en `/onboarding`; la corrección evita el bootstrap
+de sesión del Portal en modo MCP sin relajar el cliente bearer. Recibo privado
+`TORO-KNOWLEDGE-READER-20261211-R5` guardado y releído; conservarlo como reanudación,
+sin volver a crear el proyecto ni repetir su inventario. El cambio no promovió
+el Portal ni alteró el backend REST histórico. La activación restante empieza
+en la configuración de identidad y cliente de los pasos siguientes.
 
 1. Acreditar host y recurso HTTPS exactos, revisión y frontera del candidato.
 2. Releer Site URL, Authorization Path, callbacks, hook existente, algoritmo de
