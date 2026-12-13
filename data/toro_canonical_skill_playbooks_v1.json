@@ -336,11 +336,15 @@
           ],
           "method": [
             "resolve entity/property/period/currency",
-            "preserve source totals",
+            "check source authority, original identity and fiscal/economic freshness",
+            "apply shared G01-G15 evidence gates without creating a new skill",
+            "preserve source totals and report documentary, reported, posted and reconciled states separately",
             "separate timing/fee/tax/duplicate/scope effects",
-            "leave unexplained differences visible",
-            "prepare controlled next action",
-            "preserve original actor and least necessary financial disclosure across channels"
+            "treat inaccurate historical books as open discrepancies, never forced balancing entries",
+            "for Hacienda trace definitive declaration, original, certified retention/payment, application, remnant and rights with professional review",
+            "leave unexplained differences and missing source coverage visible",
+            "route the smallest next controlled action to the existing writer; require admission, readback and receipt",
+            "measure realized recovery/savings separately from scenarios and preserve cross-channel privacy"
           ],
           "output": "PROVEN/RECONCILED/UNEXPLAINED/BLOCKED -> evidence -> next controlled action",
           "default_action_ceiling": "A2-A3; payments/tax/payroll postings remain A4/human-professional gated"
