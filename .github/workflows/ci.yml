@@ -43,7 +43,7 @@ jobs:
           TORO_SQL_TEST_PG_PASSWORD: toro-fixture-only
         run: |
           npm install --prefix "$RUNNER_TEMP/toro-native-postgres-qa" --ignore-scripts --no-audit --no-fund pg@8.16.3
-          TORO_SQL_TEST_PG_MODULE="file:$RUNNER_TEMP/toro-native-postgres-qa/node_modules/pg/lib/index.js" node --test tests/control-plane-postgres-concurrency.test.mjs
+          TORO_SQL_TEST_PG_MODULE="file:$RUNNER_TEMP/toro-native-postgres-qa/node_modules/pg/lib/index.js" node --test tests/control-plane-postgres-concurrency.test.mjs tests/knowledge-catalog-bounded-postgres.test.mjs
 
   validate:
     runs-on: ubuntu-latest
