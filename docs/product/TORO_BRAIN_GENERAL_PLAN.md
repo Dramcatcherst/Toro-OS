@@ -2115,6 +2115,16 @@ Para cada dominio accesible conservar en la custodia privada de originales en Dr
 
 **Criterio de cierre:** extracción autorizada con corte y cobertura, correspondencia por claves aprobadas, filas/estados/totales conciliados y un recibo del consumidor TORO dentro de la antigüedad permitida, conservando manejo de caducidad, errores y continuación manual en Kross. El acceso manual reduce el bloqueo de lectura; la integración permanece pendiente. Esta actualización documental no cambia permisos, configuración, reservas, cobros, limpiezas ni producción.
 
+### Acceso a Kross y punto de venta: capacidades públicas y diseño
+
+**Capacidades documentadas del producto.** Kross publica una [app de gestión y acceso desde navegador móvil](https://www.krossbooking.com/es). Zucchetti anunció el 6/11/2025 un [POS integrado para bar, desayunos y servicios adicionales](https://www.zucchetti.com/en/cms/news-and-events/press-releases/zucchetti-france-launches-kross-booking-the-all-in-one-solution-that-revolutionizes-the-daily-life-of-hospitality-professionals.html); la [ficha francesa](https://www.zucchetti.fr/produits/krossbooking) lo identifica como módulo complementario. Estas fuentes describen la oferta del proveedor; habilitación, configuración, uso e integración se verifican por cuenta. La documentación de producto no demuestra compatibilidad fiscal en una jurisdicción concreta.
+
+**Diseño de acceso desde el Portal.** Ofrecer una entrada a la aplicación nativa con los destinos que se hayan comprobado para el rol. La autenticación sigue en Kross; el usuario conserva su propia sesión y vuelve al contexto de trabajo del Portal. Probar inicio, caducidad, salida y regreso en móvil y escritorio. SSO, enlaces profundos e incrustación del PMS requieren soporte y validación específicos; la integración del motor público de reservas no los acredita. Un acceso por enlace y una conexión de datos son capacidades independientes.
+
+**Diseño del circuito POS.** La venta relaciona pedido, prestación, cargo al folio o cuenta, cobro, documento fiscal y liquidación. Cada evento conserva origen, identificador, estado, entidad, fecha, moneda y referencias a los demás. POS operativo, pasarela y terminal de cobro cumplen funciones diferentes. La integración reutiliza los objetos y responsables existentes; un reintento conserva una sola afectación y las devoluciones mantienen el vínculo con la operación original. El catálogo público no permite asumir qué exportaciones, API o reglas de conciliación están disponibles.
+
+**Aceptación pendiente de implementación.** Verificar módulo y permisos; abrir el destino correcto; contrastar una operación existente por sus identificadores; preparar casos de visitante externo, cargo a folio, grupo con pagador distinto, servicio incluido, anulación y reintento. Cada resultado acredita exclusivamente el ámbito y la revisión ensayados. Este bloque es una síntesis de fuentes públicas y criterios de diseño, sin observaciones de cuentas privadas ni prueba de despliegue.
+
 <!-- END:KROSS_CLOUD_READ_BOUNDARY_20261029 -->
 
 <!-- BEGIN:TORO_INTEGRATED_EVOLUTION_20261022 -->
