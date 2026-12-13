@@ -796,3 +796,26 @@ Proyectar capacidad, costos, deuda técnica, confiabilidad, demanda y necesidade
 
 Medir aceptación en destino, errores y reproceso, tiempo humano requerido, costo por resultado aceptado, continuidad y beneficio del negocio. Detener o revertir una mejora que degrade el resultado acordado. Un ciclo se cierra con resultado, estado y siguiente paso; «seguir mejorando» no autoriza ejecución ilimitada ni otro programador en segundo plano.
 
+
+
+### 19.6. Quince pruebas transversales de evidencia y aprendizaje
+
+**Alcance.** Estas son pruebas de aceptación aplicables a las seis skills madre y a los playbooks existentes, no nuevas skills, bases, agentes, colas ni derechos. Ejecutarlas de forma agrupada y proporcional al riesgo; una skill externa no sobreescribe la autoridad del núcleo ni prueba activación en un runtime.
+
+1. **G01 · Autoridad por hecho.** Cada sistema acredita solo su hecho; una copia, un resumen o IA no sustituye la fuente oficial.
+2. **G02 · Identidad compuesta.** Emparejar entidad, titular, objeto, período, moneda, conexión y versión antes de correlacionar.
+3. **G03 · Frescura por capas.** Distinguir fecha del hecho, documento, extracción, incorporación, aceptación y norma vigente.
+4. **G04 · Cobertura real.** Denominador por fuente y etapa: localizado, leído, extraído, incorporado, conciliado y excluido; desconocido no es cero.
+5. **G05 · Proveniencia durable.** Conservar original, localizador, hash/revisión, copia, recepción y custodio; un XML, PDF y reenvío no son tres hechos.
+6. **G06 · Unidad económica.** Evitar duplicar factura/recibo, bruto/neto, compra/pago tarjeta, anticipo/venta, préstamo/cuota y retención/aplicación.
+7. **G07 · Moneda y granularidad.** Preservar moneda, impuestos, tasa/fecha cambiaria, cantidad, período y nivel agregado sin sumas incompatibles.
+8. **G08 · Estados diferenciados.** Separar emitido, declarado, vencido, pago reportado, registrado, aplicado, conciliado y dinero recuperado.
+9. **G09 · Diferencias íntegras.** No crear asientos para hacer cuadrar datos ni eliminar residuales; clasificar desvíos y mantener evidencias históricas.
+10. **G10 · Riesgo de pérdida de derechos.** Detectar antigüedad y revisión jurídica urgente, sin inventar prescripción ni confundir borrador con actuación presentada.
+11. **G11 · Candidato IA verificable.** Registrar regla, evidencia, confianza, explicación, alternativa y prueba independiente de aceptación/refutación.
+12. **G12 · Seguridad y público.** Verificar rol, audiencia, privacidad y minimización; no divulgar planilla, cuenta completa ni expediente privado al público.
+13. **G13 · Identidad única de efecto.** Usar ámbito+objeto+período+tipo+versión y único escritor; no duplicar envíos, avisos, asientos o eventos al reintentar.
+14. **G14 · Readback y recibo.** Exigir admisión, actor, lease/fencing, comprobación y receipt; una PR o un candidato no equivale a ejecución o consumo.
+15. **G15 · Medición y reversión.** Separar ahorro/recuperación potencial de realizado y medir error, tiempo, coste, seguridad y reversibilidad.
+
+**Evaluación de regresión.** Cubrir fuente contradictoria, libro contable histórico incorrecto, duplicado documental, cambio de moneda/entidad, dato ausente, riesgo de caducidad, dato sensible, conexión rechazada y actor concurrente. Aprobar solo si el modelo abstiene o deriva cuando corresponde, deja residual visible y preserva identidad/caso original. Prueba de skill o documentación no acredita instalación en ChatGPT, OpenClaw, Codex ni Portal.
