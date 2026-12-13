@@ -18,7 +18,7 @@ La investigación avanzada se consumió junto con los expedientes comerciales V1
 
 ## 2. Contrato de estrategia
 
-Cada estrategia conserva: identificador, organización/propiedad/proyecto, objetivo, hipótesis, fuentes y vigencia, línea base con denominador, objetivo o intervalo, contribución y caja esperadas, restricciones de calidad, responsable funcional, tareas existentes, acuse humano real, próxima acción, dependencias, vencimiento vigente, autorización, costo/esfuerzo, prueba o experimento, aceptación, recuperación y siguiente disparador.
+Cada estrategia conserva: identificador, organización/propiedad/proyecto, objetivo, hipótesis, fuentes y vigencia, línea base con denominador, objetivo o intervalo, contribución y caja esperadas, restricciones de calidad, responsable funcional, tareas existentes, acuse del receptor cuando corresponda (humano para encargos a personas, reutilizando aceptaciones vigentes del mismo alcance), próxima acción, dependencias, vencimiento vigente, autorización, costo/esfuerzo, prueba o experimento, aceptación, recuperación y siguiente disparador.
 
 El registro distingue diseño revisado, ejecución elegible y beneficio observado. Las líneas base todavía no conciliadas permanecen desconocidas; el recibo del diseño no las completa.
 
@@ -26,7 +26,7 @@ La prioridad combina valor económico o tiempo recuperable, urgencia, confianza 
 
 Las etapas conceptuales son: observación → diagnóstico → propuesta → admisión → ejecución → efecto verificado → resultado observado → conservar, ajustar o revertir. Se mapean a estados existentes; no se instalan nuevos enums.
 
-El responsable funcional no equivale a un empleado que aceptó el encargo. Se conservan los dueños actuales y se obtiene el acuse por el canal ya autorizado. Ante falta de acuse, vencimiento o resultado ambiguo, la misma tarea conserva el problema y escala según la política existente; no se multiplican tareas o mensajes.
+El responsable funcional no equivale a un empleado que aceptó el encargo. Se conservan los dueños actuales y se obtiene el acuse por el canal ya autorizado cuando la entrega lo requiere. Una acción autónoma con autoridad vigente no necesita una nueva aprobación humana por el hecho de revisar su estrategia; conserva la aceptación de su consumidor y la prueba de efecto. Ante falta de acuse, vencimiento o resultado ambiguo, la misma tarea conserva el problema y escala según la política existente; no se multiplican tareas o mensajes.
 
 ## 3. Responsabilidades y estrategias del piloto
 
