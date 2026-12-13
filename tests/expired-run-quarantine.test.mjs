@@ -144,7 +144,14 @@ for (const scenario of [
  assert.equal(rs[0].executed_state.externalActions,0);
  assert.equal(rs[0].observed_after.retryAuthorized,false);
  assert.equal(rs[0].observed_after.originalResult,"UNVERIFIED");
- assert.equal((await db.query("select public.toro_transition_execution_run_v1($1,'old-worker',1,$2,'verifying') as ok",[id,scenario.status])).rows[0].ok,false);
+ // Exercise a legal state transition, not a transition rejected before fencing.
+ const nextStatus=scenario.status==="claimed"?"running":"verifying";
+ assert.equal((await db.query("select public.toro_transition_execution_run_v1($1,'old-worker',1,$2,$3) as ok",[id,scenario.status,nextStatus])).rows[0].ok,false);
+ if(scenario.status==="claimed"){
+   await assert.rejects(()=>db.query("select public.toro_transition_execution_run_v1($1,'old-worker',1,'claimed','verifying')",[id]),/invalid_execution_transition/);
+ }
+ assert.equal((await db.query("select public.toro_renew_execution_lease_v1($1,'old-worker',1,120) as ok",[id])).rows[0].ok,false);
+ assert.equal((await db.query("select public.toro_complete_execution_run_v1($1,'old-worker',1,'{}'::jsonb) as ok",[id])).rows[0].ok,null);
  assert.equal((await db.query("select public.toro_resolve_failed_execution_run_v1($1,2) as result",[id])).rows[0].result,null);
  assert.equal((await db.query("select * from public.toro_claim_execution_run_by_id_v1($1,$2,'new-worker',120)",[org,id])).rows.length,0);
  assert.deepEqual(await get(id),after);
