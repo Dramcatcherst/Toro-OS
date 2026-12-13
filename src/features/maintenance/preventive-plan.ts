@@ -120,6 +120,8 @@ export function prepareMaintenanceDispatch(input: MaintenanceScope & {
   if (!text(input.approvedRequestRef ?? undefined)) blockers.push("send_authorization_missing");
   if (!text(input.canonicalTaskKey) || !text(input.period) || !text(input.sourceRef)) blockers.push("canonical_source_missing");
   if (!(Number.isFinite(maxAge) && maxAge > 0) || !recent(input.sourceCutoff)) blockers.push("source_not_current");
+  // A fresh batch cutoff does not renew the evidence for its pending work.
+  if (plan.items.some((w) => !recent(w.sourceAt))) blockers.push("work_source_not_current");
   if (!input.runtime.liveVerified || !input.runtime.receiptRoundtripVerified ||
     !text(input.runtime.evidenceRef) || !recent(input.runtime.observedAt)) blockers.push("runtime_not_verified_current");
   if (plan.conflicts.length) blockers.push("work_identity_conflict");
