@@ -126,7 +126,7 @@ Machine operations:
 
 Required server-only configuration:
 - `TORO_OPENCLAW_SERVICE_TOKEN` — dedicated OpenClaw -> TORO Bearer credential, minimum 32 characters.
-- `TORO_CHANNEL_IDENTITY_HMAC_SECRET` — independent key used only by TORO to HMAC provider sender identity before database lookup/storage; minimum 32 characters.
+- `TORO_CHANNEL_IDENTITY_HMAC_SECRET` — independent server-only key for TORO People v1 channel-subject and enrollment-token HMAC, with distinct domain tags; minimum 32 UTF-8 bytes.
 - `SUPABASE_SECRET_KEY` — preferred server-side Supabase secret for the privileged identity bridge.
 - `SUPABASE_SERVICE_ROLE_KEY` — compatibility fallback only while legacy service-role credentials remain in use.
 - `SUPABASE_URL` — optional server-only URL alias; `NEXT_PUBLIC_SUPABASE_URL` is accepted as the non-secret URL fallback.
@@ -134,12 +134,12 @@ Required server-only configuration:
 Security contract:
 - never expose any of these secrets through `NEXT_PUBLIC_*`, browser bundles, chat, logs, Airtable or business tables;
 - OpenClaw never receives the Supabase secret key;
-- TORO receives the provider sender subject only over the authenticated machine request and stores/looks up only a scoped HMAC hash;
+- TORO receives the provider sender subject only over the authenticated machine request and stores/looks up the canonical People v1 HMAC. The verified adapter supplies a WhatsApp E.164 sender; display names, group/device JIDs and unresolved LIDs fail closed. The v1 formatter and exact server-held key must match DreamTeam. Do not fall back to the historical draft hash; before promotion confirm actual identity/enrollment rows, authorized key custody, issuer/consumer compatibility and one pilot;
 - display name, phone-like text, message body or contact name never authorize a user;
 - unknown/unpaired/inactive/wrong-membership/role-less senders fail closed;
 - personal User Vault remains unavailable in organization channel context;
 - pairing requires an authenticated ADMIN/GERENCIA context plus explicit action confirmation;
-- pairing token is random, short-lived, returned once, and only its SHA-256 hash is persisted;
+- pairing token uses the canonical People v1 `te1_` format (random, short-lived, returned once), and only its domain-separated HMAC-SHA256 is persisted;
 - consuming a pairing challenge uses the existing service-only `consume_employee_channel_enrollment_v1` RPC;
 - revocation is organization-scoped and explicit;
 - canonical reads reuse TORO menu, Brain and Owner Attention projections;
@@ -189,4 +189,5 @@ Without `propertyId`, the menu preserves its previous live-source gate and does 
 After awaiting `menu.read`, `menu.resolve` or `hospitality.arrivals.read`, the bridge re-reads the same canonical channel binding, active membership and roles before returning data or intent. It compares actor, organization, membership/employee, role, profile and scopes with values captured before the read. Revocation or a changed context discards the result; a failed recheck returns a sanitized unavailable response. A separate comparison detects mutation of the original in-memory context; it is not a substitute for the canonical re-read. This is a post-read check, not an atomic guarantee across multiple database queries. Brain/Owner Attention and task-write contracts are outside this consumer change.
 
 This is candidate code and an adapter contract. It does not prove that the installed host supplies the property selector, that current source data exists, or that a WhatsApp message was delivered. Existing host configuration, source freshness, authenticated acceptance and exact-SHA CI/preview gates still apply.
+
 

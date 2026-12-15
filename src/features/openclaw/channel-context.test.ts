@@ -139,14 +139,14 @@ describe("OpenClaw channel context", () => {
       normalizeOpenClawChannelIdentity({
         channel: "WhatsApp",
         connectionKey: "hotel-main",
-        subject: "sender-123",
+        subject: "15005550123",
       }),
     ).toEqual({
       ok: true,
       value: {
         channel: "whatsapp",
         connectionKey: "hotel-main",
-        subject: "sender-123",
+        subject: "15005550123",
       },
     });
 
@@ -159,13 +159,40 @@ describe("OpenClaw channel context", () => {
     ).toMatchObject({ ok: false });
   });
 
+  it("matches TORO People v1 for a verified E.164 subject", () => {
+    const normalized = normalizeOpenClawChannelIdentity({
+      channel: " WhatsApp ",
+      connectionKey: " hotel-main ",
+      subject: "+1 (500) 555-0123",
+    });
+    expect(normalized).toEqual({
+      ok: true,
+      value: { channel: "whatsapp", connectionKey: "hotel-main", subject: "15005550123" },
+    });
+    if (!normalized.ok) throw new Error("Fixture failed normalization.");
+    expect(hashOpenClawChannelSubject(normalized.value, "h".repeat(48))).toBe(
+      "470aa0207d8f8c8795e65f0c5203940906ce7fc8e703728639250f1a7c178ba6",
+    );
+  });
+
+  it("rejects non-canonical transport subjects and delimiter-bearing connection keys", () => {
+    for (const subject of ["Anonymous", "15005550123@lid", "15005550123:1@s.whatsapp.net", "120363000000000000@g.us"]) {
+      expect(normalizeOpenClawChannelIdentity({
+        channel: "whatsapp", connectionKey: "hotel-main", subject,
+      })).toMatchObject({ ok: false });
+    }
+    expect(normalizeOpenClawChannelIdentity({
+      channel: "whatsapp", connectionKey: "hotel|main", subject: "15005550123",
+    })).toMatchObject({ ok: false });
+  });
+
   it("uses a scoped HMAC so the same sender differs across channel bindings", () => {
     const secret = "s".repeat(48);
     const first = hashOpenClawChannelSubject(
       {
         channel: "whatsapp",
         connectionKey: "hotel-main",
-        subject: "sender-123",
+        subject: "15005550123",
       },
       secret,
     );
@@ -173,7 +200,7 @@ describe("OpenClaw channel context", () => {
       {
         channel: "whatsapp",
         connectionKey: "hotel-secondary",
-        subject: "sender-123",
+        subject: "15005550123",
       },
       secret,
     );
@@ -192,7 +219,7 @@ describe("OpenClaw channel context", () => {
         {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender-123",
+          subject: "15005550123",
         },
         client as never,
       ),
@@ -209,7 +236,7 @@ describe("OpenClaw channel context", () => {
       {
         channel: "whatsapp",
         connectionKey: "hotel-main",
-        subject: "sender-123",
+        subject: "15005550123",
       },
       client as never,
     );
@@ -228,7 +255,7 @@ describe("OpenClaw channel context", () => {
         {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender-123",
+          subject: "15005550123",
         },
         client as never,
       ),
@@ -253,7 +280,7 @@ describe("OpenClaw channel context", () => {
         {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender-123",
+          subject: "15005550123",
         },
         client as never,
       ),
@@ -271,7 +298,7 @@ describe("OpenClaw channel context", () => {
         {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender-123",
+          subject: "15005550123",
         },
         client as never,
       ),
@@ -288,7 +315,7 @@ describe("OpenClaw channel context", () => {
       {
         channel: "whatsapp",
         connectionKey: "hotel-main",
-        subject: "sender-123",
+        subject: "15005550123",
       },
       client as never,
     );
@@ -321,4 +348,5 @@ describe("OpenClaw channel context", () => {
     }
   });
 });
+
 

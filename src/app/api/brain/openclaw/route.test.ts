@@ -195,7 +195,7 @@ describe("POST /api/brain/openclaw", () => {
         identity: {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender",
+          subject: "15005550123",
         },
         operation: "context.resolve",
       }),
@@ -213,7 +213,7 @@ describe("POST /api/brain/openclaw", () => {
         identity: {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender",
+          subject: "15005550123",
         },
         operation: "context.resolve",
       }),
@@ -278,7 +278,7 @@ describe("POST /api/brain/openclaw", () => {
           identity: {
             channel: "whatsapp",
             connectionKey: "hotel-main",
-            subject: "sender",
+            subject: "15005550123",
           },
           operation: "menu.resolve",
           input: { text },
@@ -324,7 +324,7 @@ describe("POST /api/brain/openclaw", () => {
         identity: {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender",
+          subject: "15005550123",
         },
         operation: "menu.read",
         input: { focusCapability: "executive.brief" },
@@ -366,7 +366,7 @@ describe("POST /api/brain/openclaw", () => {
         identity: {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender",
+          subject: "15005550123",
         },
         operation: "brain.read",
       }),
@@ -399,7 +399,7 @@ describe("POST /api/brain/openclaw", () => {
         identity: {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender",
+          subject: "15005550123",
         },
         operation: "owner_attention.read",
       }),
@@ -420,7 +420,7 @@ describe("POST /api/brain/openclaw", () => {
         identity: {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender",
+          subject: "15005550123",
         },
         operation: "owner_attention.read",
       }),
@@ -459,7 +459,7 @@ describe("POST /api/brain/openclaw", () => {
         identity: {
           channel: "whatsapp",
           connectionKey: "hotel-main",
-          subject: "sender",
+          subject: "15005550123",
         },
         operation: "internal_work.create",
         input,
@@ -482,7 +482,7 @@ describe("POST /api/brain/openclaw", () => {
 
 describe("informational menu selector and post-read channel authority", () => {
   const propertyId = "00000000-0000-4000-8000-000000000002";
-  const identity = { channel: "whatsapp", connectionKey: "synthetic-hotel", subject: "synthetic-sender" };
+  const identity = { channel: "whatsapp", connectionKey: "synthetic-hotel", subject: "15005550124" };
   const client = { client: "synthetic" };
   let current: typeof context;
   function menu() {
@@ -613,5 +613,6 @@ describe("informational menu selector and post-read channel authority", () => {
     expect((await POST(request({ identity, operation: "menu.read", input }))).status).toBe(200);
   });
 });
+
 
 

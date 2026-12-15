@@ -1,6 +1,12 @@
 import "server-only";
 
-import { createHmac } from "node:crypto";
+import {
+  hashChannelSubject,
+  normalizeChannel,
+  normalizeConnectionKey,
+  normalizeWhatsAppSubject,
+  requireToroChannelIdentitySecret,
+} from "./channel-identity-v1";
 
 import { deriveToroContextPolicy } from "@/features/context/policy";
 import type {
@@ -10,7 +16,6 @@ import type {
 } from "@/features/context/types";
 import { createPrivilegedSupabaseClient } from "@/lib/supabase/privileged";
 
-const CHANNEL_RE = /^[a-z][a-z0-9_]{1,31}$/;
 const CANONICAL_ROLES = new Set<ToroCanonicalRole>([
   "ADMIN",
   "RRHH",
@@ -67,42 +72,35 @@ export function normalizeOpenClawChannelIdentity(
   }
 
   const record = input as Record<string, unknown>;
-  const channel = normalizeText(record.channel, 32)?.toLowerCase() ?? null;
-  const connectionKey = normalizeText(record.connectionKey, 128);
-  const subject = normalizeText(record.subject, 512);
+  const rawChannel = normalizeText(record.channel, 32);
+  const rawKey = normalizeText(record.connectionKey, 128);
+  const rawSubject = normalizeText(record.subject, 512);
 
-  if (!channel || !CHANNEL_RE.test(channel)) {
-    return { ok: false, error: "Invalid channel." };
+  if (!rawChannel || !rawKey || !rawSubject) {
+    return { ok: false, error: "Invalid channel identity." };
   }
-  if (!connectionKey || connectionKey.length < 3) {
-    return { ok: false, error: "Invalid connectionKey." };
+  try {
+    const channel = normalizeChannel(rawChannel);
+    const connectionKey = normalizeConnectionKey(rawKey);
+    // The trusted adapter supplies an authenticated E.164 sender, never a
+    // display name, group JID, device JID, opaque LID or model-supplied guess.
+    const subject = channel === "whatsapp" ? normalizeWhatsAppSubject(rawSubject) : rawSubject;
+    return { ok: true, value: { channel, connectionKey, subject } };
+  } catch {
+    return { ok: false, error: "Invalid channel identity." };
   }
-  if (!subject) {
-    return { ok: false, error: "Invalid channel subject." };
-  }
-
-  return {
-    ok: true,
-    value: { channel, connectionKey, subject },
-  };
 }
 
 export function hashOpenClawChannelSubject(
   identity: NormalizedChannelIdentity,
   secret = process.env.TORO_CHANNEL_IDENTITY_HMAC_SECRET,
 ) {
-  const key = secret?.trim();
-  if (!key || key.length < 32) {
-    throw new Error("Channel identity HMAC secret is not configured.");
-  }
-
-  const canonical = [
-    identity.channel,
-    identity.connectionKey,
-    identity.subject,
-  ].join("\u0000");
-
-  return createHmac("sha256", key).update(canonical, "utf8").digest("hex");
+  const normalized = normalizeOpenClawChannelIdentity(identity);
+  if (!normalized.ok) throw new Error("Invalid channel identity.");
+  return hashChannelSubject({
+    ...normalized.value,
+    secret: requireToroChannelIdentitySecret(secret),
+  });
 }
 
 function roleCode(value: unknown): ToroCanonicalRole | null {
@@ -343,4 +341,5 @@ export async function resolveOpenClawChannelContext(
     },
   };
 }
+
 

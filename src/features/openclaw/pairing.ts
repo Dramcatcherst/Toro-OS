@@ -1,6 +1,13 @@
 import "server-only";
 
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import {
+  enrollmentTokenLooksValid,
+  generateEnrollmentToken,
+  hashEnrollmentToken,
+  normalizeConnectionKey,
+  requireToroChannelIdentitySecret,
+} from "./channel-identity-v1";
 
 import { resolveToroContext } from "@/features/context/resolver";
 import {
@@ -51,8 +58,11 @@ export type OpenClawPairingResult =
   | { state: "forbidden"; error: string }
   | { state: "unavailable"; error: string };
 
-export function hashOpenClawPairingToken(value: string) {
-  return createHash("sha256").update(value, "utf8").digest("hex");
+export function hashOpenClawPairingToken(
+  value: string,
+  secret = process.env.TORO_CHANNEL_IDENTITY_HMAC_SECRET,
+) {
+  return hashEnrollmentToken(value, requireToroChannelIdentitySecret(secret));
 }
 
 async function loadManagerContext() {
@@ -80,7 +90,8 @@ export async function issueOpenClawPairing(
   const record = input as Record<string, unknown>;
   const employeeId = cleanText(record.employeeId, 36);
   const channel = cleanText(record.channel, 32)?.toLowerCase() ?? null;
-  const connectionKey = cleanText(record.connectionKey, 128);
+  const rawConnectionKey = cleanText(record.connectionKey, 128);
+  let connectionKey: string;
   const confirmation = cleanText(record.confirmation, 32);
 
   if (confirmation !== "PAIR_CHANNEL") {
@@ -92,7 +103,10 @@ export async function issueOpenClawPairing(
   if (!channel || !CHANNEL_RE.test(channel)) {
     return { state: "invalid", error: "Invalid channel." };
   }
-  if (!connectionKey || connectionKey.length < 3) {
+  try {
+    if (!rawConnectionKey) throw new Error("Invalid connection key.");
+    connectionKey = normalizeConnectionKey(rawConnectionKey);
+  } catch {
     return { state: "invalid", error: "Invalid connectionKey." };
   }
 
@@ -163,6 +177,24 @@ export async function issueOpenClawPairing(
     };
   }
 
+  // Validate the entire new challenge before cancelling a pending challenge.
+  const token = injected?.token ?? generateEnrollmentToken();
+  if (!enrollmentTokenLooksValid(token)) {
+    return { state: "unavailable", error: "Generated pairing token was invalid." };
+  }
+  let tokenHash: string;
+  try {
+    tokenHash = hashOpenClawPairingToken(token);
+  } catch {
+    return { state: "unavailable", error: "Pairing token hashing is not configured." };
+  }
+  const now = injected?.now ?? new Date();
+  if (!Number.isFinite(now.getTime())) {
+    return { state: "unavailable", error: "Invalid pairing time." };
+  }
+  const expiresAt = new Date(now.getTime() + 15 * 60_000).toISOString();
+  const idempotencyKey = `openclaw-enroll:${randomUUID()}`;
+
   const cancelled = await client
     .from("employee_channel_enrollments")
     .update({ status: "cancelled", cancelled_at: new Date().toISOString() })
@@ -175,16 +207,6 @@ export async function issueOpenClawPairing(
   if (cancelled.error) {
     return { state: "unavailable", error: "Prior pairing cancellation failed safely." };
   }
-
-  const token = injected?.token ?? randomBytes(32).toString("base64url");
-  if (token.length < 32) {
-    return { state: "unavailable", error: "Generated pairing token was invalid." };
-  }
-
-  const now = injected?.now ?? new Date();
-  const expiresAt = new Date(now.getTime() + 15 * 60_000).toISOString();
-  const tokenHash = hashOpenClawPairingToken(token);
-  const idempotencyKey = `openclaw-enroll:${randomUUID()}`;
 
   const inserted = await client
     .from("employee_channel_enrollments")
@@ -372,13 +394,16 @@ export async function consumeOpenClawPairing(
   const token = cleanText(record.token, 256);
   const normalized = normalizeOpenClawChannelIdentity(record.identity);
 
-  if (!token || token.length < 32 || !normalized.ok) {
+  if (!token || !enrollmentTokenLooksValid(token) || !normalized.ok) {
     return { state: "invalid" };
   }
 
   let subjectHash: string;
+  let tokenHash: string;
   try {
-    subjectHash = hashOpenClawChannelSubject(normalized.value);
+    const secret = requireToroChannelIdentitySecret();
+    subjectHash = hashOpenClawChannelSubject(normalized.value, secret);
+    tokenHash = hashOpenClawPairingToken(token, secret);
   } catch {
     return {
       state: "unavailable",
@@ -397,7 +422,7 @@ export async function consumeOpenClawPairing(
   }
 
   const result = await supabase.rpc("consume_employee_channel_enrollment_v1", {
-    p_token_hash: hashOpenClawPairingToken(token),
+    p_token_hash: tokenHash,
     p_channel: normalized.value.channel,
     p_connection_key: normalized.value.connectionKey,
     p_subject_hash: subjectHash,
@@ -431,4 +456,5 @@ export async function consumeOpenClawPairing(
       return { state: "unavailable", error: "Pairing response was not recognized." };
   }
 }
+
 
