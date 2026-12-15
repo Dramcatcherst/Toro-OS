@@ -1566,6 +1566,111 @@ Concretar las mejoras ya registradas mediante tres pilotos del [catálogo de eje
 <!-- BEGIN:DREAMCATCHER_WEB_CONTINUOUS_OPTIMIZATION_20261109 -->
 ## Web Dreamcatcher — optimización comercial continua
 
+### Dirección de la web pública — ampliación del 13/12/2026 CR (solo diseño)
+
+Mejorar conversión desde el primer contacto sin aumentar ruido ni ejecutar todavía el lote. Dar protagonismo al logo oficial transparente con las plumas por debajo de la barra si el recurso y el recorte lo permiten; movimiento discreto, opcional y con alternativa estática. Consolidar accesos a Experiencias, Sabores, Villas, Grupos y demás destinos en un conjunto sin repeticiones con la navegación superior. Amenidades verificadas, con iconos que revelen etiquetas al pasar el puntero, tocar o enfocar; no dar a entender que todas aplican a todas las unidades. Portada pública con video y fotos aptos para el formato, póster y controles, y rotación moderada de frases aprobadas sin alterar su significado. Usar más archivos elegibles ya recuperados, no generar ni publicar sustitutos como originales.
+
+En vitrinas públicas de habitaciones y villas, usar tarjetas más anchas y visuales, con carrusel opcional que se pause y permita control manual. Retirar la palabra repetida «Habitación» cuando el tipo y el número sigan claros. En Experiencias, mantener la lista compacta y filtrable de la decisión anterior; las vitrinas o destacados pueden ser más anchos sin agrandar la cuadrícula principal. Galería general: una sola cuadrícula de miniaturas, sin secciones que fragmenten la entrada, con ampliación voluntaria y navegación accesible. Mostrar más información verificada mediante detalles y fichas enlazadas sin alargar la primera pantalla. TERE visible con una entrada clara: estudiar chat en vivo vía capacidad OpenAI existente y un texto editable para consulta sin depender de respuesta inmediata, separado de WhatsApp y con paso humano. No habilitar chat, gastos, accesos ni envíos ahora.
+
+#### 50 oportunidades candidatas de diseño y conversión
+
+Complementan el carril Web/SKY existente: no son tareas nuevas, mejoras entregadas o autorización de implementación. Reutilizar evidencia y cerrar duplicados por efecto. Orden sugerido: reserva accionable y fotos fiables primero; después compacidad, galería, TERE y medición.
+
+**Portada y decisión rápida.**
+
+1. Separar una sola acción primaria de reserva y la alternativa consultiva de TERE.
+2. Mantener un acceso claro al catálogo aunque el video no cargue.
+3. Probar poster según hora local solo con derechos y señal de rendimiento.
+4. Mostrar propuesta de valor verificable en la primera pantalla.
+5. Usar pruebas de desplazamiento antes de elegir altura final del hero.
+
+**Navegación y embudo.**
+
+6. Unificar accesos redundantes por intención y reutilizar rutas canónicas.
+7. Usar migas y retorno al filtro desde fichas.
+8. Medir por separado entrada Kross, búsqueda enviada y reserva atribuida.
+9. Conservar origen/campaña permitido sin datos personales en URL.
+10. Distinguir destino Kross de consultas que siguen en TERE.
+
+**Alojamientos y villas.**
+
+11. Comparar máximo tres alojamientos por capacidad, camas y servicios fiables.
+12. Mostrar capacidad publicada separada de la capacidad por consultar.
+13. Separar unidades individuales de villas completas y evitar doble representación de inventario.
+14. Conservar número único e identidad de unidad al acortar títulos.
+15. Mostrar fotos verificadas que expliquen físicamente la distribución.
+
+**Experiencias y adicionales.**
+
+16. Recordar filtros dentro de la sesión al volver desde una ficha.
+17. Ofrecer búsqueda tolerante a acentos, plurales y sinónimos ES/EN.
+18. Hacer visible si la actividad es en el hotel o se coordina con terceros.
+19. Indicar fecha y grupo como requisitos de consulta sin inventar disponibilidad.
+20. Mostrar si un adicional se consulta o se selecciona en Kross, sin duplicarlo.
+
+**Galería y medios.**
+
+21. Reutilizar derivados nítidos del original y evitar duplicados por hash perceptual.
+22. Preservar un vínculo de procedencia, derecho y ámbito para cada imagen pública.
+23. Cargar miniaturas progresivas reservando sus proporciones.
+24. Dar a la vista ampliada teclado, swipe opcional y retorno al punto de origen.
+25. Ofrecer enlace a la ficha asociada desde la imagen, solo si la identidad está verificada.
+
+**TERE y servicio.**
+
+26. Ofrecer consulta iniciada por el visitante sin abrir otro canal automáticamente.
+27. Preparar texto editable de interés/fecha/personas sin incluir datos sensibles.
+28. Habilitar traspaso a humano con confirmación y evitar dos agentes respondiendo.
+29. Ofrecer respuestas con fecha y referencia de fuente; distinguir información de cotización.
+30. No prometer cobertura nocturna; indicar vía humana únicamente si está verificada.
+
+**Contenido, confianza y profundidad.**
+
+31. Mostrar resumen primero y detalles útiles expandibles, no repetir párrafos.
+32. Hacer fichas útiles para familias, parejas, grupos y accesibilidad sin suposiciones.
+33. Añadir orientación real de llegada, parqueo y traslado con fecha de revisión.
+34. Separar lo incluido, lo opcional y lo sujeto a consulta.
+35. Mostrar opiniones o credenciales comprobadas sin presentarlas como garantía.
+
+**Móvil y accesibilidad.**
+
+36. Mantener foco de teclado al cerrar filtros, menú, ficha o galería.
+37. Dar alternativas a hover que funcionen con toque y teclado.
+38. Comprobar contraste en amanecer, día y noche, incluso sobre video.
+39. Mantener controles táctiles amplios sin tapar el widget ni los avisos.
+40. Pausar carruseles al interactuar y respetar movimiento reducido en toda la web.
+
+**Rendimiento y resiliencia.**
+
+41. Medir portada y catálogo en laptop pequeña y teléfono con red lenta.
+42. Cargar un solo video inicial y diferir medios secundarios hasta que se necesiten.
+43. Evitar saltos de diseño con dimensiones reservadas de fotos y tarjetas.
+44. Vigilar 404 de archivos y ofrecer respaldo veraz sin ocultar fallos.
+45. Verificar idiomas, enlaces y comportamiento sin JavaScript cuando aplique.
+
+**Medición y gobernanza.**
+
+46. Atribuir contribución neta y no solo clics, con denominadores y períodos definidos.
+47. Priorizar hipótesis por impacto en reserva, esfuerzo y evidencia antes de ejecutar.
+48. Probar TERE fuera de producción con consultas ambiguas, fallas y privacidad.
+49. Revisar contenido contra contrato y fuentes aprobadas antes del cambio de versión.
+50. Registrar prueba previa, resultado real y criterio para conservar o revertir cada cambio.
+
+**Dirección, 13/12/2026 CR — Experiencias y embudo de reserva.** En la web pública de Dreamcatcher, mantener catálogo único de Experiencias, con búsqueda y filtros de categoría en lugar de secciones separadas. Priorizar tarjetas compactas y consistentes que integren foto y texto breve; aproximar un cuarto del área actual en laptop sin sacrificar lectura ni foco, y evitar desplazamiento lateral obligatorio en móvil. Añadir galerías donde existan alternativas inequívocas y autorizadas. La portada de Experiencias reutiliza el video costero publicado con una altura cercana a una pantalla de laptop, pausa, póster de respaldo y respeto a movimiento reducido/ahorro de datos. Diferenciar imagen ilustrativa de foto propia de una actividad; no publicar material generado bloqueado o fotos sin procedencia. Web pública no es Portal TORO y no reabre su pausa.
+
+**Regla de navegación.** El CTA superior «Ver disponibilidad»/«Check availability», también su equivalente en el menú móvil, abre la primera pantalla oficial de Kross en ES/EN según el idioma de origen, mediante el handoff gobernado, sin fechas ni desplazamiento al widget. La barra inferior conserva su propio flujo de búsqueda con fechas y viajeros, sin repetir las fechas ya visibles. Preservar validación, moneda, accesibilidad, continuidad del idioma y propuesta de consulta sin inventar precio o disponibilidad. Verificar ambos recorridos en vista previa sin finalizar reserva ni publicar sin autorización. Evidencia del corte: 40 fichas, 17 con imagen de actividad, 23 sin imagen asignada; muestras de 560–585 px de alto con ventana 1280×575. No confundir candidato con cambio en producción.
+
+
+### Pendientes de integración Web + Kross · 14/12/2026 CR
+
+**Alcance:** documentación y preparación en el expediente vigente de Web y reseñas (`DC2-022`) y seguimiento Kross (`kross_public_mobile_conversion_qa_20260929`). No crea otro frente ni autoriza tocar producción, cambiar tarifas/condiciones, reservar, pagar o contactar proveedores. Los portales TORO siguen en pausa. Las 50 oportunidades web anteriores y el rediseño de Experiencias siguen pendientes según su orden de prioridad; no duplicarlos.
+
+1. **P0 · Restablecer selección de tarifa.** En la prueba pública desde la web, Loft #0, 2–4 de febrero de 2027, dos adultos, español/USD, el widget pasó los datos correctos a Kross, pero «Elegir esta tarifa» devolvió «Error, impossible to continue» antes de Servicios en Chrome de escritorio. Reproducir con los mismos parámetros mediante búsqueda nativa de Kross y vía widget, cotejar una unidad de control y comparar con las pruebas previas. No atribuirlo solo a Samsung, decimales o una personalización. La prueba pasa cuando llega a Servicios y al resumen sin confirmar ni pagar; documentar último paso, versión y responsable de la corrección. Sin contactar soporte por esta entrada.
+2. **P1 · Un solo paso entre los dos sitios.** Reutilizar [el mecanismo de enlaces existente](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/blob/main/src/lib/public-site/booking-handoff.ts). CTA superior y de menú móvil → primera pantalla oficial de Kross en ES/EN; widget → resultados con fechas, ocupación por habitación, edades requeridas, idioma y moneda; fichas → unidad verificada. Si Kross no admite conservar a la vez unidad y búsqueda, avisar y ofrecer resultados equivalentes sin cambiar la unidad en silencio. Mantener resultados sin cupo, retorno a editar sin perder datos y gestionar reserva como acción aparte. Dreamcatcher Villa y Villa Toro usan rutas verificadas, Makaiza y hotel completo siguen por consulta. TERE ayuda en el canal oficial, no es un paso obligatorio. No incrustar un segundo motor, copiar tarifas ni mostrar disponibilidad hasta validar el lector de Kross de solo lectura; rechazo o falta de acceso no equivalen a falta de cupo.
+3. **P1 · Tarifas claras, extras y confianza.** Una cifra principal por tarifa, con moneda y si es por noche o estancia; evitar importes casi idénticos en paralelo. Mostrar antes de confirmar el total exacto con IVA y extras y cuánto se paga ahora, con cancelación y desayuno diferenciados por tarifa. Añadir o quitar extras sin doble cobro. Verificar capacidad y cobertura fuera de horario con Operaciones, y depósitos/cancelaciones con Revenue; no cambiar políticas por discrepancias de texto. Alinear títulos, ficha compacta con número, filtros en una fila cuando quepan, botón de fotos, amenidades en iconos rotulados (dos piscinas y jacuzzis con alcance real), guía de grupos fuera del listado y footer sin duplicados. Alinear Experiencias sin inventar inventario o cargos.
+4. **P1 · Fotos y tratamiento visual.** Aplicar la regla y el inventario del [borrador #586](https://github.com/Dramcatcherst/Toro-OS/pull/586) sin duplicar sus conteos ni asumir que está integrado. Priorizar cocina compartida de #7/#8, imágenes fallidas de #9/#10 y faltantes de #21/#22; validar primero las candidatas en la fototeca por identidad, derechos y uso. Mostrar terrazas, balcones y amenidades relevantes solo cuando corresponden, separando privados y compartidos. Probar galería ampliable y encuadre de partida 16:10 escritorio y 4:3 móvil, con azul profundo `#132C42`, marfil `#F5F0E8` y CTA oro `#D6A95C` con texto oscuro. Sin tintes en fotos; validar contraste, foco y control manual antes de elegir la variante.
+5. **P2 · Pruebas, medición y salida.** Vista previa en ES/EN, USD/CRC, Chrome Android normal e incógnito, Safari iPhone y escritorio; habitación, familia/múltiples habitaciones, villa, consulta y sin cupo. Verificar cambios de idioma, vuelta a búsqueda, total con/sin desayuno y la ruta de ayuda, sin crear reservas ni cobros. Medir con consentimiento búsqueda, selección, paso a extras, error y reserva confirmada sin datos personales. Verificar atribución entre dominios con la misma etiqueta si el proveedor lo permite y sin sobrescribir la campaña original o contar clics como reservas. Validar con Dirección antes de cualquier publicación y registrar verificación y reversión en el mismo expediente.
+
 **Continuidad HUE — web comercial, SEO y footer.** `HUE-01`, `HUE-02`, `HUE-03`, `HUE-09`, `HUE-10`, `HUE-13` y `HUE-14` se atienden en `dreamcatcher_website`, `DC2-022`, Search Console y el directorio vigente; `Dreamcatcher · Web y reseñas` conserva el escritor de web/SEO/footer. Rige `toro_master_execution_contract_v1.structured_content.hue_consolidation_20261207`, recibo `TORO-HUE-CONSOLIDATION-20261207-R1`: Huella está pausada y este relevo prevalece sobre referencias históricas a su ejecución autónoma. Se conservan el expediente, los catorce IDs, nueve ámbitos, `incremental_batch_20261205_r86` y todos los recibos; no nace otro temporizador, proyecto, tarea o escritor. El acuse histórico `DC360-MKT-PRODUCTION-READBACK-20261208-R7` documentó la integración de la PR web #155. La [verificación posterior de producción](#dreamcatcher-web-produccion-20261208) acredita su publicación para los cambios comprobados. Cada consumidor conserva sus propios criterios de aceptación. Comprobar de nuevo sólo ante cambio de evidencia del consumidor o contenido relevante y conservar un acuse sin novedad.
 
 <a id="dreamcatcher-web-produccion-20261208"></a>
@@ -1700,6 +1805,10 @@ La [matriz fechada de las 23 estancias](../evidence/DREAMCATCHER_REVISION_23_EST
 
 1. **Contenido de la unidad.** Recepción contrasta la clave y las fichas ES/EN con el maestro hotelero. Comprueba camas, ocupación, distribución y acceso, baño, cocina y exterior. En el texto distingue lo propio de la unidad de las instalaciones compartidas. Si hay dos configuraciones, explica cómo indicar la preferida. Si las fuentes discrepan, anota el campo y quién puede resolverlo antes de cambiar la promesa al huésped. A las 12:22 de Costa Rica del 8 de diciembre, el registro operativo de la 26 en `core.rooms` especificaba ventanal hacia la piscina y ausencia de balcón o terraza permanentes. Las etiquetas de balcón y balcón/terraza del motor requieren corrección y relectura pública. Para la 24, el propietario confirmó la pequeña terraza trasera con hamacas. En las 21 y 22 la copia editorial indica que carecen de balcón o terraza privada, pero la revisión física sigue pendiente en Recepción. La ficha 26 requiere además comprobar en el motor cómo se explica la quinta plaza extraíble bajo la cama king. En los cuatro catálogos, el huésped puede comparar hasta tres alojamientos por distribución, cocina y forma de reserva, y abrir cada ficha. Los catálogos y la selección se ofrecen en ES/EN. [Comparador publicado](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/pull/148)
 2. **Fotografía.** Operaciones vincula cada toma a la unidad y localiza su original en Dropbox o su referencia en la galería del proveedor. Revisa el punto de vista, los derechos del canal, el orden y el texto alternativo en ambos idiomas. La secuencia permite reconocer el dormitorio, la distribución, el baño y el exterior cuando estén documentados. El hotel y el destino se consultan en su galería. Si falta una toma inequívoca, conserva el aviso hasta identificarla. Entre las 02:31 y las 02:34 de Costa Rica del 8 de diciembre se contrastaron las 46 fichas ES/EN y 130 fotos distintas con el manifiesto. La 8 conservaba su aviso. La PR #143 proponía nuevas portadas para las 7, 8, 21 y 22 y seguía abierta al cotejo. La matriz conserva esa lectura y la acción que correspondía entonces. A las 12:11 de Costa Rica del mismo día, las ocho fichas ES/EN de estas cuatro habitaciones devolvieron HTTP 200 desde la versión pública `edc1faa0`. La 7 mostraba dos fotos propias, la 8 una, la 21 tres y la 22 tres. Para el estado de las portadas en el adaptador y en el motor nativo, consultar el [seguimiento de fotografía y reserva directa](https://github.com/Dramcatcherst/Toro-OS/pull/465). [Selección y orden por unidad](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/blob/5dc3854da8e0293905f68248b5de0e3ba851e96b/data/public-site/stay-media-decisions.json) · [Secuencia de portadas](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/blob/5dc3854da8e0293905f68248b5de0e3ba851e96b/data/public-site/stay-hero-alternates.json) · [Propuesta fotográfica #143](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/pull/143)
+**Estándar aprobado por Dirección · Galerías de habitaciones (14 de diciembre de 2026).** Cada habitación o apartamento comercial debe mostrar al menos **cuatro fotos auténticas, distintas, identificadas y funcionales** tanto en la web oficial como en el motor público de Kross; cuatro es un mínimo, no un tope. No cuentan marcadores, imágenes rotas, recortes de un mismo original ni fotos ambientales genéricas. Una amenidad compartida real que pertenece a la oferta (p. ej. la cocina de #7 y #8) debe verse y rotularse como compartida, nunca como parte privada de la habitación. Curar y optimizar todas las fotos: primero una portada que muestre camas y proporción real, luego un ángulo que explique la distribución, el baño y la amenidad decisiva (cocina, terraza, hamaca u otra, según lo vendido). Cambiar el orden si la característica ayuda más a decidir antes; usar recorte específico por pantalla, formatos ligeros, carga diferida después de portada y texto alternativo ES/EN. Conservar más tomas solo si añaden información. Auditar galería pública y guardar orden, fuente y fecha antes de sustituir fotos; verificar que carguen y se vean bien en móvil y escritorio tras cualquier publicación. No completar cupos con fotos de otra unidad, en particular #7/#8 o #21/#22.
+
+**Inventario público inicial · Kross, 14 de diciembre de 2026.** En [Ver fotos del catálogo de Kross](https://dreamcatcherhotel.kross.travel/en/rooms), 20 habitaciones: #0–#6: 5 cada una; #7–#9: 2 cada una; #10: 4; #11: 5; #21 y #22: 3 cada una; #23: 9; #24: 10; #25: 7; #26: 8; #27 y #28: 10 cada una. Villas: Dreamcatcher 9, Toro 19; Makaiza va por consulta, fuera de estas galerías directas. Recuento de imágenes distintas por URL del carrusel público, no de archivos listados en el administrador. #7: ambas muestran dormitorio; falta una toma real y rotulada de la cocina compartida y una segunda toma útil (baño/distribución). #8: una propia y una de piscina común; hace falta material propio confirmado y la cocina compartida. #9 y #10: una imagen de cada unidad no cargó en la revisión; no cuentan como funcionales. #21/#22: completar cocina o baño según encuadres reales, sin tomar prestadas fotos de la unidad espejo. Solo inventario: no se tocaron galerías, código del motor ni publicación.
+
 3. **Reserva o consulta.** Revenue prueba las fichas en los dos idiomas desde móvil y escritorio. Para las veinte unidades numeradas y las dos villas de venta directa comprueba que la acción abre la unidad correspondiente en Kross. Registra con qué fechas, grupo y moneda se comprobó la oferta. Kross determina disponibilidad, condiciones, extras elegibles y total. Para los grupos conserva el reparto de huéspedes y vuelve a comprobar las edades que pide el motor. La atención por consulta sigue el circuito de Recepción.
 4. **Publicación y seguimiento.** Guarda en el expediente existente la fuente, la revisión anterior, el cambio, la fecha y el responsable por unidad. Tras publicarlo relee la ficha y su acción en el dominio oficial y, si hubo edición del motor, en la vista pública de Kross. Comprueba desde el Portal con el rol hotelero autorizado que se abren la unidad, su estado y ese mismo comprobante. El código de la rama principal del Portal incorpora estos accesos para Administración y Gerencia, la capacidad física de 17 personas de Makaiza por consulta y el Loft 0 como alojamiento independiente. La versión preparada para el Portal privado permanece en vista previa y requiere validación con acceso institucional. Al comprobar el dominio privado de TORO, seguía sirviendo la versión `c2d2c682`. [Integración del Portal](https://github.com/Dramcatcherst/Toro-OS/pull/469) · [Versión para el Portal privado](https://github.com/Dramcatcherst/Toro-OS/pull/470) · [Loft 0](https://github.com/Dramcatcherst/Toro-OS/pull/471). Si una superficie difiere, queda abierta esa parte de la fila con su siguiente acción. Conserva el lote anterior para poder restaurarlo. [Expediente de la web](https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&filter=knowledge_key%3Aeq%3Adreamcatcher_web_audit_dcw100_20260922_v2) · [Expediente del motor](https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&filter=knowledge_key%3Aeq%3AKROSS-UX-2026-10-14)
 
@@ -1710,6 +1819,291 @@ La [matriz fechada de las 23 estancias](../evidence/DREAMCATCHER_REVISION_23_EST
 3. Recepción y Revenue comprueban las unidades para esas fechas y responden con alcance, importe, vigencia y condiciones de cancelación aplicables a la propuesta. El seguimiento registra consulta recibida, cotización y, cuando exista comprobante, reserva confirmada. La exclusividad, los servicios y la capacidad de eventos requieren confirmación para cada solicitud. Una futura venta directa depende de verificar en Kross el producto, su elegibilidad y la protección contra la venta simultánea de la villa y sus componentes.
 
 **Publicación del 8 de diciembre de 2026.** A las 12:42 de Costa Rica, el dominio oficial y el acceso con www servían la versión `be15b2877d7a8c10510321479741db435c4983c8`. En ambos idiomas, las 23 fichas enlazan a su categoría de habitaciones, apartamentos o villas, los catálogos permiten comparar estancias y Villa Makaiza recibe consultas de grupo. En ese despliegue se comprobó el comparador en el catálogo en español y el selector de mes de la consulta en inglés. La tarifa y las condiciones de Makaiza dependen de la cotización de Recepción. El adaptador web de Kross ya incorpora en Git las correcciones de balcones, terrazas y vistas. Su publicación en el motor necesita un guardado en el editor autorizado y una relectura de las unidades afectadas. [Despliegue comprobado](https://vercel.com/dreamcatcher-s-projects/dreamcatcher-website-vnext-media-p0/EmXcpnqpwGJsvtLTvCa38J2R31a3) · [Navegación de las fichas](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/pull/144) · [Adaptador de Kross](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/pull/151)
+
+#### Medios de Dreamcatcher para la próxima actualización de la web y Kross · 15 de diciembre de 2026
+
+**DC2-022 · Media Master · Decisión en borrador.** Mauricio encarga preparar la mejora y conservar la operación actual. Esta sección desarrolla el mínimo fotográfico de la misma revisión y se coordina con [experiencia, conversión y reservas de la PR 584](https://github.com/Dramcatcherst/Toro-OS/pull/584). Alcance documental. No autoriza producción, publicación de activos, cambios en el motor, proveedores, precios, datos, tareas, permisos, pagos o comunicaciones.
+
+**Dirección propuesta.** Al llegar se debe reconocer el hotel. Al comparar se debe ver dónde se duerme. Al elegir tarifa deben seguir visibles el alojamiento, el precio y el siguiente paso. Probar primero una piscina real en contexto y una habitación que se entienda de un vistazo. Reservar el atardecer para el destino. Conservar 14 portadas de ficha como primera opción, probar 8 sustituciones con archivos de las propias galerías y recuperar una candidata externa a la selección para Dreamcatcher Villa. Estas decisiones son editoriales, carecen aún de resultados de conversión.
+
+##### Evidencia y límites del corte
+
+- **Web.** [Versión de referencia 808c8ba5](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/tree/808c8ba543a479a65c942631559de2bdcf7be7e4). Inspección visual de miniaturas de los 251 WebP de public, incluidos 146 de las 23 fichas (117 de habitaciones y 29 de villas), 40 del catálogo de experiencias, 27 de otros usos y 38 fuera de esa selección. Hay 245 contenidos únicos por SHA-256. Los 6 pares idénticos están fuera de las 146 referencias. Revisión adicional de fotogramas y metadatos de los seis MP4. Contrastar de nuevo la versión desplegada antes de actuar. Una miniatura permite evaluar encuadre y tema. El foco, el ruido y la fidelidad de color requieren el original a tamaño completo.
+- **Dropbox.** En MEDIA OFICIAL DREAMCATCHER / 01_library, 7.898 archivos en photos (7.838 directos y 60 en subcarpetas), 63 MP4 y 4 MOV en videos y 4 MP3 en audio. Hay miniaturas, pruebas y versiones repetidas. Diez nombres de video indican resúmenes técnicos y 22 superan 100 MB. Excluir mensajes de voz y archivos de proyecto. Del cruce con quality_audit.csv de julio surgen 1.377 referencias distintas con tamaño y prefijo de huella coincidentes (230 maestras, 142 prémium y 1.005 para web). Recalcular la huella completa antes de promoverlas. La inspección de la fototeca completa fue de inventario.
+- **TORO.** integrations.media_file_manifest reúne 26.539 filas activas de varios ámbitos, con 14.174 huellas. Incluye 26.426 filas de imagen y 14.080 huellas de imagen. Las versiones, fuentes y fechas difieren de Dropbox. No sumar los catálogos. En content.media_assets hay 101 fichas y 5 imágenes marcadas como verificadas y listas. Las dos vistas públicas consultadas devolvieron cero filas. El sitio usa una selección estática. El estado técnico de esas cinco piezas requiere cotejo adicional con la revisión por uso y canal. Ninguna de estas cifras acredita licencia, vigencia o autorización por sí sola.
+- **Cobertura.** Las 20 habitaciones se publicitan individualmente. Las tres villas agrupan inventario y no añaden disponibilidad. Los recuentos por ficha de Kross corresponden al 14 de diciembre. Las observaciones de otros escaparates corresponden a la auditoría pública del 15. Las comprobaciones de dispositivos y los cambios de rendimiento quedan para la vista previa. No se midió una mejora de ventas.
+
+##### Orden de ejecución cuando se autorice la actualización
+
+| Prioridad y responsable | Entrega en el expediente actual | Criterio para avanzar |
+|---|---|---|
+| P0 · Revenue y responsable de Kross | Reproducir la selección de tarifa del Loft 0 desde web y motor directo. Registrar la comparación con otra habitación. | Se llega a extras con la tarifa, las fechas y los totales coherentes, sin reservar. Hasta resolverlo, mantener las pruebas comerciales en pausa. |
+| P0 · Recepción y Operaciones | Resolver identidad, cocina compartida, baños y fotos fallidas de 7, 8, 9, 10, 21 y 22. Revisar la correspondencia de las veinte unidades. | Cuatro fotos reales, distintas, atribuibles y funcionales por unidad y superficie. Cero imágenes dudosas como prueba comercial. |
+| P1 · Edición y Web | Preparar dos versiones de portada, fichas y comparador, completar villas y quitar repeticiones del orden visible. | Encuadre legible, paridad ES/EN, reserva y consulta correctas, pesos y accesibilidad medidos. |
+| P1 · Experiencias y Ventas | Clasificar las 40 ofertas por proveedor y probar el enlace de cada producto. Encargar solo las tomas que sigan faltando. | Producto real o ficha de texto compacta. Cada extra coincide con elegibilidad y precio de Kross o deriva a consulta. |
+| P2 · Distribución y TORO | Adaptar los activos aprobados por anuncio y por canal. Comparar antes y después. | Relectura pública, discrepancias abiertas por destino, comprobante de restauración y métrica de negocio. |
+
+##### Web · selección por página y sección
+
+Aplicar a /es y /en. Las rutas proceden de [routes.json](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/blob/808c8ba543a479a65c942631559de2bdcf7be7e4/data/public-site/routes.json). Los números de tres dígitos del archivo fotográfico se refieren a /images/archivo-hotel/. Las fichas de las 23 estancias se detallan aparte. Mantener un componente por función y traducir sus etiquetas, descripciones y acciones.
+
+| Página o zona | Dirección de foto, video y presentación | Acción y verificación |
+|---|---|---|
+| Todas · navegación, menú, pie y enlaces compartidos | Logo transparente vigente con espacio para plumas. Fondo azul #132C42, texto marfil #F5F0E8 y botón oro #D6A95C con texto oscuro. Sin marca grabada sobre la foto. Miniatura social propia 1200×630 por ficha con el sujeto centrado. | Ver disponibilidad / Check availability. Una entrada a TERE y otra a contacto según contexto. No cubrir fecha, precio, controles ni botón con cabeceras flotantes. |
+| / · portada | A, piscina 073 con peldaños y jardín. B, hotel/01-hero-pool cenital. C, 014 vertical para móvil si conserva el contexto. Comprobar a qué recinto corresponde cada piscina. Ensayar video Jardín corregido sobre el mismo póster en una prueba separada. | Nombre, Santa Teresa y botón visibles desde la primera imagen. Revisar a 320 px y en móvil apaisado. Medir búsquedas válidas por sesión. |
+| / · buscador, destacados, mapa de alojamientos | Buscador utilizable aunque falle la foto. Destacados grandes de cuarto, apartamento y villa. Para 6 y 11 reservar el ángulo 03 para cocina o sala cuando esa sea la promesa. Una sola vía a cada catálogo. | Al elegir fechas y huéspedes conservarlos al consultar disponibilidad. Medir apertura de ficha y búsqueda posterior. |
+| / · Entre palmeras, servicios, reseñas y cierre | Curar hasta 30 tomas realmente distintas, con un primer grupo corto y carga progresiva. Piscina, jardín, atención, desayuno, coworking, práctica y noche. En reseñas usar texto verificable. Evitar avatares inventados y carruseles simultáneos. | Abrir galería filtrada, servicio o ficha. No repetir la cenital del encabezado. Cierre con disponibilidad sin formulario duplicado. |
+| /stays · 20 unidades y tres villas | Cuadrícula amplia, orden numérico, villas al final. Foto horizontal estable, número, distribución y atributo distintivo. Comparar hasta tres con el mismo tamaño de foto. | Filtros por ocupación, cocina, camas, zona y servicios verificados. Conservar filtros y desplazamiento al volver. |
+| /rooms | Abrir con la distribución real de cama y zona de paso. Reservar el baño y el exterior para la segunda interacción. | Abrir la unidad exacta desde foto o botón. Diferenciar patio, balcón y corredor. |
+| /apartments | Priorizar dos niveles o sala, luego cocina equipada y baño. Probar 6/02 y 11/03. | Mostrar configuración de camas y cocina exclusiva o compartida antes de cotizar. |
+| /villas | Comparar piscina de uso confirmado, mesa de grupo, dormitorio y distribución. Horizontales 3:2, álbum por zonas. | Dreamcatcher y Toro a reserva. Makaiza y hotel completo a consulta con fechas y grupo. |
+| /stays/{unidad} · cabecera, galería, detalles y cierre | Imagen completa 4:3 en móvil, título fuera de la foto, contador y acción próxima. Escritorio 16:10 con dos miniaturas útiles si caben. Después camas, baño, cocina, exterior, acceso y compartidos rotulados. | Abrir, ampliar y volver al mismo punto. Conservar fechas y unidad. Mostrar el total fuera de la imagen. Usar la matriz inferior. |
+| /gallery | Una cuadrícula con filtros combinables por hotel, habitación, villa, piscina, mesa, bienestar, arte y destino. Hoy hay 29 entradas, de ellas 12 de destino y 2 de mesa. Dar prioridad al hotel, mantener la playa como contexto. | Cada imagen ampliada enlaza a la ficha o servicio correcto. Contador, pie y foto cambian juntos, incluso en deslizamientos rápidos. Ocultar filtros vacíos. |
+| /experiences | Una lista buscable y filtrable de 40 ofertas. Destacados 3:2. Miniatura 4:3 y datos breves en el listado, alrededor de la cuarta parte del área de la tarjeta anterior en portátil. Permitir compra o consulta sin exigir imagen. | Conservar búsqueda, grupo y posición. Mostrar disponibilidad y condición de venta. Ver tabla de tomas por oferta. |
+| /food | Primera opción 051, fruta y desayuno. Probar mesa junto a piscina 299a62b8 y segundo plano de café cb57f3fc. Coco 040 como detalle. Clip de preparación solo bajo demanda. | Ver menú o añadir desayuno elegible. Separar incluido, adicional y visita externa. Mostrar porción real y dónde se sirve. |
+| /wellness | Terraza 302458db, práctica 6bc6b947 con permisos, tratamiento y ambiente en secuencia. Mostrar cupo y lugar reales. | Consultar clase, sesión o pase. Identificar espacios externos, uso compartido y servicios sujetos a disponibilidad. |
+| /surf | Mostrar tabla, instructor y alumno antes de la ola avanzada. Usar la toma de Del Soul solo para la escuela correspondiente. | Elegir nivel, lección y proveedor. Distinguir clase de alquiler. Preguntar fecha sin exigir video. |
+| /santa-teresa | Abrir con 058 o 018. Secuencia de ubicación, acceso y playa. Dron de 5–8 s con rótulos HTML. Reservar 007 y 023 para miniaturas pequeñas. | Cómo llegar y ver habitaciones. No insinuar primera línea de playa ni vista desde una habitación. |
+| /groups-retreats-weddings | Mesa servida, montaje cubierto si llueve, alojamiento, práctica y celebración. Mostrar cada tipo de evento por separado. Sin invitados identificables sin autorización. | Cotizar con fecha, tamaño y actividad. Separar espacio real y montaje opcional. |
+| /contact | Cambiar el bucle de Jardín por fachada de día 025 si el rótulo sigue vigente. Añadir acceso nocturno, estacionamiento, recepción y mapa a petición. | Llegar, llamar o escribir. Probar la ruta de llegada con mala conexión. |
+| /booking-help | Sustituir el video decorativo por una guía de fechas, huéspedes, tarifa y total. Capturas actuales sin datos personales solo donde aclaren una duda. | Recuperar la búsqueda, volver a la unidad o pedir ayuda. La guía funciona sin descargas de video. |
+
+**Arte y espacios comunes.** Mantener el catálogo de arte vinculado al inventario vigente. La referencia histórica de 94 piezas distingue 28 identificadas, 17 parciales y 49 por fotografiar. El componente inspeccionado no aportó piezas visibles. Preparar obra completa, detalle y contexto con autor y permiso antes de activar el filtro. Para coworking fotografiar puesto, enchufe, iluminación y las dos zonas reales. Para mascotas mostrar el espacio permitido. Para acceso tomar el recorrido completo y no inferir accesibilidad integral.
+
+##### Selección de las 23 fichas para web, Kross y adaptación a canales
+
+Los archivos numéricos son .webp en /media/stays/room-N/ o villa-dcv, villa-makaiza y villa-vt. La columna web / adaptador indica la portada de la ficha y la configurada en el código de integración con Kross. La portada realmente servida por el proveedor debe cotejarse por separado. A es la preferida editorial, B la alternativa para probar y C una reserva contextual. Un guion indica que faltan opciones defendibles. Usar la última versión aprobada si una opción no supera control. [Manifiesto de identidad y exclusiones](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/blob/808c8ba543a479a65c942631559de2bdcf7be7e4/data/public-site/stay-media-decisions.json).
+
+| Unidad | Fotos web | Web / adaptador | A · B · C | Decisión y complemento |
+|---|---:|---|---|---|
+| #0 | 5 | 02 / 01 | 02 · 01 · 05 | Mantener la cama con la escalera. Seguir con altillo, baño 04 y balcón 03. Recuperar una vista clara de la segunda cama. |
+| #1 | 5 | 03 / 01 | 03 · 01 · 02 | El ángulo hacia la luz conserva las camas. Seguir con 01 y baño 04. Recuperar hamaca y terraza del anuncio correcto. |
+| #2 | 7 | 01 / 01 | 155 · 01 · 02 | La toma 155 une descanso, luz y hamaca. Seguir con 02, baño 04 y terraza 03. Dejar el café como detalle. |
+| #3 | 5 | 01 / 01 | 03 · 01 · 02 | Probar la distribución de las camas en 03. Seguir con ventana interior 01, baño 04 y acceso 02. Evitar sugerir vista exterior. |
+| #4 | 6 | 01 / 01 | 03 · 01 · 02 | El nuevo ángulo muestra las dos camas y la salida. Seguir con 02 y 133. Falta baño completo y balcón exterior. |
+| #5 | 9 | 01 / 01 | 142 · 01 · 150 | La luz de la ventana y las dos camas dan contexto. Añadir baño completo y terraza. Explicar conexión con la 6 si corresponde. |
+| #6 | 5 | 01 / 01 | 02 · 01 · 03 | El ángulo alto explica los dos niveles. Seguir con dormitorio 01, cocina 03, baño 04 y terraza real. Usar 03 para destacar cocina. |
+| #7 | 2 | 06 / 06 | 06 · 02 · — | Cama a la izquierda al entrar y cuadro naranja. Añadir baño y acceso identificados. Mostrar aparte la cocina compartida con la 8. |
+| #8 | 1 | 03 / 03 | 03 · — · — | Cama a la derecha y ventana en cabecera. Recuperar segundo ángulo, baño y entrada exterior. Mostrar la cocina compartida con la 7. |
+| #9 | 1 | 02 / 02 | 02 · — · — | Conservar 02 hasta comprobar puerta, baño, balcón y hamaca. Añadir ángulo inverso. Evitar tomar prestada la foto de la 10. |
+| #10 | 3 | 01 / 01 | 01 · 02 · — | La pared y la cortina dominan la serie. Buscar toma luminosa desde el acceso, baño y salida. Comprobar la identidad junto con la 9. |
+| #11 | 5 | 01 / 01 | 03 · 01 · 05 | La sala conecta mesa, cocina y jardín. Seguir con altillo 01 y cocina 04. Documentar baño, proyector y montajes alternativos por separado. |
+| #21 | 3 | 09 / 09 | 07 · 09 · 06 | La cama completa explica mejor la suite que el sofá. Seguir con 09 y 06. Validar baño, cocina, patio y proyección de esta unidad. |
+| #22 | 3 | 06 / 06 | 06 · 07 · 08 | Mantener la vista amplia. Seguir con cocina y proyección 07, baño y patio propios verificados. Evitar duplicar las fotos de la 21. |
+| #23 | 9 | 06 / 06 | 06 · 03 · 05 | Comenzar con la cama. Mostrar 02 vertical a tamaño completo tras confirmar qué disposición representa, baño 04 y distribución 05. |
+| #24 | 12 | 08 / 08 | 129 · 08 · 06 | Mostrar la cama y la salida al patio. Añadir baño 04, hamacas y cama extraíble abierta. La 129 no demuestra el patio completo. |
+| #25 | 7 | 02 / 02 | 02 · 03 · 05 | Dormitorio, vista frontal 03, cocina 05, baño 08 y proyección 06. Añadir foto que pruebe el jacuzzi y su uso. Excluir 01. |
+| #26 | 8 | 03 / 03 | 03 · 07 · 08 | Preferir la proyección de naturaleza a la pantalla con marcas. Seguir con 07, cocina 08 y baño 05. Confirmar jacuzzi y quinta plaza. |
+| #27 | 11 | 01 / 01 | 01 · 04 · 03 | Mantener luz y cama en 01. Seguir con ducha 02, ventanal 04 y proyector comprobado. Dejar tragaluz 160 para el final. |
+| #28 | 10 | 06 / 01 | 06 · 08 · 03 | Abrir con 06, seguir con luz y vegetación 08, baño 09 y acceso a segundo nivel 07. Distinguir el corredor de un balcón propio. |
+| Dreamcatcher Villa | 9 | 02 / 02 | raíz · 02 · 03 | Recuperar piscina horizontal si se valida. Seguir con cuarto 164, mesa 03, hamaca 02 y otro dormitorio. Confirmar unidades 1–6, cocina y Mini Room. |
+| Villa Makaiza | 6 | 168 / 02 | 168 · 134 · 02 | Mostrar la gran mesa como punto de reunión. Seguir con 128, cocina 02 y altillo 174. Completar baños y niveles. Solo consulta. |
+| Villa Toro | 14 | 02 / 02 | 02 · 08 · 175 | Abrir con la piscina en contexto. Seguir con dormitorio, cocina, otra habitación y patio 175. Identificar los ocho dormitorios y baños. |
+
+**Excepciones decisivas.** La candidata raíz de Dreamcatcher Villa es /media/stays/villa-dcv.webp, 1600×1067, fuera de la selección activa. Comprobar que corresponde a la piscina actual y su licencia. Usar 143 vertical como contexto aéreo y 02 como alternativa. En 21 y 22, distinguir patio privado de balcón y terraza. En 26 respetar ventanal hacia la piscina. En 25 y 26, confirmar acceso, privacidad y temperatura del jacuzzi mostrado antes de rotularlo. Mantener bloqueadas room-25/01 y villa-vt/12 por privacidad. No sumar capacidades de montajes alternativos o habitaciones ya incluidas en una villa.
+
+**Recuperar antes de fotografiar.** Los seis déficits mínimos de web son 2, 3, 3, 1, 1 y 1 respectivamente para 7, 8, 9, 10, 21 y 22. En total faltan al menos 11 posiciones para alcanzar cuatro por cada unidad. El mínimo puede crecer al descartar vistas que no añadan información. Kross tiene brechas coincidentes. Una misma toma propia aprobada puede cubrir ambos destinos. No solicitar 22 fotos por sumar canales.
+
+| Unidad | Fuente por revisar en Dropbox y Kross | Control presencial y bloqueo |
+|---|---|---|
+| 7 | 9065b199, ducha 1920×1279. Serie original, índice 8. Kross histórico con 8 URL. | Mantener 06 y 02. La 03 de la carpeta 7 corresponde a la 8. Revisar el baño desde la puerta. |
+| 8 | 345d62a1, dormitorio y exterior 1920×1279. Serie original, índices 6 y 9. Kross con 10 URL históricas. | Mantener 03. La 02 de la carpeta 8 corresponde a la 7. Confirmar el ángulo inverso. |
+| 9 | 7fdfaa15, ducha 1280×960. Buscar original y 7 referencias históricas. | Separar puerta, segundo ángulo, baño y hamaca. La imagen 03 continúa sin resolver. |
+| 10 | 078942f8, ducha 1920×1280. Otras 7 referencias históricas. | Revisar junto con 9, nunca por nombre de archivo. Mantener 03 fuera. |
+| 21 | 01_rooms/#21, baño vertical 7c6df685. Kross con 22 referencias históricas. | Comprobar físicamente la salida, la cocina y el baño. No reutilizar por simetría. |
+| 22 | 01_rooms/#22, baño horizontal 31721139. Kross con 22 referencias históricas. | 01, 02, 04 y 05 muestran la 21. Baños 03, 09 y 10 requieren identidad. |
+
+**Seis coincidencias exactas fuera de la galería seleccionada.** 7/01 = 8/01, 7/04 = 8/04, 7/05 = 8/05, 9/01 = 10/04, 21/01 = 22/01 y 21/02 = 22/02. Las dos copias 05 de cocina permiten recuperar un único activo para el uso compartido exclusivo de 7 y 8 si se valida. Mantener los baños coincidentes fuera de ambas unidades hasta identificarlos. Pedir una pasada continua de referencia con número de puerta, entrada, giro a cama, baño, exterior y regreso. Guardar esa prueba como interna y fotografiar aparte sin datos privados ni personas.
+
+**Once pares visualmente redundantes en uso.** 23 (03/08, 04/09, 05/07), 24 (01/07, 04/10, 05/09), 27 (01/08, 03/06, 04/09, 05/10) y Villa Toro (01/11). Conservar una toma de cada par en el primer recorrido tras comparar nitidez y utilidad. Son variantes visuales, no copias exactas. Extender el control de similitud actual también dentro de una unidad, con revisión humana. No eliminar archivos. La cenital hero/hero-pool y hotel/01-hero-pool representa la misma escena.
+
+**Fuentes con potencial.** Prefijos de recuperación, pendientes de cotejo de huella completa, escena, permisos y vigencia. Para piscina 203f57a9 (9504×6336), noche d4ef789f (9391×6261), jardín vertical 614099bb, mesa 299a62b8, desayuno vertical 8e3c1083, playa 61240316 y surf f458ed62. Para Dreamcatcher Villa revisar d95b29a6 y 5bad1656. Para Toro priorizar los originales 036dab6e y 339735e0, cotejar las 58 referencias de villa-toro-final-gallery-sync-20260808.json, recuperar dormitorio 3ed10287 y adelantar la cocina a9e16406 desde la posición propuesta 55. No sustituir los originales por imágenes mejoradas cuya fidelidad esté pendiente.
+
+##### Kross · de la primera foto al último paso
+
+- **Portada y galería general.** Mantener el botón superior a la primera pantalla del motor por idioma. Probar foto abierta de piscina o aéreo del hotel, cama, desayuno, segunda categoría y jardín en las primeras cinco. Distribución tentativa para las 30 posiciones generales en categorías primarias sin solapar conteos. Hotel y piscinas 6, alojamientos 6, villas 5, gastronomía 4, bienestar y actividades 3, playa y entorno 3, llegada y trabajo 3. Revisar las etiquetas secundarias por separado. Aprovechar la galería nativa antes de añadir otro visor.
+- **Búsqueda y resultados.** El buscador con fechas lleva a resultados con noches, distribución por cuarto, edades, idioma y moneda. Dejar disponible el calendario aunque una imagen falle. Foto 4:3 de la unidad exacta, 144–184 px de ancho en lista cuando quepa y tarjeta completa en móvil estrecho. Número y configuración fuera de la foto. Mostrar siempre el precio y la acción. Ningún video de fondo ni descarga de todos los álbumes.
+- **Ficha y tarifa.** Primera toma consistente con la página de origen. Galería 4:3 en móvil, 3:2 en escritorio, controles manuales, ampliación completa y acceso al baño y al beneficio propio. Al desplegar tarifas reducir la foto a una referencia fija. Identificar IVA, unidad de precio, total y moneda. Volver sin perder la búsqueda. No cambiar lógicas de disponibilidad, tarifas ni selectores nativos para ajustar el diseño.
+- **Extras.** Una foto específica por producto opcional, por ejemplo desayuno servido o clase real. Indicar por persona, noche o estancia, disponibilidad, lo incluido, subtotal y total resultante. Evitar sugerir suplementos ya incluidos. El paso para continuar funciona sin miniaturas. Reservar alternativas por consulta para productos que Kross no cotice.
+- **Datos, pago, error y confirmación.** Dejar solo una referencia pequeña de la unidad si aporta contexto. Sin música, carruseles, efectos ni promociones que cubran campos. Estado sin disponibilidad con alternativas reales. En confirmación usar ayuda de llegada vigente. No transmitir datos de reserva al sistema multimedia.
+- **Fuentes y pruebas.** La auditoría interna de 13/10 contiene 374 URL de 22 álbumes y una galería común separada. Usarlas como pistas de recuperación. El corte público de 14/12 de esta revisión prevalece para el diagnóstico reciente. Revisar foto general en la 8 e imágenes fallidas en 9 y 10. Comparar el adaptador con el motor nativo para 0, 1, 28 y Makaiza. La última sigue por consulta aunque figure en el adaptador. Validar el mapeo de 22 destinos de reserva en ES/EN y las dos fichas de consulta.
+- **Incidencia previa.** La [PR 584](https://github.com/Dramcatcherst/Toro-OS/pull/584) documentó un bloqueo antes de extras en Loft 0, 2–4 de febrero de 2027, dos adultos, ES/USD, Chrome de escritorio. No se volvió a probar en este corte. Repetir con disponibilidad real o fechas de control y otra unidad. Distinguir estado del navegador, enlace de origen y respuesta propia de Kross. Registrar pasos y resultado sin reserva ni pago. No atribuir la falla a las imágenes sin reproducirla.
+
+##### Tratamiento visual, recortes y movimiento
+
+**Problema medible.** Las 23 portadas son horizontales. A 390×844, si la cabecera ocupa 76 svh y la imagen se ajusta con cover a ese alto, se vería aproximadamente entre un 34 % y un 46 % del ancho según la relación de aspecto. Para 26/03 y 27/01, ambas de 1600×900, el cálculo es (390 ÷ (844 × 0,76)) ÷ (1600 ÷ 900) ≈ 34 %. Es una simulación geométrica sujeta al alto real del texto. En móvil usar un marco cercano a 4:3 para alojamientos, de 390×293 a ancho completo, o respetar 16:9 cuando una cama o una salida queden al borde. Abrir siempre la foto completa al tocar. No forzar toda imagen a un único recorte.
+
+| Uso | Marco escritorio / móvil | Derivados máximos candidatos y presupuesto transferido |
+|---|---|---|
+| Inicio, fondo editorial | 16:9 o 16:10 / 4:5 o 9:16 si existe fuente vertical. Probar hasta una pantalla, con acción visible. | 1920×1080 o 1920×1200 / 960×1200 o 1080×1920. Póster de hasta 300 KB en escritorio y 180 KB en móvil. |
+| Ficha de estancia | 16:10 o natural / 4:3 o natural | 1600×1000 y 960×720, 160–260 KB. El original manda si es menor. |
+| Tarjetas y buscador | 3:2 o 4:3 / 4:3 | 480, 640 o 960 px de ancho según espacio y densidad. Meta 55–115 KB por tarjeta. |
+| Experiencia compacta, extra, amenidad | 4:3 / 4:3 o cuadrado para objetos centrados | 240–480 px, 20–60 KB. Omitir si la imagen carece de relación directa. |
+| Galería ampliada y arte | Proporción original con ajuste completo y zoom voluntario | 1440–2048 px de lado largo si la fuente lo permite. Hasta 500 KB tras petición, sujeto al control vigente. |
+| Otros canales | 3:2 o 4:3 para alojamiento, 4:5 social, 9:16 vertical y 1:1 para miniatura | Derivar JPEG sRGB 2400×1600 cuando se admita, 1080×1350, 1080×1920 y 1080×1080. Verificar el recorte real de cada destino antes de aprobar. |
+
+**Color y filtros.** Trabajar sobre copias, guardar original, punto de interés, zona intocable y receta. Interior con blancos neutros, verticales rectas y luces de ventana recuperadas sin sustituir vistas. Piscina y selva con textura en sombras y verde natural. Gastronomía con plato y porción reales. Noche con luminarias cálidas, sombras abiertas y agua creíble. Como inicio de prueba ajustar exposición en pasos de 0,15 EV y saturación en pasos pequeños, comparar antes y después en el mismo teléfono. Evitar cambios globales de tono, cielos sustituidos, estirar habitaciones, borrar obstáculos, agua turquesa artificial y texto incrustado. Si hace falta legibilidad, ubicar el texto fuera o usar un degradado solo en el borde de lectura. El filtro de contenido busca por categoría, zona, unidad, servicio y espacio privado o compartido. No inferir amenidades por reconocimiento visual.
+
+**Animación propuesta.** Un solo foco en movimiento por pantalla. Transición de opacidad de 180–240 ms, ampliación máxima 1,02 al pasar el puntero y cambio manual por gesto, teclado o botones. Solo los destacados pueden ensayar avance cada 7 s, con pausa visible y persistente al interactuar, enfocar o salir de pantalla. Sin avance en comparación, tarifas, pago o visor de detalle. Mantener pausa, zoom, gesto y alternativas existentes. Respetar prefers-reduced-motion y ahorro de datos con foto fija y reproducción voluntaria. Mantener foco, botón de cierre, Escape, texto alternativo ES/EN específico, controles táctiles de 44 px como meta y contraste comprobado. Evitar que el mismo cambio sea anunciado dos veces.
+
+##### Video y sonido
+
+**Seis archivos comprobados por huella, metadatos y fotogramas.** MP4 H.264, 24 fps, 7.785.150 bytes en conjunto y sin pista de audio. No interpretar la suma como transferencia de una visita. [Manifiesto audiovisual](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/blob/808c8ba543a479a65c942631559de2bdcf7be7e4/data/media/dreamworld-hero-video.json). Las versiones verticales de origen y los recortes de capítulo móvil tienen formatos distintos.
+
+| Archivo en /media/hero/ | Dimensiones · duración · bytes | Decisión para el siguiente montaje |
+|---|---|---|
+| hero-desktop.mp4 | 1280×720 · 19,33 s · 3.338.390 | Conservar como referencia de montaje. Buscar material limpio anterior a la marca incrustada. |
+| hero-mobile.mp4 | 540×960 · 16,21 s · 1.637.386 | Referencia vertical. Recuperar fuente de mayor resolución antes de exportar un corte nuevo. |
+| hotel-jardin-desktop.mp4 | 1040×650 · 4,25 s · 840.315 | Buena apertura con agua y arquitectura. Conservar la cama. Cambiar escalera y puerta por terraza o desayuno si se busca vender estancia. |
+| hotel-jardin-mobile.mp4 | 540×432 · 4,29 s · 425.181 | El primer fotograma contiene una marca y la entrada resulta borrosa. Hay piscina día y noche. Añadir dormitorio y rehacer desde origen vertical. |
+| hotel-costa-desktop.mp4 | 1040×650 · 5,13 s · 955.250 | La marca anterior aparece aproximadamente desde 2,6 s sobre la puesta de sol. Seleccionar costa limpia para destino y sustituir el final desde fuente original. |
+| hotel-costa-mobile.mp4 | 540×432 · 5,67 s · 588.628 | Descartar transición tapada por una hoja cerca de 0,75 s. Separar ola, habitación y ocaso. No estirar 5:4 a 9:16. |
+
+**Guion A para prueba futura.** Póster estático que ya permita decidir. Segundo 0–2, piscina con arquitectura. 2–4, cuarto con cama y luz. 4–6, desayuno en mesa. 6–8, jardín en movimiento que vuelva al agua. Una reproducción inicial, pausa y repetición voluntaria. La alternativa B conserva exactamente el póster y el botón, sin video. En la galería de destino ensayar Costa sin marca, en Ayuda y Contacto preferir imagen útil fija. En fichas con disposición compleja probar recorrido de 12–18 s bajo demanda, puerta, cama, baño y exterior. Confirmar la unidad antes de montarlo.
+
+**Banco para revisar en el siguiente lote.** Localizar por prefijo 856298be (entrada y jardín), 4c900424 (piscina), 2483adec (desayuno), cena-jardin-noche-072, bd6c1f4c y a406e258 (dron de ubicación, original y versión ligera) y 2306bcbe (dormitorio 25). Son candidatos por nombre. En el expediente histórico de video consultar Promo Dreamcatcher en 00:07 y 00:36, entrevista en 00:06 y Surf Experience en 01:10. Volver a ver antes del corte. Confirmar personas, música, proveedor y vigencia. Un vuelo sobre árboles aporta destino y no prueba vistas desde un cuarto.
+
+**Audio.** Solo reproducir mediante petición expresa, con pausa, volumen, subtítulos, transcripción ES/EN y alternativa textual cuando proceda. No arrancar música al entrar ni al regresar de Kross. Preservar el silencio en habitaciones, comparación, tarifas y pago. No reutilizar voces operativas o de huéspedes. Comprobar por pista el máster, composición, letra, voz, origen, derechos, territorios y canales, incluido uso publicitario. La referencia a Suno en dos archivos del expediente histórico no acredita permiso comercial.
+
+| Pista del archivo | Evidencia del corte y uso a evaluar |
+|---|---|
+| Unwind at Dreamcatxher Hotel.mp3 | Nombre original con esa grafía. Archivo de Biblioteca cotejado con la huella de TORO 54188306. Análisis técnico completo de 240,024 s, estéreo 48 kHz, 192 kb/s, −15,9 LUFS integrados, rango 6,1 LU y pico real −1,6 dBTP. Baja la energía entre 03:30 y 03:49 y vuelve a subir al final. Comparar en escucha un fragmento estable de 00:10–00:25 contra uno más suave de 03:30–03:45 para una pieza de bienestar opcional. Evitar bucle directo de cierre a inicio. |
+| RIDING WAVES IN SANTA TERESA.mp3 | Identificada en inventario. Escuchar y cotejar letra y derechos antes de probarla con surf. |
+| Brisa de Santa Teresa Flamenco | Referencia a4329bc1. Evaluar para mesa o atardecer en pieza voluntaria, tras escucha y permiso. |
+| Noche Electro en Santa Tere | Referencia 14cdc916. Considerar solo montaje de evento real si refleja la experiencia. Evitar que sugiera música nocturna habitual. |
+
+La medición de señal no valida letra, género ni afinidad de marca. Las tres últimas pistas quedaron en inventario sin análisis de señal en este corte. Para la siguiente edición comparar también silencio y ambiente propio grabado sin conversaciones. Probar altavoz de teléfono, auriculares, mono, voz clara y ausencia de saltos o saturación. No cargar el MP3 completo como fondo.
+
+##### Rendimiento, pruebas y conversión
+
+**Velocidad.** Conservar el sistema de imágenes AVIF/WebP y rutas compatibles del proveedor. Entregar tamaños según el espacio efectivo, reservar proporción en HTML, priorizar solo la imagen visible principal y diferir lo demás. Cargar la variante correcta de video una vez decodificado el póster y disponible la interacción, sin competir con calendario ni botón. No descargar ambas orientaciones. Evitar reproductores externos hasta que se soliciten. Mantener imagen si falla el video. Ensayar MP4 H.264 sin audio para piezas decorativas con límite propuesto de 1,2 MB móvil y 2,2 MB escritorio. Medir por red y caché fría. Mantener el control existente de 512.000 bytes por imagen, 4.194.304 por video y seis recursos editoriales iniciales como techo. Ampliar cobertura a AVIF, JPG y todas las raíces, incluido el JPG de yoga de 2.831.795 bytes que queda fuera del filtro inspeccionado. No se comprobó su descarga en producción.
+
+**Aceptación de experiencia.** Medir en campo por dispositivo al percentil 75. Objetivos LCP ≤2,5 s, INP ≤200 ms y CLS ≤0,1. Informar muestra, página, periodo y conexión. Separar pruebas de laboratorio de datos de visitantes. [Métricas web](https://web.dev/articles/vitals) · [Prioridad de imagen](https://web.dev/articles/optimize-lcp) · [Carga de video](https://web.dev/articles/lazy-loading-video) · [Pausa y movimiento](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
+
+**Ensayos de venta en secuencia.** Antes de experimentar, resolver incidencias y obtener referencia. Primero comparar portada de piscina en contexto con cenital manteniendo idéntico el texto. Después probar el video contra el póster ganador. Luego probar la distribución de la habitación frente a la cama sola, empezando con 6 y 11. Por último ensayar desayuno real en los extras elegibles. Mantener la variante fija por visitante con medición permitida, controlar campañas, idioma, dispositivo, disponibilidad y días de semana. No combinar cambios de precio y foto. Fijar tamaño de muestra y efecto mínimo con el tráfico base, cubrir al menos dos ciclos semanales completos y declarar inconcluso si falta volumen. Evitar anunciar un ganador por clics.
+
+| Medida | Cálculo y límite |
+|---|---|
+| Conversión principal | Reservas directas confirmadas y deduplicadas entre sesiones elegibles de web. Conciliar confirmación con Kross solo si existe correlación autorizada. Separar anulaciones e ingreso neto por sesión. |
+| Entrega al motor | Llegadas a resultados con parámetros preservados entre búsquedas válidas enviadas. Si el proveedor no devuelve confirmación, informar únicamente salida hacia Kross. |
+| Selección y venta adicional | Llegadas a extras entre selecciones de tarifa. Reservas con al menos un extra pagado entre reservas elegibles. Excluir desayuno ya incluido. |
+| Consulta | Consultas calificadas de Makaiza y grupos entre visitas a sus fichas. Mantenerlas separadas de las reservas. |
+| Guardas | Imágenes rotas, desajustes de unidad, abandonos por paso, errores, peso, velocidad, consultas por confusión y cancelación. Ante pérdida de identidad, privacidad, precio o funcionalidad, detener y restaurar la versión aprobada. |
+
+Los objetivos de Dirección de +20 % en reservas directas y +50 % en reservas con adicionales orientan el seguimiento relativo frente a una base comparable. No son un pronóstico ni equivalen a puntos porcentuales. Mapear en la analítica existente impresión, apertura, cambio de foto, búsqueda, salida, llegada, tarifa, extra y confirmación con superficie, clave de activo, versión, unidad, idioma, dispositivo y variante. Evitar datos personales, URL de reserva, consultas libres, identificadores privados y doble conteo. Si un evento de Kross no es observable, marcarlo como desconocido.
+
+##### Otros canales y reutilización
+
+| Destino | Acción preparada tras validar la fuente y el anuncio |
+|---|---|
+| Booking | Sustituir el collage por piscina y arquitectura. Comparar la posición 9 del corte público con el original correcto. Después dormitorio, segunda categoría, desayuno y patio. Verificar ID de cada tipo. |
+| Expedia y Hotels.com | Revisar las 12 de 21 categorías con tres fotos o menos en Expedia. Mover bandeja a gastronomía y aéreo de Toro a su villa. Comprobar por separado ambas fichas después de identificar la fuente de distribución. |
+| Airbnb | Se observaron seis anuncios. En 1 y 22 abrir con el dormitorio. En 0 y 4 adelantar baño y atributo propio. En las villas, limitar piscina a una de las primeras cinco y mostrar cama y cocina. Sustituir primeros planos de menores sin autorización demostrable. Verificar los restantes anuncios. |
+| Google Hotels, Maps y Perfil de Empresa | La cubierta observada en Hotels era una toma de calle con rótulo antiguo. Proponer fachada vigente, llegada diurna, piscina, cuarto y desayuno. Verificar por separado Maps y Perfil, sin garantizar qué portada selecciona Google. |
+| Tripadvisor | Renovar el conjunto de gestión empezando por instalaciones, cama, baño, desayuno y bienvenida. Distinguir las fotos de viajeros. |
+| Instagram, Facebook y WhatsApp | Instagram con recorrido vertical, carrusel de alojamientos y experiencias. Facebook con álbum por producto. WhatsApp con tres a cinco piezas según la consulta y enlace oficial. Ningún envío automático en esta decisión. |
+| Agoda, HotelSwaps, Google Vacation Rentals, Linktree y demás fichas | Confirmar primero anuncio, derechos y distribuidor. La cobertura directa de estos escaparates sigue pendiente. No asumir réplica ni multiplicar cargas. |
+
+##### Integración con el Plan General y prueba de cierre
+
+- Usar DC2-022, kross_public_mobile_conversion_qa_20260929, toro_media_master_operating_contract_v1, la selección booking_media_shortlist_2026_09_v3 y el histórico dreamcatcher_kross_photo_audit_20261013. Reutilizar en operations.web_growth_items las claves existentes website-v4-curated-media-approval, video-section-rollout, room-7-media, room-8-media, room-9-media, food-hero-media, groups-event-media, villa-dcv-media y villa-makaiza-media bajo el mismo prefijo website-v4-. Actualizar el expediente de cada unidad. No crear otro catálogo, cola o plan.
+- **Fuente y permisos.** Dropbox conserva originales. El maestro hotelero confirma inventario y servicios. Kross determina disponibilidad, tarifas y adicionales. Media Master conserva relación entre entidad, escena, archivo, derivado, licencia, aprobación por canal y revisión. Un responsable por destino. El Portal muestra excepciones y abre el comprobante existente. El núcleo reusable de TORO recibe el método, sin imágenes o datos privados del hotel.
+- **Selección.** Separar primero evidencia operativa, personas sin autorización y archivos vencidos. Agrupar originales y derivados por huella y escena. Exigir identidad, actualidad, permisos y disponibilidad real del servicio antes de puntuar. Entre elegibles valorar claridad del producto 30, composición y luz 20, encuadre de destino 20, rasgo distintivo 15, información nueva 10 y eficiencia 5. Registrar A, B y C solo cuando existan. Revisión humana del original a 100 % y de la miniatura real en cada formato. Generación limitada a recursos decorativos explícitos que no prometan una instalación o experiencia. En este lote no hace falta generar imágenes.
+- **Prevención.** Conciliar por asset_key la asignación pública con el activo vigente del mismo ámbito. Comprobar next_review, consentimiento, estado, URL y unidad aunque la asignación exista. Si la vista está vacía, conservar una selección anterior que siga autorizada. Si pierde permiso, retirar la pieza del lote y mostrar información de texto. Casos de prueba con activo vigente, expirado, privado, sin permiso, pendiente, sin URL, unidad cruzada y vista vacía. Ninguna promoción automática por fecha, nombre o puntuación.
+- **Vista previa.** Guardar capturas antes y después de portada, catálogo, ficha, visor, tarifas, extras y consulta en ES/EN y USD/CRC. Revisar 320, 360, 390, 412, 768, 1280 y 1440 px, Samsung S23 Ultra con Chrome normal e incógnito, Safari iPhone y escritorio. Probar conexión lenta, caché fría, ahorro de datos, movimiento reducido, teclado, zoom, toque rápido, volver atrás, foto fallida, sin disponibilidad, familia, grupos y cambio de idioma. No confundir simulación con dispositivo físico.
+- **Salida futura.** Guardar revisión inicial, huella, asignaciones, orden, variantes, responsable, fecha, origen del permiso, prueba y copia restaurable. Separar cambios de la web, de la integración visual y del editor nativo de Kross. Tras autorización posterior comprobar el dominio público y el motor como huésped, incluida la salida de tarifas, y restaurar el lote previo si falla una condición crítica. Cerrar cada superficie solo con relectura y evidencia. No se ha ejecutado esta salida.
+
+##### Experiencias · toma requerida por oferta
+
+Doce referencias de Airtable y cinco de Dropbox tienen origen oficial declarado en el catálogo. Comprobar licencia, proveedor y correspondencia visual. Las otras 23 permanecen bajo BLOCKED_GENERATED_MEDIA. Conservar ficha de texto mientras se recibe prueba real. La clave permite ubicar cada producto sin fiarse de la semejanza del nombre.
+
+| Clave del catálogo | Estado de la imagen | Toma a usar o solicitar |
+|---|---|---|
+| adventure-desk-zuma-tours | Generada bloqueada | Atención real en mostrador y guía con mapa. |
+| atv-rental-atv-rentals-santa-teresa | Generada bloqueada | Modelo de cuadriciclo que entrega el proveedor y casco. |
+| atv-tour-cobano-montezuma-manzanillo-routes | Dropbox · revisar | Grupo en ruta autorizada, con punto reconocible y casco. |
+| atv-waterfall-adventure | Generada bloqueada | Cuadriciclo estacionado y tramo de cascada de esta ruta. |
+| bioluminescence-boat-tour-paqueratambor-area | Generada bloqueada | Bote y salida reales. Evitar simular intensidad de luz. |
+| boat-sunset-experience | Airtable · revisar | Conservar velero si coincide con la embarcación contratada. |
+| cabuya-cemetery-island-nature-excursion | Generada bloqueada | Paso de marea y acceso a la isla desde Cabuya. |
+| canopy-tour-malpais-canopy | Generada bloqueada | Guía con equipo en plataforma real del operador. |
+| car-rental-sixt-santa-teresa | Generada bloqueada | Vehículo representativo de la categoría, sin asegurar modelo. |
+| couples-massage-experience | Generada bloqueada | Dos puestos del tratamiento en el lugar contratado. |
+| dinner-on-the-beach | Airtable · revisar | Montaje real junto al mar y plato servido. |
+| dreamcatcher-adventure-package | Generada bloqueada | Actividad principal incluida y punto de salida del paquete. |
+| dreamcatcher-family-adventure | Airtable · revisar | Verificar si la clase de surf está incluida. Evitar exponer menores. |
+| dreamcatcher-friends-experience | Generada bloqueada | Actividad de grupo incluida y espacio de reunión. |
+| dreamcatcher-honeymoon-experience | Airtable · revisar | Confirmar que el montaje nocturno de playa se ofrece así. |
+| dreamcatcher-wellness-escape | Generada bloqueada | Práctica incluida en el lugar contratado. |
+| fishing-and-boat-tours-jason-tours | Airtable · revisar | Embarcación y equipo con guía, sin garantizar captura. |
+| fishing-charter-tico-brothers-fishing | Generada bloqueada | Cubierta del barco contratado y equipo real de pesca. |
+| horseback-riding-manzanillo-mal-pais-area | Dropbox · revisar | Grupo a caballo con guía y equipo en ruta real. |
+| isla-tortuga-tour-tiko-tours | Airtable · revisar | Sustituir el velero genérico por desembarco o playa de Tortuga. |
+| massage-therapy-in-villa-hotel | Generada bloqueada | Camilla en el espacio del hotel con equipo autorizado. |
+| montezuma-waterfall-tour | Generada bloqueada | Caída de agua y tramo de sendero de acceso real. |
+| mtb-rental-and-tours-santa-teresa-mtb | Generada bloqueada | Bicicleta disponible y tramo real de la ruta. |
+| private-chef-experience-villa-dinner | Generada bloqueada | Chef y plato incluido en la mesa de una villa. |
+| private-photographer-session | Generada bloqueada | Mostrar sesión con fotógrafo y una entrega autorizada. |
+| private-sunset-picnic | Airtable · revisar | Validar mesa baja, elementos incluidos y ubicación. |
+| private-surf-lesson | Airtable · revisar | Reemplazar ola avanzada por instructor ayudando a una persona. |
+| private-yoga-session | Generada bloqueada | Instructor individual con postura guiada en ubicación aprobada. |
+| private-yoga-session-santa-teresa | Airtable · revisar | Preferir instructor y alumno al contraluz de silueta sola. |
+| proposal-celebration-setup | Airtable · revisar | Verificar el montaje, distinguir decoración opcional. |
+| retreat-catering-support | Generada bloqueada | Servicio real de catering y mesa para el tamaño indicado. |
+| romantic-setup-room-villa-decoration | Generada bloqueada | Ejemplo aprobado en habitación equipada con el extra. |
+| shuttle-transfer-santa-teresa-to-paquera-ferry | Generada bloqueada | Transporte real, equipaje y lugar de salida. |
+| yoga-classes-sky-wellness | Dropbox · revisar | Conservar práctica en terraza si coincide con el proveedor. |
+| sky-wellness-private-session | Dropbox · revisar | Confirmar que la toma de grupo corresponda a sesión privada. |
+| surf-lessons-del-soul-surf-school | Airtable · revisar | Conservar aprendizaje guiado en el agua con consentimiento. |
+| surf-lessons-santa-teresa-surf-school | Generada bloqueada | Instructor y tabla de esa escuela en práctica real. |
+| wedding-farewell-brunch | Generada bloqueada | Mesa de brunch, vajilla y comida del menú real. |
+| wedding-welcome-dinner | Dropbox · revisar | Cambiar ceremonia de playa por mesa de bienvenida servida. |
+| wellness-day-pass | Airtable · revisar | Sustituir yoga genérico por servicios incluidos en el pase. |
+
+**Primera unidad de trabajo al reanudar.** Verificar el paso a extras y la identidad de las seis habitaciones con déficit. Preparar después el comparativo de portada y las fichas 6 y 11 en vista previa. Conservar el bloqueo de publicación hasta autorización de Dirección y evidencia completa.
+
+#### Mi viaje · búsqueda, última hora y atención de Dreamcatcher · 15 de diciembre de 2026
+
+**DC2-022 · Ampliación del encargo de Dirección, solo preparación.** Aplicar esta revisión junto con la selección fotográfica anterior y la [decisión de experiencias y reservas](https://github.com/Dramcatcherst/Toro-OS/pull/584) en la próxima actualización que autorice Mauricio. Su [auditoría y matriz de textos ES/EN](../evidence/DREAMCATCHER_WEB_VIAJE_Y_CONVERSION_20261215.md) desarrolla esta decisión y conserva las pruebas. La revisión se mantiene en borrador. Sin despliegue, activación de lecturas de pago, cambios de tarifas, escrituras en Supabase, publicaciones en canales ni envíos.
+
+**CURRENT · Hallazgo que cambia la prioridad.** La web entrega fechas a Kross. Su [estado público](https://dreamcatcherhotel.com/api/booking/status) devolvió publicHandoff disponible y availabilityRead no disponible. En Chrome de escritorio, ES/USD, una habitación y dos adultos, el 15 de diciembre se observaron dos intentos independientes. Desde la web, 15–16 dic, la 3 mostró US$79,20 antes de IVA. Desde el motor directo, 16–17 dic, la 1 mostró US$83,60 antes de IVA. En cada búsqueda hubo 12 opciones, DREAM RATE con promoción de último minuto y una alerta al elegir la tarifa. Ambos intentos permanecieron en resultados. Se desconoce el texto exacto, la causa y a cuántos usuarios afecta. Son pruebas puntuales y los importes no constituyen ofertas vigentes. No se introdujeron datos de huésped ni se generó reserva. Ampliar la incidencia de la 0 en kross_public_mobile_conversion_qa_20260929 con las dos observaciones, sin declarar un fallo universal ni atribuirlo al teléfono.
+
+**NEXT · Orden y responsables.**
+
+1. **P0 · Revenue con Kross.** Aislar una variable por vez. Misma unidad, fecha, ocupación, moneda, idioma y tarifa desde web y acceso directo, luego controlar otra habitación y otro día. Registrar texto literal y hora del aviso, si llegó a extras y si se conservó la oferta. Conservar evidencia sin sesiones ni datos personales. Probar Chrome normal e incógnito, Samsung Internet, Safari y escritorio. No amplificar campañas hasta acreditar el paso a extras y un total coherente. Ante un fallo ofrecer reintento limpio y ayuda con resumen editable. No anunciar éxito por un clic.
+2. **P0 · Operaciones y Revenue.** Resolver antes de difundir por asistentes el cupo de la 24 para tres, las dos configuraciones de la 11, la 28 y su nivel, el uso de jardines y patios de 21–22, la capacidad del hotel completo (70 comerciales según Dirección frente a 73 en Kross), Dreamcatcher Villa y los términos generales de siete días frente a la flexible de cinco. Marcar el campo conflictivo como pendiente. No ampliar capacidad ni prometer devolución hasta cotejar unidad, tarifa, fecha y canal. Revalidar con el maestro y el motor. En la 24 mantener dos en respuesta automática y ofrecer consultar la tercera plaza.
+3. **P1 · Web y SKY.** Una búsqueda global, un borrador de viaje y un único acceso flotante a ayuda. Reutilizar CatalogExplorer, StayComparison, StayShareLink, LocaleSwitchLink, GroupInquiry, el borrador de fechas y el modelo de preferencias de TERE. Mantener la acción superior de disponibilidad y la búsqueda con fechas diferenciadas. Escribir titulares con la marca de Mauricio, fotos limpias, lectura corta y un siguiente paso. Respetar las reglas de imágenes y conversiones de la sección anterior.
+4. **P1 · TERE y Recepción.** Preparar consultas por intención, respuesta asistida basada en hechos públicos y paso humano verificable. El enlace a WhatsApp solo prepara la conversación. El canal comercial, la recepción y la gestión de reservas se distinguen por rol y contexto. Sin habilitar nuevos asistentes, gastos o automatizaciones durante esta revisión.
+5. **P2 · Distribución.** Verificar Google Hotel Center y el enlace directo con Kross, coherencia de las fichas, rastreo por buscadores y presencia en respuestas de IA. Medir la ruta hasta venta verificada y comparar con la base previa.
+
+**TARGET · Tres acciones visibles.** En móvil priorizar «Ver disponibilidad», lupa «Buscar en el hotel» y corazón «Mi viaje». Mantener una sola ayuda flotante discreta, que se repliegue si hay teclado, diálogo, visor, controles de fechas o pago. Evitar duplicarla con la barra inferior. En el primer contacto ofrecer «Planeo mi viaje», «Vengo por el día» y «Ya estoy en el hotel» según intención. Permitir saltar directamente a fechas sin elegir un perfil.
+
+- **Búsqueda e IA.** Índice bilingüe de estancias, villas, experiencias, gastronomía, guía local y ayuda. Interpretar número, ocupación, camas, cocina, ocasión y días. Mostrar filtros editables, coincidencias y el motivo de cada recomendación. Separar coincidencia editorial, disponibilidad verificada y consulta. El modelo opcional interpreta y resume con fuente y fecha. Los filtros, las identidades y los cálculos se resuelven de manera determinista incluso sin IA. Ante información dudosa reservar la respuesta a la persona indicada. Recuperar primero los seis perfiles existentes de TERE en portada.
+- **Favoritos y exportación.** Corazón en ficha, experiencia, tarjeta y galería, con deshacer, vaciar y recuperación local voluntaria. Comparar hasta tres estancias independientemente de la cantidad de favoritos. Usar enlaces compartibles solo con claves públicas permitidas, vista previa y copia manual. Exportar una ficha, una experiencia o el viaje en PDF imprimible y texto, con portada autorizada, enlace oficial, idioma, fecha de revisión y estado. No incluir sesiones, conversación, edades, teléfono, ubicación privada, folio ni precios vencidos. Fechas y adultos solo si se eligen para el resumen privado. Cualquier calendario requiere horario y zona comprobados y distinguir propuesta de confirmación.
+- **TERE y WhatsApp.** Mostrar el destinatario, el canal y un borrador editable. La persona abre WhatsApp y decide el envío. Conservar alternativa de copiar. El huésped alojado va a Recepción y a la operación autorizada de TORO, la preventa a TERE y la reserva existente al flujo oficial. No pasar datos privados en enlaces. Mostrar recepción confirmada solo tras acuse rastreable. Ante demora ofrecer contacto humano y conservar el contexto. Reutilizar tere_guest_journey_contract_2026_09_v1 y tere_kross_booking_link_contract_v14, con un emisor por intención y consentimiento de mercadeo separado.
+- **Galería y portadas.** Construir un banco de videos por intención. Mantener una sola reproducción visible, póster útil al instante, control de pausa y una ruta de texto equivalente. Galería única con filtros, vistas de día y noche cuando sean del mismo espacio, acceso a la unidad y guardar desde el visor. Un montaje de destino no prueba una vista desde la habitación. En Kross usar fotos estables desde resultados hasta el pago.
+
+**TARGET · «¿Nos escapamos?» en dos etapas.**
+
+1. **Fechas rápidas.** Hoy, mañana, este fin de semana y fechas flexibles dentro de los siete días siguientes, calculadas en America/Costa_Rica. Mostrar noches, viajeros, habitaciones, idioma y moneda editables. Distinguir el viernes de entrada y domingo de salida. Recalcular al cruzar medianoche. Si el hotel ya no acepta llegada para hoy, ofrecer mañana o Recepción. Mientras no haya lectura verificada, usar «Ver precio para estas fechas» hacia el motor y fotos editoriales sin precio ni cupo. No presentar una coincidencia como oferta de último minuto.
+2. **Cotización en la web.** Solo después de habilitar y probar una fuente de lectura oficial ya autorizada. Exigir fecha de observación y caducidad, clave estable de propiedad, unidad y tarifa, noches, ocupación por habitación, edades cuando correspondan, moneda, disponibilidad, restricciones, impuestos, cargos, régimen, condiciones de pago y cancelación. Asociar a foto por identidad demostrada, nunca por posición. Mostrar hasta tres opciones y permitir ver todas. Consultar de nuevo al elegir, al cambiar el grupo y al volver de Kross. Ante diferencia, comunicar el cambio y pedir nueva selección. Ante falta de lectura, volver a la acción por fechas. Sin extracción automática de pantallas, tarifas de agencias ni inventario inferido.
+3. **Importe y transparencia.** Para la futura vitrina pública de última hora se propone revisar el criterio previo de base sin impuestos. Priorizar el total exacto de la estancia con impuestos y cargos obligatorios, moneda, noches y grupo. Mostrar base y desglose en segundo plano. No usar una cifra parcial como gancho. Verificar el [artículo 197](https://www.pgrweb.go.cr/DOCS/NORMAS/1/VIGENTE/C/2010-2019/2010-2014/2013/127B0/168384.HTML) y las [reglas de precisión de Google](https://support.google.com/hotelprices/answer/6064419?hl=en) en la revisión de salida. Descuento y precio tachado solo con base equivalente demostrable. El cambio de presentación queda propuesto a Dirección y no altera la configuración actual.
+
+**Fuentes y cierre.** Kross conserva la autoridad para cotizaciones, restricciones y confirmación. El maestro hotelero acredita inventario físico. El catálogo editorial aprobado sigue de respaldo mientras se reconcilian datos. De 22 vistas públicas consultadas en Supabase, 20 dieron cero filas. Las otras dos contienen amenidades. No sustituir la web por una lectura vacía. Las 40 variantes de experiencia requieren conservar su vínculo de origen y proveedor, 33 remiten a 28 productos y siete se omitieron en migración. Solo cinco productos pasan el control de publicación consultado. No activar ninguno por esta revisión.
+
+Reutilizar las 49 entradas de operations.web_growth_items según efecto y las autoridades direct_booking_permanent_conversion_contract_2026_09_v1 y toro_master_execution_contract_v1. Para cerrar, exigir prueba de los 44 enlaces reservables y las dos fichas de Makaiza por consulta, datos ES/EN conciliados, contacto y medición consentidos, aceptación móvil, elegibilidad y restauración por superficie. La maqueta privada solo valida hipótesis de interacción. No acredita una integración, una reserva ni resultados de ventas.
+
+#### Base editorial, fuentes y continuidad del sitio · 15 de diciembre de 2026
+
+**DC-WEB-FOUNDATION-20261215-R1 · Planificación.** Dirección pide alinear la investigación con TORO, mejorar la base que alimentará la web y comparar continuidad y reconstrucción. Esta ampliación permite actualizar el Plan, el informe subordinado y los expedientes de planificación existentes en Supabase y Notion. La construcción de interfaz, las migraciones y la activación de integraciones pertenecen a una ejecución posterior. Conservar la prioridad de fundación y las incidencias comerciales mediante sus responsables actuales.
+
+**CURRENT.** Vercel sirve la PR web #168, commit 0f4f93367387d335a396abb2409062c8c1f8e0d1. Mi viaje, la guía y los ajustes móviles forman parte de ese corte. El expediente de Supabase aún apuntaba a R20 al iniciar la revisión. Reconciliarlo con la evidencia de producción y conservar los recibos previos. El catálogo público combina una exportación Airtable con archivos editoriales y reglas del repositorio. Supabase conserva 269 registros en once dominios editoriales adicionales, con parte del material archivado o por verificar, y las vistas de entrega pública de los dominios principales consultados continúan vacías.
+
+**TARGET recomendado.** Renovación modular en el mismo dominio, repositorio y proyecto Vercel, con una proyección pública gobernada desde el Supabase existente. Conservar rutas, identidad comercial, Kross, contenido autorizado y reversión mientras se reemplazan los módulos que lo necesiten. Reconsiderar un cambio de plataforma cuando una limitación medida y un beneficio demostrado lo justifiquen. Las páginas nuevas responden a una intención y a contenido propios. La comparación de alternativas, el inventario y las condiciones están en [la ampliación del informe, §10](../evidence/DREAMCATCHER_WEB_VIAJE_Y_CONVERSION_20261215.md#10-base-editorial-fuentes-y-decisión-de-continuidad--15-de-diciembre-de-2026).
+
+**NEXT.** SOBRESITO concilia fuentes, claves, consumidores y versiones. SKY, Recepción y los responsables de servicio curan llegada, accesibilidad por unidad, familia y mascota, trabajo remoto, comida, servicios para visitantes, grupos, guía local, historia, arte y sostenibilidad. Reutilizar content, catalog, core, integrations, las 49 entradas de trabajo web y el expediente dreamcatcher_web_audit_dcw100_20260922_v2. Priorizar tres resultados dentro de ese mismo trabajo, fuente pública comprobable, reserva hasta Servicios y resumen, y cobertura fotográfica útil por estancia. Mantener separados dato verificado, pieza aprobada, publicación y resultado medido.
+
+**Vigencia y conectores.** Las 168 horas autorizadas el 15/12 corresponden a la edad de la exportación al publicar. La última comprobación del hecho conserva su propia fecha y autoridad. El límite instalado permanece vigente. Airtable continúa como transición mientras se reconcilian datos, consumidores y recuperación. Notion conserva memoria narrativa y el espejo de la dirección. La revisión confirma que el acceso a GSC/GA4 por Ad Superpowers terminó con su prueba. Evaluar primero acceso nativo y exportaciones autorizadas. Mapas, reseñas, vídeo, agenda, meteorología y mareas requieren fuente, atribución, audiencia, vigencia y condiciones aplicables al uso comercial. La disponibilidad de un conector en el chat y su funcionamiento dentro de la web tienen evidencias independientes.
 
 #### Próxima actualización del motor: selección, fichas y conversión
 
