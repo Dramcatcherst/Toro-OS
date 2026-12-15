@@ -4,6 +4,10 @@
 **Owner directive:** 2026-09-30  
 **Applies to:** Dreamcatcher / Atrapa Sueños and every authorized TORO business scope
 
+## Transition mandate — 2026-12-13
+
+The owner authorizes preparation of a clean reconstruction from 2026 inside FIONA. See the [current General Plan transition](TORO_BRAIN_GENERAL_PLAN.md#fiona-reconstrucción-2026-y-transición-contable--13122026). Alegra remains evidence of its recorded transactions until a separately verified cutover; this does not require repairing or duplicating every legacy entry before independent reconstruction can progress. New proposals are not posted books. The selected future accounting motor, opening balances and production authority require their own acceptance. Bank settlement, fiscal issuance/acceptance, bookkeeping and management reporting remain distinct. No financial writer is enabled by this amendment.
+
 ## 1. Core rule
 
 Every legitimate business expense that is reported to TORO and has a supporting invoice, electronic invoice, receipt, payment voucher, contract, supplier statement or equivalent evidence must be incorporated into the accounting workflow.

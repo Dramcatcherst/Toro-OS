@@ -8907,3 +8907,21 @@ Owner solicita usarconectores y evitar transcripciones. Revisadas13fichasDreamTe
 La informacióncanónica fue recuperada; ya no se requiere transcripciónmanual para investigarla. Revisar candidatos confuentes antes de preguntar; no autoconcederroles/membresía, fecharcontratos conmarcaciones, fusionarIDs o eliminarhistorias. Las preguntas se limitan a decisioneshumanas no resueltas porfuentes, con propuestasconcretas.
 
 Lectura delarchivo adjunto y sesiónUI permanecen noverificadas porlimitacionesdeherramienta; navegadorlocal no conectado y perfilremoto sin signinDreamTeam registrado. Consultardatosporconector no certifica lecturaExcel o comportamientoRLSinteractivo. Continuar matrizautorización/fieldauthority bajoPR281, sin pedircopy/paste delarchivo ni haceraltausuarios.
+
+
+## FIONA: reconstrucción 2026 y transición contable — 13/12/2026
+
+<!-- FIONA_RECONSTRUCTION_20261213 -->
+**Mandato del propietario:** preparar una contabilidad limpia desde 01/01/2026 dentro de TORO, separando sociedades, propiedades y personas. Mantener el proyecto financiero y sus expedientes actuales; el legado no se borra ni se reescribe.
+
+**CURRENT:** Alegra acredita sus registros; bancos/procesadores, emisión fiscal y Hacienda conservan autoridades propias. La preparación nueva no constituye un libro oficial ni modifica saldos, cierres o declaraciones.
+
+**TARGET:** FIONA reúne evidencia, IA, conciliación y experiencia sobre un motor contable determinista intercambiable. Siete secciones dentro de Dinero: dinero, contabilidad, pagos/cobros, impuestos, rentabilidad, patrimonio y auditoría/inteligencia. Los seis frentes operativos existentes siguen siendo los responsables del trabajo, no se crea otra jerarquía de tareas.
+
+**NEXT:** [diseño de reconstrucción](../superpowers/specs/2026-12-13-fiona-reconstruction-design.md) y [ejecución subordinada](../superpowers/plans/2026-12-13-fiona-reconstruction.md). Validador puro dentro de Finance: ámbito, fechas, apertura, evidencia, identidad de fuente, cuadre y cambio de moneda; devuelve propuestas revisables y nunca permiso para contabilizar. La rama/PR, pruebas, integración y uso real se acreditan por separado.
+
+**Selección técnica propuesta:** evaluar ERPNext como primer candidato abierto; Odoo como alternativa comercial y una compañía Alegra limpia como continuidad. Comparar los mismos casos y validar localización Costa Rica, consolidación, exportación, recuperación y costo antes de decidir. Ningún proveedor se contrata o activa aquí. Apertura 01/01/2026 exige soporte de 31/12/2025; reconstrucción histórica no equivale a fecha de entrada en producción.
+
+**Canales:** Calendar proyecta obligaciones y revisiones; marcar un evento no acredita pago. WhatsApp entrega excepciones por ámbito autorizado. Chrome queda FUTURE como captura contextual y entrega al Portal, bajo el modelo operativo existente; no alberga secretos, permisos contables ni procesos duraderos.
+
+**Controles conservados:** US$0 incremental autorizado, escritor único por efecto, reserva, CAS, preimagen, idempotencia y readback. Sin asientos, pagos, declaraciones, nueva infraestructura, cambios de permisos ni reactivación de procesos. Autoaprendizaje propone reglas versionadas y evaluadas; no altera hechos ni facultades.
