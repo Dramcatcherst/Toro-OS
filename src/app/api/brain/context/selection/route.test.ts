@@ -51,6 +51,99 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("POST /api/brain/context/selection", () => {
+  it("acknowledges a verified selection as JSON only when explicitly requested", async () => {
+    mocks.resolveContext.mockResolvedValue(resolvedContext());
+    const response = await POST(request(`intent=select&organizationId=${ORG_ID}&returnView=people`, { accept: "application/json" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ state: "selected", destination: "/portal?view=people" });
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("cache-control")).toBe("private, no-store, max-age=0");
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.value).toBe(`${USER_ID}:${ORG_ID}`);
+  });
+
+  it("does not acknowledge a denied membership as a successful selection", async () => {
+    mocks.resolveContext.mockResolvedValue(resolvedContext({ membership: { orgId: ORG_ID, status: "inactive" } }));
+    const response = await POST(request(`intent=select&organizationId=${ORG_ID}&returnView=people`, { accept: "application/json" }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ state: "context_selection_unavailable" });
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
+  });
+
+  it("acknowledges a clear only after resolving the account, with a finite choice destination", async () => {
+    mocks.resolveContext.mockResolvedValue({ userId: USER_ID, mode: "personal" });
+    const response = await POST(request("intent=clear&returnView=people", { accept: "application/json" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ state: "cleared", destination: "/my-toro?returnView=people" });
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
+  });
+
+  it("does not issue a clear acknowledgement when the account has expired", async () => {
+    mocks.resolveContext.mockResolvedValue(null);
+    const response = await POST(request("intent=clear&returnView=people", { accept: "application/json" }));
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ state: "context_selection_unavailable" });
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
+  });
+
+  it.each(["*/*", "text/html,application/xhtml+xml", "application/json;q=0, text/html"])("retains native 303 submission for Accept %s", async accept => {
+    mocks.resolveContext.mockResolvedValue(resolvedContext());
+    const response = await POST(request(undefined, { accept }));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/my-toro`);
+  });
+
+  it("contains an invalid return in the JSON mode before resolving identity", async () => {
+    const response = await POST(request(`intent=select&organizationId=${ORG_ID}&returnView=https://outside.invalid`, { accept: "application/json" }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ state: "context_selection_unavailable" });
+    expect(mocks.resolveContext).not.toHaveBeenCalled();
+  });
+
+  it("does not relax the request boundary when JSON is requested", async () => {
+    const response = await POST(request(undefined, { accept: "application/json", origin: "https://outside.invalid" }));
+    expect(response.status).toBe(403);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(mocks.resolveContext).not.toHaveBeenCalled();
+  });
+
+  it("returns to a finite Portal view only after validating the selected membership", async () => {
+    mocks.resolveContext.mockResolvedValue(resolvedContext());
+    const response = await POST(request(`intent=select&organizationId=${ORG_ID}&returnView=people`));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/portal?view=people`);
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.value).toBe(`${USER_ID}:${ORG_ID}`);
+    expect(mocks.resolveContext).toHaveBeenCalledExactlyOnceWith({ mode: "organization", orgId: ORG_ID });
+  });
+
+  it("falls back to Portal Today when the requested view is unavailable to the new context", async () => {
+    mocks.resolveContext.mockResolvedValue(resolvedContext({ membership: { orgId: ORG_ID, status: "active", roles: ["EMPLEADO"] } }));
+    const response = await POST(request(`intent=select&organizationId=${ORG_ID}&returnView=operations`));
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/portal`);
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.value).toBe(`${USER_ID}:${ORG_ID}`);
+  });
+
+  it.each(["https://outside.invalid", "/portal?view=people", "unknown", "people&returnView=money", "people&returnView=people"])("rejects arbitrary or duplicated returnView input: %s", returnView => {
+    return POST(request(`intent=select&organizationId=${ORG_ID}&returnView=${returnView}`)).then(response => {
+      expect(response.headers.get("location")).toBe(`${ORIGIN}/my-toro?context=invalid`);
+      expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
+      expect(mocks.resolveContext).not.toHaveBeenCalled();
+    });
+  });
+
+  it("keeps a finite return preference through a rejected selection without granting the organization", async () => {
+    mocks.resolveContext.mockResolvedValue(null);
+    const response = await POST(request(`intent=select&organizationId=${ORG_ID}&returnView=people`));
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/my-toro?returnView=people&context=invalid`);
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
+  });
+
+  it("clears scope while preserving the choice destination, never auto-selecting it", async () => {
+    mocks.resolveContext.mockResolvedValue({ userId: USER_ID, mode: "personal" });
+    const response = await POST(request("intent=clear&returnView=people"));
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/my-toro?returnView=people`);
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
+  });
+
   it("revalidates active membership and sets only a host session preference", async () => {
     mocks.resolveContext.mockResolvedValue(resolvedContext());
 

@@ -33,6 +33,14 @@ Optional generated-folder scan:
 pwsh -NoProfile -File scripts/pc-health.ps1 -Json -ScanGeneratedFolders
 ```
 
+To keep a Plan General receipt from this workstation, run the [canonical verification procedure](../product/TORO_BRAIN_GENERAL_PLAN.md#cómo-trabajar-con-el-plan-general-vigente) from its authorized checkout. For example, in PowerShell replace the two directory arguments with the folders to inspect.
+
+```powershell
+npm run --silent plan:verificar -- --scan "work folder" --scan "synced folder" | Out-File -Encoding utf8 "plan-receipt.json"
+```
+
+Keep the JSON in the private case for that workstation together with its originating session. `observacion.inicio_utc` uses the process clock, and `observacion.plataforma_proceso` reports the operating system exposed to Node. For the result, inspect the file hashes and the coverage and errors for each requested directory. A Windows runner can also report `win32`; attribution to a physical PC requires the originating session.
+
 ## Bounded metrics
 
 The probe may report:

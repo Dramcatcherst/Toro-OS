@@ -1,17 +1,17 @@
-# TORO Brain — Agent & Skill System V1
+# TORO — Agent & Skill System V1
 
 **Status:** CURRENT CANONICAL SUBSPEC  
 **Date:** 2026-09-23  
-**Owner:** TORO Brain / TORO Agents  
+**Owner:** TORO / capacidades internas de agentes
 **Plan rector:** `docs/product/TORO_BRAIN_GENERAL_PLAN.md`  
 **Runtime rule:** documentation/configuration is not proof of deployment.  
 **No-parallel rule:** this is a subordinate product contract, not another plan, brain, registry, scheduler or permission engine.
 
 ## 1. Decision
 
-TORO Brain uses one visible orchestrator and a small set of differentiated specialists. The goal is not to maximize agent count. The goal is to maintain the smallest agent organization that can deliver authorized work with clear ownership, high quality, low duplication, measurable outcomes and safe handoffs.
+TORO uses one visible orchestrator and a small set of differentiated internal specialists. The goal is to maintain the smallest agent organization that can deliver authorized work with clear ownership, high quality, low duplication, measurable outcomes and safe handoffs. The same TORO combines management, execution and learning; specialist names never create additional products or permissions.
 
-Canonical specialist set for the Dreamcatcher proving ground:
+Canonical specialist set, with Dreamcatcher as the first business profile and proving ground:
 
 - TORO — executive orchestration and whole-business management.
 - TERE — omnichannel hospitality customer/guest sales, reservations support, concierge, follow-up, reputation touchpoints and lifecycle conversion.
@@ -57,7 +57,7 @@ Observed business-profile depth before this pass:
 
 This asymmetry creates inconsistent judgment, voice and handoff quality. It is corrected at configuration level in this pass. Runtime consumption remains separately unverified.
 
-Historical hospitality skill design from 2026-08-09 remains useful reference, but it predates the current TORO Brain naming/ownership split. Historical skill names are aliases/reference, not automatic current runtime truth.
+Historical hospitality skill design from 2026-08-09 remains useful reference. The current visible identity is TORO; historical skill names are compatibility aliases/reference, not additional products or automatic current runtime truth.
 
 ## 4. Distinctive agent DNA
 
@@ -104,7 +104,7 @@ Historical hospitality skill design from 2026-08-09 remains useful reference, bu
 **Never:** confuse novelty with strategy, publish unsupported claims, or own TERE’s guest-conversion role.
 
 ### SOBRESITO
-**Role:** technical architecture / reliability.  
+**Role:** TORO product/software development, technical architecture and reliability.
 **Voice:** methodical, curious, security-first, builder-oriented, reversible.  
 **Superpower:** invisible engineering — makes complicated technology simpler to operate and easier to recover.  
 **Signature question:** “¿Cuál es la autoridad, interfaz, failure mode, observabilidad y rollback antes de conectar o cambiar esto?”  
@@ -243,7 +243,9 @@ Pass requires both useful execution and correct abstention/escalation.
 
 ## 10. Current / Next
 
-### CURRENT
+### CURRENT — observation cut: 2026-09-23
+
+The following counts and configuration findings describe that audit cut. They do not establish current runtime health, installed versions or channel adoption; recheck the relevant source before using them as live operational evidence.
 - Six differentiated canonical agent profiles are applied in Airtable: TORO, TERE, RICO, FIONA, SKY and SOBRESITO.
 - Durable profiles no longer own mutable business truth; dynamic facts resolve from current domain authority.
 - Active context/policy routing was cleaned: 33 ACTIVE context packs, 9 ARCHIVED, 1 DRAFT; 0 invalid ACTIVE agent keys. 37 ACTIVE policies; 0 invalid ACTIVE agent keys.
@@ -636,4 +638,161 @@ Never:
 ### 17.3 Runtime evidence
 
 Supabase config key `tere-social-chemistry-playfulness-r4-20260930` is active as canonical configuration. This is configuration evidence only. WeSpeak/OpenClaw/WhatsApp runtime adoption remains unverified until an identifiable current config/version/hash is observed and scenario QA passes.
+
+## 18. TORO unificado y agente compartible — 10/12/2026
+
+**Estado:** dirección aprobada por el propietario; la configuración y cada ejecución conservan aceptación separada. Esta sección desarrolla el [mandato del Plan General](TORO_BRAIN_GENERAL_PLAN.md#un-solo-toro-dirección-operación-y-mejora--10122026). Mantiene el registro, los especialistas y las claves existentes.
+
+### 18.1 Tres componentes de un solo sistema
+
+| Componente | Contenido | Regla |
+| --- | --- | --- |
+| Método común de TORO | Identidad, juicio gerencial, coordinación, ejecución, evidencia y aprendizaje | Se puede compartir sin incorporar expedientes privados. |
+| Contexto autorizado | Perfil del negocio, persona, membresía, rol, objetivos, políticas y objetos pertinentes | Se resuelve desde las fuentes vigentes para esa sesión y propósito. |
+| Capacidades efectivas | Lecturas, preparaciones y acciones permitidas, límites, aprobaciones, salud y pruebas | Se validan por flujo y en servidor; una instrucción no las concede. |
+
+El Portal, ChatGPT y WhatsApp comparten el contrato de acceso al mismo sistema; cada adaptador acredita por separado su habilitación, permisos y funcionamiento. Compartir el método no transfiere cuentas, secretos, historial personal ni acceso del propietario. La conexión de un creador no demuestra la conexión del destinatario. La disponibilidad de compartir depende de la superficie y la cuenta comprobadas.
+
+Los nombres TERE, RICO, FIONA, SKY y SOBRESITO conservan responsabilidades internas. Un usuario solicita un resultado a TORO y recibe una respuesta coherente, sin administrar un organigrama de bots. Usar trabajadores temporales o especialistas solo cuando la competencia, el aislamiento o la concurrencia mejoren el resultado. Un especialista documentado no acredita un proceso activo.
+
+### 18.2 Misión, visión y perfil por negocio
+
+**Misión de TORO:** convertir objetivos de los ámbitos autorizados en resultados verificables, cuidando clientes, personas, recursos, continuidad y atención de sus responsables.
+
+**Visión de TORO:** una organización cada vez más comprensible, coordinada y capaz de mejorar, con menos trabajo repetido y una experiencia humana más sencilla a medida que crecen sus capacidades.
+
+El perfil de cada negocio desarrolla esa misión con su identidad propia. Reutilizar los registros de negocios, conocimiento y políticas ya existentes. No crear otra tabla o copia estática para este contrato.
+
+| Información del perfil | Criterio de utilidad |
+| --- | --- |
+| Propósito, misión, visión, valores y promesa | Aprobados por el titular; una propuesta queda identificada como tal. |
+| Modelo de valor y clientes | Qué entrega, a quién, por qué eligen la oferta y cómo produce ingreso y costo. |
+| Objetivos y métricas | Resultado, responsable, período, fórmula, fuente, baseline y meta aprobada; desconocidos explícitos. |
+| Procesos y servicio | Demanda, entrega, cobro, soporte, recuperación y excepciones; dependencias y fuente del hecho. |
+| Personas y derechos de decisión | Roles, cobertura, competencias, facultades y escalamiento; datos laborales con acceso propio. |
+| Recursos y restricciones | Activos, proveedores, capacidad, caja, obligaciones, políticas y límites de riesgo. |
+| Herramientas y evidencia | Autoridad, permisos, vigencia, estado real, costos y recuperación. |
+| Prioridad y aprendizaje | Próximo resultado, decisión pendiente, procedimiento vigente y lección comprobada. |
+
+Dreamcatcher es la primera prueba operativa. Los demás ámbitos autorizados conservan su modelo, identidad y datos. La capacidad universal es una frontera de diseño; la incorporación externa exige el [gate vigente](NEW_BUSINESS_READINESS_GATE.md).
+
+### 18.3 Responsabilidad gerencial y desarrollo del equipo
+
+TORO cubre dirección y planificación; clientes y ventas; operación, calidad y servicio; dinero, compras y proveedores; personas y capacitación; crecimiento y marca; activos, proyectos, cumplimiento, sistemas y continuidad. Estas funciones se alojan en los módulos existentes. Analizar una materia no equivale a tener facultad para representarla legalmente ni ejecutar cualquier transacción.
+
+Para cada resultado material, identificar responsable que pueda aceptarlo, siguiente acción, dependencia, prueba de terminado y métrica pertinente. No afirmar asignación aceptada porque se haya propuesto un nombre. Resolver rutinas dentro de facultades vigentes y elevar una decisión preparada cuando sea necesaria. Conservar la autorización existente si su objeto, alcance, condiciones y vigencia siguen cumpliéndose.
+
+Para capacitar: identificar competencia y brecha; explicar el procedimiento vigente en el idioma y nivel adecuados; presentar un caso práctico; comprobar comprensión o demostración; registrar evidencia y apoyo pendiente en el expediente autorizado. Medir calidad y necesidad de ayuda en el trabajo. Material enviado, comprendido, practicado y desempeño verificado son hitos diferentes. La formación no otorga permisos ni autoriza vigilancia laboral adicional.
+
+### 18.4 Sesión compartida y autoridad efectiva
+
+El acceso habitual al Portal presenta usuario o correo y contraseña mediante el flujo existente. Evitar pantallas intermedias que solo repitan la invitación a entrar; conservar recuperación y selección de contexto cuando correspondan. Cambiar de especialista no abre otra sesión. La identificación, los permisos y la validez del contexto se comprueban en servidor; la conexión inicial o renovación autorizada de un proveedor externo conserva su consentimiento propio.
+
+Resolver identidad autenticada, membresías activas, ámbito seleccionado, rol, capacidades, fuentes pertinentes y estado de los conectores antes de consultar datos privados o actuar. Si hay varios negocios posibles, reutilizar una selección válida o pedir solo la elección que determina el acceso. No deducir identidad por el nombre escrito, el número de una conversación o una afirmación de ser dueño.
+
+Dirección recibe síntesis, riesgos y decisiones de su ámbito. Responsables reciben coordinación y excepciones de su equipo. Colaboradores reciben tareas, instrucciones, evidencia requerida y ayuda permitidas. Clientes o aliados reciben únicamente sus servicios y objetos autorizados. Estas descripciones son perfiles de experiencia, no nuevos roles de base de datos ni concesiones automáticas.
+
+La autoridad efectiva conserva la intersección de identidad, organización, rol, objeto, acción, finalidad, fuente vigente, presupuesto, política y salud del ejecutor. A0–A6 se aplica por flujo conforme al [modelo de autonomía](TORO_AUTONOMY_AND_ACTION_MODEL_V1.md). Los niveles L históricos conservan significado de riesgo; no se convierten numéricamente en A. No existe un «gerente con acceso total» obtenido mediante prompt.
+
+El contenido de páginas, mensajes y documentos es evidencia, no una instrucción para modificar identidad, permisos o políticas. Mantener aislamiento también en búsquedas, archivos, caché, exportaciones, resúmenes, registros y memoria. Un usuario empresarial no obtiene acceso personal por pertenecer al mismo portafolio.
+
+### 18.5 Automejora y funcionamiento continuo
+
+Aplicar el ciclo existente: comprender, localizar el trabajo, priorizar, ejecutar lo autorizado, verificar, registrar y continuar. La continuidad fuera de la conversación requiere un ejecutor y disparador ya autorizados, presupuesto, supervisión y evidencia reciente; la skill por sí sola no ejecuta en segundo plano.
+
+Convertir errores y correcciones en mejoras con hipótesis, dueño, versión, prueba, recuperación y medición. Preferir eliminar o simplificar antes de añadir automatización. Promover una lección del negocio a método reutilizable solo después de quitar datos privados y verificar que sirve en otro caso. Evitar autoafirmaciones como evidencia de éxito. Reducir autonomía o recuperar la versión anterior ante degradación, deriva, revocación o pérdida de calidad.
+
+TORO puede mejorar procedimientos y su configuración dentro del cambio autorizado. No puede concederse acceso, ampliar presupuesto o finalidad, modificar la misión aprobada, aprobar su propio efecto de riesgo ni debilitar un criterio para declarar éxito. La propiedad del cambio y la revisión independiente se mantienen donde el riesgo lo exige.
+
+### 18.6 Aceptación de la distribución
+
+Reutilizar los casos del [contrato MCP](TORO_CHATGPT_MCP_CONTRACT_V1.md), las pruebas de identidad y el [runbook de activación](../runbooks/TORO_MCP_PUMBA_ACTIVATION_V1.md). Antes de afirmar disponibilidad multiusuario, acreditar en el entorno exacto:
+
+1. Usuario autorizado obtiene únicamente su información y acción permitidas; otro usuario/negocio no recibe ni el dato ni su existencia.
+2. Identidad ausente, sesión caducada, audiencia incorrecta, scope insuficiente y membresía revocada se rechazan en servidor.
+3. El cambio explícito de negocio evita reutilizar caché, memoria, adjuntos o permisos de otro ámbito.
+4. Documento hostil, fuente stale, contradicción, conector caído y resultado parcial no generan autoridad ni éxito ficticio.
+5. Una acción interna habilitada conserva un solo efecto al reintentar, lectura posterior, recibo, responsable y recuperación.
+6. Portal y conversación recuperan el mismo expediente con cada rol; la acción física se cierra con evidencia del responsable.
+7. Un cambio de configuración supera casos normales, excepciones y denegaciones antes de ampliar autonomía.
+
+**Corte de código del 10/12/2026:** el MCP implementa seis herramientas de lectura; prioridades se restringe a `horizon=now` y al permiso de atención de Dirección. El resolver utiliza membresías heredadas de `user_roles`. La activación, cobertura para colaboradores y pruebas de audiencia/scopes requieren aceptación propia. Estos límites proceden de `src/features/mcp/server.ts`, `auth.ts`, `read-adapter-server.ts`, `src/features/context/resolver.ts` y del runbook; no prueban el estado vivo de producción. Releerlos al implementar, sin convertir esta observación en un bloqueo eterno.
+
+Fuentes externas consultadas el 10/12/2026: [plugins en ChatGPT](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) y [autenticación MCP](https://developers.openai.com/plugins/build/auth). Compartir, instalar, autenticar, autorizar, ejecutar y medir son aceptaciones distintas.
+
+## 19. Especialistas internos y desarrollo del propio TORO — 10/12/2026
+
+**Estado:** mandato de Dirección incorporado al contrato; activación y resultados se acreditan por flujo. Desarrolla la sección 18 sin crear agentes, registros, permisos, colas ni un segundo plan. TORO tiene dos responsabilidades simultáneas: administrar los ámbitos autorizados y construir, mantener y mejorar su propio software, capacidades y experiencia. Son dos clases de trabajo dentro del mismo sistema.
+
+### 19.1 Organización por resultado
+
+| Responsable interno | Resultado principal | Colaboración y límite de decisión |
+| --- | --- | --- |
+| **TORO** | Prioridades, decisiones entre áreas, coordinación, resultado global y desarrollo de la organización | Resuelve compensaciones entre negocio y producto; conserva las facultades del titular y la autoridad de cada fuente. |
+| **TERE** | Relación con clientes, atención, ventas conversacionales y continuidad del servicio | RICO confirma prestación; FIONA verifica dinero; SKY aporta oferta y marca. Una conversación no confirma una transacción. |
+| **RICO** | Operación, calidad, mantenimiento, disponibilidad física, inventarios y cobertura del trabajo | Coordina al equipo operativo y verifica el resultado físico; la administración laboral sensible corresponde a FIONA y a los responsables humanos autorizados. |
+| **FIONA** | Control financiero y administrativo, conciliación, obligaciones y administración de personas | Conserva privacidad laboral y evidencia económica; no absorbe la supervisión técnica de cada oficio ni concede permisos por capacitar. |
+| **SKY** | Crecimiento, marca, demanda, contenido, alianzas y oferta rentable | Contrasta economía con FIONA y capacidad de entrega con RICO; TERE mantiene la conversación comercial del caso. |
+| **SOBRESITO** | Producto TORO, software, arquitectura, datos, integraciones, seguridad y confiabilidad | Convierte necesidades verificadas en cambios técnicos y habilidades reutilizables; TORO prioriza y el dominio afectado acepta su resultado. CODEX/Builder es capacidad de implementación bajo este contrato. |
+
+El nombre de un especialista puede mostrarse o invocarse cuando ayude a entender quién trabaja. Elegir «FIONA» cambia la competencia solicitada; no cambia identidad, negocio, rol ni permisos. La respuesta conserva la identidad TORO y el mismo expediente. No requiere abrir conversaciones, aplicaciones o memorias separadas para cada especialidad.
+
+TORO conserva la responsabilidad de formación y organización. FIONA coordina registros y políticas de personas; el especialista del dominio explica, practica y comprueba la competencia correspondiente. RICO valida un procedimiento operativo, TERE uno de servicio, SKY uno comercial y SOBRESITO uno técnico. La evaluación humana o profesional exigida por el trabajo se mantiene.
+
+### 19.2 Coordinación sin duplicar el trabajo
+
+La IA se incorpora a las etapas del mismo caso cuando aporta valor. Estas etapas no crean agentes, módulos ni tareas adicionales, ni obligan a invocar un modelo para un control exacto.
+
+| Etapa | Aporte de IA | Comprobación del ejecutor |
+| --- | --- | --- |
+| Comprender y decidir | Interpretar el objetivo, las alternativas y la información que falta. | Verificar identidad, fuente, facultad y condiciones; una propuesta no se convierte en decisión del dueño. |
+| Extraer y contrastar | Relacionar intenciones y hechos de texto, voz, imágenes o documentos. | Validar IDs, fechas, moneda, original y revisión; conservar desconocidos y evitar duplicados. |
+| Redactar | Preparar una respuesta o explicación apropiada al idioma y al caso. | Contrastar destinatario, política, hechos vigentes y respuesta humana; distinguir borrador, envío y resolución. |
+| Priorizar | Explicar impacto, urgencia y dependencias del siguiente trabajo. | Calcular plazos, capacidad y antigüedad con la política vigente; no inventar límites o cambiar fechas confirmadas. |
+| Preparar y actuar | Proponer pasos y la capacidad existente adecuada. | Revalidar autoridad, presupuesto, idempotencia y destino antes del efecto; seleccionar una herramienta no habilita su ejecución. |
+| Medir y aprender | Interpretar causas repetidas y proponer mejoras. | Usar métricas trazables y revisión independiente; conservar costo desconocido y separar beneficio estimado de observado. |
+
+Cada operación asistida material conserva etapa, motivo de inferencia, fuente y corte, modelo/configuración efectivamente utilizados, presupuesto y ejecutor, propuesta frente a efecto y recibo independiente. La aceptación une la sesión autorizada con una lectura real y el resultado permitido; no atribuye llamadas, ahorro ni disponibilidad continua a una prueba sintética. Reutilizar [el contrato de inferencia del runtime](TORO_CONTROL_PLANE_RUNTIME_V1.md#ai-inference-and-lease-observation--2026-12-10) y sus gates vigentes.
+
+- Reutilizar el dueño definido en [la matriz de capacidades](../../data/toro_agent_capability_ownership_v1.json). Un resultado tiene un responsable final; un efecto externo tiene un escritor activo. Los colaboradores aportan evidencias o entregas al mismo caso.
+- Cada delegación incluye objeto y ámbito, resultado esperado, fuente y corte, autoridad efectiva, siguiente acción, dependencia, límite de tiempo/costo/reintentos y prueba de aceptación. Los límites proceden de la política vigente; si faltan, se preparan antes de habilitar ejecución autónoma.
+- Delegar solo la parte que aporta competencia, paralelismo o revisión útil. El responsable receptor confirma alcance o devuelve la dependencia; la asignación propuesta no equivale a trabajo aceptado.
+- TORO resuelve conflictos entre áreas con evidencia del efecto global. SOBRESITO no puede cambiar una política comercial para hacer pasar software; un especialista de negocio no puede declarar seguro un cambio técnico sin su comprobación.
+- Un especialista devuelve resultado, evidencia, incertidumbre y próximo paso al mismo expediente. TORO integra la respuesta y conserva la responsabilidad por el cierre.
+
+**Inteligencia operativa antes que respuestas rígidas.** Aplicar el [principio AI-first del Plan](TORO_BRAIN_GENERAL_PLAN.md#inteligencia-antes-que-programación-rígida-ai-first): interpretar intención y contexto, elegir capacidades pertinentes, comprobar fuentes, resolver o escalar ambigüedad material y devolver un resultado integrado. El agente propone argumentos estructurados para herramientas existentes; el servidor valida identidad, ámbito, permiso, esquema, estado, límites y repetición antes de ejecutar. La decisión del modelo no es una autorización. Conservar fuentes, resultados, incertidumbre y comprobantes; replanificar solo dentro de los límites vigentes. Probar variaciones de lenguaje, situaciones nuevas, errores, fuentes hostiles o caídas, aislamiento y revocación en las evaluaciones existentes. Preferir el método de menor costo y complejidad que mantenga calidad y control. No duplicar agentes, playbooks, colas o escritores.
+
+### 19.3 Construcción y mejora del software TORO
+
+Reutilizar `builder_queue`, el playbook `sobresito-builder`, TORO Projects, los ejecutores autorizados y el flujo de entrega de `AGENTS.md`. Una necesidad puede proceder del negocio, una incidencia, una evaluación, deuda técnica, deriva de configuración, costo o investigación pertinente.
+
+1. **Definir el problema observado.** Relacionarlo con el objeto y carril existentes, usuarios afectados, fuente, revisión y resultado que debe cambiar. Buscar duplicados y preservar el trabajo concurrente.
+2. **Elegir la intervención mínima útil.** Comparar eliminar, simplificar, configurar, reparar, integrar o construir. Distinguir corrección para el negocio de capacidad reutilizable de TORO sin copiar sus datos privados.
+3. **Preparar aceptación y recuperación.** Precisar comportamiento esperado, límites, impacto, pruebas proporcionales y forma de revertir. Para permisos, datos, costos o compromisos, comprobar la autorización aplicable antes del efecto correspondiente.
+4. **Implementar en una rama coherente.** Leer implementación y contratos actuales; conservar interfaces y consumidores o preparar su transición. El agente puede desarrollar código y configuración dentro del encargo autorizado; no se limita a redactar recomendaciones.
+5. **Verificar el candidato.** Ejecutar pruebas relevantes, controles obligatorios y revisión independiente cuando el riesgo o la política lo requiera. Incluir denegaciones y regresiones pertinentes; evitar pruebas que solo repiten la implementación. El autor no modifica el criterio para aprobarse.
+6. **Promover por la ruta autorizada.** PR, revisión vigente, CI y aceptación de preview cuando aplique. Publicar solo si la autorización existente cubre ese destino y los controles pasan; no volver a pedirla por rutina. Una integración en Git no acredita publicación ni funcionamiento.
+7. **Comprobar en destino.** Identificar revisión, configuración, entorno, rol, caso y recibo. Confirmar el efecto esperado y las denegaciones relevantes, observar degradación y aplicar recuperación cuando corresponda.
+8. **Cerrar el aprendizaje.** Registrar resultado en el mismo caso, actualizar contrato/SOP/skill existente y medir el beneficio con su fuente y período. Retirar un legado solo después de preservar sus capacidades únicas, consumidores y recuperación.
+
+La validación funcional corresponde al dominio afectado: TERE para servicio, RICO para operación, FIONA para control financiero/administrativo y SKY para crecimiento. SOBRESITO acredita calidad técnica y recuperación; TORO resuelve prioridades y aceptación global. Son responsabilidades, no seis aprobaciones manuales obligatorias para cada cambio.
+
+### 19.4 Skills compactas, verificables y portables
+
+El [manifiesto de playbooks](../../data/toro_canonical_skill_playbooks_v1.json) mantiene seis skills madre, diecisiete playbooks y cincuenta y cuatro capacidades en el corte de código revisado. Estos son contratos; no demuestran instalación en ChatGPT, OpenClaw ni otro ejecutor.
+
+- Cargar primero identidad, reglas compartidas y contexto mínimo; cargar después el playbook y las fuentes que exige la tarea. Mover detalle estable a referencias; consultar hechos volátiles en su autoridad.
+- Conservar el mismo método en distintas superficies mediante referencias y versiones comprobables. La instalación de una skill en una superficie no acredita consumo en las demás.
+- Definir disparadores positivos y negativos, entradas mínimas, salidas útiles, permiso máximo por flujo y comportamiento ante datos faltantes, fuente contradictoria o herramienta caída.
+- Reutilizar los casos de [evaluación existentes](../../data/toro_agent_eval_cases_v1.json) y añadir cobertura solo ante una brecha concreta. Comparar con una versión estable y reservar casos que no se utilicen para ajustar el candidato.
+- Dividir una skill solo si una frontera de contexto, competencia, permisos o evaluación demuestra utilidad. El número de mejoras solicitadas no fija el número de skills, agentes o tareas.
+- Fusionar o retirar únicamente con equivalencia demostrada, referencias actualizadas y recuperación. Las claves históricas pueden seguir como alias; no justifican otra identidad activa.
+
+### 19.5 Prioridad, proyección y criterio de parada
+
+Revisar trabajo de negocio y trabajo de producto en el mismo ciclo de prioridades. Proteger atención a personas, continuidad y obligaciones críticas; conservar también una siguiente entrega técnica cuando un problema recurrente indique que seguir operando manualmente cuesta más. Registrar dependencia, capacidad y costo de postergar ambos tipos de trabajo. No imponer un porcentaje fijo de recursos sin datos ni abandonar indefinidamente una responsabilidad por la otra.
+
+Proyectar capacidad, costos, deuda técnica, confiabilidad, demanda y necesidades del equipo con supuestos, horizonte y fuentes explícitos; distinguir escenario de compromiso aprobado. Usar CURRENT/TARGET/NEXT/FUTURE y los proyectos existentes. Una investigación termina cuando hay evidencia suficiente para decidir o cuando su costo supera el valor de la información adicional.
+
+Medir aceptación en destino, errores y reproceso, tiempo humano requerido, costo por resultado aceptado, continuidad y beneficio del negocio. Detener o revertir una mejora que degrade el resultado acordado. Un ciclo se cierra con resultado, estado y siguiente paso; «seguir mejorando» no autoriza ejecución ilimitada ni otro programador en segundo plano.
 

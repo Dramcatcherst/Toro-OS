@@ -2,6 +2,7 @@ import { z } from "zod";
 import type {
   OwnerAttentionProjection,
 } from "@/features/attention/owner-attention";
+import { safeEvidenceHref } from "@/features/attention/owner-attention-presentation";
 import type {
   BrainNode,
   BrainProjection,
@@ -99,6 +100,15 @@ function attentionRisk(priority: "critical" | "high" | "normal"): RiskLevel {
   return "Low";
 }
 
+function safePriorityEvidenceRef(value: string | null): string | null {
+  if (!value) return null;
+  const href = safeEvidenceHref(value);
+  if (href) return href;
+  // Keep existing opaque evidence identifiers; never treat an arbitrary URL,
+  // filesystem path or credential-bearing reference as safe tool output.
+  return /^evidence:[A-Za-z0-9][A-Za-z0-9:_-]{0,240}$/.test(value) ? value : null;
+}
+
 export function prioritiesFromOwnerAttention(
   attention: OwnerAttentionProjection,
   limit = DEFAULT_LIMIT,
@@ -111,7 +121,8 @@ export function prioritiesFromOwnerAttention(
     ownerRef: item.humanOwner ?? item.ownerAgent ?? undefined,
     dueAt: item.dueDate ?? undefined,
     risk: attentionRisk(item.priority),
-    evidenceRefs: item.sourceUrl ? [item.sourceUrl] : [],
+    evidenceRefs: [...new Set([item.sourceUrl, ...(item.sources ?? []).map(source => source.sourceUrl)]
+      .map(safePriorityEvidenceRef).filter((ref): ref is string => ref !== null))],
     sourceSystem: item.sourceSystem,
     authoritySystem: item.sourceSystem,
     freshness: "unknown",

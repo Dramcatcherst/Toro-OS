@@ -17,6 +17,7 @@ export type AlegraPlannedAsset = { role: AlegraAssetRole; mime: string; path: st
 export type AlegraCustodyPlan = { scopeKey: string; documentKey: string; state: "PREPARED"; externalUpload: false; assets: AlegraPlannedAsset[] };
 type StoredAsset = Omit<AlegraPlannedAsset, "bytes"> & { storageRef: string; revision: string };
 export type AlegraCustodyManifest = { scopeKey: string; documentKey: string; state: "INTEGRITY_VERIFIED" | "RESTORE_TESTED"; mode: "simulation" | "provider"; locationKey: string; assets: StoredAsset[]; manifestReceipt: { path: string; storageRef: string; sha256: string; revision: string } };
+export type AlegraCustodyRecoveryPoint = Pick<AlegraCustodyManifest, "documentKey" | "manifestReceipt">;
 type CustodyInput = { scope: AlegraWriteScope; documentKey: string; assets: AlegraOriginalAsset[]; attachmentLimitBytes?: number };
 
 function digest(bytes: Uint8Array | string) { return createHash("sha256").update(bytes).digest("hex"); }
@@ -175,21 +176,45 @@ export async function materializeAlegraDocumentCustody(plan: AlegraCustodyPlan, 
   return { ...manifest, manifestReceipt: { path, storageRef: saved.ref, sha256: hash, revision: saved.revision } };
 }
 
-export async function restoreAlegraDocumentCustody(manifest: AlegraCustodyManifest, expectedScope: AlegraWriteScope, source: AlegraCustodyStorage, destination: AlegraCustodyStorage): Promise<AlegraCustodyManifest> {
+export async function restoreAlegraDocumentCustody(
+  checkpoint: AlegraCustodyManifest | AlegraCustodyRecoveryPoint,
+  expectedScope: AlegraWriteScope,
+  source: AlegraCustodyStorage,
+  destination: AlegraCustodyStorage,
+): Promise<AlegraCustodyManifest> {
   const capturedSource = captureStorage(source), capturedDestination = captureStorage(destination);
   source = capturedSource;
   destination = capturedDestination;
-  manifest = structuredClone(manifest);
-  validateScopeAndPaths(manifest, expectedScope);
-  for (const asset of manifest.assets) requireScopedRef(asset.storageRef, asset.path);
-  const saved = manifest.manifestReceipt;
-  const expectedHash = digest(manifestBytes(manifest));
-  const expectedPath = `${manifest.scopeKey}/${manifest.documentKey}/manifests/${expectedHash}.json`;
-  if (!saved || saved.sha256 !== expectedHash || saved.path !== expectedPath || !saved.revision) throw new Error("CUSTODY_MANIFEST_INVALID");
+  checkpoint = structuredClone(checkpoint);
+  expectedScope = structuredClone(expectedScope);
+  const { documentKey, manifestReceipt: saved } = checkpoint;
+  if (typeof documentKey !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(documentKey) || !saved || !/^[a-f0-9]{64}$/.test(saved.sha256) ||
+      typeof saved.revision !== "string" || !saved.revision.trim()) throw new Error("CUSTODY_MANIFEST_INVALID");
+  const expectedScopeKey = scopeKey(expectedScope);
+  if ("scopeKey" in checkpoint && checkpoint.scopeKey !== expectedScopeKey) throw new Error("CUSTODY_SCOPE_MISMATCH");
+  const expectedPath = `${expectedScopeKey}/${documentKey}/manifests/${saved.sha256}.json`;
+  if (saved.path !== expectedPath) throw new Error("CUSTODY_MANIFEST_INVALID");
   requireScopedRef(saved.storageRef, expectedPath);
-  if (manifest.locationKey !== source.locationKey || source.locationKey === destination.locationKey) throw new Error("CUSTODY_RESTORE_DESTINATION_NOT_ISOLATED");
-  if (manifest.mode !== source.mode || source.mode !== destination.mode) throw new Error("CUSTODY_STORAGE_MODE_MISMATCH");
-  if (digest(await source.read(saved.storageRef)) !== expectedHash) throw new Error("CUSTODY_INTEGRITY_MISMATCH");
+  if (source.locationKey === destination.locationKey) throw new Error("CUSTODY_RESTORE_DESTINATION_NOT_ISOLATED");
+  if (source.mode !== destination.mode) throw new Error("CUSTODY_STORAGE_MODE_MISMATCH");
+
+  function validateManifest(manifest: AlegraCustodyManifest) {
+    validateScopeAndPaths(manifest, expectedScope);
+    if (manifest.documentKey !== documentKey) throw new Error("CUSTODY_MANIFEST_INVALID");
+    if (manifest.locationKey !== source.locationKey) throw new Error("CUSTODY_RESTORE_DESTINATION_NOT_ISOLATED");
+    if (manifest.mode !== source.mode) throw new Error("CUSTODY_STORAGE_MODE_MISMATCH");
+    for (const asset of manifest.assets) requireScopedRef(asset.storageRef, asset.path);
+    if (digest(manifestBytes(manifest)) !== saved.sha256) throw new Error("CUSTODY_MANIFEST_INVALID");
+  }
+
+  if ("assets" in checkpoint) validateManifest(checkpoint);
+  const persisted = await source.read(saved.storageRef);
+  if (digest(persisted) !== saved.sha256) throw new Error("CUSTODY_INTEGRITY_MISMATCH");
+  // Recover from the retained receipt even when the producer's memory and disk are gone.
+  const manifest = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(persisted)) as AlegraCustodyManifest;
+  if (!manifest || manifest.state !== "INTEGRITY_VERIFIED" || !Array.isArray(manifest.assets)) throw new Error("CUSTODY_MANIFEST_INVALID");
+  validateManifest(manifest);
+  capturedDestination.assertBinding();
   const originals: AlegraPlannedAsset[] = [];
   for (const asset of manifest.assets) {
     const bytes = await source.read(asset.storageRef);

@@ -8,11 +8,13 @@
 
 ## Evidencias internas, no confundir con estados transaccionales
 
+Las observaciones de sesión que siguen corresponden al 7 de octubre de 2026. Para volver a comprobar el portal, aplica la [ruta de navegación vigente](../product/TORO_BRAIN_GENERAL_PLAN.md#navegación-web-autorizada).
+
 - Cuenta hotel: admin@dreamcatcherhotel.com; usuario visible Mauricio Fernández; Basic, member ID 1888663.
 - Gmail 2026-10-07: depósito **#1811446**, 3 habitaciones del 06/oct al 18/oct (12 noches, máximo teórico 36 room nights). Fuente: hilo de correo https://mail.google.com/mail/u/?authuser=admin%40dreamcatcherhotel.com#all/1a114c1203b601db.
 - Capturas proporcionadas por el propietario 2026-10-07: 08–17/oct muestra "3 room(s) deposited" sin números de reserva en las filas visibles. No demuestra ausencia de reservas en otras fechas/otras vistas. Cuenta hotel Coins balance **0**, huésped Mauricio **0**; interfaz muestra **1000 Coins available for transfer**, significado NO VERIFICADO: NO tratarlos como saldo canjeable.
 - Gmail, último corte 2026-10-07: sin nueva confirmación de huésped en resultados revisados; un **borrador** de correo a Yuliia en el hilo oficial solicita aclaración; NO está enviado.
-- La sesión iniciada en el móvil NO equivale a acceso autenticado por nuestros conectores: Opera indica desconectado; TinyFish profile no tiene sesión guardada de hotelswaps.com. No se ha navegado el portal como usuario ni verificado perfiles, habitación asignada, calendario interno de Asia, permisos o ingresos reales.
+- La sesión iniciada en el móvil NO equivale a acceso autenticado por nuestros conectores: el conector de navegador anterior indicaba desconexión en ese corte; TinyFish profile no tiene sesión guardada de hotelswaps.com. No se ha navegado el portal como usuario ni verificado perfiles, habitación asignada, calendario interno de Asia, permisos o ingresos reales.
 - Kross autoridad comercial para reservas, disponibilidad y tarifas. Conector live con permisos/estado PMS aún no verificado. No asumir bloqueo de 3 habitaciones.
 - Tareas Airtable canónicas: HOTELSWAPS-1811446-RECONCILIATION, HOTELSWAPS-PILOT-GUARDRAILS; fuente DC-HOTELSWAPS-CHANNEL. Alerta existente en ChatGPT: HotelSwaps alertas urgentes, sondeo hourly de Gmail (NO push instantáneo ni WhatsApp).
 

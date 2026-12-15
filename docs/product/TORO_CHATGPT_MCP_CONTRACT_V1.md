@@ -154,6 +154,89 @@ This helper:
 - cannot grant or change access;
 - is not one of the six business tools.
 
+### 5.4 Read candidate and activation boundary — 2026-12-10
+
+PR #537 continues diagnostic `TORO-MCP-DIAG-20261210-R1`; it does not establish an
+activated runtime. The candidate validates the credential with the existing
+Supabase identity provider, then checks the exact issuer, verified subject,
+expiration/not-before, actual OAuth client and the MCP resource audience. A generic
+Supabase session is not an MCP credential. OIDC scopes do not replace database
+permissions. Resource-bound token issuance is a separate, reviewed provider change.
+
+MCP opts into canonical active organization memberships through a narrow invoker
+RPC and intersects those memberships with existing active/non-revoked roles. The
+Portal retains its existing default context path. Membership transport/configuration
+failure is distinct from a denied membership or requested scope. The authenticated
+reader may be identified by `context.actorRef`; a returned receipt's `actorRef`
+continues to identify the historical executor, not the reader.
+
+The pending SQL uses the same membership lifecycle boundary as the Knowledge
+readers: `status = 'active'`, `offboarded_at IS NULL` and
+`joined_at <= statement_timestamp()`. It applies to the membership RPC, decisions
+RPC and receipt policy. A future or unknown join date cannot establish a current
+membership; no date is inferred or backfilled by these readers. This draft
+alignment does not install the functions, activate OAuth or broaden source grants.
+
+The decisions and receipt readers require canonical membership, `work_org` scope
+and ADMIN/GERENCIA. Decisions use a bounded invoker RPC over the existing decisions
+ledger, preserving pending/supersession semantics, priority ordering and source date.
+Receipts read only the reviewed metadata columns of the existing ledger. Neither
+path may substitute a worker/admin credential. The maximum result limit is 25.
+
+The accompanying SQL remains a draft with unset client/resource inputs and no
+automatic application. Its two invoker RPCs avoid exposing the entire `identity`
+and `operations` schemas. Function execution grants, receipt column access and
+OAuth token issuance each retain their explicit review and acceptance. Missing
+RPCs/privileges are `capability_unavailable`; no service-role fallback is allowed.
+The token hook preserves the existing authenticated role. Its resource audience
+and these narrow reader policies do not make unrelated Data API surfaces read-only
+or establish global client isolation. Review the actual JWT/Data API behavior and
+the policies applicable to the registered client before OAuth activation.
+
+### 5.5 Dedicated read ingress and authentication metadata — 2026-12-11
+
+The exact `TORO_DEPLOYMENT_MODE=mcp` profile admits only GET/POST `/api/mcp`,
+GET/HEAD/OPTIONS `/.well-known/oauth-protected-resource`, and GET/HEAD
+`/api/system/runtime-health`. It denies other routes, methods, Next Actions,
+framework data paths and ambiguous encoded paths that reach the proxy. It does
+not refresh Portal sessions. The existing Portal and internal profiles retain
+their contracts. Framework-owned redirects before the proxy must be checked
+against the canonical destination and the same OAuth/perimeter checks in hosted QA.
+
+Only MCP, canonical Brain reads, Owner Attention reads and the protected health
+diagnostic may be independently enabled. Inherited writer/legacy flags do not
+open capabilities. Caller-bound bearer clients remain available; session,
+worker and writer factories and privileged Control Plane entry points reject
+this profile before I/O. No worker or service-role credential belongs here.
+
+The health diagnostic can report `configuration_only` with `runtimeVerified=false`;
+it never proves database connectivity, OAuth acceptance, a business read or an
+internal worker. Missing public/resource configuration or the presence of a
+privileged Supabase secret yields an unconfigured response. The dedicated health
+token and existing feature gate are still required. Full MCP/PUMBA execution
+acceptance retains its independent worker/canary and receipt gates.
+
+Each business tool declares OAuth in `_meta.securitySchemes`, without inventing
+a business scope. Missing credentials return an MCP authentication challenge;
+`withMcpAuth` remains required at the transport. Authorization denials are not
+converted into login challenges. This complements transport discovery; neither
+metadata nor tests prove that the user's connection is established.
+
+Use the callback shown by the actual ChatGPT connection. Verify asymmetric
+signing compatibility when discovery advertises `openid`, which ChatGPT may
+request by default. Check authorization, refresh, reconnect and specific grant
+revocation with the real provider. Restoring the token hook does not invalidate
+previously issued JWTs; closing MCP does not revoke direct Data API access.
+
+Primary references: [OpenAI authentication](https://developers.openai.com/plugins/build/auth),
+[Supabase OAuth setup](https://supabase.com/docs/guides/auth/oauth-server/getting-started),
+and [token security](https://supabase.com/docs/guides/auth/oauth-server/token-security).
+
+Consent may reuse `/login` without adding Portal POST routes or exposing `/api/mcp`.
+The deployed Site URL, registered callback, client, token issuance, isolated MCP
+host and live positive/negative identity tests remain activation dependencies.
+See the [existing activation runbook](../runbooks/TORO_MCP_PUMBA_ACTIVATION_V1.md#12-continuación-del-diagnóstico--10122026).
+
 ---
 
 ## 6. Common request envelope

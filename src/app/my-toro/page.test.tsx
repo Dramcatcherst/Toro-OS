@@ -7,13 +7,14 @@ const mocks = vi.hoisted(() => ({
   menu: vi.fn(),
   directory: vi.fn(),
   organizationChoices: vi.fn(),
+  redirect: vi.fn(),
 }));
 vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks.menu }));
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/context/organization-selection", () => ({
   loadToroOrganizationChoices: mocks.organizationChoices,
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => null, redirect: mocks.redirect }));
 import MyToroPage from "./page";
 
 function view(): ToroRealMenuView {
@@ -21,10 +22,11 @@ function view(): ToroRealMenuView {
     sourceReadiness: null, profileSummary: [], capabilityNotes: {}, capabilityAlternatives: {},
     focusableCapabilities: [], availableSubmenus: {}, focus: null, state: "resolved" };
 }
-const render = async (searchParams: { focus?: string; context?: string } = {}) =>
+const render = async (searchParams: { focus?: string; context?: string | string[]; returnView?: string | string[] } = {}) =>
   renderToStaticMarkup(await MyToroPage({ searchParams: Promise.resolve(searchParams) }));
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.redirect.mockImplementation((destination: string) => { throw new Error(`REDIRECT:${destination}`); });
   mocks.organizationChoices.mockResolvedValue({ state: "unavailable", choices: [] });
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -107,12 +109,81 @@ it("renders every authorized organization as an explicit accessible choice", asy
   expect(html).toContain("Mauricio Fernández Toro — Personal");
   expect(html).toContain('role="group" aria-label="Organizaciones disponibles"');
   expect(html).toContain("en qué contexto quieres entrar");
-  expect(html.match(/action="\/api\/brain\/context\/selection"/g)).toHaveLength(2);
-  expect(html.match(/method="post"/g)).toHaveLength(3);
-  expect(html.match(/name="intent" value="select"/g)).toHaveLength(2);
+  expect(html.match(/action="\/api\/brain\/context\/selection"/g)).toHaveLength(1);
+  expect(html.match(/method="post"/g)).toHaveLength(2);
+  expect(html.match(/name="intent" value="select"/g)).toHaveLength(1);
   expect(html.match(/name="organizationId"/g)).toHaveLength(2);
   expect(html.match(/type="submit"/g)).toHaveLength(3);
   expect(html).toContain("volverá a validar tu membresía");
+  expect(mocks.directory).not.toHaveBeenCalled();
+});
+
+it("carries one finite return view in the verified organization choice forms", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  const data = view();
+  data.state = "context_choice_required";
+  data.context.requiresContextChoice = true;
+  data.context.availableOrgIds = ["00000000-0000-4000-8000-0000000000aa", "00000000-0000-4000-8000-0000000000bb"];
+  mocks.menu.mockResolvedValue(data);
+  mocks.organizationChoices.mockResolvedValue({ state: "ready", choices: data.context.availableOrgIds.map((id, index) => ({ id, name: `Organization ${index}` })) });
+  const html = await render({ returnView: "people" });
+  expect(html.match(/name="returnView" value="people"/g)).toHaveLength(1);
+  expect(html).not.toContain('name="next"');
+});
+
+it.each(["https://outside.invalid", ["people", "money"], ["people", "people"]])("does not propagate arbitrary or duplicate context return values: %j", async returnView => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  mocks.menu.mockResolvedValue(null);
+  const html = await render({ returnView });
+  expect(html).toContain('href="/login?next=/my-toro"');
+  expect(html).not.toContain("outside.invalid");
+  expect(html).not.toContain("returnView");
+});
+
+it("preserves a recognized Portal return while signing in for organization selection", async () => {
+  mocks.menu.mockResolvedValue(null);
+  const html = await render({ returnView: "people" });
+  expect(html).toContain('href="/login?next=%2Fmy-toro%3FreturnView%3Dpeople"');
+});
+
+it("resumes a finite Portal destination when reauthentication already resolves the organization", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  mocks.menu.mockResolvedValue(view());
+  await expect(render({ returnView: "people" })).rejects.toThrow("REDIRECT:/portal?view=people");
+  expect(mocks.directory).not.toHaveBeenCalled();
+});
+
+it("opens account review for a resolved context without losing its finite Portal return", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  const data = view();
+  data.context.availableOrgIds.push("00000000-0000-4000-8000-0000000000bb");
+  mocks.menu.mockResolvedValue(data);
+  mocks.directory.mockResolvedValue({ state: "unavailable", links: [] });
+  const html = await render({ context: "review", returnView: "money" });
+  expect(mocks.redirect).not.toHaveBeenCalled();
+  expect(html).toContain('id="mi-cuenta"');
+  expect(html).toContain("Cambiar de contexto");
+  expect(html).toContain('name="returnView" value="money"');
+});
+
+it("preserves the explicit review intention through sign-in rather than resuming too soon", async () => {
+  mocks.menu.mockResolvedValue(null);
+  const html = await render({ context: "review", returnView: "money" });
+  expect(html).toContain('href="/login?next=%2Fmy-toro%3Fcontext%3Dreview%26returnView%3Dmoney%23mi-cuenta"');
+});
+
+it("does not use duplicate review flags to suppress the finite resumption", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  mocks.menu.mockResolvedValue(view());
+  await expect(render({ context: ["review", "review"], returnView: "people" })).rejects.toThrow("REDIRECT:/portal?view=people");
+});
+
+it("normalizes a resumed destination against the current organization permissions", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  const data = view();
+  data.context.membership!.roles = ["EMPLEADO"];
+  mocks.menu.mockResolvedValue(data);
+  await expect(render({ returnView: "operations" })).rejects.toThrow("REDIRECT:/portal");
   expect(mocks.directory).not.toHaveBeenCalled();
 });
 
