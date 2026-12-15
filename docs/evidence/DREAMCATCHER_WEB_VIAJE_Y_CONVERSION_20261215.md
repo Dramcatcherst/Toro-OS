@@ -226,3 +226,125 @@ Se comparó el identificador de origen del código con integrations.migration_ma
 **Maqueta adjunta.** Archivo local de revisión en español. Integra 23 unidades, 40 variantes de experiencia, cinco accesos de guía, 67 imágenes incluidas las vistas de apoyo y un clip de referencia sin audio. Permite probar fechas, filtros, galería, favoritos de sesión, comparación de hasta tres, resumen editable, copia, descarga de texto e impresión. Las experiencias sin foto de origen oficial permanecen como tarjetas de texto. El motor de coincidencias usa reglas locales ilustrativas. Las acciones de TERE y Kross terminan en vista previa. No se conecta a servicios, no cobra ni realiza envíos.
 
 **Pruebas ejecutadas sobre la maqueta.** Se probaron 31 aserciones de lógica con controles simulados, incluidas coincidencias ES/EN, fechas de fin de semana, cambio de año y año bisiesto, límite de comparación, número de registros y composición de un resumen. Se verificó la estructura del HTML y el contenido integrado. La comprobación visual y de funciones nativas de descarga, copia e impresión en dispositivos físicos queda pendiente. El tamaño del archivo offline incluye los recursos para revisión y no es un presupuesto de carga para la futura web.
+
+## 10. Base editorial, fuentes y decisión de continuidad · 15 de diciembre de 2026
+
+**DC-WEB-FOUNDATION-20261215-R1 · Preparación solicitada por Dirección.** Esta ampliación organiza investigación, datos y planificación en dreamcatcher_website y DC2-022, bajo el único Plan General. Conserva las decisiones de las PR de TORO #584 y #586 y el catálogo W01–W50. El alcance actual permite actualizar estos documentos y los expedientes de planificación de Supabase y Notion. La implementación, las migraciones de esquema, la habilitación de proveedores y una próxima publicación quedan para una ejecución posterior.
+
+### 10.1 Corte comprobado y reconciliación de versiones
+
+Vercel devolvió READY para los dominios oficiales desde la PR web #168, commit 0f4f93367387d335a396abb2409062c8c1f8e0d1 y despliegue dpl_9fjH7QSkQ9fKXrN2WGjUZuTHFRYS. El código incorpora Mi viaje, guía de proximidad, ajustes móviles y control de antigüedad del catálogo. El corte inicial de este informe sobre 808c8ba5 queda como antecedente fechado. El expediente de Supabase aún señalaba PR167/R20 al iniciar esta revisión. Conciliar ese puntero mediante el recibo de producción y conservar R20 como histórico. Las pruebas realizadas antes de publicar PR168 se reutilizan con su fecha y alcance. Esta investigación no ejecutó otra batería de pruebas ni certifica Android o Safari físicos.
+
+La lectura del Plan en main corresponde a 5610b40159977c09b49bd94a8a3600b96768a5be. La PR586 añade decisiones documentales sobre esa base. La PR584 conserva otra ampliación compatible de experiencias y reserva. Al integrar, comprobar el diff de ambas y mantener una sola formulación vigente de cada decisión. Registrar por separado documentación preparada, incorporada al Plan, aplicada a datos, publicada y medida.
+
+### 10.2 Evaluación del sitio actual y de una reconstrucción
+
+| Alternativa | Continuidad comercial y SEO | Datos y capacidad de evolución | Costo y dependencia | Dictamen |
+|---|---|---|---|---|
+| Ajustes puntuales sobre la interfaz actual | Preservan las rutas y los recorridos | Resuelven problemas concretos, con alcance limitado sobre la fragmentación de fuentes | Menor cambio inicial | Útiles para incidencias comerciales o de continuidad |
+| Renovación modular en el repositorio, dominio y proyecto existentes | Permite conservar las 74 rutas y sustituir módulos con comparación y reversión | Admite proyecciones de Supabase y rediseño visual por recorridos | Reutiliza código y aceptación existentes. Requiere cerrar la base editorial | Recomendación para la siguiente versión |
+| Reconstrucción completa con cambio de plataforma o backend | Exige demostrar de nuevo rutas, SEO, reservas, contenido y recuperación | Debe resolver igualmente permisos, identidad, vigencia y publicación de los datos | Mayor superficie de migración. Beneficio adicional sin demostrar | Reconsiderar solo si una limitación medida de la implementación actual lo justifica |
+
+La recomendación permite una dirección visual nueva dentro del producto canónico. La aprobación de una maqueta y la elección de una plataforma son decisiones distintas. La comparación se revisará con brechas medidas de rendimiento, mantenimiento, accesibilidad o conversión. No se asignan horas, retorno económico ni aumento de ventas sin una base observada. Las páginas adicionales se justifican por una intención y contenido propios. Historia, sostenibilidad o vídeo pueden empezar como secciones de destinos existentes y ganar URL cuando la cobertura editorial y la demanda lo sostengan. La reducción histórica de 74 a 58 o unas 50 URL conserva su condición de equivalencia y comprobación SEO.
+
+### 10.3 Material recuperable y estado real de los datos
+
+Se consultaron diez páginas seleccionadas de Notion, el código de producción, Vercel y los dominios pertinentes de Supabase. La búsqueda de Notion cubre fuentes concretas, con sus fechas. Sus páginas de mayo aportan antecedentes. La decisión posterior de Dirección y la autoridad por dato determinan qué se conserva.
+
+| Dominio de Supabase del hotel | Filas observadas | Disposición para la próxima web |
+|---|---:|---|
+| content.hotel_facts | 33 | Revisar vigencia, conflictos y audiencia por hecho |
+| content.destination_content | 20 | Curar artículos y afirmaciones locales con su fuente |
+| content.brand_content | 18 | Conservar concepto y tono. Conciliar paletas duplicadas y relatos en revisión |
+| content.audience_profiles | 20 | Relacionar perfiles con necesidades reales y productos elegibles |
+| catalog.dining_services | 3 | DREAMLAND, desayuno para llevar y servicio a habitación según estado y condiciones |
+| catalog.menu_items | 53 | 42 archivadas, 7 listas y 4 en revisión. Ingredientes y alérgenos sin verificación en las 53 |
+| catalog.hotel_extras | 5 | Day Pass, mascota, entrada anticipada, salida tardía y persona adicional según elegibilidad |
+| catalog.local_recommendations | 45 | 42 verificadas y 3 por verificar, todas en revisión editorial |
+| catalog.local_events | 22 | 20 borradores y 2 archivadas. Tres fechas vencidas contando un borrador |
+| catalog.retreat_offers | 6 | Confirmar espacios, aforo, servicio y proceso de cotización |
+| content.sustainability_practices | 44 | Una práctica figura verificada. Las 44 mantienen public_safe=false |
+
+Son 269 registros de once conjuntos, con estados y granularidades diferentes. Ninguno de estos conjuntos tenía filas con publish_status=published. Este total sirve como inventario de revisión. Para formar el catálogo público, seleccionar únicamente los registros y campos con vigencia, audiencia y aprobación pertinentes.
+
+El catálogo de experiencias contiene 85 productos. Cinco pasan el control can_publish consultado y cero aparecen en api.experiences_public. La web muestra 40 variantes, cuyos enlaces de origen ya se estudian en §6. Mantener ese mapa y las siete variantes omitidas en la migración como excepciones explícitas hasta resolver su disposición. Las vistas públicas de habitaciones, villas, páginas, experiencias y medios consultadas continúan vacías. Conservar la versión editorial aprobada mientras se prepara una proyección canónica con paridad.
+
+En arte se reutiliza el inventario de 94 obras y el destino gobernado que se pruebe dentro del Supabase existente. Sus 28 identificaciones visuales, 17 parciales y 49 pendientes de fotografía requieren disposición por obra. Los 1.764 registros fotográficos de Airtable y sus 70 aprobaciones finales son una capa de curaduría. Las 57 entradas admitidas por la exportación del 15/12 son otra selección. Conservar esas distinciones al medir cobertura.
+
+### 10.4 Información que la próxima experiencia debe cubrir
+
+| Necesidad del visitante | Información por completar o conciliar | Destino y responsable funcional |
+|---|---|---|
+| Entender el lugar y elegir | Diferenciación tangible, historia autorizada, arte instalado y Land Rover. Sus relatos de origen siguen en revisión | Inicio y galería. SKY con Dirección y Medios |
+| Llegar con seguridad | Accesos por recepción y parqueo, ruta peatonal, equipaje, llegada nocturna, traslados y enlaces oficiales de transporte | Contacto y Santa Teresa. Recepción |
+| Saber si la estancia le sirve | Camas y configuraciones, cocina, baños, piso, escaleras, dimensiones y advertencias comprobadas | Fichas y comparación. Recepción y Operaciones |
+| Trabajar o viajar en familia | Conectividad medida, espacio de trabajo, ruido, cunas, camas adicionales y preferencias por unidad | Perfiles, fichas y FAQ. Operaciones y TERE |
+| Viajar con mascota o necesidades de acceso | Política, alcance por producto, recorrido físico y solicitud de adaptación | Fichas y ayuda. Recepción |
+| Comer y entender qué incluye la tarifa | Menú vigente, desayuno incluido según régimen, para llevar, horarios, entrega, ingredientes y alérgenos comprobados | Sabores y adicionales. Responsable de alimentos con Revenue |
+| Visitar sin alojamiento | Acceso de día, comida, bienestar y experiencias elegibles con solicitud propia | Experiencias y servicios. TERE y responsable del servicio |
+| Organizar una celebración | Distribución y capacidad por espacio, lluvia, privacidad, uso compartido, montaje, transporte y ejemplos consentidos | Grupos y villas. TERE, Operaciones y Revenue |
+| Explorar Santa Teresa | Playas por tipo de visita, transporte, opciones bajo lluvia, restaurantes, surf por nivel y servicios prácticos | Guía local. TERE con curación de SKY |
+| Conocer disponibilidad de actividades | Fecha, hora, zona, confirmación, proveedor y caducidad de eventos. Condiciones de actividades y traslados | Experiencias y guía. Responsable del servicio |
+| Confiar y reservar | Identidad y contacto oficiales, opiniones con fuente, importe y políticas por tarifa, ayuda y recuperación de consulta | Ayuda y entrega a Kross. Revenue y Recepción |
+| Conocer el compromiso del hotel | Prácticas ambientales efectivas, forma de participar y programas con alcance verificado | Sección de sostenibilidad del sitio existente. Operaciones y SKY |
+| Descubrir una obra | Foto individual, código, título ES/EN, autoría, técnica, medidas, relato y consulta sobre disponibilidad | Expo Arte x DC. Medios y responsable comercial |
+
+Los datos de acceso personal, contraseñas, reserva, saldo, menores, contactos privados, comisiones y notas operativas conservan su audiencia restringida. Los consejos públicos de llegada y convivencia se redactan desde la fuente vigente. Las instrucciones antiguas de Notion se cotejan antes de utilizarlas.
+
+### 10.5 Contrato de datos y publicación que se debe preparar
+
+Reutilizar core, content, catalog, integrations, operations y las proyecciones api existentes. Para cada dato público comprobar entidad y clave estable, fuente y registro, idioma, fecha de observación y última verificación, vigencia, responsable, estado editorial y audiencia. Conservar conflictos y excepciones por atributo. La identidad de una fotografía, su cobertura funcional, sus derechos y su aprobación pública se evalúan por separado.
+
+La siguiente extracción deberá resolver las asociaciones que hoy se reparten entre el catálogo JSON, release.json, los textos de experiencias, las amenidades del código y los manifiestos de medios. Mantener una matriz por clave canónica con el valor observado en cada consumidor y la fuente que decide. La aprobación afecta a la versión exacta y al destino. Un cambio material en origen invalida la aprobación del campo o activo afectado y produce un delta revisable.
+
+La proyección pública contendrá únicamente campos aprobados y necesarios para el huésped. El exportador podrá producir una versión estática verificable para conservar rendimiento y recuperación. El corte mínimo compara las 23 fichas, las 40 variantes, las páginas, las selecciones de medios y sus acciones ES/EN. Conservar una última versión aprobada y comprobar el cambio de fuente en una ejecución posterior antes de sustituirla.
+
+**Siete días.** La autorización de Dirección del 15/12 se aplica a las 168 horas de antigüedad máxima de la exportación al preparar una publicación. La copia actual se generó el 15/12 a las 19:50:29.855 UTC. Una nueva publicación posterior al 22/12 a esa hora requiere regeneración. El sitio publicado conserva su funcionamiento. Las fechas lastVerifiedAt de la copia incluyen agosto y septiembre. La revisión efectiva de cada hecho tiene su propia fuente y vigencia. Mantener separados este límite, la ventana propuesta de última hora y los plazos de una tarifa. Al migrar el exportador a Supabase, sustituir la dependencia del identificador Airtable preservando comprobación de origen, versión, fecha y huella. Esta investigación mantiene la regla de siete días instalada.
+
+### 10.6 Conectores y otras aplicaciones
+
+| Fuente o aplicación | Uso en la página | Evidencia y condición de adopción |
+|---|---|---|
+| Supabase y TORO | Catálogo, relaciones, aprobación, trazabilidad y estado de consulta permitido | Lectura comprobada. Preparar cobertura y proyección pública antes del cambio de consumidor |
+| Notion | Historia editorial, decisiones y material de investigación | Diez páginas seleccionadas recuperadas. Preservar historial y reflejar la dirección vigente |
+| Dropbox y Eagle | Originales y derivados vinculados a cada espacio | Reutilizar manifiestos. Comprobar bytes y revisión por activo elegido |
+| Kross | Disponibilidad, importe, restricciones y reserva | Entrega pública existente. Recorrido a Servicios y resumen aún requiere aceptación. Lectura pagada conserva su pausa |
+| Google Search Console y GA4 | Indexación, preguntas de búsqueda y resultados por recorrido | Las dos llamadas del 15/12 devolvieron acceso terminado por fin de prueba de Ad Superpowers. Recuperar acceso nativo o exportación vigente antes de contratar otra capa |
+| Google Business Profile y Maps | Identidad pública, llegada, enlace a opiniones y lugares | Validar ficha y referencia oficiales. La API Places exige tratamiento y atribución del contenido conforme a sus políticas |
+| YouTube e Instagram oficiales | Vídeo y prueba visual actual | Elegir piezas con permiso y alternativa de enlace. Evaluar carga por decisión del visitante, privacidad, accesibilidad y peso |
+| Calendario y agenda local | Actividades públicas confirmadas con caducidad | Utilizar eventos aprobados o un calendario expresamente público. Las reservas y agendas privadas conservan sus permisos |
+| Meteorología y mareas | Ayuda puntual para planear actividades | Fuente, ubicación, hora, caducidad, atribución y licencia comercial verificadas. La API gratuita de Open-Meteo se limita a uso no comercial |
+| Booking y Tripadvisor | Coherencia de canal, opiniones y enlaces de referencia | Distinguir herramientas de búsqueda para viajeros de las interfaces autorizadas de gestión del hotel. Verificar derechos de reproducción por destino |
+| OpenAI | Interpretar intención y ayudar a comparar sobre contenido aprobado | Capacidad futura en servidor con fuente, límites, respuesta alternativa y paso humano. Un conector en el chat conserva aceptación separada de su integración en la web |
+| Windsor.ai y OpenSEO | Posibles alternativas de medición y estudio SEO | Encontradas en el directorio de aplicaciones. Costo, cuenta, permisos, cobertura y salida por comprobar. La revisión no las instala ni recomienda una compra |
+
+La incorporación de una fuente se decide por utilidad, autoridad, disponibilidad real, costo completo, permisos, condiciones de uso y recuperación. Cada consumidor mantiene un responsable y una próxima comprobación. Reutilizar el portafolio toro_connector_portfolio_v1 y el directorio existentes para conservar el resultado.
+
+Fuentes oficiales consultadas el 15/12/2026 para estas condiciones.
+
+- [Google Maps Places, atribución y tratamiento de datos](https://developers.google.com/maps/documentation/places/web-service/policies).
+- [YouTube, inserción y privacidad mejorada](https://support.google.com/youtube/answer/171780?hl=es).
+- [Open-Meteo, términos y uso comercial](https://open-meteo.com/en/terms).
+- [Fuentes y autoridad de TORO](../product/TORO_BRAIN_GENERAL_PLAN.md#12-current-dataplatform-ownership).
+
+### 10.7 Secuencia integrada y aceptación
+
+1. **Datos y versiones.** Conciliar PR168, la publicación, la autoridad de cada campo y los consumidores. Reutilizar website-v4-cms-editorial-governance y website-v4-public-facts-freshness. Salida de esta etapa, matriz de origen, excepción, audiencia y disposición por dominio, con recibo del mismo expediente.
+2. **Reserva y contenido comercial.** Mantener la incidencia nativa en kross_public_mobile_conversion_qa_20260929. Completar el criterio de selección de tarifa y revisar hechos que cambian una decisión de compra. Mantener el contenido editorial vigente por producto cuando otra dependencia siga abierta.
+3. **Medios y próxima experiencia.** Priorizar #7, #8, #9 y las villas, incorporando el inventario de cuatro fotos útiles de la decisión del 14/12. Conservar la galería unificada con filtros acordada para la próxima versión. El visor actual se reutiliza. Estudiar los recorridos de entrada, estancia y visita por el día desde una misma base.
+4. **Evaluación futura del candidato.** Después de aceptar las dependencias de datos y recibir instrucción de ejecución, preparar el rediseño modular y comprobar ES/EN, rutas, imágenes, acceso, consulta y recuperación. Conservar las pruebas de publicación y resultados comerciales por separado.
+
+La aceptación documental consiste en guardar esta dirección en el Plan y en el mismo expediente, enlazar el espejo de Notion y releer los cambios. La aceptación de datos requiere comprobar cada contenido y su proyección con el rol autorizado. La aceptación del producto requiere el recorrido real. Los estados de las 49 entradas existentes se reconcilian por evidencia del efecto y conservan sus antecedentes. Los recuentos de propuestas, filas, imágenes o pruebas se informan con su universo y fecha.
+
+Fuentes de Notion utilizadas en la recuperación.
+
+- [Dirección y memoria vigente](https://app.notion.com/p/3dff5169a39a81b8bf89d06a75a91462).
+- [Índice de fuentes históricas](https://app.notion.com/p/3b7f5169a39a81d38655ede573b1e901).
+- [Estándar de habitaciones](https://app.notion.com/p/370f5169a39a81f3abd0fade9eb60b3a).
+- [Dreamcatcher Brand DNA](https://app.notion.com/p/369f5169a39a81f3a2b5c3dae17f78ce).
+- [Dreamcatcher Style System](https://app.notion.com/p/36af5169a39a8176bc7bdfd2f0fe4797).
+- [10 Strategic Moves](https://app.notion.com/p/35cf5169a39a81aea263cff62644ee46).
+- [Web Truth y Completion Protocol](https://app.notion.com/p/36df5169a39a81cf8a7be5b5f9bbd2ef).
+- [Truth Base histórica](https://app.notion.com/p/36af5169a39a80578223c5f18c0ffd97).
+- [Web V2 histórico](https://app.notion.com/p/367f5169a39a81b48e43e502ce77db26).
+- [CMS histórico](https://app.notion.com/p/367f5169a39a8124ac15d24266595a4e).
