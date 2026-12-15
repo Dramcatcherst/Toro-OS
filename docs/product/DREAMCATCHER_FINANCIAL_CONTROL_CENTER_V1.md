@@ -851,3 +851,101 @@ La IA propone dónde buscar, extrae campos, agrupa copias y formula la pregunta 
 
 **Aceptación.** Otra persona autorizada puede abrir la referencia, distinguir original/copia/cálculo, explicar el período disponible y el faltante, y continuar desde el mismo caso sin repetir el barrido. Informar número de fuentes consultadas/localizadas/pendientes dentro del universo inventariado, con cuentas y períodos cubiertos; no declarar «todas las finanzas detectadas» o «todo conciliado» por tener un catálogo amplio. El diseño del mapa, su lector en el Portal, la recuperación de originales y el uso contable tienen estados propios.
 
+### 15.14. Cierre diario inteligente, evolución del reporte y aprendizaje histórico — 15/12/2026
+
+**Dirección adoptada; implementación y aceptación pendientes.** El propietario amplía el detalle del reporte de caja y pide que TORO mejore su utilidad con los casos del tiempo. Este trabajo pertenece al mismo frente financiero, a la tarea de caja vigente y a los objetos de cierre, partidas, preguntas y evidencias de §15.4. Se concreta aquí el aprendizaje de §15.8 y del [modelo cognitivo, §17](TORO_BRAIN_COGNITIVE_OPERATING_MODEL_V1.md#17-learning-and-generalization). El documento define comportamiento; cada capacidad acredita por separado implementación, uso con fuentes vigentes y resultado medido.
+
+#### Un expediente, detalle a demanda
+
+El reporte es una vista versionada del cierre existente dentro de **Dinero → Cierres**, con síntesis en Resumen. Portal, informe descargable y WhatsApp muestran la misma identidad, versión y estado. Un mensaje resumido permite abrir el detalle autorizado. El reporte completo puede ser más extenso cuando ayuda a revisar; la brevedad de una alerta no limita la evidencia del expediente.
+
+El núcleo siempre visible contiene fecha de negocio, zona y hora del corte, propiedad/caja/turno, persona que contó, preparador/revisor, versión, cobertura, efectivo por moneda, diferencias, pendientes y siguiente acción. Distinguir momento del hecho, corte de la fuente, captura, conteo físico y publicación. Editar hoy un cierre anterior conserva su fecha de negocio.
+
+| Bloque del reporte | Contenido y condición de uso |
+| --- | --- |
+| Resumen y cobertura | Estado de la revisión, fuentes esperadas/recibidas, corte y alcance de cada una, exclusiones y hasta tres decisiones prioritarias. La evidencia incompleta sigue visible. |
+| Caja física por moneda | Apertura comprobada, entradas, salidas, esperado al corte, conteo observado, puente horario, diferencia y referencias. Separar saldo registrado de efectivo contado. |
+| Cobros por medio | Cantidad e importe original por efectivo, tarjeta, SINPE, transferencia u otro medio, separados por cuenta/terminal, moneda y estado de comprobación. |
+| Liquidaciones y bancos | Cobros, lote, bruto, deducciones y ajustes documentados, neto esperado, abono observado, asignaciones y residual. Cada tramo conserva sus fechas y prueba. |
+| Compras y caja chica | Concepto, propósito, soporte, medio, autorización, gastos elegibles y reposición propuesta. Un traslado propio no se convierte en ingreso o gasto. |
+| Documentos y contabilidad | Relación con cargos, facturas/notas y registros contables; emisión, estado fiscal, pago y contabilización conservan estados independientes. |
+| Diferencias y trabajo pendiente | Importe/moneda, antigüedad, causa comprobada o hipótesis, dato faltante, responsable, siguiente acción y evidencia de resolución. |
+| Compromisos | Obligaciones o revisiones con fecha comprobada, responsable y vínculo al evento existente cuando corresponda. Calendar no acredita pago o cierre. |
+| Historia y aprendizaje | Casos comparables, cambios desde la versión anterior, mejoras propuestas, pruebas y efecto observado. Explicar cuándo no hay base comparable. |
+
+La adaptación puede reorganizar o ampliar bloques, idioma y explicación. Conserva todas las monedas, diferencias materiales, campos obligatorios y definiciones. **Cero comprobado, dato desconocido y no aplicable son valores distintos.** Las filas con dato ausente no desaparecen para mejorar la apariencia.
+
+#### Cálculo reproducible y reglas de caja
+
+Calcular en decimal o unidades menores de moneda con precisión y redondeo documentados. Conservar valor original y procedencia; una representación de coma flotante no modifica el efectivo observado ni autoriza una tolerancia financiera nueva.
+
+Para cada caja y moneda, con intervalo explícito:
+
+- **Esperado al corte = apertura comprobada + entradas de efectivo − salidas de efectivo.**
+- Si el conteo ocurre después: **contado reconstruido al corte = conteo posterior − entradas posteriores + salidas posteriores.**
+- **Diferencia = contado reconstruido al corte − esperado al corte.** Positivo significa exceso respecto de lo esperado y negativo faltante respecto de lo esperado; ninguno demuestra causa o responsabilidad.
+- Si falta apertura o un movimiento del puente, mostrar el cálculo parcial o no determinable y el dato necesario. Tarjetas, SINPE y transferencias a cuentas bancarias no entran en la caja física por ser cobros del hotel.
+- **Neto esperado de liquidación = bruto − deducciones documentadas + ajustes documentados.** Verificar qué devoluciones/ajustes ya contiene el bruto para no contarlos dos veces; admitir relaciones de varios lotes a varios abonos.
+- No sumar monedas. Una conversión analítica conserva propósito, tasa, fecha/fuente, redondeo y moneda original, y se distingue de la conciliación.
+
+El perfil privado vigente conserva el corte, fondo objetivo, umbral de aviso y facultades del hotel. El fondo objetivo no sustituye apertura ni conteo; una reposición requiere gastos elegibles, diferencias explicadas y aprobación aplicable. Recepción identifica persona y turno que cuentan; el dispositivo o una fotografía no acreditan identidad. No exigir foto por rutina. La revisión de Mauricio corresponde a la versión exacta del cierre; una corrección conserva el original y exige revisión de la nueva versión, sin alterar silenciosamente el período aceptado.
+
+#### Estados, datos y conexión con el circuito existente
+
+Mantener dimensiones separadas para evidencia, PMS, efectivo/banco, conciliación, documento fiscal, contabilidad, cierre y comunicación. Una factura de contado, un cobro en PMS o un aviso entregado no acreditan por sí solos abono bancario, asiento ni aceptación del cierre.
+
+Reutilizar §15.5 para originales y captura incremental de los tres perfiles observados en las muestras Kross: caja, resumen por medio y detalle de pagos. Validar su correspondencia con pantalla nativa, filtros y alcance antes de acreditar la captura recurrente. Contrastar la misma base temporal/monetaria y conservar discrepancias de cobertura; no imponer que los tres reportes midan el mismo universo. El medio etiquetado puede referir una cuenta/terminal: comprobar su semántica antes de inferir moneda. La identidad de pago se resuelve con el origen; reserva, fecha e importe no se convierten en clave única. Revisiones y reenvíos preservan idempotencia y evidencia original.
+
+El expediente enlaza operación/servicio, cargo/cobro, voucher/lote, banco, emisión fiscal y contabilidad según los hechos disponibles. Las conversaciones aportan instrucciones y soportes con referencia, autor, fecha y alcance; una respuesta de chat no reemplaza la prueba que exige el hecho. Los archivos y datos privados permanecen en custodia autorizada. No crear otra tabla de caja, otro libro de aprendizaje, otra cola o un horario adicional por esta ampliación.
+
+Los recordatorios contables se dirigen a la responsable administrativa Carolina o al grupo de Administración autorizado; los recordatorios de pagos corresponden a Carolina. La revisión del cierre de Mauricio es una responsabilidad distinta. Resolver destinatarios e identidades en el ámbito privado, sin copiar datos bancarios a grupos operativos. Calendar proyecta compromisos con fecha verificada del mismo caso según el contrato de Google Workspace del Plan. Antes de recordar, revisar estado, evento y último aviso; reprogramar el vínculo existente cuando corresponda. La documentación de esta dirección no activa envíos.
+
+#### IA que ayuda a comprender y resolver
+
+| Capacidad | Resultado útil | Validación |
+| --- | --- | --- |
+| Extracción y recuperación | Ubicar documento y campo faltante con menos digitación | Fuente/ubicación por campo, moneda/fecha/identidad comprobadas y abstención ante conflicto. Preferir datos estructurados. |
+| Propuestas de relación | Encontrar candidato PMS–voucher–lote–banco–factura | Referencias y regla de emparejamiento; candidato hasta satisfacer el criterio determinista y autoridad aplicable. |
+| Explicación de diferencia | Mostrar qué componente explica el importe y qué falta | Usar componentes calculados y citar evidencia. Separar causa comprobada, hipótesis y siguiente comprobación. |
+| Casos semejantes y anomalías | Priorizar hechos repetidos o inusuales | Alcance y cobertura comparables; señal no equivale a error, fraude o desempeño del personal. |
+| Pregunta mínima | Pedir el dato que realmente desbloquea el caso | Buscar primero en fuentes autorizadas; no volver a pedir un archivo disponible ni repetir una respuesta vigente. |
+| Resumen y navegación | Explicar al rol lo necesario y abrir el detalle | Misma versión, permisos y fuente; no ocultar diferencias ni inventar botones/acciones disponibles. |
+| Mejora del proceso y escenarios | Proponer formato, mapeo o previsión más útil | Evaluación, supuestos, rango y costo; estimación separada del saldo o abono observado. |
+
+La IA interpreta y propone sobre cálculos reproducibles. Su confianza no suple evidencia ni otorga facultades. Importes, filtros, identidad material, conciliación, permisos y transiciones de aceptación conservan validación comprobable. Resolver alcance y acceso antes de recuperar contexto; el reporte no expone al modelo ni a otra audiencia datos ajenos al caso.
+
+#### Aprender de los casos sin reescribir el pasado
+
+Cada aprendizaje conserva caso y referencias, hecho/resultado, momento del hecho y del conocimiento, hipótesis/causa, alcance, versión de regla/formato, propuesta y evaluación. Se registra dentro de los objetos vigentes y sus recibos; no exige nueva base de memoria.
+
+**Ciclo:** observación o corrección → contraste y resolución → propuesta de mejora → casos y contraejemplos → revisión competente → versión vigente → uso permitido → medición → conservar o revertir. Una instrucción estable del propietario puede fijar una regla de su ámbito sin esperar repetición artificial; una excepción puntual conserva ese alcance. Repetir copias del mismo documento no produce casos independientes.
+
+Para comparar, comprobar propiedad/caja, moneda, corte, fuentes/cobertura, período, tratamiento de reversos/traspasos y versión del cálculo. Ocupación, canal o día de semana sirven solo si están verificados y son pertinentes. Un día sin archivo o sin filas no se trata como actividad cero hasta verificar cobertura y semántica de la fuente.
+
+En una evaluación histórica, fijar qué información estaba disponible en cada corte. Las correcciones futuras sirven para evaluar el resultado; no se presentan como conocimiento disponible entonces. Reservar casos posteriores o distintos para comprobar generalización y evitar medir la mejora sobre los mismos ejemplos que originaron la regla.
+
+| Caso de aprendizaje | Regla útil que debe evaluarse | Generalización indebida que debe evitarse |
+| --- | --- | --- |
+| Precio excepcional de un servicio | Mantener autorización, folio y total de ese caso | Cambiar la tarifa general por una excepción. |
+| Propósito informado de una compra | Vincular la declaración con el documento correcto | Clasificar todas las compras parecidas del mismo proveedor. |
+| Signos o monedas contradictorios | Detectar conflicto y recuperar original/semántica | Invertir el signo o moneda para forzar coincidencia. |
+| Fila de apertura en una exportación | Tratarla como control histórico del reporte | Contarla como cobro o arqueo actual. |
+| Caja y pagos con cobertura distinta | Explicar el puente de ámbito y fecha | Declarar faltante o duplicado por diferencia de totales. |
+| Liquidación posterior al cobro | Conservar fechas y desfase documentado | Dar por recibido un abono futuro. |
+
+Las mejoras reversibles de texto, búsqueda o agrupación pueden aplicarse dentro de facultades existentes y comprobarse. Cambios de política económica, criterios contables, destinatarios, permisos o ejecución financiera requieren su autoridad específica. Una mejora del modelo no revoca controles anteriores ni acepta por sí sola un cierre.
+
+#### Entrega, aceptación y medición
+
+La secuencia reutiliza la tarea de caja y los carriles de fuentes/Portal/PayFlow existentes:
+
+1. **Reporte de referencia:** producir la vista detallada de un corte real con originales, cobertura y faltantes explícitos. Responsable funcional FIONA; Recepción aporta el conteo; Mauricio revisa la versión.
+2. **Proyección coherente:** mismo caso, versión y preguntas en Portal e informe autorizado; WhatsApp conserva referencia y estado real de entrega. SOBRESITO integra con revisión funcional de FIONA.
+3. **Asistencia comprobada:** evaluar extracción, explicación y recuperación sobre conflictos, excepciones y casos resueltos del ámbito permitido. Registrar aciertos, errores y abstenciones.
+4. **Evolución continua:** incorporar novedades al coordinador vigente; comparar mejoras con una base definida y revertir las que empeoren exactitud, privacidad, costo o trabajo humano. No activar un nuevo programador.
+
+Además de §15.10, comprobar: apertura ausente no convertida a cero; conteo tardío con puente incompleto; signos/monedas en conflicto sin corrección silenciosa; día sin filas con cobertura desconocida; reenvío sin otro cierre; nueva versión sin heredar la aceptación anterior, conservando revisión y aceptación históricas; excepción de precio sin cambiar política; recordatorio contable dirigido al rol correcto sin duplicarlo; reporte reducido sin ocultar diferencias; y rechazo de lectura por otro ámbito. La aceptación operativa conserva el objetivo de dos cortes diarios distintos y consecutivos aceptados según el SOP; una simulación o este documento no los acredita.
+
+Medir con fuente, período y denominador: cierres completos/esperados; aceptados/preparados; diferencias abiertas y resueltas por moneda; antigüedad de abiertos; correcciones tras aceptación; minutos reales de preparación/revisión; preguntas repetidas; propuestas IA correctas/revisadas, abstenciones y falsos emparejamientos; demora de fuentes/recuperación y costo por cierre aceptado. Separar cobros y devoluciones al medir importes conciliados para evitar cancelaciones engañosas. Pronóstico se evalúa aparte del dinero observado. No declarar mejora por aumentar reportes, reglas, alertas o llamadas de IA.
+
+**Reversión y límite de esta entrega.** El cambio documental es reversible por Git; la adenda privada conserva preimagen, revisión y recibo. Las mejoras de formato/regla preservan versión anterior y vigencia. No modifica por sí mismo movimientos, asientos, precios, permisos, envíos, despliegues ni estados de cierres. Cada siguiente unidad debe entregar un resultado observado dentro de este mismo expediente.
