@@ -1566,6 +1566,111 @@ Concretar las mejoras ya registradas mediante tres pilotos del [catálogo de eje
 <!-- BEGIN:DREAMCATCHER_WEB_CONTINUOUS_OPTIMIZATION_20261109 -->
 ## Web Dreamcatcher — optimización comercial continua
 
+### Dirección de la web pública — ampliación del 13/12/2026 CR (solo diseño)
+
+Mejorar conversión desde el primer contacto sin aumentar ruido ni ejecutar todavía el lote. Dar protagonismo al logo oficial transparente con las plumas por debajo de la barra si el recurso y el recorte lo permiten; movimiento discreto, opcional y con alternativa estática. Consolidar accesos a Experiencias, Sabores, Villas, Grupos y demás destinos en un conjunto sin repeticiones con la navegación superior. Amenidades verificadas, con iconos que revelen etiquetas al pasar el puntero, tocar o enfocar; no dar a entender que todas aplican a todas las unidades. Portada pública con video y fotos aptos para el formato, póster y controles, y rotación moderada de frases aprobadas sin alterar su significado. Usar más archivos elegibles ya recuperados, no generar ni publicar sustitutos como originales.
+
+En vitrinas públicas de habitaciones y villas, usar tarjetas más anchas y visuales, con carrusel opcional que se pause y permita control manual. Retirar la palabra repetida «Habitación» cuando el tipo y el número sigan claros. En Experiencias, mantener la lista compacta y filtrable de la decisión anterior; las vitrinas o destacados pueden ser más anchos sin agrandar la cuadrícula principal. Galería general: una sola cuadrícula de miniaturas, sin secciones que fragmenten la entrada, con ampliación voluntaria y navegación accesible. Mostrar más información verificada mediante detalles y fichas enlazadas sin alargar la primera pantalla. TERE visible con una entrada clara: estudiar chat en vivo vía capacidad OpenAI existente y un texto editable para consulta sin depender de respuesta inmediata, separado de WhatsApp y con paso humano. No habilitar chat, gastos, accesos ni envíos ahora.
+
+#### 50 oportunidades candidatas de diseño y conversión
+
+Complementan el carril Web/SKY existente: no son tareas nuevas, mejoras entregadas o autorización de implementación. Reutilizar evidencia y cerrar duplicados por efecto. Orden sugerido: reserva accionable y fotos fiables primero; después compacidad, galería, TERE y medición.
+
+**Portada y decisión rápida.**
+
+1. Separar una sola acción primaria de reserva y la alternativa consultiva de TERE.
+2. Mantener un acceso claro al catálogo aunque el video no cargue.
+3. Probar poster según hora local solo con derechos y señal de rendimiento.
+4. Mostrar propuesta de valor verificable en la primera pantalla.
+5. Usar pruebas de desplazamiento antes de elegir altura final del hero.
+
+**Navegación y embudo.**
+
+6. Unificar accesos redundantes por intención y reutilizar rutas canónicas.
+7. Usar migas y retorno al filtro desde fichas.
+8. Medir por separado entrada Kross, búsqueda enviada y reserva atribuida.
+9. Conservar origen/campaña permitido sin datos personales en URL.
+10. Distinguir destino Kross de consultas que siguen en TERE.
+
+**Alojamientos y villas.**
+
+11. Comparar máximo tres alojamientos por capacidad, camas y servicios fiables.
+12. Mostrar capacidad publicada separada de la capacidad por consultar.
+13. Separar unidades individuales de villas completas y evitar doble representación de inventario.
+14. Conservar número único e identidad de unidad al acortar títulos.
+15. Mostrar fotos verificadas que expliquen físicamente la distribución.
+
+**Experiencias y adicionales.**
+
+16. Recordar filtros dentro de la sesión al volver desde una ficha.
+17. Ofrecer búsqueda tolerante a acentos, plurales y sinónimos ES/EN.
+18. Hacer visible si la actividad es en el hotel o se coordina con terceros.
+19. Indicar fecha y grupo como requisitos de consulta sin inventar disponibilidad.
+20. Mostrar si un adicional se consulta o se selecciona en Kross, sin duplicarlo.
+
+**Galería y medios.**
+
+21. Reutilizar derivados nítidos del original y evitar duplicados por hash perceptual.
+22. Preservar un vínculo de procedencia, derecho y ámbito para cada imagen pública.
+23. Cargar miniaturas progresivas reservando sus proporciones.
+24. Dar a la vista ampliada teclado, swipe opcional y retorno al punto de origen.
+25. Ofrecer enlace a la ficha asociada desde la imagen, solo si la identidad está verificada.
+
+**TERE y servicio.**
+
+26. Ofrecer consulta iniciada por el visitante sin abrir otro canal automáticamente.
+27. Preparar texto editable de interés/fecha/personas sin incluir datos sensibles.
+28. Habilitar traspaso a humano con confirmación y evitar dos agentes respondiendo.
+29. Ofrecer respuestas con fecha y referencia de fuente; distinguir información de cotización.
+30. No prometer cobertura nocturna; indicar vía humana únicamente si está verificada.
+
+**Contenido, confianza y profundidad.**
+
+31. Mostrar resumen primero y detalles útiles expandibles, no repetir párrafos.
+32. Hacer fichas útiles para familias, parejas, grupos y accesibilidad sin suposiciones.
+33. Añadir orientación real de llegada, parqueo y traslado con fecha de revisión.
+34. Separar lo incluido, lo opcional y lo sujeto a consulta.
+35. Mostrar opiniones o credenciales comprobadas sin presentarlas como garantía.
+
+**Móvil y accesibilidad.**
+
+36. Mantener foco de teclado al cerrar filtros, menú, ficha o galería.
+37. Dar alternativas a hover que funcionen con toque y teclado.
+38. Comprobar contraste en amanecer, día y noche, incluso sobre video.
+39. Mantener controles táctiles amplios sin tapar el widget ni los avisos.
+40. Pausar carruseles al interactuar y respetar movimiento reducido en toda la web.
+
+**Rendimiento y resiliencia.**
+
+41. Medir portada y catálogo en laptop pequeña y teléfono con red lenta.
+42. Cargar un solo video inicial y diferir medios secundarios hasta que se necesiten.
+43. Evitar saltos de diseño con dimensiones reservadas de fotos y tarjetas.
+44. Vigilar 404 de archivos y ofrecer respaldo veraz sin ocultar fallos.
+45. Verificar idiomas, enlaces y comportamiento sin JavaScript cuando aplique.
+
+**Medición y gobernanza.**
+
+46. Atribuir contribución neta y no solo clics, con denominadores y períodos definidos.
+47. Priorizar hipótesis por impacto en reserva, esfuerzo y evidencia antes de ejecutar.
+48. Probar TERE fuera de producción con consultas ambiguas, fallas y privacidad.
+49. Revisar contenido contra contrato y fuentes aprobadas antes del cambio de versión.
+50. Registrar prueba previa, resultado real y criterio para conservar o revertir cada cambio.
+
+**Dirección, 13/12/2026 CR — Experiencias y embudo de reserva.** En la web pública de Dreamcatcher, mantener catálogo único de Experiencias, con búsqueda y filtros de categoría en lugar de secciones separadas. Priorizar tarjetas compactas y consistentes que integren foto y texto breve; aproximar un cuarto del área actual en laptop sin sacrificar lectura ni foco, y evitar desplazamiento lateral obligatorio en móvil. Añadir galerías donde existan alternativas inequívocas y autorizadas. La portada de Experiencias reutiliza el video costero publicado con una altura cercana a una pantalla de laptop, pausa, póster de respaldo y respeto a movimiento reducido/ahorro de datos. Diferenciar imagen ilustrativa de foto propia de una actividad; no publicar material generado bloqueado o fotos sin procedencia. Web pública no es Portal TORO y no reabre su pausa.
+
+**Regla de navegación.** El CTA superior «Ver disponibilidad»/«Check availability», también su equivalente en el menú móvil, abre la primera pantalla oficial de Kross en ES/EN según el idioma de origen, mediante el handoff gobernado, sin fechas ni desplazamiento al widget. La barra inferior conserva su propio flujo de búsqueda con fechas y viajeros, sin repetir las fechas ya visibles. Preservar validación, moneda, accesibilidad, continuidad del idioma y propuesta de consulta sin inventar precio o disponibilidad. Verificar ambos recorridos en vista previa sin finalizar reserva ni publicar sin autorización. Evidencia del corte: 40 fichas, 17 con imagen de actividad, 23 sin imagen asignada; muestras de 560–585 px de alto con ventana 1280×575. No confundir candidato con cambio en producción.
+
+
+### Pendientes de integración Web + Kross · 14/12/2026 CR
+
+**Alcance:** documentación y preparación en el expediente vigente de Web y reseñas (`DC2-022`) y seguimiento Kross (`kross_public_mobile_conversion_qa_20260929`). No crea otro frente ni autoriza tocar producción, cambiar tarifas/condiciones, reservar, pagar o contactar proveedores. Los portales TORO siguen en pausa. Las 50 oportunidades web anteriores y el rediseño de Experiencias siguen pendientes según su orden de prioridad; no duplicarlos.
+
+1. **P0 · Restablecer selección de tarifa.** En la prueba pública desde la web, Loft #0, 2–4 de febrero de 2027, dos adultos, español/USD, el widget pasó los datos correctos a Kross, pero «Elegir esta tarifa» devolvió «Error, impossible to continue» antes de Servicios en Chrome de escritorio. Reproducir con los mismos parámetros mediante búsqueda nativa de Kross y vía widget, cotejar una unidad de control y comparar con las pruebas previas. No atribuirlo solo a Samsung, decimales o una personalización. La prueba pasa cuando llega a Servicios y al resumen sin confirmar ni pagar; documentar último paso, versión y responsable de la corrección. Sin contactar soporte por esta entrada.
+2. **P1 · Un solo paso entre los dos sitios.** Reutilizar [el mecanismo de enlaces existente](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/blob/main/src/lib/public-site/booking-handoff.ts). CTA superior y de menú móvil → primera pantalla oficial de Kross en ES/EN; widget → resultados con fechas, ocupación por habitación, edades requeridas, idioma y moneda; fichas → unidad verificada. Si Kross no admite conservar a la vez unidad y búsqueda, avisar y ofrecer resultados equivalentes sin cambiar la unidad en silencio. Mantener resultados sin cupo, retorno a editar sin perder datos y gestionar reserva como acción aparte. Dreamcatcher Villa y Villa Toro usan rutas verificadas, Makaiza y hotel completo siguen por consulta. TERE ayuda en el canal oficial, no es un paso obligatorio. No incrustar un segundo motor, copiar tarifas ni mostrar disponibilidad hasta validar el lector de Kross de solo lectura; rechazo o falta de acceso no equivalen a falta de cupo.
+3. **P1 · Tarifas claras, extras y confianza.** Una cifra principal por tarifa, con moneda y si es por noche o estancia; evitar importes casi idénticos en paralelo. Mostrar antes de confirmar el total exacto con IVA y extras y cuánto se paga ahora, con cancelación y desayuno diferenciados por tarifa. Añadir o quitar extras sin doble cobro. Verificar capacidad y cobertura fuera de horario con Operaciones, y depósitos/cancelaciones con Revenue; no cambiar políticas por discrepancias de texto. Alinear títulos, ficha compacta con número, filtros en una fila cuando quepan, botón de fotos, amenidades en iconos rotulados (dos piscinas y jacuzzis con alcance real), guía de grupos fuera del listado y footer sin duplicados. Alinear Experiencias sin inventar inventario o cargos.
+4. **P1 · Fotos y tratamiento visual.** Aplicar la regla y el inventario del [borrador #586](https://github.com/Dramcatcherst/Toro-OS/pull/586) sin duplicar sus conteos ni asumir que está integrado. Priorizar cocina compartida de #7/#8, imágenes fallidas de #9/#10 y faltantes de #21/#22; validar primero las candidatas en la fototeca por identidad, derechos y uso. Mostrar terrazas, balcones y amenidades relevantes solo cuando corresponden, separando privados y compartidos. Probar galería ampliable y encuadre de partida 16:10 escritorio y 4:3 móvil, con azul profundo `#132C42`, marfil `#F5F0E8` y CTA oro `#D6A95C` con texto oscuro. Sin tintes en fotos; validar contraste, foco y control manual antes de elegir la variante.
+5. **P2 · Pruebas, medición y salida.** Vista previa en ES/EN, USD/CRC, Chrome Android normal e incógnito, Safari iPhone y escritorio; habitación, familia/múltiples habitaciones, villa, consulta y sin cupo. Verificar cambios de idioma, vuelta a búsqueda, total con/sin desayuno y la ruta de ayuda, sin crear reservas ni cobros. Medir con consentimiento búsqueda, selección, paso a extras, error y reserva confirmada sin datos personales. Verificar atribución entre dominios con la misma etiqueta si el proveedor lo permite y sin sobrescribir la campaña original o contar clics como reservas. Validar con Dirección antes de cualquier publicación y registrar verificación y reversión en el mismo expediente.
+
 **Continuidad HUE — web comercial, SEO y footer.** `HUE-01`, `HUE-02`, `HUE-03`, `HUE-09`, `HUE-10`, `HUE-13` y `HUE-14` se atienden en `dreamcatcher_website`, `DC2-022`, Search Console y el directorio vigente; `Dreamcatcher · Web y reseñas` conserva el escritor de web/SEO/footer. Rige `toro_master_execution_contract_v1.structured_content.hue_consolidation_20261207`, recibo `TORO-HUE-CONSOLIDATION-20261207-R1`: Huella está pausada y este relevo prevalece sobre referencias históricas a su ejecución autónoma. Se conservan el expediente, los catorce IDs, nueve ámbitos, `incremental_batch_20261205_r86` y todos los recibos; no nace otro temporizador, proyecto, tarea o escritor. El acuse histórico `DC360-MKT-PRODUCTION-READBACK-20261208-R7` documentó la integración de la PR web #155. La [verificación posterior de producción](#dreamcatcher-web-produccion-20261208) acredita su publicación para los cambios comprobados. Cada consumidor conserva sus propios criterios de aceptación. Comprobar de nuevo sólo ante cambio de evidencia del consumidor o contenido relevante y conservar un acuse sin novedad.
 
 <a id="dreamcatcher-web-produccion-20261208"></a>
