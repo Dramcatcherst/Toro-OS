@@ -370,6 +370,22 @@ No se modifican esquemas ni banderas de publicación. Las vistas públicas vací
 
 ### 11.3 Aceptación y continuidad
 
-El candidato ejecuta npm run verify, pruebas de navegador sobre la compilación final, revisión visual y CI del commit exacto. La ejecución local de verificación registra 386 pruebas unitarias; el recorrido preliminar de 74 rutas respondió correctamente, con un H1 por página y sin errores de hidratación. La batería final comprende 330 casos y su cierre, junto con la vista previa y CI, se registra en el recibo de Supabase y la PR web.
+El candidato completó npm run verify, revisión visual y CI del commit c81c5989b56738f3e8a17069a5b867328e63b2f0. Pasaron 386 pruebas unitarias y 328 de navegador; dos casos de GTM se omitieron por sus condiciones de ejecución. El recorrido local de 74 rutas respondió correctamente, con un H1 por página y sin errores de hidratación. La vista previa dpl_Dc8Pzwh6cg8U5sMobHGUoV5QY5uZ conserva el mismo candidato. Los resultados están vinculados en el recibo de Supabase, la PR web y el [CI aprobado](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/actions/runs/49722724623).
 
-La producción conserva el commit 0f4f93367387d335a396abb2409062c8c1f8e0d1 y despliegue dpl_9fjH7QSkQ9fKXrN2WGjUZuTHFRYS hasta promoción autorizada y comprobada. Esa versión es la referencia de reversión. No se crean reservas, mensajes a huéspedes, nuevas tareas o suscripciones, ni se modifican tarifas, inventario, DNS, secretos o permisos. La cobertura funcional de cuatro fotos por unidad, el cierre comercial de Kross y los resultados de conversión conservan sus criterios y responsables actuales.
+El commit anterior 0f4f93367387d335a396abb2409062c8c1f8e0d1 y despliegue dpl_9fjH7QSkQ9fKXrN2WGjUZuTHFRYS se conservan como referencia de reversión. No se crean reservas, mensajes a huéspedes, nuevas tareas o suscripciones, ni se modifican tarifas, inventario, DNS, secretos o permisos. La cobertura funcional de cuatro fotos por unidad, el cierre comercial de Kross y los resultados de conversión conservan sus criterios y responsables actuales.
+
+### 11.4 Publicación autorizada y comprobada
+
+Dirección responde «si autorizo» a la solicitud de publicar esta renovación verificada. La PR web 169 se integra conservando exactamente el árbol 2d256e70d2ab3e47ad2c5cf356a62fc13ea04301 del candidato aprobado. Se crea una compilación de producción en el proyecto canónico existente; la vista previa conserva su separación de entorno.
+
+| Evidencia | Resultado observado el 16 de diciembre de 2026, hasta 05:28 UTC |
+| --- | --- |
+| Commit publicado | fc7f9bcf2a0df80e75367f33a9d6f007e21c7395, integración de PR169 |
+| Vercel | dpl_7hVi1XRX9waWhnNBkDWqVPAiCwN7, production, READY, proyecto prj_iX2eCBZkd6cmkX3AlfcpYOpkOOur |
+| Dominios | dreamcatcherhotel.com y www.dreamcatcherhotel.com apuntan al mismo despliegue y commit |
+| Páginas publicadas | Las 74 rutas del sitemap responden HTTP 200, contienen un H1, robots index/follow, canonical oficial correcto y la identidad del despliegue publicado |
+| Descubrimiento | robots.txt permite rastreo y declara el sitemap oficial; sitemap.xml contiene 74 páginas |
+| Observación inicial | La consulta de logs error/fatal del despliegue, agrupada por nivel y limitada a 15 minutos, no devolvió grupos. No acredita ausencia futura de errores ni conversión |
+| Reversión preservada | dpl_9fjH7QSkQ9fKXrN2WGjUZuTHFRYS, commit 0f4f93367387d335a396abb2409062c8c1f8e0d1 |
+
+Una lectura de /en/stays/room-27 terminó sin respuesta HTTP del conector; la repetición aislada respondió 200 con los controles correctos. No requirió cambio de código. El inventario de drains no pudo comprobarse mediante el conector (404); no se activó infraestructura ni gasto de observabilidad. El recibo estructurado y las cinco entradas existentes de trabajo web deben conservar la publicación y los pendientes reales por separado. Notion 09 refleja este mismo cierre, sin convertirlo en otro plan maestro.
