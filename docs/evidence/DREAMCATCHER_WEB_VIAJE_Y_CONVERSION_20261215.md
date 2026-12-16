@@ -348,3 +348,28 @@ Fuentes de Notion utilizadas en la recuperación.
 - [Truth Base histórica](https://app.notion.com/p/36af5169a39a80578223c5f18c0ffd97).
 - [Web V2 histórico](https://app.notion.com/p/367f5169a39a81b48e43e502ce77db26).
 - [CMS histórico](https://app.notion.com/p/367f5169a39a8124ac15d24266595a4e).
+
+
+## 11. Ejecución de la renovación modular · 16 de diciembre de 2026
+
+**DC-WEB-BOUTIQUE-20261216-R1.** Dirección autoriza en la conversación posterior incorporar los faltantes y elevar todas las páginas y secciones. Continúa el producto y el trabajo existentes bajo dreamcatcher_hotel_master, dreamcatcher_website y DC2-022. La [PR web 169](https://github.com/Dramcatcherst/dreamcatcher-website-vnext/pull/169) parte del corte publicado de PR168. El recibo del candidato está en el mismo expediente de Supabase, campo boutique_upgrade_20261216_r1; Notion 09 refleja el paso de planificación a construcción.
+
+### 11.1 Alcance implementado
+
+La presentación compartida usa azul profundo, carbón, marfil y oro con texto oscuro en el CTA, conserva el logotipo real y aplica papeles semánticos de día/noche. La galería reúne 168 imágenes ya elegibles de los manifiestos en una colección con filtros, visor, contador, teclado, gestos y retorno del foco. Su primer render contiene cinco fotos más la portada. Cada enlace de estancia depende de identidad comprobada. La imagen generada para estudiar la composición no se incorpora a la web.
+
+La búsqueda utiliza páginas, 23 estancias, 40 experiencias y los hechos públicos seleccionados. Mi viaje comparte contexto en todas las rutas, conserva solo IDs permitidos y reconstruye nombres y destinos desde el idioma actual. El catálogo de experiencias reduce espacio y marcos; mantiene alternativas de texto cuando falta una foto oficial elegible. La guía de estancia aparece en contacto y ayuda, con un resumen en portada. La apertura fotográfica varía entre visitas y conserva su selección al rotar el dispositivo; se mantienen los vídeos y el respeto a movimiento reducido.
+
+La barra de reservas puede minimizarse, conserva el borrador y vuelve a abrir fechas con el foco en llegada. El CTA del encabezado abre el catálogo oficial sin fechas impuestas. Los menús ofrecen búsqueda, favoritos y apariencia. Se preservan las 74 rutas ES/EN y el motor de reservas existente.
+
+### 11.2 Primera proyección verificada desde Supabase
+
+Se extraen ocho claves de content.hotel_facts para Dreamcatcher: recepción, piscinas, jacuzzis compartidos, mascota, Day Pass, categorías de edad, ubicación y contacto. La proyección mínima conserva fechas y requiere verificación, estado listo, visibilidad pública, ambos idiomas y coherencia de revisión. La compilación exige extracción de antigüedad máxima de 168 horas; no se cambian fechas para aparentar frescura. El hash del archivo hotel-public-facts.json es f1e87861992f5b79f15559798c79ee527bd29ade0a15087436b9d0a2bdd0b876.
+
+No se modifican esquemas ni banderas de publicación. Las vistas públicas vacías conservan su estado. El catálogo Airtable existente sigue consumido hasta comprobar el traspaso completo; su recibo y regla de siete días permanecen. Llegada anticipada/salida, desayuno, cancelación, capacidades, menús/alérgenos, eventos, sostenibilidad y obras sin aprobación individual conservan sus pendientes y fuentes. La incorporación de ocho hechos no acredita la aceptación de los 269 registros editoriales.
+
+### 11.3 Aceptación y continuidad
+
+El candidato ejecuta npm run verify, pruebas de navegador sobre la compilación final, revisión visual y CI del commit exacto. La ejecución local de verificación registra 386 pruebas unitarias; el recorrido preliminar de 74 rutas respondió correctamente, con un H1 por página y sin errores de hidratación. La batería final comprende 330 casos y su cierre, junto con la vista previa y CI, se registra en el recibo de Supabase y la PR web.
+
+La producción conserva el commit 0f4f93367387d335a396abb2409062c8c1f8e0d1 y despliegue dpl_9fjH7QSkQ9fKXrN2WGjUZuTHFRYS hasta promoción autorizada y comprobada. Esa versión es la referencia de reversión. No se crean reservas, mensajes a huéspedes, nuevas tareas o suscripciones, ni se modifican tarifas, inventario, DNS, secretos o permisos. La cobertura funcional de cuatro fotos por unidad, el cierre comercial de Kross y los resultados de conversión conservan sus criterios y responsables actuales.
