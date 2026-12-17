@@ -84,6 +84,24 @@ operating_configuration:
         provider_ai_auth_cost_and_retention_review_required: true
         new_monetary_budget_or_subscription_approved_here: false
         runtime_activation_or_permission_expansion_applied_here: false
+  portal_experience_consolidation:
+    directive_date: "2026-12-17"
+    status: owner_approved_design_runtime_consumption_unverified
+    authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
+    section_marker: TORO_PORTAL_EXPERIENCE_CONSOLIDATION_20261217
+    design_contract: docs/product/TORO_PORTAL_DESIGN_RULES.md
+    approved_pr: 596
+    preserve_existing_subsystem_ids: true
+    experience_is_cross_cutting_not_new_subsystem: true
+    accountable_owner: TORO
+    technical_owner: SOBRESITO
+    ai_contextual_structured_components: true
+    reuse_canonical_tasks_runs_receipts: true
+    per_workflow_autonomy_and_scope_required: true
+    measurable_reversible_improvement: true
+    consumer_version_hash_ack_required: true
+    portal_implementation_publication_pause_preserved: true
+    runtime_activation_applied_here: false
   deployment_contract: docs/product/TORO_VERCEL_CANONICAL_DEPLOYMENT_V1.md
   channel_contract: docs/product/TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md
   topology: existing_cloud_runtime_plus_local_development_and_recovery
