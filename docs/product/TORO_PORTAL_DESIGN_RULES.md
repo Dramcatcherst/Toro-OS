@@ -37,3 +37,17 @@ Las trece reglas siguientes documentan la dirección del 10/12 y su implementaci
 ## Documentos de aplicación
 
 El [documento de diseño existente](../superpowers/specs/2026-12-08-portal-integral-design.md), el [plan subordinado](../superpowers/plans/2026-12-08-portal-integral.md) y el [relevo](../runbooks/TORO_PORTAL_RELEVO_2026-12-08.md) mantienen la continuidad bajo el mandato del 11/12. Las pantallas R3, D01–D20 y seis entregas anteriores se revisan por función y evidencia, sin heredar su organización visual. El [prototipo R3](../evidence/TORO_PORTAL_REDISENO_2026-12-08.html) se conserva como demostración histórica ficticia; no es base del reemplazo ni acredita autenticación, RLS, IA o transacciones reales.
+
+
+## Consolidación transversal propuesta — 17/12/2026
+
+Estado: TARGET documental para revisión bajo el Plan General único y PR #583; no levanta la pausa de implementación/publicación. Referencia de dirección: conversación de PR #583, comentario 7796833380.
+
+- Conservar los 22 subsistemas canónicos, sus identificadores y autoridades. Agrupar para investigación de experiencia: Cerebro, Dirección, Operación, Finanzas/Fiscal, Comercial/Clientes, Personas/Administración, Patrimonio/Legal, Datos/Conocimiento, Tecnología, Personal, Experience/Comunicación y Evolución. No son nuevas entidades, permisos ni destinos de navegación aprobados.
+- Experience es responsabilidad transversal de TORO con implementación técnica de SOBRESITO, reutilizando World-Class Experience, Human Layer R4, Role Message Experience, Assets y los contratos vigentes. SKY aporta marca, TERE experiencia de clientes y cada especialista valida su recorrido. No crear otro subsistema o registro.
+- IA transversal: comprender intención y contexto autorizado, seleccionar componentes estructurados, búsqueda, conversación, formularios, decisiones, gráficos y evidencias; mantener alternativa manual y reglas deterministas. No ejecutar código generado arbitrariamente ni ampliar permisos desde la presentación.
+- Comparar conversación primero, cerebro visual y centro ejecutivo adaptativo sobre los mismos recorridos. Seleccionar una dirección antes del único prototipo protegido; no heredar layouts ni paletas anteriores.
+- Aceptación por capacidad: responsable único, fuente y frescura, permiso efectivo, autonomía A0–A6 por workflow, acción y evidencia, accesibilidad, latencia, recuperación, resultado medible. Reutilizar Product Proof, catálogo de ejecución, tareas/runs/receipts y configuración existente. No duplicar tareas por criterio.
+- Evolución: detectar fricción, probar cambios reversibles, medir contra baseline, conservar mejoras demostradas y retirar redundancias solo con paridad y recuperación. La configuración debe acreditar versión/hash consumido por cada canal.
+
+NEXT: matriz de cobertura de los módulos y recorridos por rol, reconciliación con contratos y consumidores reales, revisión del Plan General y aceptación de dirección visual. No implica implementación, despliegue, nuevas autorizaciones ni cambios de datos.
