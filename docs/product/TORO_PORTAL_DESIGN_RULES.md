@@ -51,3 +51,24 @@ Estado: TARGET documental para revisión bajo el Plan General único y PR #583; 
 - Evolución: detectar fricción, probar cambios reversibles, medir contra baseline, conservar mejoras demostradas y retirar redundancias solo con paridad y recuperación. La configuración debe acreditar versión/hash consumido por cada canal.
 
 NEXT: matriz de cobertura de los módulos y recorridos por rol, reconciliación con contratos y consumidores reales, revisión del Plan General y aceptación de dirección visual. No implica implementación, despliegue, nuevas autorizaciones ni cambios de datos.
+
+
+## TORO_PORTAL_PRODUCT_DEFINITION_20261217 — Definición consolidada
+
+Dirección documental: interfaz de gerencia autónoma, mobile-first, un cerebro y múltiples ámbitos autorizados. Los 12 bloques de investigación anteriores, 18 áreas empresariales y 22 subsistemas son proyecciones distintas; no constituyen navegación obligatoria. Evaluar tres conceptos sobre los mismos datos ficticios y recorridos antes de seleccionar un prototipo. Preferencia de investigación: centro ejecutivo adaptativo con conversación contextual, no decisión visual definitiva.
+
+### Experiencia y componentes universales
+
+Una entrada de intención (texto/voz cuando disponible), selector de ámbito, búsqueda, atención priorizada, expediente universal, agenda, trabajo, relaciones, indicadores, formularios, decisiones, evidencias, configuración y recuperación. La IA selecciona componentes permitidos; navegación manual equivalente. Acciones frecuentes en un clic, número o respuesta natural; las sensibles muestran efecto y autoridad. Sin duplicar navegación, datos ni tareas. Densidad compacta y accesibilidad según reglas anteriores.
+
+### Recorridos y aceptación
+
+Propietario: resultado→causa→decisión→recibo. Administración: obligación→documento→validación→seguimiento. Recepción: huésped→reserva→solicitud→resolución. Aseo/mantenimiento: habitación→trabajo→evidencia→verificación. Comercial: oportunidad→oferta→resultado. Personal: agenda y patrimonio en ámbito aislado. Sistemas: dependencia→diagnóstico→recuperación→prueba. Cada recorrido exige identidad, permiso, fuente/frescura, acción autorizada, recuperación, accesibilidad y resultado medido. Sin datos reales en prototipo ni publicación hasta gates vigentes.
+
+### Agenda y dependencias
+
+Integrar agenda con operations.obligations, operations.tasks y proyecciones existentes; Google Calendar como superficie y fuente externa, no prueba de pago. Referencia al expediente calendar_one_way_sync_shifts_obligations_20260918 y PR #598 pendiente de integración. Ficha universal de conexión distingue registro, configuración, autenticación, función, verificación y autonomía. Agrupar bloqueos por causa confirmada, no por coincidencia textual. Mostrar alcance, frescura y responsable; no inventar disponibilidad.
+
+### Continuidad y evidencia acumulada
+
+PR #596 y #597 fusionados con CI y relectura; Plan General y toro-context.yaml alineados. Dos registros maestros Supabase sincronizados en texto y estructura, expediente toro_company_user_portal_contract_20260922 actualizado. Consumo de configuración, aceptación autenticada, cobertura efectiva y runtime siguen pendientes. Auditoría Calendar: 21 calendarios accesibles, 10 propios, 147 registros en ventana; copias requieren reconciliación. No sumar inventarios históricos ni crear otro plan, subsistema, base o cola. Mantener pausa de implementación/publicación; siguiente unidad: matriz de cobertura y comparación de recorridos con criterios comunes.
