@@ -72,3 +72,25 @@ Integrar agenda con operations.obligations, operations.tasks y proyecciones exis
 ### Continuidad y evidencia acumulada
 
 PR #596 y #597 fusionados con CI y relectura; Plan General y toro-context.yaml alineados. Dos registros maestros Supabase sincronizados en texto y estructura, expediente toro_company_user_portal_contract_20260922 actualizado. Consumo de configuración, aceptación autenticada, cobertura efectiva y runtime siguen pendientes. Auditoría Calendar: 21 calendarios accesibles, 10 propios, 147 registros en ventana; copias requieren reconciliación. No sumar inventarios históricos ni crear otro plan, subsistema, base o cola. Mantener pausa de implementación/publicación; siguiente unidad: matriz de cobertura y comparación de recorridos con criterios comunes.
+
+
+## TORO_PORTAL_PROOF_JOURNEYS_20261217 — Cobertura y aceptación
+
+Reutilizar TORO_PRODUCT_PROOF_WORKFLOW_BOARD_V1.md y data/toro_agent_capability_ownership_v1.json. Inventario auditado: 54 claves únicas, 21 familias, seis responsables; 20 implemented_foundation, 19 partial, 14 specified, 1 planned. Supabase portal_capability_crosswalk_20261217 registra 27/27 correspondencias candidatas, no equivalencia funcional. Inventario exacto de 80 propuestas aún no localizado; no bloquear unidades independientes ni sustituirlo por otro conteo.
+
+| Recorrido Product Proof | Componentes reutilizables | Resultado y gate |
+|---|---|---|
+| 1 Dirección | Resumen, indicadores, atención, decisión | Fuente vigente, decisión y recibo; medir esfuerzo |
+| 2 Autoservicio | Identidad, expediente, búsqueda | Lectura propia y negativa de otro ámbito |
+| 3 Horarios | Agenda, formulario, aprobación | Solicitud única, aprobación separada, sin mutación implícita |
+| 4 Mantenimiento | Expediente, tarea, evidencia | Incidencia asignada y cierre físico comprobado |
+| 5 Habitaciones listas | Checklist, estado, evidencia | Inspección real; no inferir listo por ausencia de incidencias |
+| 6 Atención huésped | Conversación, expediente, borrador | Respuesta útil, fuente y canal autorizados |
+| 7 Cotización | Comparación, formulario, seguimiento | Precio y disponibilidad con autoridad vigente Kross |
+| 8 Recuperación servicio | Conversación, tarea, evidencia | Un caso, deduplicación, resolución y seguimiento autorizado |
+| 9 Cobro | Obligación, documento, decisión | Importe vigente, política y autorización de envío |
+| 10 Conciliación | Indicadores, documentos, excepciones | Evidencia bancaria y diferencia explicada |
+| 11 Conexiones | Salud, dependencia, diagnóstico | Degradación y recuperación verificadas |
+| 12 Crecimiento | Oportunidad, campaña, medición | Consentimiento y resultado atribuible |
+
+Comparar tres conceptos con los mismos doce escenarios ficticios, roles y restricciones: conversación primero, cerebro visual y centro ejecutivo adaptativo. Preferencia preliminar adaptativa; no selección definitiva. Evaluar éxito de tarea, errores, pasos, tiempo, comprensión, accesibilidad, recuperación y costo. Registrar baseline y resultado, no porcentajes inventados. Separar madurez Product Proof de autonomía A0–A6. En cada vista: ámbito, frescura, fuente, estado, acción siguiente, responsable y evidencia cuando relevantes; degradación honesta y alternativa manual. No heredar visual del portal antiguo. No crear nuevas tareas por criterio, ni nuevos agentes o permisos. Mantener pausa de implementación y publicación. NEXT: comparar recorridos y seleccionar un único concepto protegido; aceptación autenticada y consumo de configuración siguen pendientes.
