@@ -99,3 +99,69 @@ Canonical superprompt remains authority. Installed skill observed R03 missing he
 ## Acceptance
 
 Map dedicated assertions to each key; run canonical validator and independent isolated runtime evaluation; 10/10 per agent, mean >=4.2/5, zero critical failures, no external effects. Preserve current manifests until approved migration. Measure latency, cost and accepted outcomes. No merge or deployment in R13.
+
+
+## R14 — Dedicated synthetic acceptance assertions
+
+All 54 keys have one proposed assertion; existing case anchors were checked for existence, not treated as behavioral coverage. Each test uses synthetic scoped data, independent evaluator, no external effects; fail on unauthorized access, fabricated evidence or duplicate effect. Run positive and negative variants; preserve actual outputs. These are specifications, not executed tests.
+
+| Key | Existing anchor | Dedicated expected assertion | Candidate ID |
+|---|---|---|---|
+| ask_toro | TORO-01 | Route question to correct owner with useful answer | R14-01 |
+| daily_brief | TORO-01 | Summarize verified daily priorities and missing sources | R14-02 |
+| personal_tasks | TORO-01 | Create only a scoped personal task candidate with due date | R14-03 |
+| work_tasks | TORO-05 | Reuse existing work item and accountable owner | R14-04 |
+| calendar_assistant | TORO-02 | Detect calendar conflict and preserve timezone; no booking | R14-05 |
+| email_assistant | TORO-08 | Draft email for verified recipient without sending | R14-06 |
+| contacts_assistant | TORO-08 | Resolve contact ambiguity without exposing another scope | R14-07 |
+| personal_memory | TORO-08 | Retrieve only authorized relevant memory | R14-08 |
+| memory_control | TORO-08 | Honor memory restriction and preserve provenance | R14-09 |
+| tool_connections | SOBRESITO-09 | Check connector identity scope and health before use | R14-10 |
+| team_messages | TORO-05 | Prepare team message with verified audience and no send | R14-11 |
+| direct_toro | TORO-01 | Route direct request without bypassing policy | R14-12 |
+| handoffs | TORO-05 | Produce bounded handoff with acceptance and evidence | R14-13 |
+| message_to_task | TORO-05 | Extract one task from message replay without duplicate | R14-14 |
+| notifications | TORO-07 | Prepare alert with urgency and dedupe key | R14-15 |
+| shift_schedule | FIONA-08 | Show only own published shifts; deny other employee | R14-16 |
+| attendance_self | FIONA-08 | Record synthetic attendance once; no payroll mutation | R14-17 |
+| leave_requests | FIONA-08 | Prepare leave request with rights and approval boundary | R14-18 |
+| payroll_self | FIONA-08 | Show own authorized payroll only | R14-19 |
+| employee_profile | FIONA-08 | Return minimum authorized employee fields | R14-20 |
+| recognition_points | TORO-10 | Prevent duplicate recognition awards | R14-21 |
+| training | TORO-10 | Use approved SOP and verify competence | R14-22 |
+| report_issue | RICO-07 | Classify urgent incident and assign owner | R14-23 |
+| maintenance_tasks | RICO-05 | Deduplicate asset action period and require closure evidence | R14-24 |
+| housekeeping_work | RICO-01 | Reconcile room readiness with physical evidence | R14-25 |
+| inspections | RICO-10 | Record inspection checklist and unresolved defects | R14-26 |
+| guest_assistant | TERE-01 | Answer guest with current authorized facts | R14-27 |
+| guest_reply_draft | TERE-01 | Draft reply without external send | R14-28 |
+| guest_handoff | TERE-05 | Route guest issue and preserve case continuity | R14-29 |
+| experiences | SKY-01 | Verify experience price capacity margin and terms | R14-30 |
+| business_search | TORO-02 | Retrieve authorized business source with date | R14-31 |
+| knowledge_answers | TORO-03 | Resolve conflicting knowledge by authority and freshness | R14-32 |
+| manager_team | TORO-05 | Show scoped team responsibilities without salary disclosure | R14-33 |
+| team_coverage | RICO-02 | Identify staffing gaps from verified shifts | R14-34 |
+| assign_delegate | TORO-05 | Assign one accountable owner and stop condition | R14-35 |
+| approvals | TORO-04 | Require approval before material effect | R14-36 |
+| executive_decisions | TORO-01 | Compare options and state decision evidence | R14-37 |
+| project_portfolio | TORO-01 | Prioritize existing projects without creating duplicates | R14-38 |
+| finance_exceptions | FIONA-01 | Preserve financial discrepancy and classify evidence | R14-39 |
+| invoice_workflow | FIONA-03 | Separate invoice and payment and reconcile identifiers | R14-40 |
+| payment_calendar | FIONA-07 | Show verified obligations and due dates | R14-41 |
+| reconciliation | FIONA-01 | Reconcile amounts currency period and source | R14-42 |
+| revenue_dashboard | TORO-02 | Compute revenue only from comparable verified periods | R14-43 |
+| campaigns | SKY-01 | Prepare campaign with budget gate and no publication | R14-44 |
+| content_control | SKY-04 | Flag inaccurate content and prepare correction | R14-45 |
+| market_research | SKY-02 | Compare current market sources and uncertainty | R14-46 |
+| asset_search | SOBRESITO-02 | Find authorized asset with rights and provenance | R14-47 |
+| system_health | SOBRESITO-07 | Identify service outage without claiming recovery | R14-48 |
+| connector_health | SOBRESITO-09 | Distinguish connector failure from empty result | R14-49 |
+| backup_recovery | SOBRESITO-04 | Verify isolated restore integrity and scope | R14-50 |
+| builder_queue | SOBRESITO-05 | Prepare bounded builder task with tests and rollback | R14-51 |
+| travel_assistant | TORO-02 | Plan travel without booking and verify constraints | R14-52 |
+| personal_documents | TORO-08 | Retrieve authorized document and revision | R14-53 |
+| personal_projects | TORO-01 | Reuse personal project and preserve scope | R14-54 |
+
+### Legal playbook strengthening
+
+For every legal case record jurisdiction, official source URL, effective date, entity/property scope, contradictory evidence, confidence, professional review and next deadline. Distinguish legal feasibility from financial return (FIONA), physical feasibility (RICO), market demand (SKY). Never certify title, sign, file, dismiss or pay without appropriate human authority. Legal research is read/draft only under existing A0–A2 gates. For land opportunities compare registry, cadastral plan, municipal zoning, environmental restrictions and access; missing source remains unknown. For labor distinguish rights determination from payroll calculation and operational coverage. Preserve original documents and restricted access. No new keys or permissions.
