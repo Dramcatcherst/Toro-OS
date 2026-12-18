@@ -326,3 +326,88 @@ Five layers: common core; selected identity overlay; relevant canonical playbook
 
 ### Acceptance
 Seven overlays, six active profiles and one inactive candidate; 17 canonical playbook references exactly once; five legal candidate references separate. Exact AI-FIRST text preserved. Test missing/unknown profile, inactive route, unauthorized tool, cross-scope context, stale revision, duplicate layer, hash mismatch, rollback and no authority escalation. Compare token count and quality against same-case baseline before claiming savings. R32 maps shared services and specialties to existing playbooks; R33 model/memory/budget; R34 delegation; R35 independent runtime evaluation. No merge/deploy.
+
+## R32 — Skills, specialties and shared service crosswalk (candidate)
+Read current ownership and playbook manifests; 54 unique capability assignments, 17 playbooks, zero owner mismatches. Preserve current registry and R12 four proposed transfers; no new active skill or permission. The following crosswalk is generated from current manifests; support agents are existing catalog collaborators, not grants.
+
+| Capability | Current owner | Playbook | Catalog support |
+|---|---|---|---|
+| daily_brief | TORO | toro-executive-control | FIONA, RICO, TERE, SKY, SOBRESITO |
+| executive_decisions | TORO | toro-executive-control | TERE, RICO, FIONA, SKY, SOBRESITO |
+| project_portfolio | TORO | toro-executive-control | SOBRESITO |
+| ask_toro | TORO | toro-executive-control | — |
+| direct_toro | TORO | toro-executive-control | — |
+| personal_tasks | TORO | toro-personal-productivity | — |
+| calendar_assistant | TORO | toro-personal-productivity | SOBRESITO |
+| email_assistant | TORO | toro-personal-productivity | SOBRESITO |
+| contacts_assistant | TORO | toro-personal-productivity | SOBRESITO |
+| travel_assistant | TORO | toro-personal-productivity | SOBRESITO |
+| personal_projects | TORO | toro-personal-productivity | — |
+| work_tasks | TORO | toro-work-coordination | — |
+| assign_delegate | TORO | toro-work-coordination | — |
+| team_messages | TORO | toro-work-coordination | — |
+| handoffs | TORO | toro-work-coordination | TERE, RICO, FIONA, SKY, SOBRESITO |
+| message_to_task | TORO | toro-work-coordination | — |
+| notifications | TORO | toro-work-coordination | — |
+| personal_memory | TORO | toro-context-and-knowledge | SOBRESITO |
+| memory_control | TORO | toro-context-and-knowledge | SOBRESITO |
+| personal_documents | TORO | toro-context-and-knowledge | SOBRESITO |
+| business_search | TORO | toro-context-and-knowledge | SOBRESITO |
+| knowledge_answers | TORO | toro-context-and-knowledge | TERE, RICO, FIONA, SKY, SOBRESITO |
+| recognition_points | TORO | toro-people-leadership | FIONA, RICO |
+| training | TORO | toro-people-leadership | RICO, FIONA |
+| manager_team | TORO | toro-people-leadership | FIONA, RICO |
+| approvals | TORO | toro-governance-and-revenue | FIONA, SOBRESITO |
+| revenue_dashboard | TORO | toro-governance-and-revenue | FIONA, TERE, SKY |
+| guest_assistant | TERE | tere-guest-lifecycle | SKY, RICO |
+| guest_reply_draft | TERE | tere-guest-lifecycle | RICO, FIONA, SKY |
+| guest_handoff | TERE | tere-guest-lifecycle | RICO, FIONA, SKY, SOBRESITO, TORO |
+| report_issue | RICO | rico-operations-readiness | TERE, SOBRESITO |
+| maintenance_tasks | RICO | rico-operations-readiness | SOBRESITO |
+| housekeeping_work | RICO | rico-operations-readiness | TERE |
+| inspections | RICO | rico-operations-readiness | SOBRESITO |
+| team_coverage | RICO | rico-team-coverage | FIONA, TORO |
+| finance_exceptions | FIONA | fiona-finance-control | TORO |
+| invoice_workflow | FIONA | fiona-finance-control | SOBRESITO |
+| payment_calendar | FIONA | fiona-finance-control | TORO |
+| reconciliation | FIONA | fiona-finance-control | RICO, SOBRESITO, TORO |
+| shift_schedule | FIONA | fiona-people-self-service | RICO |
+| attendance_self | FIONA | fiona-people-self-service | — |
+| leave_requests | FIONA | fiona-people-self-service | TORO |
+| payroll_self | FIONA | fiona-people-self-service | — |
+| employee_profile | FIONA | fiona-people-self-service | TORO |
+| campaigns | SKY | sky-growth-demand | TERE, FIONA, SOBRESITO, TORO |
+| content_control | SKY | sky-growth-demand | SOBRESITO, TERE |
+| market_research | SKY | sky-growth-demand | TORO |
+| experiences | SKY | sky-growth-products | TERE, RICO, FIONA |
+| tool_connections | SOBRESITO | sobresito-system-tools | TORO |
+| asset_search | SOBRESITO | sobresito-assets-information | SKY, RICO |
+| system_health | SOBRESITO | sobresito-systems-reliability | TORO |
+| connector_health | SOBRESITO | sobresito-systems-reliability | TORO |
+| backup_recovery | SOBRESITO | sobresito-systems-reliability | TORO, FIONA |
+| builder_queue | SOBRESITO | sobresito-builder | TORO |
+
+### Five legal candidate playbooks (not active)
+Corporate: contracts, governance; property-development: title, cadastre, construction; permits-compliance: deadlines and evidence; labor-law: leave/profile legal component (two candidate transfers only); legal-intelligence: current official sources and review. All require scoped authority and professional review; no signing/filing. Existing owner remains until transfer gates pass.
+
+### Twelve shared service families (reuse R10/R25; not new services)
+| Family | Steward / domain authority | Consumers | Dependency | Acceptance |
+|---|---|---|---|---|
+| Extractor | SOBRESITO | all | source/account/scope checkpoint, import receipts | one capture, replay no duplicate |
+| Research | SOBRESITO technical / domain owner factual | all | authorized sources, provenance | freshness and citation verified |
+| Memory and knowledge | TORO governance / SOBRESITO technical | all | scope, source authority, retrieval | no cross-scope leakage |
+| Sense and alerts | TORO priority / domain owner response | all | existing schedules, dependency health | one incident, no duplicate alert |
+| Tools and sessions | SOBRESITO | all | actor, allowlist, session batching | exact identity and readback |
+| Audit and QA | SOBRESITO technical / independent evaluator | all | existing evidence and tests | no self-certification |
+| Documents and media | SOBRESITO custody / domain owner content | all | manifest, original, rights | one original, verified reference |
+| Communication | TORO policy / TERE guest / domain owner internal | all | channel identity, consent, takeover | no duplicate send |
+| Reports | TORO integrated / domain owner metrics | all | verified facts, denominator, period | no duplicate extraction |
+| Delegation | TORO governance / accountable specialist | all | case, lease, acceptance, proof | one writer, no loop |
+| Models and cost | SOBRESITO technical / TORO budget | all | existing routing and budget | cost per accepted result |
+| Learning | TORO governance / domain owner correction | all | evidence, regression, version | approved correction and rollback |
+
+### Specialty and tool consolidation
+R24 TORO six playbooks: executive, personal, coordination, knowledge, people, governance; direct routes and shared services. R25 SOBRESITO eight specialties map to system-tools, assets, reliability and builder; R26 FIONA nine specialties map to finance-control and people-self-service (payroll only after transfer); R27 RICO eight specialties map to readiness and coverage; R28 TERE eight specialties map to guest-lifecycle; R29 SKY eight specialties map to growth-demand and growth-products; R30 LAIKA eight specialties map to five candidate playbooks. These are modes, not independent workers. Tool selection by verified actor/scope/action, direct connector first when sufficient; Pumba browser/terminal, Codex repository, OpenClaw channel adapter. No new tool grants or schedulers. Source authority: Kross reservations, Quovis invoices, Alegra ledger, bank settlement, Hacienda fiscal, GitHub code, Supabase state, authorized originals for evidence. No source substitution.
+
+### Gaps and deduplication decisions
+No missing capability-to-playbook mapping in current 54. Functional gaps remain runtime evidence, universal ingestion coverage (multimedia and incremental checkpoints), consumer revision/hash, isolated evaluator, authorized tool availability, and legal candidate activation gates. These are implementation/verification gaps, not justification for new skills. Consolidate repeated source reads, extraction, alerts, memory, reports and QA via shared contracts; do not delete installed skills until consumer and unique-content audit, migration, rollback and approval. Split only on measured trigger/context/permission/evaluator or false-routing problem. R33 defines model, memory, context and cost measurement; R34 delegation; R35 independent evaluation. No production activation.
