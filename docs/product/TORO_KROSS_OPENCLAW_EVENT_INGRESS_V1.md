@@ -343,3 +343,41 @@ Dirección confirma que SimpleBooking ya no es un canal autorizado para operar. 
 | 28 | 2027-05-11 → 2027-05-18 | 6 / 1 | 60 | 21 |
 | 29 | 2027-06-04 → 2027-06-07 | 10 / 1 | 119 | 21 |
 | 30 | 2027-09-07 → 2027-09-12 | 2 / 1 | 113 | 21 |
+
+#### Auditoría por ocupación y edades — 17/12/2026 CR
+**Extracción comprobada en Supabase:** mismo expediente, nodo `booking_contact_checkin_20261217.occupancy_children_audit_20261218`. Contiene las reglas y una segunda matriz con 351 casos identificados en 25 pares de fechas, añadidos sin repetir las 60 consultas base. El proveedor devolvió 200 resultados válidos (153 con ofertas, 47 sin oferta) y 9.868 filas de tarifa; limitó 151 consultas: 51 ocupaciones regulares, 20 casos de grupo y 80 infantiles. Se confirmó el límite en una sola comprobación posterior y se dejó de insistir. No convertir «sin oferta» en ocupación 100% ni fallos del proveedor en cero. Las edades de prueba son sintéticas. Casos y configuración guardados con lectura posterior. El conector admite hasta 20 adultos por consulta, por lo que no verifica el extremo de 21–30 de las villas.
+
+**Booking Extranet › Property policies:** las dos fichas admiten niños de cualquier edad. Dreamcatcher: 0–2 gratis; 3–4 al 25%, 5–10 al 60%, 11–17 al 85% del precio adulto por niño/noche, en camas existentes; cuna gratis hasta 3 años si disponible, sin camas extra configuradas. Toro: no tiene tarifa infantil, cuna ni cama extra configurada; eso no significa «gratis» ni «no se admiten». En ambos Extranet figura sin edad mínima de check-in, consistente con web; una superficie estructurada informó 18 y queda como discrepancia, no como condición confirmada. Se cotejaron 22 clases en Dreamcatcher y 8 en Toro en Room details: capacidad máxima de adultos igual al máximo total y máximo de niños un puesto menor en las filas observadas; estos límites no se suman.
+
+**Kross › Configuración › Niños / Listado de precios:** Baby 0–3, Child 4–10 y etiqueta Adults (11+) con límites vacíos en el listado; el nombre no prueba aplicación automática a partir de 11, ni se trata de mayoría de edad. En el bloque 06/10/2026–30/12/2027, 20 tipologías ordinarias muestran idénticos importes fijos por posición habilitada: DREAM RATE 25 / 37,50 / 50 «$»; DREAM+BREAKFAST 50 / 75 / 100 «$», en orden Baby / Child / Adults (11+). El símbolo y los importes son los de la pantalla; no atribuir moneda ISO, cadencia, efecto en Booking ni cobro hasta validar la cotización. El bloque histórico superpuesto 23/12/2025–30/12/2027 muestra 15 «$» por categoría para el primer niño del DREAM RATE de la #27 histórica (tipo 28), no de la #27 real (tipo 43). Las villas no figuraron en este bloque de precios infantiles: ausencia no equivale a cero.
+
+**Diferencias de capacidad con los IDs cotejados:** Dreamcatcher Villa (Kross 9 → 1424067118) **26 Kross vs 30 Booking** y Villa Toro (Kross 40 → 1424067121) **30 Kross vs 27 Booking**; no vender ni recotizar usando el mayor sin confirmar. Los máximos ordinarios se cotejan por tipología y no permiten deducir cómo se distribuyen niños, ocupación base, camas ni suplementos. Falta evidencia de transmisión del cargo infantil/ocupación por plan y canal, y reproducir casos de límites en sus superficies de comprador. Esta fase es solo auditoría: no se editó Booking, Kross ni otro canal.
+
+| Tipo Kross | Producto | Huéspedes (base) | Mín. | Máx. |
+|---:|---|---:|---:|---:|
+| 10 | #0 | 2 | 1 | 3 |
+| 5 | #1 | 2 | 1 | 4 |
+| 3 | #2 | 2 | 1 | 3 |
+| 4 | #3 | 2 | 1 | 4 |
+| 20 | #4 | 2 | 1 | 4 |
+| 22 | #5 | 2 | 1 | 3 |
+| 6 | #6 | 2 | 1 | 6 |
+| 2 | #7 | 2 | 1 | 3 |
+| 21 | #8 | 2 | 1 | 3 |
+| 31 | #9 | 2 | 1 | 2 |
+| 23 | #10 | 2 | 1 | 2 |
+| 7 | #11 | 2 | 1 | 7 |
+| 16 | #21 | 2 | 1 | 5 |
+| 24 | #22 | 2 | 1 | 5 |
+| 26 | #23 | 2 | 1 | 3 |
+| 27 | #24 | 2 | 1 | 2 |
+| 1 | #25 | 2 | 1 | 5 |
+| 25 | #26 | 2 | 1 | 5 |
+| 43 | #27 | 2 | 1 | 2 |
+| 29 | #28 | 2 | 1 | 2 |
+| 28 | #27 histórica | 1 | 1 | 2 |
+| 9 | Dreamcatcher Villa | 12 | 1 | 26 |
+| 40 | Villa Toro | 12 | 1 | 30 |
+| 32 | Mini Room | 2 | 1 | 2 |
+
+**Criterio para la herramienta de precios TORO:** conservar alojamiento + tipo + plan + fecha + adultos solicitados + edades + distribución por unidad, separar peso de cama existente/cuna/extra, y señalar si se observa precio final, subtotal o solo configuración. No cruzar 3 y 4, 10 y 11, o 17 y 18 como una sola banda; mantener cada regla de canal con su vigencia. Booking web, Kross directo y demás canales aún no tienen paridad infantil acreditada. Retomar solo consultas pendientes en tandas pequeñas cuando el proveedor permita; no iniciar análisis comercial ni publicar cambios durante la auditoría.
