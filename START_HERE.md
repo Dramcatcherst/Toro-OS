@@ -67,7 +67,7 @@ Historical TORO/TORO OS documents are evidence and context. They do not override
 - **Notion:** narrative planning, research, working memory and human-readable strategy.
 - **Dropbox:** source files, media, evidence and archives.
 - **Vercel:** deployment/runtime evidence.
-- **Specialist systems:** Kross retains authority for live PMS facts. Follow the [current PMS workflow](docs/product/TORO_BRAIN_GENERAL_PLAN.md#kross-lectura-asistida-comprobada-y-transporte-pendiente--29102026) for hotel-held sources and recovery. Alegra retains fiscal/accounting authority.
+- **Specialist systems:** Kross retains authority for live PMS facts. Follow the [current PMS workflow](docs/product/TORO_BRAIN_GENERAL_PLAN.md#kross-lectura-asistida-comprobada-y-transporte-pendiente--29102026) for hotel-held sources and recovery. Quovis retains authority for issuance, Hacienda for fiscal status, Alegra for its accounting records, and banks/processors for settlement, as defined in the [current financial contract](docs/product/DREAMCATCHER_FINANCIAL_CONTROL_CENTER_V1.md).
 
 No tool becomes authoritative merely because TORO can connect to it.
 

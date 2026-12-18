@@ -112,4 +112,15 @@ describe("authorized knowledge reader", () => {
     expect(result.state).toBe("ready");expect(result.data?.rows[0].historicalProjectionStatus).toBe("needs_review");
     expect(result.data?.rows[0].historicalReferences).toHaveLength(0);expect(result.data?.rows[0].contentEs).toContain("responsable");
   });
+  it("marks bounded descriptive metadata without claiming that a native limit proves completeness",async()=>{
+    const originalRecordId="r".repeat(201),originalAudience=Array.from({length:33},(_,index)=>`audience-${index}`);
+    const data=envelope();
+    // Native SQL can clip these fields without a metadata-specific truncation flag.
+    Object.assign(data.rows[0],{source:{...data.rows[0].source,recordId:originalRecordId.slice(0,200)},audience:originalAudience.slice(0,32)});
+    const result=await readKnowledgeWithClient(context(),asClient(client(data)),{});
+    expect(result).toMatchObject({state:"ready",data:{metadataCompleteness:"bounded_not_guaranteed",actorId:actor,orgId:org,propertyId:null}});
+    expect(result.data?.rows[0]).toMatchObject({id:data.rows[0].id,knowledgeKey:"synthetic_handover",contentTruncated:false});
+    expect(result.data?.rows[0].source.recordId).toHaveLength(200);expect(result.data?.rows[0].audience).toHaveLength(32);
+    expect((await readKnowledgeWithClient(context(),asClient(client(envelope())),{})).data).toMatchObject({metadataCompleteness:"bounded_not_guaranteed"});
+  });
 });

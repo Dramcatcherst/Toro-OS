@@ -74,7 +74,7 @@ it("internal mode delegates to existing authorization, not a fabricated demo ses
   expect(proxy(new NextRequest("https://demo.invalid/api/brain/context")).headers.get("x-middleware-next")).toBe("1");
 });
 
-it.each(["portal", "internal", undefined])("prevents framing pages and denied responses in deployment %s", mode => {
+it.each(["portal", "internal", "mcp", undefined])("prevents framing pages and denied responses in deployment %s", mode => {
   vi.stubEnv("TORO_DEPLOYMENT_MODE", mode);
   for (const path of ["/login", "/portal", "/brain", "/api/brain/context", "/api/approvals"]) {
     const response = proxy(new NextRequest(`https://toro.invalid${path}`));
@@ -82,6 +82,67 @@ it.each(["portal", "internal", undefined])("prevents framing pages and denied re
     expect(response.headers.get("x-frame-options")).toBe("DENY");
     expect(response.headers.get("content-security-policy")).not.toContain("script-src");
   }
+});
+
+describe("isolated MCP perimeter", () => {
+  beforeEach(() => {
+    vi.stubEnv("TORO_DEPLOYMENT_MODE", "mcp");
+    for (const flag of ["TORO_LEGACY_OPERATIONS_ENABLED", "TORO_INTERNAL_WORK_WRITE_ENABLED",
+      "TORO_WORKER_CANARY_ENABLED"]) vi.stubEnv(flag, "true");
+  });
+
+  it.each([
+    ["/api/mcp", ["GET", "POST"]],
+    ["/.well-known/oauth-protected-resource", ["GET", "HEAD", "OPTIONS"]],
+    ["/api/system/runtime-health", ["GET", "HEAD"]],
+  ] as const)("admits only existing handler methods at %s", (path, allowedMethods) => {
+    for (const method of ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) {
+      const request = new NextRequest(`https://mcp.invalid${path}`, {
+        method, headers: { cookie: "sb-synthetic-auth-token=expired; TORO_DEPLOYMENT_MODE=internal" },
+      });
+      expect(unstable_doesProxyMatch({ config, nextConfig: {}, url: request.url })).toBe(true);
+      const response = proxy(request);
+      const allowed = (allowedMethods as readonly string[]).includes(method);
+      expect(response.status).toBe(allowed ? 200 : 404);
+      expect(response.headers.get("x-middleware-next")).toBe(allowed ? "1" : null);
+      expect(response.headers.get("cache-control")).toBe("private, no-store, max-age=0");
+      expect(response.headers.get("set-cookie")).toBeNull();
+      expect(response.headers.get("location")).toBeNull();
+    }
+  });
+
+  it.each([...closed, "/", "/portal", "/brain", "/api/auth/login", "/api/auth/logout",
+    "/api/system/worker-canary", "/_next/static/chunks/app.js", "/favicon.ico",
+    "/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource/api/mcp",
+    "/api/mcp/", "/api/mcp/extra", "/api//mcp", "/API/mcp", "/api/%6dcp",
+    "/api%2fmcp", "/api%5cmcp", "/api/mcp%00", "/%2ewell-known/oauth-protected-resource",
+    "/.well-known/oauth-protected-resource/", "/api/system/runtime-health/extra",
+    "/_next/data/fake/api/mcp.json",
+  ])("rejects %s despite inherited flags and session-looking headers", async path => {
+    for (const method of ["GET", "HEAD", "POST"]) {
+      const response = proxy(new NextRequest(`https://mcp.invalid${path}`, {
+        method, headers: { cookie: "sb-synthetic-auth-token=expired; TORO_DEPLOYMENT_MODE=internal",
+          "x-middleware-subrequest": "proxy:proxy:proxy", "x-toro-deployment-mode": "internal" },
+      }));
+      expect(response.status).toBe(404);
+      expect(response.headers.get("x-middleware-next")).toBeNull();
+      expect(response.headers.get("set-cookie")).toBeNull();
+      expect(await response.json()).toEqual({ state: "mcp_route_unavailable", operationalAccess: false });
+    }
+  });
+
+  it.each(["/api/mcp", "/.well-known/oauth-protected-resource", "/api/system/runtime-health"])(
+    "rejects Server Actions and normalized build routes at %s", path => {
+      for (const method of ["GET", "HEAD", "POST", "OPTIONS"]) {
+        expect(proxy(new NextRequest(`https://mcp.invalid${path}`, {
+          method, headers: { "Next-Action": "synthetic-action" },
+        })).status).toBe(404);
+      }
+      const dataRequest = new NextRequest(`https://mcp.invalid${path}`);
+      dataRequest.nextUrl.buildId = "synthetic-build";
+      expect(proxy(dataRequest).status).toBe(404);
+    },
+  );
 });
 
 describe("published Portal perimeter", () => {

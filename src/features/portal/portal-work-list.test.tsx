@@ -18,7 +18,7 @@ it("never turns unavailable sources into a zero-count list or summary", () => {
   const html = renderToStaticMarkup(<><PortalTodayWork work={work} onViewAll={() => {}} /><PortalWorkList work={work} /></>);
   expect(html).not.toContain("0 asuntos disponibles");
   expect(html).not.toContain("0 de 0");
-  expect(html).toContain("no significa cero pendientes");
+  expect(html).toContain("Puede haber pendientes que no aparecen");
 });
 
 it("keeps completed work separate from verification and preserves an old source date", () => {
@@ -27,10 +27,10 @@ it("keeps completed work separate from verification and preserves an old source 
   const html = renderToStaticMarkup(<PortalCasePanel item={item} />);
   expect(html).toContain("Estado del trabajo");
   expect(html).toContain("Realizado");
-  expect(html).toContain("Dato por verificar");
+  expect(html).toContain("Falta comprobarlo");
   expect(html).toContain("01/09/2026");
   expect(html).toContain("10/12/2026");
-  expect(html).not.toContain("Dato vigente");
+  expect(html).not.toContain("Información actual");
   expect(html).not.toContain("Marcar completado");
 });
 
@@ -44,7 +44,7 @@ it("preserves grouped documents and currencies without rendering unsafe links or
   const html = renderToStaticMarkup(<PortalCasePanel item={projected} />);
   expect(html).toContain("DOC-USD"); expect(html).toContain("DOC-CRC");
   expect(html).toContain("USD"); expect(html).toContain("CRC");
-  expect(html).toContain("no es saldo pendiente confirmado");
+  expect(html).toContain("falta confirmar lo que queda pendiente");
   expect(html).toContain('href="https://example.com/docs/usd"');
   expect(html).not.toContain("private-secret"); expect(html).not.toContain("private-mailbox-not-for-ui");
   expect(html).not.toContain("Saldo pendiente:");

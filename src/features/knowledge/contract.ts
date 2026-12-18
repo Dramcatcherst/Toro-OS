@@ -49,9 +49,11 @@ export const knowledgeEnvelopeSchema = z.object({
 export type KnowledgeRequest = z.infer<typeof knowledgeRequestSchema>;
 export type KnowledgeRow = z.infer<typeof knowledgeRowSchema>;
 export type KnowledgeEnvelope = z.infer<typeof knowledgeEnvelopeSchema>;
+/** Descriptive/source metadata only; canonical identity and authorization fields remain exact. */
+export type KnowledgeReadData = KnowledgeEnvelope & { metadataCompleteness: "bounded_not_guaranteed" };
 export type KnowledgeView = {
   state: "ready" | "denied" | "unavailable" | "invalid_request";
-  data?: KnowledgeEnvelope;
+  data?: KnowledgeReadData;
   reason?: "connection_pending" | "response_unverified";
 };
 

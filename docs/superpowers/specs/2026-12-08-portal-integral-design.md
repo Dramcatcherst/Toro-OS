@@ -2,6 +2,8 @@
 
 **Estado:** TARGET R3 en ejecución · E1, E2, E3 y continuidad local E4a en candidato; persistencia E4, aceptación y publicación independientes.
 **Revisión:** 10 de diciembre de 2026, Costa Rica.  
+**Ampliación de respuestas y Dinero:** 11/12/2026; diseño adoptado dentro de R3/E4/E5, sin activar captura ni ejecución.
+
 **Destino canónico:** revisión del documento existente `docs/superpowers/specs/2026-12-08-portal-integral-design.md`, subordinado al único Plan General.  
 **Responsable de producto:** TORO. **Ejecución técnica:** SOBRESITO / carril existente de Portal.  
 **Decisión recomendada:** tres destinos principales, **Hoy, Trabajo y Gestión**, con búsqueda e IA contextual sobre el mismo expediente. La experiencia del colaborador presenta **Hoy, Mi trabajo y Mi jornada** según sus capacidades; nunca una supervisión que su rol no permite.
@@ -89,6 +91,16 @@ Después de verificar identidad, se selecciona contexto únicamente cuando es ne
 
 La consulta rutinaria no debe repetir verificación adicional sin necesidad. Una acción sensible exige el nivel aplicable y después vuelve al mismo asunto. Autenticar no equivale a autorizar.
 
+### Usuarios y accesos desde el Portal
+
+**Mandato del 11/12/2026 — TARGET.** Gestión → Sistemas reúne **Usuarios y accesos** para el actor facultado; Equipo abre la misma ficha de acceso cuando corresponde. Se mantienen tres destinos principales y una identidad común. El [contrato Identity §15](../../product/TORO_IDENTITY_USER_VAULT_V1.md#15-administración-de-usuarios-y-accesos-desde-el-portal--11122026) gobierna lector, invitación, recuperación, roles, suspensión, sesiones y auditoría.
+
+La lista compacta distingue persona, cuenta, membresía, rol y acceso efectivo. La ficha muestra qué puede hacer la persona, en qué negocio y qué cambiaría con una acción. Buscar y filtrar conserva organización y permisos; un usuario de Finanzas o Auditoría no obtiene administración por ver Sistemas. Cada acción muestra resultado y siguiente paso; los estados sin fuente o sin implementación no se presentan como opciones activas.
+
+Dirección administra el acceso sin recopilar contraseñas: cada usuario establece o recupera la propia mediante el flujo comprobado del proveedor. No mostrar credenciales, tokens ni enlaces de recuperación completos. La gestión de sesiones explica el alcance real del cierre. La cuenta propia actual permanece en Mi espacio; administración de terceros, recuperación e invitación siguen pendientes de implementación y aceptación.
+
+Primera entrega: lector mínimo autorizado y prueba negativa de otro rol/ámbito. Las acciones siguientes necesitan ejecutor facultado, idempotencia, protección del último administrador, lectura posterior y aceptación en teclado/móvil. El Portal no incorpora secretos privilegiados para habilitarlas. La dependencia se resuelve dentro de E1/Identity y E6; no añade otra entrega maestra.
+
 ## 6. Contratos de pantalla
 
 ### Hoy
@@ -106,6 +118,26 @@ Cada fila tiene asunto, etapa, responsable o falta de asignación, plazo real o 
 El detalle reúne objetivo, próximos pasos, conversación, documentos/evidencia, historial, dependencias y acciones disponibles. Las listas y estados del sistema fuente se traducen a lenguaje humano sin alterar su significado. “Hecho” requiere el tipo de evidencia correspondiente al flujo.
 
 **Corte implementado E2:** la lista usa una proyección común de las tareas de la propiedad y de las prioridades de la organización que el servidor ya permitió. Las familias conservan referencias discriminadas y no se fusionan por título. La ficha ofrece estado, responsable, plazo, fuente, fechas y documentos disponibles; no inventa conversación, historial operativo ni una acción de completar cuando el lector no los entrega. El retorno y los filtros se conservan dentro del documento. Recargar vuelve a validar fuentes y presenta la lista; la restauración duradera y los enlaces de caso que requieren un binding propio siguen sujetos a E4/E5. Ningún dato privado del asunto se escribe en URL, historial o almacenamiento compartido por esta entrega.
+
+#### Responder pendientes dentro de Hoy y Trabajo
+
+**Diseño elegido.** «Necesito tu respuesta» ocupa la prioridad pertinente de Hoy, dentro del límite total de tres prioridades. Trabajo ofrece el filtro local «Necesita mi respuesta»; el detalle financiero se abre desde Gestión → Dinero sobre el mismo `PortalCase` y su fuente canónica. La respuesta no crea otro asunto ni otra bandeja. Un cuestionario exclusivo en Dinero escondería dependencias con operación; una conversación como única entrada dependería demasiado del modelo. Ambos pueden servir como vistas o ayudas sobre este mismo recorrido.
+
+La ficha presenta una pregunta concreta; **dato, evidencia, propuesta o excepción** son tipos internos. Antes de preguntar, buscar en las fuentes autorizadas, reutilizar una respuesta vigente y comprobar si el responsable del equipo puede resolverlo. Mostrar qué falta, por qué necesita a esa persona y qué ocurrirá al responder. Hasta tres opciones útiles, con recomendación y razón cuando hay soporte; «Otra respuesta», «No sé», comprobante o asignación permitida según corresponda. La recomendación no viene seleccionada. La opción muestra su consecuencia antes de enviar; para acciones sensibles, la autorización del efecto se presenta en su paso propio. Aplicar los [ejemplos de preguntas cortas](../../product/TORO_OWNER_ATTENTION_PAYFLOW_V1.md#preguntas-cortas-y-respuestas-claras): «¿De qué fue este gasto?», «¿Dónde está el comprobante?» y «¿Llegó todo el pedido?». El usuario no debe conocer tablas, IDs o agentes para contestar.
+
+| Momento | Respuesta visible y continuidad |
+| --- | --- |
+| Preparar | Pregunta y opciones válidas para el caso/revisión; consulta manual de evidencia y respuesta sin IA disponibles |
+| Confirmar información | Acción «Guardar respuesta» solo con transporte habilitado; explicar qué se guardará y el siguiente paso. No se describe como aprobar, pagar o cerrar |
+| Guardar | «Guardando»; doble toque no duplica; un acuse antiguo no confirma texto o propuesta nuevos |
+| Recibir | «Recibimos tu respuesta» únicamente con comprobante y lectura posterior; mostrar siguiente responsable/paso, por ejemplo «Falta comprobar el pago» |
+| Cambiar o fallar | «La información cambió: revísala» o «Aún no sabemos si se guardó. No la envíes otra vez todavía». Conservar la entrada permitida y comprobar el mismo envío antes de reintentar; falta de permiso/sesión invalida el contexto |
+
+El [contrato de Owner Attention](../../product/TORO_OWNER_ATTENTION_PAYFLOW_V1.md#respuestas-del-dueño-sobre-el-mismo-caso--diseño-del-11122026) define actor, ámbito, caso, propuesta, versión, respuesta, efecto y recibo. La declaración del dueño es evidencia de lo que informó; no acredita banco, recepción física, relación con reserva ni cierre. «No sé» conserva faltante y responsable; asignar no concede permiso. Respuesta informativa, autorización y ejecución mantienen estados distintos. Portal y WhatsApp continúan el mismo objeto bajo la facultad de cada canal.
+
+**Límite actual.** `PortalCase` proyecta tareas/atención, sin contrato de respuesta; el lector de decisiones existente no está integrado en esa ficha. La barra de comandos navega y no guarda. El modo Portal no admite hoy escrituras operativas y `/api/approvals` está retirado. E4/E5 conectarán binding canónico, DTO mínimo, Identity/RLS, ruta acotada y recibo antes de presentar captura disponible; ningún formulario local simula guardar. No habilitar roles, grants ni writers por esta especificación. Sin IA se conserva trabajo manual; sin transporte de respuesta, la fuente y su continuidad permitida permanecen accesibles con estado honesto.
+
+**Textos de consulta simplificados — R5.** En los lectores existentes, preferir «Puede faltar información», «Qué consultamos y qué falta», «Abrir fuente», «Documentos y comprobantes» y «Falta comprobarlo». Conservar conteos, moneda, límites, fechas y rutas sin cambios. El total de una factura se acompaña de «falta confirmar lo que queda pendiente»; una fuente caída dice que puede haber pendientes que no aparecen. La consulta actual no vuelve reciente el dato. Estos textos acompañan lectura; no habilitan la captura diseñada arriba. «Adjuntar comprobante» y «Pedir a recepción» requieren su capacidad real antes de presentarse como botones.
 
 ### Gestión y Mi jornada
 
@@ -140,6 +172,10 @@ La IA propone extracción, clasificación, coincidencia, explicación, escenario
 WhatsApp empresarial, Personal y hotel/TERE recuperan el mismo caso con proyecciones diferentes: una captura o un «ya pagué» queda pendiente de contraste; un grupo general no recibe bancos, nómina ni adjuntos privados. Preparación, envío, entrega, cobro y conciliación mantienen estados independientes. La adopción sigue propietario, segundo perfil autorizado del piloto y Recepción, con sus pruebas de aislamiento y capacidades propias; nuevas comisiones/incentivos al equipo quedan aplazados.
 
 **Seguimiento horario visible.** Resumen muestra excepción material, última comprobación con recibo y siguiente revisión conocida del seguimiento PayFlow existente; distingue fecha de fuente, ejecución real, vencimiento y corte formal. Sin recibo no muestra «al día» por tener un horario configurado. El usuario puede abrir evidencia o continuar el caso permitido; la rutina llega al cierre existente, sin otra bandeja ni avisos por cada pasada. Ante fuente caída, presupuesto agotado o efecto incierto, conserva faltante, responsable y recuperación. Probar dos pasadas/reintento sin doble efecto, recepción parcial, pago de tarjeta y lote con deducciones, con cálculos deterministas y abstención IA cuando falte evidencia. Esta ampliación define TARGET; no demuestra un lector, envío, writer ni proceso persistente activado.
+
+**Dirección 2027.** Dinero presenta por separado el objetivo de coordinación del circuito completo y la autonomía de casos elegibles ponderada por minutos base en 30 días, con horas rutinarias de socios como métrica distinta. No mostrar «100 %» por tener siete pantallas ni «90 % autónomo» por programar revisiones. Resumen/Cierres distinguen reconstrucción histórica, preparación de cierre, apertura provisional/aceptada y operación corriente. Una factura sin reserva mantiene esa condición hasta tener un vínculo probado; las relaciones varias a varias y sus residuales se consultan en el expediente, sin enlaces automáticos por semejanza. El [contrato financiero §15.12](../../product/DREAMCATCHER_FINANCIAL_CONTROL_CENTER_V1.md#1512-dirección-financiera-2027-y-respuestas-trazables) fija congelamiento de alcance el 16/12/2026, piloto posterior, inicio objetivo el 01/01/2027, revisión de cierre/apertura con soportes recibidos después y evaluación del piloto el 31/01/2027. Son hitos condicionados por aceptación, no estados ya logrados ni fechas fiscales.
+
+**Qué tenemos y qué falta — diseño del mapa de fuentes.** Documentos y el detalle de Dinero muestran el [inventario financiero existente](../../product/DREAMCATCHER_FINANCIAL_CONTROL_CENTER_V1.md#1513-mapa-de-fuentes-y-qué-falta-por-recuperar), sin otra pantalla principal. Cada fila responde «qué aporta», «qué período tenemos», «qué falta» y «quién continúa». Estados: «Consultada», «Localizada», «Por comprobar» y «No disponible». La fecha y el alcance impiden confundir una muestra consultada con una fuente completa; archivos originales, copias y cálculos se distinguen en el detalle permitido. Un clic abre solo una ubicación autorizada ya comprobada. El diseño no acredita todavía ese lector ni promueve automáticamente datos históricos a saldos actuales.
 
 Equipo integra las capacidades útiles de People; el horario se muestra como vigente, histórico, no publicado, incompleto o no disponible según la fuente. La ausencia de una fila no significa descanso ni cero horas. Mi jornada permite consultar lo propio y seguir solicitudes, sin recibir la pantalla de supervisión.
 
@@ -334,6 +370,8 @@ El [plan subordinado existente](../plans/2026-12-08-portal-integral.md) se revis
 Decisiones recomendadas cerradas para el prototipo: arquitectura B; Trabajo claro; palabra TORO; búsqueda textual primero; tres pilotos; una referencia por caso; mantener proveedores transaccionales; IA mediante capacidades existentes y fallback manual.
 
 Antes de activar funciones reales faltará comprobar bindings, frescura por fuente, permisos del usuario piloto, recuperación de acceso/correo, almacenamiento de borradores permitido y costo de runtime. Estas son dependencias de implementación con prueba y responsable, no razones para ampliar indefinidamente la investigación.
+
+**Continuación de respuestas.** Las unidades concretas de E4/E5, archivos, interfaces y pruebas se incorporan al [Plan General vigente](../../product/TORO_BRAIN_GENERAL_PLAN.md#dirección-financiera-2027-y-respuestas-del-dueño); no se crea otro plan o entrega principal. Aplican D01/D04/D05 para ámbito, revisión y reintento, D14 para propuesta vigente, D15/D16 para IA y D17 para dinero. La aceptación incluye pregunta histórica sin vínculo forzado, respuesta concurrente, asignación denegada, fuente/modelo caídos y retorno móvil. Diseño documentado, código probado, publicación del SHA exacto y recorrido real aceptado conservan recibos independientes.
 
 ## Fuentes rectoras
 

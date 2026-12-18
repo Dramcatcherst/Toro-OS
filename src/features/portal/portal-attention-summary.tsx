@@ -13,10 +13,10 @@ export function PortalAttentionSummary({ state, projection }: { state: PortalAtt
   const ready = state === "ready" && projection !== null;
   return <section className={styles.panel + " " + styles.pendingPanel} aria-labelledby="portal-pending-heading">
     <div className={styles.panelHeading}><h2 id="portal-pending-heading"><CircleAlert size={20} aria-hidden="true" />Pendiente</h2>
-      <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Ver todas<ArrowRight size={15} aria-hidden="true" /></Link>
+      <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Ver más<ArrowRight size={15} aria-hidden="true" /></Link>
     </div>
     {ready ? <>
-      {projection.critical > 0 ? <p className={styles.criticalNote}>{projection.critical} señales críticas · por verificar</p> : null}
+      {projection.critical > 0 ? <p className={styles.criticalNote}>Avisos urgentes por comprobar: {projection.critical}</p> : null}
       <div className={styles.pendingList}>{projection.items.slice(0, 2).map(item => {
         const href = safeEvidenceHref(item.sourceUrl);
         return <details key={item.dedupeRef} className={styles.pendingItem}>
@@ -27,18 +27,18 @@ export function PortalAttentionSummary({ state, projection }: { state: PortalAtt
           <div className={styles.pendingDetail}>
             <p>{item.title}</p>
             <p>Fuente: {item.sourceSystem}</p>
-            <p>Responsable: {item.humanOwner ?? item.ownerAgent ?? "Sin asignación verificada"}</p>
+            <p>Responsable: {item.humanOwner ?? item.ownerAgent ?? "Responsable sin confirmar"}</p>
             {item.kind !== "communication" || item.amount !== null ? <p>{formatAttentionAmountWithBasis(item.kind, item.amount, item.currency)}</p> : null}
-            {href ? <a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={styles.textLink}>Abrir origen<ExternalLink size={15} aria-hidden="true" /></a> : null}
+            {href ? <a href={href} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={styles.textLink}>Abrir fuente<ExternalLink size={15} aria-hidden="true" /></a> : null}
             {item.sources && item.sources.length > 1 ? <OwnerAttentionEvidence sources={item.sources} /> : null}
           </div>
         </details>;
       })}</div>
-      {!projection.items.length ? <p role="status" className={styles.emptyNote}>Sin coincidencias en esta consulta. La cobertura parcial no confirma ausencia de pendientes.</p> : null}
-      <details className={styles.subtleDisclosure}><summary>{Math.min(projection.items.length, 2)} de {projection.items.length} disponibles · cobertura parcial</summary>
-        {projection.selection?.truncated ? <p>{projection.selection.matchedInReadBatch} coincidencias en el lote leído; la vista completa también está limitada.</p> : null}
-        <p>{formatAttentionCut(projection.generatedAt)}. Total de la organización no verificado.</p>
+      {!projection.items.length ? <p role="status" className={styles.emptyNote}>No encontramos asuntos en esta consulta. Puede haber pendientes que no aparecen.</p> : null}
+      <details className={styles.subtleDisclosure}><summary>{Math.min(projection.items.length, 2)} de {projection.items.length} disponibles · puede haber más</summary>
+        {projection.selection?.truncated ? <p>{projection.selection.matchedInReadBatch} coincidencias entre los registros consultados; tampoco se muestran todas al abrir el detalle.</p> : null}
+        <p>{formatAttentionCut(projection.generatedAt)}. Total de asuntos sin confirmar.</p>
       </details>
-    </> : <p role="status" className={styles.emptyNote}>{state === "disabled" ? "Fuente pendiente. Las prioridades no están habilitadas en este entorno." : "No disponible. No se pudieron comprobar las prioridades."}</p>}
+    </> : <p role="status" className={styles.emptyNote}>{state === "disabled" ? "Las prioridades todavía no están disponibles aquí." : "No pudimos consultar las prioridades. Puede haber pendientes que no aparecen."}</p>}
   </section>;
 }

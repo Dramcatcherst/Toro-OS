@@ -103,6 +103,8 @@ begin
         where m.org_id = toro_execution_receipts.org_id
           and m.user_id = (select auth.uid())
           and m.status = 'active'
+          and m.offboarded_at is null
+          and m.joined_at <= statement_timestamp()
       )
       and receipt_type in ('execution', 'verification', 'failure')
       and status in ('executed', 'verified', 'failed', 'denied', 'blocked', 'replayed')
@@ -123,6 +125,8 @@ begin
       from identity.organization_memberships m
       where m.user_id = (select auth.uid())
         and m.status = 'active'
+        and m.offboarded_at is null
+        and m.joined_at <= statement_timestamp()
         and %s
       order by m.org_id, m.id
       limit 101
@@ -150,6 +154,8 @@ begin
           where m.org_id = p_org_id
             and m.user_id = (select auth.uid())
             and m.status = 'active'
+            and m.offboarded_at is null
+            and m.joined_at <= statement_timestamp()
         )
         and d.superseded_by is null
         and (d.status is null or d.status not in ('Respondida', 'Archivada', 'Archive', 'Historical'))
@@ -212,6 +218,9 @@ commit;
 --     pending/supersession filters, source date, deterministic ordering and limit 1..25.
 -- 15. Existing functions with either RPC name stop application instead of being replaced.
 -- 16. An unexpected default EXECUTE grantee stops and rolls back the entire draft.
+-- 17. Active membership with NULL/future joined_at returns no memberships,
+--     decisions or receipts; a current joined_at with no offboarded_at retains
+--     its authorized reads. This matches the existing Knowledge readers.
 -- These SQL checks do not prove Data API discovery or a real OAuth/MCP request.
 -- Verify the public RPC transport and the actual client separately after approval.
 -- A token with only aud="authenticated" cannot satisfy this policy. Verify the

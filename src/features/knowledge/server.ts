@@ -57,7 +57,8 @@ export async function readKnowledgeWithClient(
         (mode === "detail" && row.hasHistoricalReferences !== (row.historicalReferences.length > 0)))) {
       return {state:"unavailable",reason:"response_unverified"};
     }
-    return {state:"ready",data};
+    // Native metadata limits do not reveal whether the original was complete.
+    return {state:"ready",data:{...data,metadataCompleteness:"bounded_not_guaranteed"}};
   } catch {
     // Never surface database text, supplied content or credentials in failure messages.
     return {state:"unavailable"};

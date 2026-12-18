@@ -16,7 +16,7 @@ it("shows the first page without mounting all forty cases or claiming a global t
   expect(html).not.toContain("Asunto sintético 40");
   expect(html).toContain("Siguiente página");
   expect(html).toContain("40 asuntos disponibles");
-  expect(html).toContain("Total no verificado");
+  expect(html).toContain("Total de asuntos sin confirmar");
 });
 
 // Catch a row that drops the real deadline and conflates it with a source/read date.
@@ -24,5 +24,5 @@ it("keeps an explicit missing deadline and work state in the compact row", () =>
   const html = renderToStaticMarkup(<HotelTaskList items={tasks.slice(0, 1)} />);
   expect(html).toContain("Sin fecha");
   expect(html).toContain("Pendiente");
-  expect(html).toContain("Dato por verificar");
+  expect(html).toContain("Falta comprobarlo");
 });

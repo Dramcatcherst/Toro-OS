@@ -1,9 +1,10 @@
-import { internalCapabilityEnabled, publicDemoResponse } from "@/lib/server/public-demo";
+import { internalCapabilityEnabled, isMcpDeployment, publicDemoResponse } from "@/lib/server/public-demo";
 import { withAuthBudget } from "@/features/auth/request-budget";
 import { SUPABASE_READ_TIMEOUT_MS } from "@/lib/supabase/read-fetch";
 import { createWorkerSupabaseClient } from "@/lib/supabase/worker";
 import {
   buildToroRuntimeHealthConfig,
+  buildToroMcpRuntimeHealthConfig,
   isToroRuntimeHealthAuthorized,
   isToroRuntimeHealthEnabled,
 } from "@/features/runtime/health";
@@ -33,6 +34,24 @@ export async function GET(request: Request) {
     return Response.json(
       { state: "unauthorized" },
       { status: 401, headers: noStoreHeaders() },
+    );
+  }
+
+  if (isMcpDeployment()) {
+    const config = buildToroMcpRuntimeHealthConfig(process.env);
+    const configured = config.authConfigured && config.supabasePublicConfigured &&
+      config.mcpResourceConfigured && !config.privilegedCredentialsPresent;
+    // This host cannot run the internal worker probe. A configuration diagnostic
+    // is never proof of database reachability, an OAuth caller or a scoped read.
+    return Response.json(
+      {
+        state: configured ? "configuration_only" : "unconfigured",
+        profile: "mcp",
+        runtimeVerified: false,
+        config,
+        mcp: { connectivityVerified: false, authenticatedReadVerified: false },
+      },
+      { status: configured ? 200 : 503, headers: noStoreHeaders() },
     );
   }
 

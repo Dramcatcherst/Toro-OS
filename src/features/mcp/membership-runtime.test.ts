@@ -60,7 +60,8 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe("MCP identity resolver to canonical receipt reader", () => {
-  it("reads a receipt with a real resolver result and the same caller-bound client", async () => {
+  it.each(["internal", "mcp"])("%s reads a receipt with a real resolver result and the same caller-bound client", async mode => {
+    vi.stubEnv("TORO_DEPLOYMENT_MODE", mode);
     const requests = serveFixture();
     const runtime = await resolveToroMcpBearerRuntime("synthetic-access-token");
     const result = await runToroMcpReadTool("get_execution_receipts", {}, runtime);

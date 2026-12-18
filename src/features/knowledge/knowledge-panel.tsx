@@ -18,6 +18,7 @@ export function KnowledgePanel({view,request={}}:{view:KnowledgeView|null;reques
     <a className={styles.action} href="/portal?view=reports">Volver a consultar</a></section>;
   return <section className={styles.panel} aria-labelledby="knowledge-title">
     <header className={styles.header}><h2 id="knowledge-title">Conocimiento del negocio</h2><span>{data.rows.length} resultados{data.hasMore ? " · cobertura parcial" : " en esta consulta"}</span></header>
+    <p className={styles.note}>Títulos, etiquetas e identificadores de origen pueden estar recortados. Su integridad y la identidad exacta del original no están garantizadas.</p>
     <form action="/portal" method="get" className={styles.form} role="search" aria-label="Buscar conocimiento">
       <input type="hidden" name="view" value="reports" />
       <label>Buscar<input name="knowledgeQuery" type="search" maxLength={500} defaultValue={request.query ?? ""} placeholder="Guía, procedimiento o fuente" /></label>
