@@ -244,3 +244,54 @@ test("quarantine rechecks a changed live lease after waiting and preserves the b
   assert.equal(preserved.status, "running"); assert.equal(preserved.fencing_token, "1");
   assert.equal((await db.query("select status from operations.tasks where id=$1", [task])).rows[0].status, "in_progress");
 });
+
+
+// TORO Comms: real PostgreSQL receipts in the same disposable runner.
+// This tests storage invariants only, not WhatsApp delivery or actor admission.
+test("channel receipt commits once after a competing retry and retains exact session scope", async () => {
+  await db.query(`
+    create schema if not exists integrations;
+    create table if not exists public.app_users(id uuid primary key);
+    create table if not exists public.employees(id uuid primary key);
+    create table if not exists public.employee_channel_identities(id uuid primary key);
+    create table if not exists integrations.communication_channel_bindings(id uuid primary key);
+    create table if not exists integrations.source_row_archive(id uuid primary key);
+    grant usage on schema integrations to service_role;
+  `);
+  const draft = sql("20260929_toro_comms_durable_channel_session.sql");
+  await db.query(draft);
+  await db.query(draft);
+
+  const user = randomUUID(), identity = randomUUID();
+  const b1 = randomUUID(), b2 = randomUUID(), otherOrg = randomUUID(), session = randomUUID();
+  const locator = "a".repeat(64), receipt = "b".repeat(64);
+  await db.query("insert into public.organizations values($1)", [otherOrg]);
+  await db.query("insert into public.app_users(id) values($1)",[user]);
+  await db.query("insert into public.employee_channel_identities(id) values($1)",[identity]);
+  await db.query("insert into integrations.communication_channel_bindings(id) values($1),($2)",[b1,b2]);
+  await db.query(`insert into integrations.communication_channel_sessions
+    (id,binding_id,org_id,channel_identity_id,actor_user_id,provider_conversation_hash,human_layer_version,human_layer_hash,expires_at)
+    values ($1,$2,$3,$4,$5,$6,'fixture-v1',$6,now()+interval '1 hour')`,
+    [session,b1,org,identity,user,locator]);
+
+  const write = `insert into integrations.communication_channel_receipts
+    (session_id,binding_id,org_id,direction,event_kind,idempotency_hash)
+    values ($1,$2,$3,$4,'message',$5)`;
+  const replay = write + " on conflict (binding_id,direction,idempotency_hash) do nothing returning id";
+  const first = await transaction(), second = await transaction();
+  const input = [session,b1,org,"inbound",receipt];
+  assert.equal((await first.query(replay,input)).rowCount,1);
+  const competing = second.query(replay,input);
+  await waitUntilBlocked(second);
+  await finish(first);
+  assert.equal((await competing).rowCount,0);
+  await finish(second);
+
+  // A distinct delivery direction keeps independent evidence; another scope cannot borrow the session.
+  assert.equal((await db.query(write,[session,b1,org,"outbound",receipt])).rowCount,1);
+  await assert.rejects(db.query(write,[session,b2,otherOrg,"outbound","c".repeat(64)]),
+    error => error.code==="23503" && error.constraint==="channel_receipts_session_scope_fk");
+  const { rows } = await db.query(`select direction,count(*)::int as count
+    from integrations.communication_channel_receipts where session_id=$1 group by direction order by direction`,[session]);
+  assert.deepEqual(rows,[{direction:"inbound",count:1},{direction:"outbound",count:1}]);
+});
