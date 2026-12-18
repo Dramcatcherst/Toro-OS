@@ -104,3 +104,15 @@ Sustituir blanco mineral por arena claro en exploración de interfaz (candidato 
 ### AI-first — Refinamiento transversal de Dirección
 
 Aplicar inteligencia en intención, composición de vistas estructuradas, búsqueda, voz/imagen/documentos cuando exista capacidad verificada, memoria autorizada, personalización, anticipación de riesgos y oportunidades, coordinación de especialistas, evaluación y mejora reversible. En cada recorrido Product Proof: intención → contexto autenticado → fuente vigente → capacidad autorizada → presentación adaptativa → efecto gobernado → recibo → aprendizaje. Enrutamiento de modelos por complejidad, latencia, costo y riesgo; usar lógica determinista para permisos, cálculos y validaciones. La IA propone argumentos y componentes permitidos, no ejecuta código arbitrario ni concede autoridad. Mantener alternativa manual, recuperación, aislamiento y un escritor por efecto. Medir éxito, tiempo, costo, errores, intervención humana y resultados de negocio contra baseline. Reutilizar portal_ai_first_refinement_20261217 en registros maestros Supabase y el Plan General; no crear otro agente, catálogo o sistema. Diseño autorizado, runtime no acreditado; pausa de implementación/publicación preservada.
+
+
+## TORO · Integración comercial R30 — criterio de diseño
+
+El Portal representa el trabajo de SKY dentro de los recorridos existentes de Crecimiento, Dirección y atención. La navegación conserva la dirección visual vigente y sus exploraciones adaptativas. No crea un módulo, agente, calendario o cola adicional.
+
+- Mostrar oportunidades y experiencias con ámbito autorizado, fuente y fecha, estado de verificación, responsable y siguiente acción. Separar señales de mercado, oferta preparada, cotización confirmada y reserva realizada.
+- En el resumen presentar solo la decisión pendiente y su impacto comprobado. Expandir a evidencia, dependencias, vigencia, condiciones y razones del bloqueo. Permitir continuar sobre el mismo expediente.
+- Aplicar permisos en servidor. Mostrar datos privados y costes solo a roles autorizados; las vistas de huéspedes usan información aprobada. La IA puede preparar una acción y explicar su estado sin publicar ni reservar por sí sola.
+- La aceptación de diseño requiere verificar recorridos por rol, aislamiento entre ámbitos, fuente vencida, recuperación y ausencia de duplicados. Medir éxito de tarea, tiempo, errores y costo contra una referencia. Diseño documentado y uso real conservan estados separados.
+
+La pausa de implementación y publicación del Portal permanece vigente. La aceptación y el despliegue requieren sus controles propios.
