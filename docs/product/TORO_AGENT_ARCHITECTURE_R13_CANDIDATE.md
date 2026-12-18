@@ -165,3 +165,14 @@ All 54 keys have one proposed assertion; existing case anchors were checked for 
 ### Legal playbook strengthening
 
 For every legal case record jurisdiction, official source URL, effective date, entity/property scope, contradictory evidence, confidence, professional review and next deadline. Distinguish legal feasibility from financial return (FIONA), physical feasibility (RICO), market demand (SKY). Never certify title, sign, file, dismiss or pay without appropriate human authority. Legal research is read/draft only under existing A0–A2 gates. For land opportunities compare registry, cadastral plan, municipal zoning, environmental restrictions and access; missing source remains unknown. For labor distinguish rights determination from payroll calculation and operational coverage. Preserve original documents and restricted access. No new keys or permissions.
+
+## R22 — Acceso operativo de Pumba comprobado
+
+Corte: 2026-12-18 01:54 UTC. Recibo `TORO-AGENTS-20261217-R22`, sucesor de R21, en el expediente Supabase `toro_agent_architecture_v1`. TORO coordina; Pumba es la superficie de ejecución autenticada existente, y SOBRESITO conserva la responsabilidad técnica. No es un nuevo agente ni una vía para heredar permisos.
+
+- Se recuperó la sesión SSH autorizada de Lightsail como `ubuntu`. La instalación existente ejecuta OpenClaw **2026.12.8** sobre Node **24.24.0** como `openclaw`; el nombre histórico de la carpeta no indica la versión instalada. Gateway activo en loopback y 0 reinicios reportados por systemd en el corte. SSM local activo vía snap; eso no acredita identidad remota ni IAM.
+- El Gateway reportó MAU **3792** y TORO **9777** enlazados y conectados. No se enviaron mensajes. Entrega, grupos, 4004/WeSpeak, herramientas del agente y continuidad con Portal no quedaron acreditados. Lectura de Supabase y GitHub funcionó desde Pumba, no desde el Gateway; el registro de recibos de canales devolvió 0 filas.
+- El catálogo local de skills devolvió 59 entradas y ninguna con TORO en el nombre en ese contexto; esto no descarta una instalación de otro workspace o la skill de ChatGPT. No se verificó la discrepancia 39/41 ni se identificó mantenedor de la copia activa. Comparar versión/huella y propietario del artefacto, no promover por conteo de líneas.
+- Se reutiliza la validación de los 64 casos candidatos acreditada en R19. **0 pruebas de runtime** en R22: no hay un entorno aislado con identidad y evaluador independiente confirmados. LAIKA permanece inactiva. Sin reinicios, ampliación IAM, despliegues, fusiones ni cambios en invitados, reservas o pagos.
+
+Siguiente paso: verificar el acceso máquina existente con su identidad autorizada y habilitar la evaluación únicamente en un entorno aislado con trazabilidad; no usar el Gateway productivo como banco de pruebas.
