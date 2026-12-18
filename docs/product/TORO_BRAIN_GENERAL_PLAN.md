@@ -9317,3 +9317,8 @@ Dirección 17/12/2026: el propietario acepta las sugerencias de consolidación, 
 ## TORO_CALENDAR_ALIGNMENT_20261217 — Agenda integral
 
 Dirección del propietario: consolidar calendarios personales y empresariales con TORO y Supabase. Reutilizar operations.obligations, tareas y proyecciones existentes; Google Calendar es superficie de agenda y fuente de eventos externos, no prueba de pago ni cierre. Auditoría 17/12–16/01: 21 calendarios accesibles, 10 propios, 147 registros empresariales; coincidencias UID+inicio requieren reconciliación, no eliminación automática. Mantener separación personal/empresa, zona America/Costa_Rica, un escritor por efecto, identidad de evento por cuenta/calendario/ID y obligación/periodo, recordatorios por riesgo, confirmación por evidencia. Reutilizar expediente calendar_one_way_sync_shifts_obligations_20260918. Acceso directo de ChatGPT comprobado; sincronización autónoma, idempotencia y primera corrida pendientes. No crear calendarios paralelos, conceder permisos ni publicar automáticamente. SOBRESITO coordina integración, FIONA obligaciones, RICO mantenimiento, SKY/TERE eventos, TORO dirección y MAU ámbito personal autorizado.
+
+
+## R13 — Propuesta de evolución de agentes (17/12/2026)
+
+Consultar [arquitectura candidata y matriz de evaluación R13](TORO_AGENT_ARCHITECTURE_R13_CANDIDATE.md), expediente #30. FIONA exclusivamente financiera; LAIKA candidata jurídica, permisos, catastro, cumplimiento y derecho laboral. Las cuatro transferencias propuestas no alteran las asignaciones vigentes. Se mantienen seis identidades, 17 playbooks y 54 capacidades canónicas hasta aprobación, pruebas independientes y migración versionada. Sin activación ni despliegue. La propuesta queda subordinada al Plan General único.
