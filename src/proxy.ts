@@ -1,10 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
+import { isMcpDeployment, isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
 
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
 const portalContextSelectionApi = "/api/brain/context/selection";
+const portalAliases = new Set([
+  "toro-pr11-preview.vercel.app",
+  "toro-pr11-preview-dreamcatcher-s-projects.vercel.app",
+  "toro-pr11-preview-git-release-na-6fe1ff-dreamcatcher-s-projects.vercel.app",
+]);
 const portalAssets = new Set([
   "/brand/tools/whatsapp-official.svg", "/brand/tools/alegra-official.svg", "/brand/tools/google-calendar-official.svg",
   "/apple-icon.png", "/favicon.ico", "/icon.png", "/brand/tools/kross.png", "/brand/tools/wespeak.ico",
@@ -15,6 +20,23 @@ const portalAssets = new Set([
 function privateResponse(response: NextResponse) {
   response.headers.set("Cache-Control", "private, no-store, max-age=0");
   return response;
+}
+
+function mcpResponse(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const canonical = !request.nextUrl.buildId && !request.headers.has("Next-Action") &&
+    !/[\\%\u0000-\u0020\u007f]/.test(path);
+  // Exact existing handlers only. Do not normalize encoded paths, admit suffixes,
+  // expose UI/session routes or inherit the internal worker surface.
+  const allowed =
+    (path === "/api/mcp" && (request.method === "GET" || request.method === "POST")) ||
+    (path === "/.well-known/oauth-protected-resource" &&
+      (request.method === "GET" || request.method === "HEAD" || request.method === "OPTIONS")) ||
+    (path === "/api/system/runtime-health" && (request.method === "GET" || request.method === "HEAD"));
+  if (canonical && allowed) return privateResponse(NextResponse.next());
+  return privateResponse(NextResponse.json(
+    { state: "mcp_route_unavailable", operationalAccess: false }, { status: 404 },
+  ));
 }
 
 function portalResponse(request: NextRequest) {
@@ -47,7 +69,14 @@ function portalResponse(request: NextRequest) {
 
 /** Public surface allowlist, not a replacement for internal auth/RLS. */
 function surfaceDecision(request: NextRequest) {
+  if (isPortalDeployment() && portalAliases.has(request.nextUrl.hostname)) {
+    const destination = new URL(request.nextUrl.pathname + request.nextUrl.search, "https://toro.dreamcatcherhotel.com");
+    return privateResponse(request.method === "GET" || request.method === "HEAD"
+      ? NextResponse.redirect(destination, 308)
+      : NextResponse.json({ state: "canonical_portal_required", url: destination.href }, { status: 421 }));
+  }
   if (isPortalDeployment()) return portalResponse(request);
+  if (isMcpDeployment()) return mcpResponse(request);
   if (!isPublicDemo()) return NextResponse.next();
 
   const path = request.nextUrl.pathname;
@@ -81,6 +110,8 @@ export function publicSurfaceDecision(request: NextRequest) {
   // Next scripts. Apply to failures and redirects as well as admitted pages.
   response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
   response.headers.set("X-Frame-Options", "DENY");
+  const revision = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (revision && /^[a-f0-9]{40}$/.test(revision)) response.headers.set("X-Toro-Revision", revision);
   return response;
 }
 

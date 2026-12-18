@@ -142,3 +142,9 @@ Antes de aplicar instrucciones específicas, consultar la documentación vigente
 - OWASP, gestión de secretos: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 
 La evidencia privada debe contener fecha de observación, consulta o acción, cobertura, resultado, límites y reversión; no se publica junto con este runbook.
+
+### Ensayo de recuperación de documentos contables en dos ejecutores
+
+La [comprobación de custodia](../../.github/workflows/alegra-custody-recovery.yml) se ejecuta al cambiar el código de custodia o bajo demanda en GitHub Actions. El primer ejecutor crea archivos sintéticos y conserva por separado el recibo del manifiesto. El servicio de artefactos retiene el paquete durante un día. Un segundo ejecutor descarga el artefacto por ID y usa el recibo para reconstruir el manifiesto y los documentos. El resumen de la corrida registra archivos, bytes, huella de contenidos y procedencia, tiempo de recuperación y resultado del control con un XML ausente.
+
+Para un ensayo con originales de negocio se requieren el ámbito de la entidad, el medio privado autorizado, el recibo obtenido de un registro confiable y la aceptación del responsable. Las ejecuciones de este workflow verifican exclusivamente el paquete sintético.

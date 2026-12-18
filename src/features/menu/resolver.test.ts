@@ -157,6 +157,29 @@ describe("resolveToroMenu", () => {
 });
 
 describe("resolveToroMenuIntent", () => {
+  const teamPhrases = [
+    ["manager", "relevo", "operations.hotel_today"],
+    ["manager", "turno actual", "operations.hotel_today"],
+    ["manager", "qué pasa hoy", "operations.hotel_today"],
+    ["manager", "asuntos pendientes", "operations.exceptions"],
+    ["manager", "qué falta", "operations.exceptions"],
+    ["manager", "pendientes", "operations.exceptions"],
+    ["maintenance", "relevo", "maintenance.priorities"],
+    ["maintenance", "urgencias", "maintenance.priorities"],
+    ["maintenance", "prioridades", "maintenance.priorities"],
+    ["maintenance", "pendientes", "maintenance.my_tasks"],
+    ["maintenance", "trabajos pendientes", "maintenance.my_tasks"],
+    ["maintenance", "mis tareas", "maintenance.my_tasks"],
+  ];
+  it.each(teamPhrases)("routes %s phrase '%s' within the authorized menu", (profile, phrase, capability) => {
+    const context = profile === "manager" ? { roles: ["GERENCIA" as const] } : { roles: ["EMPLEADO" as const], positionCode: "MAINTENANCE" };
+    const available = resolveToroMenu({ mode: "organization", ...context, capabilityStates: ready(capability) })!;
+    const result = resolveToroMenuIntent(available, phrase);
+    expect(result.kind).toBe("item");
+    if (result.kind === "item") expect(result.item.capability).toBe(capability);
+    const unavailable = resolveToroMenu({ mode: "organization", ...context, capabilityStates: {} })!;
+    expect(resolveToroMenuIntent(unavailable, phrase).kind).toBe("unknown");
+  });
   const menu = resolveToroMenu({
     mode: "organization",
     roles: ["EMPLEADO"],

@@ -18,6 +18,7 @@ const COOKIE_NAME = /^sb-abtyrbqlqbsastmridzp-auth-token(?:\.[0-5])?$/;
 const verificationCodes: Record<ToroContextFailure, string> = {
   auth_identity: "PV01", password_change: "PV02", session_transport: "PV03", session_policy: "PV04",
   role_transport: "PV05", role_shape: "PV06", organization_membership: "PV07", employee_context: "PV08",
+  membership_source: "PV09", membership_transport: "PV10",
 };
 const input = z.object({
   identifier: z.string().trim().min(3).max(254).refine(value =>

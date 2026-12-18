@@ -83,6 +83,8 @@ Distribución de esta revisión: 33 controles en código candidato, 15 reglas/aj
 
 Código candidato: `src/features/maintenance/preventive-plan.ts`; pruebas contiguas. Reutiliza `prepareAlertDelivery` con su contrato actual: ámbito organizacional, prueba de salud confiable independiente del tráfico y presupuesto de bytes del llamador aplicado al mensaje completo. Genera candidatos; no contiene clientes de red, escribe, envía, instala cron ni altera permisos. Un resultado `ready` solo permite continuar al siguiente gate.
 
+La preparación del envío exige evidencia vigente de cada intervención pendiente, además del corte del lote. Importar o resumir hoy una fuente antigua no renueva su fecha: `work_source_not_current` bloquea el envío hasta comprobarla, conservando la lista y su procedencia para revisión. Las entradas históricas ya excluidas no bloquean intervenciones actuales. Una referencia a multimedia omitida tampoco acredita una reparación ni una prueba funcional; se conserva como contenido pendiente de recuperar.
+
 ## Calendar y OpenClaw
 
 Se conserva el día 1 por la mañana en Costa Rica. El único destino externo autorizado es el grupo de mantenimiento, pendiente de identificación y prueba. Una salida ChatGPT no cuenta como entrega WhatsApp. Antes de mover el disparador a OpenClaw, inventariar jobs del host, verificar grupo, versión instalada y receipt, cambiar un solo disparador y demostrar ausencia de doble envío.

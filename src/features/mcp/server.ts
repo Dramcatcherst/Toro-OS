@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { McpServerOptions } from "@modelcontextprotocol/server";
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import { z } from "zod";
 
@@ -7,7 +8,12 @@ import {
   resolveToroMcpBearerRuntime,
   verifyToroMcpBearerToken,
 } from "@/features/mcp/auth";
+import { getToroMcpRuntimeConfig } from "@/features/mcp/config";
 import { runToroMcpReadTool } from "@/features/mcp/read-adapter-server";
+import {
+  boundToroMcpRequest,
+  TORO_MCP_MAX_TOOL_INPUT_ELEMENTS,
+} from "@/features/mcp/request-limits";
 import type { ToroMcpCoreToolName } from "@/lib/toro-mcp-contracts";
 
 const scopeRef = z.string().min(1).max(240).optional();
@@ -20,6 +26,12 @@ const readOnlyAnnotations = {
   idempotentHint: true,
   openWorldHint: false,
 } as const;
+
+// Business access is enforced by the caller's canonical membership and RLS;
+// no additional provider scope is invented for these tools.
+const oauthMetadata = {
+  securitySchemes: [{ type: "oauth2", scopes: [] }],
+};
 
 function toolResult(
   tool: ToroMcpCoreToolName,
@@ -46,6 +58,10 @@ async function executeTool(
   bearerToken?: string,
 ) {
   if (!bearerToken) {
+    const config = getToroMcpRuntimeConfig();
+    const resourceMetadataUrl = config
+      ? new URL("/.well-known/oauth-protected-resource", config.resourceUrl).href
+      : null;
     return {
       content: [
         {
@@ -54,6 +70,13 @@ async function executeTool(
         },
       ],
       isError: true,
+      ...(resourceMetadataUrl ? {
+        _meta: {
+          "mcp/www_authenticate": [
+            `Bearer resource_metadata="${resourceMetadataUrl}", error="invalid_token", error_description="An access token is required."`,
+          ],
+        },
+      } : {}),
     };
   }
 
@@ -64,6 +87,12 @@ async function executeTool(
   const response = await runToroMcpReadTool(tool, args, runtime);
   return toolResult(tool, response);
 }
+
+// mcp-handler forwards these options to McpServer, although its 2.1.1 type
+// declaration still names the narrower ServerOptions. Type against the SDK.
+const serverOptions: McpServerOptions = {
+  maxToolInputElements: TORO_MCP_MAX_TOOL_INPUT_ELEMENTS,
+};
 
 const handler = createMcpHandler((server) => {
   server.registerTool(
@@ -77,6 +106,7 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_brain_status", args, ctx.http?.authInfo?.token),
@@ -87,15 +117,19 @@ const handler = createMcpHandler((server) => {
     {
       title: "Search TORO",
       description:
-        "Search canonical TORO objects already visible in the authenticated user's current permission-filtered Brain scope.",
+        "Search canonical TORO objects in the authenticated user's current scope. The default brain domain preserves the status projection. Choose knowledge to search registered content and reviewed historical references with their own provenance and review state; propertyId selects an exact visible property, and knowledgeKey opens one document. Historical references never become approved policy.",
       inputSchema: z.object({
         query: z.string().trim().min(1).max(500),
+        searchDomain: z.enum(["brain", "knowledge"]).optional(),
+        propertyId: z.string().uuid().optional(),
+        knowledgeKey: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,239}$/).optional(),
         scopeRef,
         kinds: z.array(z.string().trim().min(1).max(80)).max(12).optional(),
         limit,
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("search_toro", args, ctx.http?.authInfo?.token),
@@ -114,6 +148,7 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_priorities", args, ctx.http?.authInfo?.token),
@@ -130,6 +165,7 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_business_status", args, ctx.http?.authInfo?.token),
@@ -140,13 +176,14 @@ const handler = createMcpHandler((server) => {
     {
       title: "TORO pending decisions",
       description:
-        "Read decisions or approvals only when the current canonical Brain projection exposes their verified source. Does not approve or reject anything.",
+        "Read pending decisions from the authorized canonical ledger with an active organization membership and an executive role. Does not approve or reject anything.",
       inputSchema: z.object({
         scopeRef,
         limit,
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_pending_decisions", args, ctx.http?.authInfo?.token),
@@ -169,14 +206,18 @@ const handler = createMcpHandler((server) => {
         correlationId,
       }),
       annotations: readOnlyAnnotations,
+      _meta: oauthMetadata,
     },
     async (args, ctx) =>
       executeTool("get_execution_receipts", args, ctx.http?.authInfo?.token),
   );
-}, {});
+}, serverOptions);
 
 export const toroMcpAuthHandler = withMcpAuth(
-  handler,
+  async (request) => {
+    const bounded = await boundToroMcpRequest(request);
+    return bounded instanceof Response ? bounded : handler(bounded);
+  },
   verifyToroMcpBearerToken,
   {
     required: true,
