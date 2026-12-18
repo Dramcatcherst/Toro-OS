@@ -9317,3 +9317,14 @@ Dirección 17/12/2026: el propietario acepta las sugerencias de consolidación, 
 ## TORO_CALENDAR_ALIGNMENT_20261217 — Agenda integral
 
 Dirección del propietario: consolidar calendarios personales y empresariales con TORO y Supabase. Reutilizar operations.obligations, tareas y proyecciones existentes; Google Calendar es superficie de agenda y fuente de eventos externos, no prueba de pago ni cierre. Auditoría 17/12–16/01: 21 calendarios accesibles, 10 propios, 147 registros empresariales; coincidencias UID+inicio requieren reconciliación, no eliminación automática. Mantener separación personal/empresa, zona America/Costa_Rica, un escritor por efecto, identidad de evento por cuenta/calendario/ID y obligación/periodo, recordatorios por riesgo, confirmación por evidencia. Reutilizar expediente calendar_one_way_sync_shifts_obligations_20260918. Acceso directo de ChatGPT comprobado; sincronización autónoma, idempotencia y primera corrida pendientes. No crear calendarios paralelos, conceder permisos ni publicar automáticamente. SOBRESITO coordina integración, FIONA obligaciones, RICO mantenimiento, SKY/TERE eventos, TORO dirección y MAU ámbito personal autorizado.
+
+
+## TORO · Integración comercial R30 — 18/12/2026
+
+Dirección de ejecución para SKY dentro del Plan General único. El trabajo comercial consume las señales del Radar y la disponibilidad de Operación, valida la economía con FIONA y coordina el seguimiento autorizado con TERE. Reutiliza expedientes y recibos existentes. Una fuente o un borrador no acreditan reserva, venta ni margen.
+
+**Ciclo de trabajo.** Revisar el último recibo y procesar cambios o pendientes elegibles. Priorizar decisiones con efecto comprobable, conservar vigencia y procedencia, y vincular cada acción con responsable, dependencia y criterio de aceptación. Conservar horarios, pausas, límites y permisos de los seguimientos existentes. Sin novedad material, cerrar en silencio. No duplicar búsquedas, inventarios ni escritores.
+
+**Portal.** Aplicar los criterios comerciales al [contrato de diseño](TORO_PORTAL_DESIGN_RULES.md#toro--integración-comercial-r30--criterio-de-diseño) y a los recorridos existentes de Crecimiento y atención. Mostrar decisión, evidencia y siguiente acción con detalle progresivo. Validar rol, ámbito, accesibilidad y recuperación antes de cualquier activación. La pausa del Portal permanece vigente.
+
+**Aceptación.** Comprobar lectura de la configuración, recibo de ejecución natural y utilidad medida por separado. Medir cobertura y calidad de evidencia, decisiones aceptadas, resultados comerciales atribuibles y costo con período y denominador. Mantener lo desconocido como no medido. No activar campañas, publicar ofertas, modificar tarifas, contactar terceros ni comprometer gastos sin autorización específica.
