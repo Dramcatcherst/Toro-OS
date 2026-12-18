@@ -159,6 +159,34 @@ test("parallel siblings cannot exceed the pass count while its dollar budget rem
   assert.equal((await row(b)).safe_metadata.inferenceReservationV1, undefined);
 });
 
+// Test-only upstream stand-in. Never import a provider SDK or read credentials.
+test("internal pilot sends zero synthetic requests when denied and exactly one after a committed reservation", async () => {
+  const fakeCalls = [];
+  const fakeProvider = async (receipt) => { fakeCalls.push(receipt.receiptId); return "fixture-ok"; };
+  async function pilot(parent,child) {
+    const tx=await transaction();
+    let receipt;
+    try {receipt=await reserve(tx,parent,child);}
+    catch(e){await finish(tx,"ROLLBACK");throw e;}
+    await finish(tx);
+    if (!receipt || receipt.canDispatch!==false || receipt.providerCallOccurred!==false ||
+      receipt.maxReservations!==1 || receipt.reservationsUsed!==1) return "blocked";
+    // In this isolated harness only, simulate the effect after readback.
+    const durable=(await row(child)).safe_metadata.inferenceReservationV1;
+    if (durable?.receiptId!==receipt.receiptId || (await total(parent)).count!==1) return "blocked";
+    return fakeProvider(receipt);
+  }
+  const rejected=await seed(null,{limit:299,maxReservations:1}), rejectedChild=await seed(rejected);
+  assert.equal(await pilot(rejected,rejectedChild),"blocked");
+  assert.deepEqual(fakeCalls,[]);
+  const approved=await seed(null,{limit:1000,maxReservations:1}), first=await seed(approved), second=await seed(approved);
+  assert.equal(await pilot(approved,first),"fixture-ok");
+  assert.equal(await pilot(approved,first),"blocked");
+  assert.equal(await pilot(approved,second),"blocked");
+  assert.equal(fakeCalls.length,1);
+  assert.deepEqual(await total(approved),{count:1,reserved:300});
+});
+
 for (const isolation of ["REPEATABLE READ", "SERIALIZABLE"]) {
   test(isolation + " denies reservation without changing the caller or either sibling", async () => {
     const parent = await seed(), a = await seed(parent), b = await seed(parent);
