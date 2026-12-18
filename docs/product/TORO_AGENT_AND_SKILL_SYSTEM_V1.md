@@ -796,3 +796,8 @@ Proyectar capacidad, costos, deuda técnica, confiabilidad, demanda y necesidade
 
 Medir aceptación en destino, errores y reproceso, tiempo humano requerido, costo por resultado aceptado, continuidad y beneficio del negocio. Detener o revertir una mejora que degrade el resultado acordado. Un ciclo se cierra con resultado, estado y siguiente paso; «seguir mejorando» no autoriza ejecución ilimitada ni otro programador en segundo plano.
 
+
+
+## R13 — Propuesta de evolución de agentes (17/12/2026)
+
+Consultar [arquitectura candidata y matriz de evaluación R13](TORO_AGENT_ARCHITECTURE_R13_CANDIDATE.md), expediente #30. FIONA exclusivamente financiera; LAIKA candidata jurídica, permisos, catastro, cumplimiento y derecho laboral. Las cuatro transferencias propuestas no alteran las asignaciones vigentes. Se mantienen seis identidades, 17 playbooks y 54 capacidades canónicas hasta aprobación, pruebas independientes y migración versionada. Sin activación ni despliegue. La propuesta queda subordinada al Plan General único.
