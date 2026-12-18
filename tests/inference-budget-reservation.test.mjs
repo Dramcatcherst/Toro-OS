@@ -48,9 +48,11 @@ test("siblings share the same allocation; exact duplicate never admits dispatch 
 test("one pass stops at its approved count even when dollars remain",async()=>{
  const p=await seed(null,{metadata:{inferenceBudgetV1:{...allocation(10000),maxReservations:2}}});
  const a=await seed(p),b=await seed(p),c=await seed(p);
- assert.equal((await call(args(p,a))).remainingUsdMicros,9700);
+ const first=await call(args(p,a));
+ assert.deepEqual([first.remainingUsdMicros,first.reservationsUsed,first.maxReservations],[9700,1,2]);
  await deny(p,a);
- assert.equal((await call(args(p,b))).remainingUsdMicros,9400);
+ const second=await call(args(p,b));
+ assert.deepEqual([second.remainingUsdMicros,second.reservationsUsed,second.maxReservations],[9400,2,2]);
  await deny(p,c);
  const rs=await receipts(p);assert.equal(rs.length,2);
  assert.deepEqual(rs.map(x=>x.observed_after.reservationsUsed).sort(),[1,2]);

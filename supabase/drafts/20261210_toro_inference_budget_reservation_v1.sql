@@ -251,7 +251,9 @@ begin
     'fencingToken',p_fencing_token,'parentFence',p_parent_fence,'requestDigest',p_request_digest,
     'policyRevision',p_policy_revision,'provider',p_provider,'model',p_model,'modelRevision',p_model_revision,
     'reservedUsdMicros',v_quote,'remainingUsdMicros',v_limit-v_reserved-v_quote,
-    'canDispatch',false,'providerCallOccurred',false);
+    'canDispatch',false,'providerCallOccurred',false)
+  || case when v_max_reservations is null then '{}'::jsonb else jsonb_build_object(
+    'reservationsUsed',v_reserved_count+1,'maxReservations',v_max_reservations) end;
 end;
 $budget$;
 revoke all on function public.toro_reserve_inference_budget_v1(uuid,uuid,uuid,uuid,bigint,text,bigint,text,text,text,text,text,bigint)
