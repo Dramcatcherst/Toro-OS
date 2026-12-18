@@ -838,3 +838,9 @@ del código disponible, no del host ni de nuevas funciones. No se añadió
 caller, endpoint, migración, permiso, servicio o dependencia. Reversión de esta
 nota: retirar solo esta sección, preservando los recibos privados y el resto
 del runbook.
+
+## R17 · Contención y atribución del consumo de WhatsApp
+
+El proveedor impuso temporalmente un tope estricto mensual en la clave compartida de OpenClaw; su configuración se verificó por lectura posterior. No equivale a saldo prepago, puede tener retardo y se reinicia con el mes. Valores, recibos y revisión antes del reinicio: expediente privado R17. Mantener recarga automática sin cambios. La lectura por clave permite separar OpenClaw de otras claves; no separa MAU, TORO ni trabajos. El volumen observado está dominado por tokens de entrada; medir entrada cacheada y no cacheada antes de atribuirlo a memoria o caché.
+
+Reglas para el piloto — todavía no aplicadas al runtime: mantener datos privados por ámbito e historial breve por tarea; ruta económica probada para solicitudes rutinarias y sin inferencia para diagnósticos deterministas; estimar costo antes de auditorías largas y no arrancar sin presupuesto; cancelar reintentos al recibir error de saldo o tope, conservar un solo recibo de bloqueo y no reenviar hacia otra ruta pagada sin autorización. No usar reinicios o nuevos QR para errores de facturación. Registrar por ejecución identidad de servicio y agente, modelo efectivo, tokens de entrada separados por caché si disponibles, tokens de salida, costo conciliado, duración y resultado, sin cuerpos, identificadores de chats ni secretos. El piloto entra con una línea interna y comparación de calidad y costo, reversión a la configuración anterior y ninguna llamada a huéspedes. Un tope en el proveedor no reemplaza la reserva previa de presupuesto por tarea.
