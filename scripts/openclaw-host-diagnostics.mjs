@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Read-only host probe. Deliberately emits no raw CLI output, identifiers,
-// configuration, message bodies, paths, credentials or provider payloads.
+// raw configuration, message bodies, paths, credentials or provider payloads.
 import { spawn } from "node:child_process";
 import { delimiter, dirname, isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,6 +16,60 @@ const COMMANDS = [
   ["backup_inventory", ["backup", "list", "--json"]],
   ["whatsapp_logs", ["channels", "logs", "--channel", "whatsapp", "--lines", "200", "--json"]],
 ];
+
+// Opt-in, read-only defaults: no health probes, logs, auth inventory or model calls.
+const COST_PATHS = [
+  ["cost_default_model", "agents.defaults.model"],
+  ["cost_subagent_model", "agents.defaults.subagents.model"],
+  ["cost_thinking", "agents.defaults.thinkingDefault"],
+  ["cost_speed", "agents.defaults.fastModeDefault"],
+  ["cost_subagent_concurrency", "agents.defaults.subagents.maxConcurrent"],
+  ["cost_subagent_timeout", "agents.defaults.subagents.runTimeoutSeconds"],
+];
+const COST_COMMANDS = [COMMANDS[0], ...COST_PATHS.map(([name, path]) =>
+  [name, ["config", "get", path, "--json"]])];
+const PUBLIC_OPENAI_MODELS = new Set([
+  "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
+  "gpt-6-astra", "gpt-6-sol", "gpt-6-luna",
+  "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6.2-sol",
+  "gpt-6.2-astra", "gpt-6.3-astra",
+]);
+function summarizePublicModel(value) {
+  if (typeof value !== "string") return { recognized: false };
+  const parts = value.split("/");
+  if (parts.length !== 2 || !["openai", "openai-codex"].includes(parts[0]) ||
+      !PUBLIC_OPENAI_MODELS.has(parts[1])) return { recognized: false };
+  return { recognized: true, provider: parts[0], model: parts[1] };
+}
+function summarizeCostDefault(name, stdout) {
+  const unknown = (category = "unrecognized_config_value") =>
+    ({ name, result: "inconclusive", category });
+  let value;
+  try { value = JSON.parse(String(stdout ?? "")); }
+  catch { return unknown("invalid_json"); }
+  if (["cost_default_model", "cost_subagent_model"].includes(name)) {
+    const primary = typeof value === "string" ? value :
+      value && typeof value === "object" && !Array.isArray(value) ? value.primary : null;
+    const model = summarizePublicModel(primary);
+    if (!model.recognized) return unknown();
+    const fallbacks = typeof value === "string" ? [] : value.fallbacks ?? [];
+    if (!Array.isArray(fallbacks) || fallbacks.length > 64) return unknown();
+    return { name, result: "executed", model,
+      fallbackCount: fallbacks.length,
+      unrecognizedFallbackCount: fallbacks.filter(v => !summarizePublicModel(v).recognized).length };
+  }
+  const enums = {
+    cost_thinking: ["off", "minimal", "low", "medium", "high", "xhigh", "adaptive", "max", "ultra"],
+    cost_speed: ["auto", "on", "off", "ultrafast"],
+  };
+  if (enums[name]) return enums[name].includes(value) ?
+    { name, result: "executed", value } : unknown();
+  const bound = name === "cost_subagent_concurrency" ? 1024 :
+    name === "cost_subagent_timeout" ? 86400 : null;
+  if (!bound || !Number.isSafeInteger(value) || value < 0 || value > bound ||
+      (name === "cost_subagent_concurrency" && value === 0)) return unknown();
+  return { name, result: "executed", value };
+}
 
 const HEALTH_SNAPSHOT_MAX_AGE_MS = 30_000;
 const HEALTH_SNAPSHOT_FUTURE_TOLERANCE_MS = 5_000;
@@ -234,6 +288,7 @@ export function summarizeHostCommand(name, result, observedAt = Date.now(), { ex
   if (result.error || result.status !== 0) {
     return { name, result: "fail", category: result.error?.code === "ENOENT" ? "not_installed" : result.error?.code === "EACCES" ? "launcher_permission_denied" : result.error?.code === "ETIMEDOUT" ? "timeout" : result.error?.code === "OUTPUT_LIMIT" ? "output_limit" : errorCategory(raw) };
   }
+  if (COST_PATHS.some(([key]) => key === name)) return summarizeCostDefault(name, result.stdout);
   if (name === "version") {
     const token = String(result.stdout ?? "").match(/^\s*(?:OpenClaw\s+)?(20\d{2}\.\d{1,2}\.\d{1,3}(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)?(?:\+[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)?)\s*$/i)?.[1];
     const version = token && token.length <= 80 ? token : null;
@@ -366,18 +421,18 @@ function summarizePacket(commandResults) {
 
 export async function collectHostDiagnostics(run = runHostCommand, {
   commandTimeoutMs = 15000, totalTimeoutMs = 60000, killGraceMs = 250,
-  cliPath = "openclaw", nodePath, expectedAccounts = [],
+  cliPath = "openclaw", nodePath, expectedAccounts = [], profile = "health",
 } = {}) {
   if (![commandTimeoutMs, totalTimeoutMs].every((limit) => Number.isSafeInteger(limit) && limit > 0) ||
       !Number.isSafeInteger(killGraceMs) || killGraceMs < 0) throw new TypeError("Invalid diagnostic budget.");
-  validateOptions({ cliPath, nodePath, expectedAccounts });
+  validateOptions({ cliPath, nodePath, expectedAccounts, profile });
   const executable = nodePath ?? cliPath;
   const env = nodePath ? { ...process.env, PATH: `${dirname(nodePath)}${delimiter}${process.env.PATH ?? ""}` } : undefined;
   const stopAt = performance.now() + totalTimeoutMs;
   const commandResults = [];
   const sampleTimes = new Map();
   let launcherUnavailable = false;
-  for (const [name, args] of COMMANDS) {
+  for (const [name, args] of profile === "cost" ? COST_COMMANDS : COMMANDS) {
     if (launcherUnavailable) {
       commandResults.push({ name, result: "skipped", category: "launcher_unavailable" });
       continue;
@@ -414,6 +469,17 @@ export async function collectHostDiagnostics(run = runHostCommand, {
     commandResults.push(summary);
   }
   const observedAt = Date.now();
+  if (profile === "cost") return {
+    contract: "toro-openclaw-cost-profile-v1",
+    observedAt: new Date(observedAt).toISOString(),
+    privacy: "allowlisted_values_no_raw_output",
+    scope: "authored_defaults_only",
+    effectiveSessionPolicy: "not_verified",
+    providerUsage: "not_queried",
+    canDispatch: false,
+    configurationMutations: false,
+    commandResults,
+  };
   for (const [summary, sampleAt] of sampleTimes) {
     const ageMs = observedAt - sampleAt;
     if (ageMs <= HEALTH_SNAPSHOT_MAX_AGE_MS && ageMs >= -HEALTH_SNAPSHOT_FUTURE_TOLERANCE_MS) continue;
@@ -438,8 +504,8 @@ function validPath(value) {
   return typeof value === "string" && isAbsolute(value) && !/[\x00-\x1f\x7f]/.test(value);
 }
 
-function validateOptions({ cliPath, nodePath, expectedAccounts }) {
-  if ((cliPath !== "openclaw" && !validPath(cliPath)) ||
+function validateOptions({ cliPath, nodePath, expectedAccounts, profile = "health" }) {
+  if (!["health", "cost"].includes(profile) || (cliPath !== "openclaw" && !validPath(cliPath)) ||
       (nodePath !== undefined && (!validPath(nodePath) || cliPath === "openclaw")) ||
       !Array.isArray(expectedAccounts) || expectedAccounts.length > 16 ||
       expectedAccounts.some((id) => typeof id !== "string" || !/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(id)) ||
@@ -447,15 +513,16 @@ function validateOptions({ cliPath, nodePath, expectedAccounts }) {
 }
 
 function parseOptions(args) {
-  const options = { cliPath: "openclaw", expectedAccounts: [] };
+  const options = { cliPath: "openclaw", expectedAccounts: [], profile: "health" };
   const seen = new Set();
   for (let i = 0; i < args.length; i += 2) {
     const flag = args[i];
     const value = args[i + 1];
-    if (!["--cli", "--node", "--expect-account"].includes(flag) || !value ||
+    if (!["--cli", "--node", "--expect-account", "--profile"].includes(flag) || !value ||
         (flag !== "--expect-account" && seen.has(flag))) throw new TypeError("Invalid diagnostic options.");
     seen.add(flag);
-    if (flag === "--expect-account") options.expectedAccounts.push(value);
+    if (flag === "--profile") options.profile = value;
+    else if (flag === "--expect-account") options.expectedAccounts.push(value);
     else if (flag === "--cli") {
       if (!validPath(value)) throw new TypeError("Invalid diagnostic options.");
       options.cliPath = value;

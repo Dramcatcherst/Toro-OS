@@ -2617,6 +2617,18 @@ Para cada dominio accesible conservar en la custodia privada de originales en Dr
 **NEXT de este lote de alineación:** conservar el Plan único y la evidencia anterior, corregir orientación y vigencia en la misma PR363, y reconciliar el lector de PR206 con main en su rama existente. La aceptación y promoción del Portal siguen su propio carril, sobre un SHA exacto y con los gates vigentes; no se declara cerrado Owner Attention por leer su corrección en main. DreamTeam conserva servicio hasta probar paridad, identidad y recuperación en TORO People. Las superficies públicas, privadas y los proyectos independientes mantienen sus ámbitos; no se crea otra app, portal, backlog o fuente de verdad. Este lote no activa sincronización, Writer, permisos, scheduler ni despliegue automático.
 
 **Alineación solicitada por el propietario — 07/11/2026:** el control del hotel pertenece a la vista **Operación** del Portal TORO existente (`/portal?tab=operations`); Sites conserva captura manual, historial y referencias canónicas como continuidad. **CURRENT de código y lector:** PR395 integrada; módulo de consulta publicado mediante backport acotado sobre el artefacto activo, con sesión/RLS, ADMIN/GERENCIA y organización/propiedad Dreamcatcher. La extensión opcional del mismo RPC fue aplicada después del lector compatible, con pruebas reales de roles, alcance, campos y reversión; sin nueva API pública, tablas, permisos, fuente transaccional ni programador. Conserva estado registrado, responsable, revalidación, fecha original de modificación y hora de consulta; muestra hasta12 prioridades de un lote acotado, con cobertura visible. **ACEPTACIÓN PENDIENTE:** navegación con la cuenta del propietario (TORO rechazó el inicio de sesión seguro) y adquisición vigente de Kross; las pruebas SQL no acreditan esa sesión ni una operación física. El espejo histórico del20/10 no calcula ocupación actual ni convierte desconocido en cero. La recepción programada de observaciones en el Site, la lectura nativa del Portal y la entrega/acuse WhatsApp conservan recibos y aceptación separados. [Evidencia del mismo módulo](../evidence/TORO_NATIVE_HOTEL_OPERATIONS_20261107.md).
+### Eficiencia del uso de IA — dirección 18/12/2026
+
+<!-- BEGIN:TORO_AI_USAGE_EFFICIENCY_20261218 -->
+
+Reutilizar TORO Systems, el Control Plane y los monitores existentes para gobernar consumo de ChatGPT/Codex, API y herramientas medidas. Aplicar determinismo primero, modelo evaluado suficiente, contexto por cambios, sesiones compatibles, subagentes justificados y límites aprobados. Separar cuota incluida, créditos, concesión API, costo de servicio y efectivo; las alertas no sustituyen un tope aplicado.
+
+El [contrato de eficiencia del Control Plane](TORO_CONTROL_PLANE_RUNTIME_V1.md#ai-usage-efficiency-20261218) concentra diez controles y su aceptación. La adopción por negocio y el relevo Pumba conservan sus registros privados en el contrato maestro existente; no publicar saldos o configuración privada ni crear otra cola, presupuesto o programador.
+
+**TARGET de ejecución:** el diagnóstico opcional del host, su consumo por el ejecutor y el cambio económico requieren revisión, identidad/versión comprobadas, evidencia y reversión. El registro de reglas y las pruebas sintéticas no acreditan aplicación en OpenClaw ni ahorro. Conservar horarios, permisos, presupuesto, pausas y gates de producción; comparar costo por resultado aceptado y calidad antes de ampliar.
+
+<!-- END:TORO_AI_USAGE_EFFICIENCY_20261218 -->
+
 ### Sesiones de trabajo por herramienta — 10/12/2026
 
 <!-- BEGIN:TORO_TOOL_SESSION_BATCHING_20261210 -->

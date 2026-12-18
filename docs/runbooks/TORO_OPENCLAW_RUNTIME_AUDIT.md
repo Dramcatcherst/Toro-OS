@@ -9,6 +9,45 @@
 
 Verify the actual OpenClaw Gateway/channel/runtime without exposing credentials and without treating historical documentation as live proof.
 
+### Opt-in cost defaults profile — candidate, not deployed
+
+Use `node scripts/openclaw-host-diagnostics.mjs --profile cost` only on the
+existing authorized host under the existing Gateway service identity. Explicit
+`--cli` and `--node` absolute paths remain supported. This option replaces the
+health command set with version and six `config get ... --json` reads: default
+model, default subagent model, default thinking, default speed, subagent
+concurrency and subagent timeout. It does not query provider usage, run an
+inference, inspect authentication, read channel logs, send a message or modify
+configuration.
+
+Only recognized public OpenAI provider/model names, enumerated settings,
+bounded integers and fallback counts can be emitted. Other models or private
+aliases stay inconclusive; their values are never echoed. Unsupported/unset
+keys remain inconclusive or fail with a category; do not repair or retry them
+automatically. A timeout value of zero is an explicit configured value, not
+proof of a finite subagent deadline.
+
+The output describes authored global defaults only. Agent, session, model and
+inline overrides are not inspected; neither actual billing nor the effective
+policy of a live chat is established by this profile. Confirm installed
+version/schema and reconcile the defaults against the affected agent before
+proposing any model/speed change. The latest upstream documentation is a
+capability reference, not proof of compatibility with the installed host.
+
+Validation: `node --test tests/openclaw-host-diagnostics.test.mjs
+tests/openclaw-cost-profile.test.mjs` (synthetic local subprocesses; no provider
+calls). Apply through the repository's branch/PR gates after a fresh Plan
+verification; an isolated patch is not a production deployment. Running this
+new profile over the existing SSM service document requires review of that
+document's exact allowlist; do not substitute arbitrary remote shell access.
+Rollback: do not apply, or revert these script/test/runbook changes. There are
+no runtime configuration edits to reverse.
+
+Official capability references:
+- https://docs.openclaw.ai/cli/config
+- https://docs.openclaw.ai/es/gateway/config-tools
+- https://docs.openclaw.ai/tools/thinking
+
 ### One-command sanitized first pass
 
 On the **existing authorized OpenClaw host**, from a current checkout of this
