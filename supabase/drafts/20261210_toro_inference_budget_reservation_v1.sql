@@ -38,6 +38,8 @@ declare
   v_deadline numeric;
   v_quote numeric;
   v_reserved numeric;
+  v_reserved_count bigint;
+  v_max_reservations bigint;
   v_limit numeric;
   v_receipt_id uuid;
   v_receipt_key text;
@@ -127,6 +129,14 @@ begin
        or (v_budget->>v_field) !~ '^[0-9]{1,16}$' then return null; end if;
     if (v_budget->>v_field)::numeric<1 or (v_budget->>v_field)::numeric>v_max_safe then return null; end if;
   end loop;
+  -- Explicit invalid values must never silently disable the optional pass bound.
+  if v_budget ? 'maxReservations' then
+    if jsonb_typeof(v_budget->'maxReservations') is distinct from 'number'
+       or coalesce(v_budget->>'maxReservations','') !~ '^[1-9][0-9]{0,2}$'
+    then return null; end if;
+    v_max_reservations:=(v_budget->>'maxReservations')::bigint;
+    if v_max_reservations>128 then return null; end if;
+  end if;
   foreach v_field in array array['inputTokens','maxOutputTokens','timeoutMs','expiresEpochMs'] loop
     if jsonb_typeof(v_admission->v_field) is distinct from 'number'
        or (v_admission->>v_field) !~ '^[0-9]{1,16}$' then return null; end if;
@@ -185,11 +195,14 @@ begin
         or jsonb_typeof(x.observed_after->'reservedUsdMicros') is distinct from 'number'
         or coalesce(x.observed_after->>'reservedUsdMicros','') !~ '^[1-9][0-9]{0,15}$')
   ) then return null; end if;
-  select coalesce(sum((x.observed_after->>'reservedUsdMicros')::numeric),0) into v_reserved
+  select coalesce(sum((x.observed_after->>'reservedUsdMicros')::numeric),0), count(*)
+    into v_reserved,v_reserved_count
     from public.toro_execution_receipts x where x.org_id=p_org_id
     and x.source_receipt_kind='inference_budget_reservation_v1' and x.source_receipt_ref=p_parent_run_id::text;
   v_limit:=(v_budget->>'limitUsdMicros')::numeric;
-  if v_reserved<0 or v_reserved+v_quote>v_limit then return null; end if;
+  if v_reserved<0 or v_reserved+v_quote>v_limit
+     or (v_max_reservations is not null and v_reserved_count>=v_max_reservations)
+  then return null; end if;
   insert into public.toro_execution_receipts(
     org_id,run_id,task_id,decision_id,receipt_type,status,action_key,target_system,
     actor_kind,actor_ref,dot_ref,agent_ref,execution_authority_level,business_risk,
@@ -210,7 +223,9 @@ begin
     jsonb_build_object('phase','budget_reserved_only','providerCallOccurred',false,'externalActions',0,
       'fencingToken',p_fencing_token,'parentFence',p_parent_fence),
     jsonb_build_object('reservedUsdMicros',v_quote,'allocationReservedUsdMicros',v_reserved+v_quote,
-      'remainingUsdMicros',v_limit-v_reserved-v_quote,'providerEffect','NOT_ATTEMPTED','canDispatch',false),
+      'remainingUsdMicros',v_limit-v_reserved-v_quote,'providerEffect','NOT_ATTEMPTED','canDispatch',false)
+    || case when v_max_reservations is null then '{}'::jsonb else jsonb_build_object(
+      'reservationsUsed',v_reserved_count+1,'maxReservations',v_max_reservations) end,
     'atomic_parent_lock_and_immutable_receipt','pending',
     jsonb_build_array(v_budget->>'approvalRef',v_budget->>'allocationRef',v_admission->>'contextAuthorizationRef',
       v_admission->>'providerBindingRef',v_admission->>'priceEvidenceRef'),
