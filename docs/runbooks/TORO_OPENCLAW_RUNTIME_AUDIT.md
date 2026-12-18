@@ -302,6 +302,14 @@ Also inspect effective cross-agent session visibility, agent-to-agent delegation
 
 No employee/group channel should inherit founder/host-admin tool privileges.
 
+### Acceptance checkpoint: TORO and MAU tool availability (2026-12-18)
+
+A registered tool is not proof of a live entitlement or source read. On the existing AWS host, the main integration registered **23 tool factories** with credentials and network excluded and synthetic inputs only. The metadata probe passed with no runtime context and failed closed for a runtime read. The separately installed owner-reader entry point was verified on disk; it was not exercised with a real request. Do not add the delegated owner readers to the generic allowlist as a workaround. Preserve the dedicated verified sender, direct channel, run, role and cancellation checks; keep read and write authorizations separate.
+
+- **Make the smoke portable:** use a temporary, private home and synthetic settings and credential stand-ins. Use the installed runtime module root, a syntactically valid reserved test identity and its matching allowlist, and disable network and send/write side effects. The legacy scripts' hardcoded workstation paths fail on Lightsail; do not create those directories on production or copy real credentials into test fixtures.
+- **Source check:** pin the canonical GitHub blob for the Plan General. Local files under MAU are historical or unverified until matched; absence in the inspected TORO directories is not evidence of a missing remote source. Do not copy the full owner repository into a shared agent workspace to make a test pass.
+- **Live acceptance order:** verified owner in the direct 9777 session reads the exact canon revision, then the 3792 session returns an authorized read with its own scope. Expected-denial runs stay isolated and never read guest/private data. Follow with a nonidentifying hotel or Kross read with source cutoff and one authorized read from the Recepción role when its individual enrollment is active. Record result, correlation, capability and source revision without contact details, message content or credentials. A failed transport, stale source and denied role are distinct. Reuse PR #206/#210 and the existing monitor rather than introducing another writer.
+
 ## Gate 7 — Security audit
 
 Run:
