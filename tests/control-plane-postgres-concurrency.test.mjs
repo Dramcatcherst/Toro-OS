@@ -94,7 +94,7 @@ function model(expiresEpochMs) {
     inputUsdMicrosPerMillion: 1000000, outputUsdMicrosPerMillion: 2000000, expiresEpochMs };
 }
 
-async function seed(parent = null, { expires = Date.now() + 3600000, limit = 300 } = {}) {
+async function seed(parent = null, { expires = Date.now() + 3600000, limit = 300, maxReservations } = {}) {
   const id = randomUUID();
   const metadata = parent ? { inferenceAdmissionV1: {
     policyRevision: "v1", requestDigest: digest, provider: "fixture", model: "small", modelRevision: "small-v1",
@@ -103,7 +103,7 @@ async function seed(parent = null, { expires = Date.now() + 3600000, limit = 300
     contextAuthorizationRef: "fixture:scope", providerBindingRef: "fixture:binding", priceEvidenceRef: "fixture:pricing",
     inputTokens: 100, maxOutputTokens: 100, timeoutMs: 100, expiresEpochMs: expires,
   } } : { inferenceBudgetV1: { state: "approved", approvalRef: "fixture:approved", allocationRef: "fixture:allocation",
-    policyRevision: "v1", limitUsdMicros: limit, expiresEpochMs: expires, approvedModels: [model(expires)] } };
+    policyRevision: "v1", limitUsdMicros: limit, maxReservations, expiresEpochMs: expires, approvedModels: [model(expires)] } };
   await db.query(`insert into public.toro_execution_runs
     (id,org_id,task_id,parent_run_id,run_key,idempotency_key,correlation_id,actor_kind,actor_ref,action_key,
      execution_authority_level,business_risk,status,verification_status,attempt_count,max_attempts,
@@ -142,6 +142,20 @@ test("READ COMMITTED siblings serialize and never exceed the same allocation", a
   assert.equal(await waiting, null);
   await finish(second);
   assert.deepEqual(await total(parent), { count: 1, reserved: 300 });
+  assert.equal((await row(b)).safe_metadata.inferenceReservationV1, undefined);
+});
+
+test("parallel siblings cannot exceed the pass count while its dollar budget remains", async () => {
+  const parent = await seed(null, {limit: 10000, maxReservations: 1});
+  const a = await seed(parent), b = await seed(parent);
+  const first = await transaction(), second = await transaction();
+  assert.equal((await reserve(first, parent, a)).remainingUsdMicros, 9700);
+  const waiting = reserve(second, parent, b);
+  await waitUntilBlocked(second);
+  await finish(first);
+  assert.equal(await waiting, null);
+  await finish(second);
+  assert.deepEqual(await total(parent), {count: 1, reserved: 300});
   assert.equal((await row(b)).safe_metadata.inferenceReservationV1, undefined);
 });
 
