@@ -9328,3 +9328,18 @@ Dirección de ejecución para SKY dentro del Plan General único. El trabajo com
 **Portal.** Aplicar los criterios comerciales al [contrato de diseño](TORO_PORTAL_DESIGN_RULES.md#toro--integración-comercial-r30--criterio-de-diseño) y a los recorridos existentes de Crecimiento y atención. Mostrar decisión, evidencia y siguiente acción con detalle progresivo. Validar rol, ámbito, accesibilidad y recuperación antes de cualquier activación. La pausa del Portal permanece vigente.
 
 **Aceptación.** Comprobar lectura de la configuración, recibo de ejecución natural y utilidad medida por separado. Medir cobertura y calidad de evidencia, decisiones aceptadas, resultados comerciales atribuibles y costo con período y denominador. Mantener lo desconocido como no medido. No activar campañas, publicar ofertas, modificar tarifas, contactar terceros ni comprometer gastos sin autorización específica.
+
+
+## Evidencia del propietario · motor Kross · 18/12/2026
+
+Recibo **KROSS-OWNER-EVIDENCE-20261218**, incorporado al expediente existente `kross_public_mobile_conversion_qa_20260929`, objeto privado Supabase `9db84311-e6a9-420d-a4be-e664bc859058`, subclave `motor_errors_owner_20261218`. Dos capturas y un video de 8,964 s del propietario en dreamcatcherhotel.kross.travel. Observación documental; causa técnica y reproducción en vivo pendientes.
+
+| Hallazgo | Prioridad | Criterio de aceptación |
+| --- | --- | --- |
+| Alerta «Error, impossible to continue. Please contact the support.» en resultados con DREAM RATE | P0 | Selección elegible avanza sin alerta hasta antes de datos personales, reserva o pago; probar móvil iPhone/Android, entrada directa y desde web. |
+| Catálogo móvil de seis columnas con nombres desbordados/superpuestos y orden no numérico | P1 | Legibilidad sin solapamiento ni scroll horizontal a 320/360/390/430 px y zoom 200 %; orden numérico y villas al final sobre catálogo validado. |
+| Video con numerosos paneles idénticos «Ir a una habitación o villa», consecutivos antes del pie | P1 | Navegación contextual sin repetición consecutiva ni acumulación al cargar, buscar, cambiar idioma o volver atrás. |
+
+La captura del catálogo muestra 31 dic 2026–3 ene 2027, dos habitaciones y tres huéspedes; no atribuir esos parámetros al error de tarifa sin evidencia. iPhone/iOS aparente; navegador y versión desconocidos. La vista de error contiene #8 pero no demuestra qué unidad disparó la alerta. Las horas visibles 7:39–7:41 no acreditan fecha de toma. Revisar además símbolos ≈ duplicados, total sin IVA/precio final y rótulo de dos villas contra catálogo autorizado, sin afirmar cálculo erróneo o inventario ausente.
+
+Responsable técnico previsto: SOBRESITO, acuse pendiente; TORO prioriza en el mismo carril Web/reservas. Próximo paso: el escritor vigente inspecciona configuración/runtime, reproduce con parámetros trazables y registra corrección más prueba antes/después. No duplicar tareas o temporizadores. Evidencia **REGISTRADA**, fallos **NO CORREGIDOS**, causa **DESCONOCIDA**. Este delta no cambia producción, tarifas, reservas, permisos ni la prohibición vigente de contactar soporte. Originales privados conservados por IDs en Supabase; no publicar capturas en el repositorio.
