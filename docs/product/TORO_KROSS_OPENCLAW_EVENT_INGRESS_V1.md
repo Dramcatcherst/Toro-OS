@@ -299,3 +299,47 @@ Dirección confirma que SimpleBooking ya no es un canal autorizado para operar. 
 - **Orden de cierre:** completitud del inventario, políticas y tarifas/promos por ficha primero; después pruebas de precios equivalentes y últimas reservas, con desglose de tarifa/cargos/IVA/descuentos, quién cobra, comisión y abono. Quedan pendientes acuerdo individual/adendas, precios finales y huésped, evolución en vivo, conciliación de abonos y validación editorial/operativa. No equivale a 100%.
 
 - **Políticas de reserva, verificadas por ficha:** Flexible 5 días enlazada a 3 planes en Dreamcatcher y 2 en Toro. Dentro de los 5 días, cancelación y prepago son 100% en Dreamcatcher y 50% en Toro; no-show real 100% en ambas según la política general. Ambas tienen ventana de gracia de 24 h y preautorización total para ciertas políticas después del vencimiento gratuito (no equivale a cobro). Dreamcatcher muestra excepción de 4 semanas y excepciones sin tarjeta por disponibilidad/perfil; Toro no muestra las mismas. No reescribir la condición confirmada al huésped. Los detalles de promoción, colector y liquidación se verifican por reserva; no hubo cambios.
+
+#### Auditoría de fichas públicas y 30 escenarios de precio — 17/12/2026 CR
+**Estado:** extracción de 30/30 escenarios comparables terminada; auditoría integral no cerrada. 60 consultas de Booking.com, una por propiedad y escenario, de diciembre 2026 a septiembre 2027, con 1–10 adultos, 1–2 unidades y 1–7 noches. Mercado CR, idioma es-CR, moneda devuelta USD; ninguna reserva, mensaje ni cambio de tarifa. 51 consultas devolvieron ofertas; 9 no devolvieron oferta, sin error del conector. No confundir resultado vacío con ocupación completa. 3.000 bloques únicos por ficha/escenario verificados en Supabase, 2.521 para Dreamcatcher (22/22 tipos) y 479 para Toro (8/8 tipos). Esto cubre los 30 tipos publicados, no todas las variantes de todos los huéspedes ni una cotización permanente.
+
+**Expediente:** `operations.knowledge_items` → `dreamcatcher_content_discrepancy_release_policy` → `booking_contact_checkin_20261217.public_price_audit_20261218`. Los datos completos permanecen allí: fechas y hora de observación; ocupación solicitada, no inferir que cada fila cabe para todo el grupo; ID de ficha, tipo y bloque; moneda y total de estancia, cargos e IVA con inclusión, cancelación y fecha límite, régimen, texto de tarifa y cupo por oferta. No guardar sesión del navegador ni datos de huéspedes. Usar los IDs y mapa Kross; nunca unir por nombre localizado. No sumar al total del conector cargos no condicionales ya incluidos; el precio mostrado en pantalla puede listarlos por separado. No mezclar ofertas con reservas, precios de miembros con precio anónimo, cupo publicado con inventario físico o comisión/cobro con abono.
+
+**Verificación de las fichas en Chrome, ES:** dos páginas con vistas iniciales, catálogo, galería, opiniones, mapa, políticas, información importante, FAQ y buscador. Las ocho imágenes visibles de portada cargaban en cada una; la galería principal coincide con 54/12. 14:00 a medianoche y salida hasta 11:00 ya visibles en ambas; recepción nocturna no inferida, teléfono 4004 no listado en cuerpo público y aún no validado en confirmación. Mascotas bajo petición en Dreamcatcher frente a admitidas en Toro; cuna con solicitud vs sin cunas. Toro muestra texto promocional en la dirección; la referencia frente a Satori no aparece. Dreamcatcher muestra restaurante con nombre genérico; verificar dietas, horarios y servicios anunciados. La edad mínima difiere entre web (sin mínima) y datos del conector (18); Dreamcatcher presenta «Seguridad 24 horas» en los datos estructurados, no verificar como operación ni contratar/cambiar nada sin cotejo. Valoraciones públicas 8,9 (71) y 9,0 (3), no comparación de calidad estadística. Dos productos de grupo en ficha Dreamcatcher: 1424067118 casa de siete dormitorios (hasta 30) y 1424067121 villa con piscina privada (hasta 27); no equipararlos con full buyout. Prueba móvil preliminar: reducir a 390 px en Toro conserva el layout de escritorio y anchura de contenido 971 px en ese entorno; no equivale a user-agent móvil ni prueba un defecto del sitio móvil. Ajuste temporal devuelto a su estado previo.
+
+**Prueba visible complementaria, no mezclada con el corte:** 19–21 enero de 2027, 2 adultos / 1 unidad, cuenta de viajero con Genius nivel 3, moneda USD, #27 real verificada por ID. Dreamcatcher (1424067116): pantalla redondea a 391 + 61 de impuestos/cargos para Flexible + desayuno; describe 25 m². Toro (1433833708): 332 + 43, Flexible con desayuno opcional de 15 indicado; describe 20 m². No son tarifas equivalentes entre sí ni un total confirmado de checkout. En el corte normalizado hay 1.107 ofertas que indican desayuno incluido para Dreamcatcher y ninguna de 479 para Toro, a pesar de existir plan configurado: verificar elegibilidad y publicación antes de concluir falta de plan. No se seleccionó cupo ni se reservó.
+
+**Backend complementario:** apareció el estado de reservas de Finanzas para ambas fichas, con importe original y comisión en USD, estado y campo de disputa. Último mes seleccionable noviembre. La cifra observada en ese estado no sustituye el porcentaje contractual, las adendas ni el abono bancario. Pendiente revisar exclusiones de promociones y programas al nivel de plan/mercado, adendas y comisiones por ficha, cambio Kross con acuse, conciliación de cobros y ficha pública anónima/móvil/EN, exactitud de amenidades por tipo y confirmación autorizada. No iniciar todavía el análisis comercial de las reservas recientes ni recomendaciones de precios.
+
+| Caso | Llegada → salida | Adultos / unidades | Ofertas Dreamcatcher | Ofertas Toro |
+|---|---|---:|---:|---:|
+| 1 | 2027-01-19 → 2027-01-21 | 2 / 1 | 111 | 21 |
+| 2 | 2026-12-18 → 2026-12-19 | 2 / 1 | 30 | 8 |
+| 3 | 2026-12-19 → 2026-12-21 | 2 / 1 | 16 | 3 |
+| 4 | 2026-12-24 → 2026-12-26 | 2 / 1 | 94 | 21 |
+| 5 | 2026-12-25 → 2026-12-28 | 4 / 1 | Sin oferta devuelta | Sin oferta devuelta |
+| 6 | 2026-12-30 → 2027-01-02 | 2 / 1 | Sin oferta devuelta | Sin oferta devuelta |
+| 7 | 2026-12-31 → 2027-01-03 | 4 / 2 | Sin oferta devuelta | Sin oferta devuelta |
+| 8 | 2027-01-02 → 2027-01-05 | 2 / 1 | Sin oferta devuelta | Sin oferta devuelta |
+| 9 | 2027-01-08 → 2027-01-10 | 2 / 1 | 105 | 17 |
+| 10 | 2027-01-12 → 2027-01-13 | 1 / 1 | 97 | 13 |
+| 11 | 2027-01-19 → 2027-01-21 | 3 / 1 | 111 | 21 |
+| 12 | 2027-01-19 → 2027-01-21 | 4 / 1 | 111 | 21 |
+| 13 | 2027-01-19 → 2027-01-21 | 6 / 1 | 111 | 21 |
+| 14 | 2027-01-19 → 2027-01-21 | 8 / 2 | 111 | 21 |
+| 15 | 2027-01-22 → 2027-01-25 | 2 / 1 | 105 | 21 |
+| 16 | 2027-01-26 → 2027-02-02 | 2 / 1 | 111 | 21 |
+| 17 | 2027-02-06 → 2027-02-08 | 2 / 1 | 48 | 19 |
+| 18 | 2027-02-12 → 2027-02-15 | 2 / 1 | 109 | 20 |
+| 19 | 2027-02-16 → 2027-02-18 | 4 / 1 | 119 | 21 |
+| 20 | 2027-02-19 → 2027-02-22 | 6 / 1 | 119 | 21 |
+| 21 | 2027-03-05 → 2027-03-08 | 2 / 1 | 119 | 21 |
+| 22 | 2027-03-09 → 2027-03-16 | 4 / 2 | 78 | Sin oferta devuelta |
+| 23 | 2027-03-24 → 2027-03-28 | 2 / 1 | 115 | 21 |
+| 24 | 2027-03-25 → 2027-03-29 | 4 / 1 | 119 | 21 |
+| 25 | 2027-04-13 → 2027-04-16 | 2 / 1 | 119 | 21 |
+| 26 | 2027-05-07 → 2027-05-10 | 2 / 1 | 111 | 21 |
+| 27 | 2027-05-11 → 2027-05-18 | 2 / 1 | 60 | 21 |
+| 28 | 2027-05-11 → 2027-05-18 | 6 / 1 | 60 | 21 |
+| 29 | 2027-06-04 → 2027-06-07 | 10 / 1 | 119 | 21 |
+| 30 | 2027-09-07 → 2027-09-12 | 2 / 1 | 113 | 21 |
