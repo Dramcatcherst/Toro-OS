@@ -9356,6 +9356,12 @@ Dirección de ejecución para SKY dentro del Plan General único. El trabajo com
 **Aceptación.** Comprobar lectura de la configuración, recibo de ejecución natural y utilidad medida por separado. Medir cobertura y calidad de evidencia, decisiones aceptadas, resultados comerciales atribuibles y costo con período y denominador. Mantener lo desconocido como no medido. No activar campañas, publicar ofertas, modificar tarifas, contactar terceros ni comprometer gastos sin autorización específica.
 
 
+### Control de promociones Kross ↔ canales · 18/12/2026
+
+Usar Kross Channel Manager para la intención de campaña y cada canal para confirmar la publicación y su precio efectivo. Nunca reenviar por un «No» sin verificar la campaña existente, ni interpretar «Sí» o un ID de envío como vigencia. Cruzar propiedad, cuenta, ID nativo, fechas locales de estancia, anticipación, habitaciones/tarifas, exclusiones, audiencia y acumulación; no unir por nombre. El control de comparación del [PR #306](https://github.com/Dramcatcherst/Toro-OS/pull/306) es de solo lectura, no da permisos de escritura ni activa campañas.
+
+Para una corrección autorizada, exigir valor objetivo, alcance por cuenta, piso de contribución con comisiones, impuestos y otras ofertas, configuración anterior recuperable y una ruta que edite por ID sin duplicar. Si no se puede demostrar edición segura, no usar el envío masivo como prueba. Publicar en una cuenta piloto, releer condiciones y comprobar cotización equivalente antes de ampliar. Conservar evidencia y decisiones en la auditoría de promociones existente de Supabase. Los nombres pueden propagarse al canal; no tratarlos como etiquetas internas.
+
 ## Evidencia del propietario · motor Kross · 18/12/2026
 
 Recibo **KROSS-OWNER-EVIDENCE-20261218**, incorporado al expediente existente `kross_public_mobile_conversion_qa_20260929`, objeto privado Supabase `9db84311-e6a9-420d-a4be-e664bc859058`, subclave `motor_errors_owner_20261218`. Dos capturas y un video de 8,964 s del propietario en dreamcatcherhotel.kross.travel. Observación documental; causa técnica y reproducción en vivo pendientes.
