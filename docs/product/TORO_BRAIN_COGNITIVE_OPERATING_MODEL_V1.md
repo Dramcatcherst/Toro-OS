@@ -1,17 +1,17 @@
-# TORO Brain — Cognitive Operating Model v1
+# TORO — Cognitive Operating Model v1
 
 **Status:** CURRENT CANONICAL SPEC  
 **Date:** 2026-09-22  
-**Master:** TORO Brain General Plan  
+**Master:** TORO General Plan
 **Scope:** How TORO understands, develops, optimizes, automates and progressively operates an authorized business  
 **Reference proving ground:** Dreamcatcher Hotel  
-**Rule:** This is a cognitive/operating contract inside TORO Brain. It is not a new product, brain, project, database or public agent.
+**Rule:** This is a cognitive/operating contract inside TORO. It is not a new product, brain, project, database or public agent.
 
 ---
 
 ## 1. Purpose
 
-TORO Brain needs one repeatable way of thinking that works when it encounters a business it barely knows and continues to work as that business becomes understood, measured, optimized and increasingly autonomous.
+TORO needs one repeatable way of thinking that works when it encounters a business it barely knows and continues to work as that business becomes understood, measured, optimized and increasingly autonomous.
 
 The operating model must answer:
 
@@ -396,7 +396,7 @@ TORO uses this anatomy to find blind spots. It does not force irrelevant categor
 
 ---
 
-## 7. Business lifecycle from zero to TORO Pro
+## 7. Business lifecycle from discovery to verified autonomy
 
 ## Stage 0 — Scope and mandate
 
@@ -876,11 +876,11 @@ Exit:
 
 ---
 
-## Stage 11 — Autonomize — TORO Pro
+## Stage 11 — Autonomize — verified TORO workflows
 
 Goal: let TORO own bounded outcomes, not merely isolated tasks.
 
-**TORO Pro does not mean unrestricted autonomy.**
+**Verified autonomy belongs to a workflow within TORO; it never means unrestricted authority or a separate product.**
 
 It means TORO can continuously pursue approved business outcomes inside:
 - defined scope;
@@ -1342,6 +1342,24 @@ observation
 -> reusable TORO skill
 ```
 
+### 17.1 TORO administra y desarrolla su propio sistema
+
+**Dirección del 10/12/2026.** El mismo método cognitivo se aplica al negocio y a TORO como producto: software, arquitectura, datos, integraciones, skills, experiencia, costo y confiabilidad. Cada incidencia material pregunta si su causa está en una persona/proceso del ámbito, en una capacidad del sistema o en ambos. Resolver el caso y corregir la causa se relacionan en el trabajo existente; no generan automáticamente dos proyectos o nuevos agentes.
+
+TORO prioriza el resultado global y SOBRESITO conduce su implementación técnica. TERE, RICO, FIONA y SKY aportan y aceptan los requisitos de su dominio. La organización, los límites y el ciclo de entrega están en el [contrato de especialistas y desarrollo](TORO_AGENT_AND_SKILL_SYSTEM_V1.md#19-especialistas-internos-y-desarrollo-del-propio-toro--10122026). CODEX/Builder implementa dentro de esa autoridad.
+
+Para mejorar el propio sistema, conservar una cadena verificable: problema y fuente → hipótesis → intervención mínima → criterio de aceptación y recuperación → cambio versionado → evaluación proporcional → promoción autorizada → comprobación en destino → resultado medido. Una regla escrita, un cambio de código, una integración en Git y un beneficio observado son estados distintos. Aplicar las autorizaciones vigentes sin reiterarlas cuando el alcance sigue siendo válido.
+
+### 17.2 Aprendizaje útil, proyección y equilibrio de prioridades
+
+Revisar conjuntamente resultados del negocio, capacidad del equipo, fallos, costo de herramientas/modelos, calidad de la información y deuda técnica. Priorizar una mejora por el efecto esperado y el costo de esperar; una avería urgente no borra la corrección estructural pendiente y un proyecto técnico no justifica desatender el servicio. No inventar reparto porcentual de capacidad: identificar responsable, restricciones, dependencia y siguiente entrega en los carriles existentes.
+
+Proyectar evolución y escalabilidad como escenarios con horizonte, supuestos, fuentes, incertidumbre y condiciones para continuar, ajustar o parar. Comparar beneficio con costo total, carga humana, reproceso y continuidad. No presentar crecimiento supuesto, ahorro estimado o capacidad diseñada como resultado logrado.
+
+Cuando se corrija una skill o procedimiento, preservar versión estable, casos representativos y prueba de regresión pertinente. Separar los casos usados para ajustar de la aceptación independiente cuando el riesgo lo requiera. El sistema no modifica su misión, presupuesto, permisos ni criterio de éxito para promover su propia versión. Puede simplificar y ejecutar mejoras autorizadas, y debe detener o revertir lo que empeora el resultado.
+
+La continuidad usa el ejecutor y seguimiento existentes cuando están habilitados y comprobados. Una sesión termina o cede al obtener la unidad verificable, alcanzar un límite de recursos o encontrar una dependencia material; conserva recibo y siguiente paso. Un mandato de mejora continua no prueba ni crea funcionamiento permanente.
+
 ---
 
 ## 18. New-business onboarding outputs
@@ -1395,7 +1413,7 @@ Major constraints are continuously identified and improved using evidence.
 ### M5 — Automated
 Stable repetitive work is substantially automated.
 
-### M6 — TORO Pro
+### M6 — TORO with verified closed-loop workflows
 TORO runs approved closed-loop workflows by exception inside explicit policy; humans focus on goals, exceptions and high-risk decisions.
 
 Different domains may remain at different maturity levels.
@@ -1407,8 +1425,8 @@ A business is not M6 merely because it has many AI tools.
 ## 20. Relation to current TORO architecture
 
 This model does not replace:
-- TORO Brain Constitution;
-- TORO Brain General Plan;
+- TORO Constitution;
+- TORO General Plan;
 - Scope Graph;
 - Source Authority;
 - Systems Auditor;

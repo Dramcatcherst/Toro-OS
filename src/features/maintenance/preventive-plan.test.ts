@@ -132,6 +132,46 @@ describe("OpenClaw maintenance preparation", () => {
     expect(prepareMaintenanceDispatch({ ...dispatch(), approvedRequestRef: null }).blockers).toContain("send_authorization_missing");
     expect(prepareMaintenanceDispatch({ ...dispatch(), sourceCutoff: "2026-01-01T00:00:00Z" }).blockers).toContain("source_not_current");
   });
+  it("does not refresh an old intervention with a current batch cutoff", () => {
+    const oldWork = work({ sourceAt: "2026-01-01T00:00:00Z" });
+    const p = prepareMaintenanceDispatch({ ...dispatch(), work: [oldWork] });
+    expect(p.status).toBe("blocked");
+    expect(p.blockers).toContain("work_source_not_current");
+    expect(p.plan.items[0].sourceAt).toBe(oldWork.sourceAt);
+    expect(buildPreventiveWorklist(scope, [oldWork], now).items).toHaveLength(1);
+    expect(p.sendsPerformed).toBe(0);
+  });
+  it("blocks a mixed batch until every pending intervention has current evidence", () => {
+    const oldWork = work({ taskKey: "older-pending-case", assetId: "older-asset", sourceAt: "2026-01-01T00:00:00Z" });
+    const p = prepareMaintenanceDispatch({ ...dispatch(), work: [work(), oldWork] });
+    expect(p.status).toBe("blocked");
+    expect(p.blockers).toContain("work_source_not_current");
+    expect(p.plan.items).toHaveLength(2);
+  });
+  it.each([
+    ["2026-10-20T12:00:00-06:00", "ready"],
+    ["2026-10-20T11:59:59.999-06:00", "blocked"],
+  ] as const)("applies the inclusive age limit to each intervention: %s", (sourceAt, status) => {
+    const p = prepareMaintenanceDispatch({ ...dispatch(), work: [work({ sourceAt })] });
+    expect(p.status).toBe(status);
+    expect(p.blockers.includes("work_source_not_current")).toBe(status === "blocked");
+  });
+  it("preserves future-source exclusion even with a current batch cutoff", () => {
+    const futureWork = work({ sourceAt: "2026-10-21T12:00:00.001-06:00" });
+    const p = prepareMaintenanceDispatch({ ...dispatch(), work: [futureWork] });
+    expect(p.status).toBe("blocked");
+    expect(p.blockers).toContain("no_pending_work");
+    expect(p.plan.items).toHaveLength(0);
+    expect(p.plan.excluded).toContainEqual({ taskKey: futureWork.taskKey, reason: "identity_or_source_missing" });
+  });
+  it("does not let an excluded historical case block a current intervention", () => {
+    const historical = work({ taskKey: "history-only", assetId: "history-asset", sourceAt: "2026-01-01T00:00:00Z",
+      closure: { state: "historical" } });
+    const p = prepareMaintenanceDispatch({ ...dispatch(), work: [work(), historical] });
+    expect(p.status).toBe("ready");
+    expect(p.plan.items).toHaveLength(1);
+    expect(p.plan.excluded).toContainEqual({ taskKey: historical.taskKey, reason: "historical" });
+  });
   it.each(["sent", "delivered", "unknown", "failed"] as const)("does not resend a receipt state %s blindly", (state) => {
     const i = dispatch(); const first = prepareMaintenanceDispatch(i);
     i.receipts = [{ dedupeKey: first.dedupeKey, state }];

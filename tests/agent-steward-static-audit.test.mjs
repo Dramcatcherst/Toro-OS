@@ -157,3 +157,29 @@ test("legacy L-level in playbook fails", () => {
     result.recommendations.includes("MIGRATE_PLAYBOOK_TO_CANONICAL_A0_A6_AUTONOMY"),
   );
 });
+
+function rejectsArchitecture(change, reason) {
+  const input = structuredClone({ catalog, ownership, playbooks, externalPolicy, evalSuite });
+  change(input);
+  const result = auditAgentSkillArchitecture(input);
+  assert.equal(result.status, "FAIL");
+  assert.ok(result.errors.some(e => e.includes(reason)), result.errors.join("; "));
+}
+test("AI21 duplicate catalog identities cannot collapse silently", () => rejectsArchitecture(x => x.catalog.push(x.catalog[0]), "duplicate catalog capability"));
+test("AI22 duplicate ownership identities cannot hide a conflicting assignment", () => rejectsArchitecture(x => x.ownership.capabilities.push(x.ownership.capabilities[0]), "duplicate ownership capability"));
+test("AI23 unknown primary agent is rejected", () => rejectsArchitecture(x => { x.ownership.capabilities[0].primary_agent = "OTHER"; }, "unknown primary agent"));
+test("AI24 unknown support agent is rejected", () => rejectsArchitecture(x => { x.ownership.capabilities[0].support_agents = ["OTHER"]; }, "unknown support agent"));
+test("AI25 primary agent cannot also support itself", () => rejectsArchitecture(x => { const a = x.ownership.capabilities[0]; a.support_agents = [a.primary_agent]; }, "primary agent also listed as support"));
+test("AI26 support routing cannot repeat an agent", () => rejectsArchitecture(x => { x.ownership.capabilities[0].support_agents = ["RICO", "RICO"]; }, "duplicate support agent"));
+test("AI27 catalog and AI ownership must preserve context scope", () => rejectsArchitecture(x => { x.ownership.capabilities[0].contexts = ["unapproved"]; }, "context drift"));
+test("AI28 capability maturity cannot drift from the catalog", () => rejectsArchitecture(x => { x.ownership.capabilities[0].catalog_status = "invented"; }, "catalog status drift"));
+test("AI29 domain authority cannot drift from the catalog", () => rejectsArchitecture(x => { x.ownership.capabilities[0].subsystem_owner = "unapproved"; }, "subsystem owner drift"));
+test("AI30 capability risk cannot drift from the catalog", () => rejectsArchitecture(x => { x.ownership.capabilities[0].risk = "invalid-risk"; }, "risk drift"));
+test("AI31 duplicate playbook identities are rejected", () => rejectsArchitecture(x => { const ps = x.playbooks.agents.TORO.playbooks; ps[1].id = ps[0].id; }, "duplicate playbook id"));
+test("AI32 every playbook has nonempty positive triggers", () => rejectsArchitecture(x => { x.playbooks.agents.TORO.playbooks[0].triggers = []; }, "missing triggers"));
+test("AI33 every playbook has negative triggers", () => rejectsArchitecture(x => { x.playbooks.agents.TORO.playbooks[0].negative_triggers = []; }, "missing negative triggers"));
+test("AI34 every playbook specifies method and output", () => {
+  rejectsArchitecture(x => { x.playbooks.agents.TORO.playbooks[0].method = []; }, "missing method or output");
+  rejectsArchitecture(x => { x.playbooks.agents.TORO.playbooks[0].output = ""; }, "missing method or output");
+});
+test("AI35 unapproved canonical agent cannot be added by configuration", () => rejectsArchitecture(x => { x.playbooks.agents.OTHER = {}; }, "unknown canonical playbook agent"));

@@ -1,8 +1,12 @@
 import "server-only";
+export { planToroWorkerInference } from "./inference-routing";
+export { reserveToroInferenceBudget } from "./inference-budget";
 import { assertInternalRuntime } from "@/lib/server/public-demo";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AlegraWriterRpcClient } from "@/lib/supabase/alegra-writer-rpc";
 
+import { TORO_EXECUTION_AUTHORITY_LEVELS, TORO_EXECUTION_RUN_STATUSES, TORO_VERIFICATION_STATUSES } from "@/lib/control-plane-contracts";
 import type {
   ToroExecutionAuthorityLevel,
   ToroExecutionRunStatus,
@@ -67,6 +71,7 @@ function stringOrNull(value: unknown) {
 }
 
 export function normalizeToroWorkerRun(row: ToroRunRow): ToroWorkerRun | null {
+  if (!row || typeof row !== "object" || Array.isArray(row)) return null;
   const id = stringOrNull(row.id);
   const orgId = stringOrNull(row.org_id);
   const taskId = stringOrNull(row.task_id);
@@ -95,9 +100,20 @@ export function normalizeToroWorkerRun(row: ToroRunRow): ToroWorkerRun | null {
     !risk ||
     !status ||
     !verification ||
+    !TORO_EXECUTION_AUTHORITY_LEVELS.includes(authority as ToroExecutionAuthorityLevel) ||
+    !TORO_EXECUTION_RUN_STATUSES.includes(status as ToroExecutionRunStatus) ||
+    !TORO_VERIFICATION_STATUSES.includes(verification as ToroVerificationStatus) ||
+    !["Low", "Medium", "High", "Critical"].includes(risk) ||
     typeof row.attempt_count !== "number" ||
+    !Number.isSafeInteger(row.attempt_count) ||
+    row.attempt_count < 0 ||
     typeof row.max_attempts !== "number" ||
-    typeof row.fencing_token !== "number"
+    !Number.isSafeInteger(row.max_attempts) ||
+    row.max_attempts < 1 ||
+    row.attempt_count > row.max_attempts ||
+    typeof row.fencing_token !== "number" ||
+    !Number.isSafeInteger(row.fencing_token) ||
+    row.fencing_token < 0
   ) {
     return null;
   }
@@ -129,6 +145,28 @@ export function normalizeToroWorkerRun(row: ToroRunRow): ToroWorkerRun | null {
   };
 }
 
+// Validate the claim readback before any worker consumes it. An empty SETOF
+// result is no work; a malformed or cross-scope response is a failed claim.
+function validateClaimReadback(
+  data: unknown,
+  input: { orgId: string; workerId: string; runId?: string },
+): ToroWorkerRun | null {
+  if (Array.isArray(data) && data.length === 0) return null;
+  if (!Array.isArray(data) || data.length !== 1) {
+    throw new Error("TORO worker claim returned an invalid response.");
+  }
+  const run = normalizeToroWorkerRun(data[0] as ToroRunRow);
+  if (!run || run.orgId !== input.orgId ||
+      (input.runId !== undefined && run.id !== input.runId) ||
+      run.leaseOwner !== input.workerId || run.status !== "claimed" ||
+      !["L0", "L1", "L2"].includes(run.executionAuthorityLevel) ||
+      run.fencingToken < 1 || run.attemptCount < 1 ||
+      !run.leaseExpiresAt || !Number.isFinite(Date.parse(run.leaseExpiresAt))) {
+    throw new Error("TORO worker claim returned an invalid or mismatched run.");
+  }
+  return run;
+}
+
 export async function claimNextToroExecutionRun(
   supabase: SupabaseClient,
   input: {
@@ -148,10 +186,7 @@ export async function claimNextToroExecutionRun(
     throw new Error("TORO worker claim failed safely.");
   }
 
-  const first = Array.isArray(data) ? data[0] : null;
-  if (!first || typeof first !== "object") return null;
-
-  return normalizeToroWorkerRun(first as ToroRunRow);
+  return validateClaimReadback(data, input);
 }
 
 export async function claimToroExecutionRunById(
@@ -178,10 +213,7 @@ export async function claimToroExecutionRunById(
     throw new Error("TORO targeted worker claim failed safely.");
   }
 
-  const first = Array.isArray(data) ? data[0] : null;
-  if (!first || typeof first !== "object") return null;
-
-  return normalizeToroWorkerRun(first as ToroRunRow);
+  return validateClaimReadback(data, input);
 }
 
 export type ToroApprovedL3Dispatch = {
@@ -234,7 +266,7 @@ export type ToroAlegraExpiredLeaseRecovery = {
  * the Writer role for this boundary.
  */
 export async function admitApprovedAlegraExecutionRun(
-  supabase: SupabaseClient,
+  supabase: AlegraWriterRpcClient,
   input: {
     orgId: string;
     runId: string;
@@ -306,7 +338,7 @@ export async function admitApprovedAlegraExecutionRun(
  * receipt remains part of the authority/evidence chain.
  */
 export async function finalizeAlegraExecutionRun(
-  supabase: SupabaseClient,
+  supabase: AlegraWriterRpcClient,
   input: {
     orgId: string;
     runId: string;
@@ -383,7 +415,7 @@ export async function finalizeAlegraExecutionRun(
  * and the total admission horizon; this is not the generic worker renewal RPC.
  */
 export async function heartbeatAlegraExecutionRun(
-  supabase: SupabaseClient,
+  supabase: AlegraWriterRpcClient,
   input: {
     orgId: string;
     runId: string;
@@ -449,7 +481,7 @@ export async function heartbeatAlegraExecutionRun(
  * receipt with unknown provider state, and blocks the run atomically.
  */
 export async function recoverExpiredAlegraExecutionRun(
-  supabase: SupabaseClient,
+  supabase: AlegraWriterRpcClient,
   input: {
     orgId: string;
     runId: string;

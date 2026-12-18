@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 import { safeNextPath } from "./safe-next";
 
 describe("safeNextPath", () => {
+  it.each(["/login", "/login?next=/portal", "/login#help", "/%6cogin"])("does not return a signed-in user to the access document: %s", path => {
+    expect(safeNextPath(path, { portalOnly: true })).toBe("/my-toro");
+    expect(safeNextPath(path)).toBe("/my-toro");
+  });
+
   it("defaults to the personalized My TORO surface and accepts internal paths", () => {
     expect(safeNextPath(undefined)).toBe("/my-toro");
     expect(safeNextPath("/brain")).toBe("/brain");

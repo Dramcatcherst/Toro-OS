@@ -244,6 +244,43 @@ Blocked:
 `message -> permanent memory`
 
 
+
+### Whole-business intake and related effects — 2026-12-10
+
+<!-- BEGIN:COMMS_BUSINESS_INTEGRATION_20261210 -->
+**TARGET contract; current deployment is not asserted.** Extend this existing pipeline to authorized mail, messages, uploads and native provider events. One logical intake is shared across finance, procurement, inventory, assets, guests, sales, people and approved knowledge. Domain writers retain their authority. The owner direction and bounded audit are recorded under `information_routing_matrix_2026_09_v1/business_integration_direction_20261210`; the sole General Plan owns priorities.
+
+**Logical envelope, not new storage.** Resolve organization, legal entity, property, actor, channel/account, native event/message ID and version, original artifact references, occurred/received/verified times, intent set, related canonical objects, proposed effects, responsible writer and result receipt. Implement with current schemas and contracts before proposing new tables. A source document is evidence, not executable authority.
+
+**Many intents, controlled effects.** Preserve all material intents in one input. Cancellation plus refund must retain reservation and finance context. A supplier message may contain an invoice, delivery exception and warranty; each links to its existing object. Do not stop after the first keyword or infer the sender's permissions from the mailbox/agent owner. One input may create several distinct authorized effects, but replaying the same input must not repeat any of them.
+
+**Identity and grouping.**
+
+- Dedupe input by scoped native identity/version; dedupe each effect by canonical object, period/event role and action. Use source artifact IDs, revisions, fiscal keys and verified hashes as appropriate.
+- Resolve confirmed provider account aliases to one economic source. Preserve legacy accounts separately. Never merge parties or transactions by display name or equal amount alone.
+- An executive card may group an obligation, but must retain child invoice/document references, periods, currencies and count semantics. Grouping must not hide a second period or silently sum unmatched documents.
+- Original PDF, XML, authority response, accounting voucher and bank evidence remain separate artifact roles linked to one case. Temporary download URLs are not the archival identity.
+
+**Procedure lifecycle.** Extracted content becomes proposed knowledge until the authorized owner verifies it. Preserve draft, approved, effective, superseded and withdrawn states with original source and version. An approved change propagates by reference to the current checklist/training/allowed response, with a consumer receipt. Folder names or the latest upload date cannot promote a manual.
+
+**Domain completion.** A purchase request is not a purchase commitment; an order or invoice is not receipt of goods; an accounting payment is not independent bank reconciliation; a Calendar event is not proof of settlement. Keep issue date, service period, contractual due date, internal review and actual cash date distinct. A guest response does not close a physical incident. Each dependent action advances only on its required evidence.
+
+**Portal presentation.** Show permitted next action, owner, source/freshness, relevant documents/periods, status and timeline. Use one response editor per context and reuse existing candidate changes. Search must state what it covers. Retain drafts on recoverable errors; distinguish empty, inaccessible, stale and failed reads. Technical transport details belong to diagnostics.
+
+**Acceptance in existing tasks.**
+
+1. Cancellation + refund input retains both intents and routes to existing owners without a duplicated message.
+2. Two invoice periods for one obligation remain individually accessible in a grouped case; document and case counts are distinguishable.
+3. Same message through retry or another notification path produces no duplicate financial, stock, calendar or reply effect.
+4. Proposed SOP remains proposed until approved; a superseded version cannot answer as current without an explicit historical label.
+5. One handoff is read back from its authorized destination with correlation/evidence; recording a pointer alone is not consumption.
+6. Restricted identity sees only its permitted case/action. Enabling an employee view does not expose administrative mail or owner tools.
+
+**Current audit limitation.** Main's classifier and Owner Attention projection reproduced the first-intent and missing-child-reference behaviors with synthetic inputs. No claim of lost source rows or production data error follows from these tests. Existing Portal candidates #422/#486 already remove the duplicate response editor; integrate selectively with navigation/exception/decision work instead of creating another patch.
+
+**Connector recovery.** Track coverage and checkpoint lineage per resource; reconcile stale checkpoint rows with newer receipts before advancing cursors. Documented Alegra webhook coverage does not include every financial/stock resource. Gmail and Calendar cursor expiry recovery must rebuild the affected projection through the existing producer, preserving canonical originals and audit. A connected tool in ChatGPT does not certify a continuously running cloud worker.
+<!-- END:COMMS_BUSINESS_INTEGRATION_20261210 -->
+
 ## 7A. Conversational navigation protocol
 
 TORO Comms resolves quick navigation without forcing users into a chatbot tree.

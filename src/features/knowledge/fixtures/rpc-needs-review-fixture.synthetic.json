@@ -1,0 +1,59 @@
+{
+  "mode": "detail",
+  "rows": [
+    {
+      "id": "70000000-0000-4000-8000-000000000001",
+      "orgId": "10000000-0000-4000-8000-000000000001",
+      "title": "historical-entry",
+      "active": true,
+      "source": {
+        "table": "synthetic_table",
+        "system": "Synthetic fixture",
+        "recordId": "fixture-1"
+      },
+      "audience": [
+        "operations",
+        "UntrustedAudienceDoesNotGrantRole"
+      ],
+      "contentEn": null,
+      "contentEs": "Canonical reference body",
+      "riskLevel": "high",
+      "updatedAt": "2026-12-11T18:10:49.337+00:00",
+      "nextReview": null,
+      "propertyId": "20000000-0000-4000-8000-000000000001",
+      "visibility": "internal",
+      "effectiveTo": null,
+      "knowledgeKey": "historical-entry",
+      "lastVerified": null,
+      "effectiveFrom": null,
+      "knowledgeClass": "operations_reference",
+      "verifiedStatus": "verified",
+      "contentTruncated": false,
+      "historicalReferences": [],
+      "historicalProjectedAt": null,
+      "hasHistoricalReferences": false,
+      "requiresHumanVerification": false,
+      "historicalProjectionStatus": "needs_review"
+    }
+  ],
+  "limit": 10,
+  "orgId": "10000000-0000-4000-8000-000000000001",
+  "actorId": "30000000-0000-4000-8000-000000000001",
+  "hasMore": false,
+  "contract": "toro-knowledge-read-v1",
+  "properties": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "name": "Property A",
+      "orgId": "10000000-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "name": "Property B",
+      "orgId": "10000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "propertyId": "20000000-0000-4000-8000-000000000001",
+  "generatedAt": "2026-12-11T18:10:49.453+00:00",
+  "propertiesHasMore": false
+}

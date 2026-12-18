@@ -6,7 +6,8 @@ import { Buffer } from "node:buffer";
 import type { AuthInfo } from "@modelcontextprotocol/server";
 
 import { canonicalScopeRefForOrgId } from "@/features/brain/canonical-read";
-import { resolveToroContextWithSupabase } from "@/features/context/resolver";
+import { resolveToroContextWithSupabase, type ToroContextFailure } from "@/features/context/resolver";
+import { getToroMcpRuntimeConfig } from "@/features/mcp/config";
 import type { ToroMcpReadRuntime } from "@/features/mcp/read-adapter-server";
 import {
   createBearerSupabaseClient,
@@ -14,6 +15,11 @@ import {
 } from "@/lib/supabase/bearer";
 
 type JwtClaims = {
+  iss?: unknown;
+  sub?: unknown;
+  aud?: unknown;
+  exp?: unknown;
+  nbf?: unknown;
   client_id?: unknown;
   scope?: unknown;
 };
@@ -53,22 +59,58 @@ export async function verifyToroMcpBearerToken(
   bearerToken?: string,
 ): Promise<AuthInfo | undefined> {
   if (!bearerToken) return undefined;
+  const config = getToroMcpRuntimeConfig();
+  if (!config) return undefined;
 
   const verified = await verifySupabaseBearerToken(bearerToken);
   if (!verified) return undefined;
 
+  // Supabase verifies the credential; TORO additionally verifies that the
+  // delegated token was issued for this MCP resource, not a generic session.
   const claims = decodeVerifiedJwtClaims(bearerToken);
+  const audienceMatches = typeof claims.aud === "string"
+    ? claims.aud === config.resourceUrl
+    : Array.isArray(claims.aud)
+      && claims.aud.every(audience => typeof audience === "string")
+      && claims.aud.includes(config.resourceUrl);
+  const now = Date.now() / 1000;
+  if (
+    !audienceMatches
+    || claims.iss !== config.authServerUrl
+    || typeof claims.sub !== "string" || claims.sub !== verified.user.id
+    || typeof claims.exp !== "number" || !Number.isFinite(claims.exp) || claims.exp <= now
+    || (claims.nbf !== undefined
+      && (typeof claims.nbf !== "number" || !Number.isFinite(claims.nbf) || claims.nbf > now))
+    || typeof claims.client_id !== "string" || !claims.client_id.trim()
+  ) return undefined;
 
   return {
     token: bearerToken,
-    clientId:
-      typeof claims.client_id === "string" && claims.client_id.trim()
-        ? claims.client_id
-        : "supabase-oauth",
+    clientId: claims.client_id,
     scopes: scopesFromClaims(claims),
+    expiresAt: claims.exp,
+    resource: new URL(config.resourceUrl),
     extra: {
       userId: verified.user.id,
     },
+  };
+}
+
+function contextFailureError(failure?: ToroContextFailure): NonNullable<ToroMcpReadRuntime["error"]> {
+  if (failure === "membership_source") return {
+    code: "capability_unavailable",
+    message: "The canonical membership source is unavailable to this authenticated read client.",
+    retryable: false,
+  };
+  if (failure === "membership_transport" || failure === "role_transport") return {
+    code: "degraded",
+    message: "The authorized TORO context could not be retrieved. Retry when the identity data source is available.",
+    retryable: true,
+  };
+  return {
+    code: "forbidden",
+    message: "The authenticated TORO identity has no readable organization context.",
+    retryable: false,
   };
 }
 
@@ -84,22 +126,20 @@ export async function resolveToroMcpBearerRuntime(
     } };
   }
   const client = createBearerSupabaseClient(bearerToken);
+  let contextFailure: ToroContextFailure | undefined;
 
   let context = await resolveToroContextWithSupabase(
     client,
     { mode: "organization" },
     bearerToken,
+    code => { contextFailure = code; },
+    { requireCanonicalMembership: true },
   );
 
   if (!context) {
     return {
       supabase: client,
-      error: {
-        code: "forbidden",
-        message:
-          "The authenticated TORO identity has no readable organization context.",
-        retryable: false,
-      },
+      error: contextFailureError(contextFailure),
     };
   }
 
@@ -119,20 +159,19 @@ export async function resolveToroMcpBearerRuntime(
       };
     }
 
+    contextFailure = undefined;
     context = await resolveToroContextWithSupabase(
       client,
       { mode: "organization", orgId },
       bearerToken,
+      code => { contextFailure = code; },
+      { requireCanonicalMembership: true },
     );
 
     if (!context) {
       return {
         supabase: client,
-        error: {
-          code: "forbidden",
-          message: "The requested TORO scope cannot be resolved.",
-          retryable: false,
-        },
+        error: contextFailureError(contextFailure),
       };
     }
   }

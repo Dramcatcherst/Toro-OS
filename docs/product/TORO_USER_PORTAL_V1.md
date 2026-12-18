@@ -483,6 +483,21 @@ Portal v1 is ready when:
 - no critical function requires a second TORO-branded app.
 
 
+## Unidades de interacción comprobadas el 8 de diciembre de 2026
+
+Este paquete desarrolla el recorrido del Portal dentro del proyecto existente. Las seis unidades siguientes tienen implementación y pruebas propias. La publicación y la aceptación con una sesión real se verifican en el carril de release. El recibo privado `TORO-PORTAL-SEIS-20261208-R1` conserva la revisión integrada y las comprobaciones de destino.
+
+| Unidad | Resultado | Comprobación |
+| --- | --- | --- |
+| Enlaces a secciones | `tab` admite Inicio, Operación, Dinero, Personas, Mercadeo, Herramientas, Reportes y Más. | Los valores desconocidos vuelven a Inicio y Operación requiere el contexto del hotel. La recarga conserva la sección admitida. |
+| Historial de navegación | Atrás y Adelante restauran la pestaña y se conservan los demás parámetros del enlace. | Dos cambios de sección, regreso, avance y recarga en navegador. |
+| Pestaña activa en móvil | La pestaña seleccionada queda dentro del área visible del menú horizontal. | Ocho pestañas a 320 y 1440 píxeles. Desarrolla M086 del catálogo. |
+| Búsqueda de tareas | La muestra autorizada se filtra por texto, estado y ausencia de responsable. | Búsqueda sin distinguir acentos, combinación de filtros, estado vacío y restablecimiento de las filas. La cobertura sigue siendo la muestra recibida. |
+| Pendientes de atención | La consulta habitual conserva todos los resultados elegibles del lote acotado. | Una muestra de 75 asuntos permite llegar a los 75. Un límite explícito de 50 sigue mostrando truncamiento. Se conservan los topes por fuente y los permisos del lector. |
+| Lenguaje del equipo | Relevo, turno actual, qué falta y pendientes resuelven dentro del menú del perfil. | Doce expresiones en Gerencia y Mantenimiento, con sus correspondientes casos de capacidad oculta. Desarrolla M085 del catálogo. |
+
+La prueba de navegador utilizó datos sintéticos y componentes del recorrido habitual. Los contratos del contexto, las lecturas por rol y las autoridades de los sistemas conservan sus comprobaciones específicas.
+
 <!-- BEGIN:FINANCIAL_DOCUMENT_COVERAGE_20261021 -->
 ## TORO Finance · Cobertura documental (owner-only target, 2026-10-21)
 
