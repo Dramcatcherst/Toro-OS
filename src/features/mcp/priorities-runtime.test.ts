@@ -1,0 +1,152 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+const { view, attention } = vi.hoisted(() => ({ view: vi.fn(), attention: vi.fn() }));
+vi.mock("@/lib/server/brain-projection", () => ({ loadBrainProjectionViewForContext: view, loadBrainProjectionView: view }));
+vi.mock("@/features/attention/owner-attention-server", () => ({ loadOwnerAttentionProjectionWithClient: attention, loadOwnerAttentionProjection: attention }));
+import { runToroMcpReadTool } from "./read-adapter-server";
+import type { ToroResolvedContext } from "@/features/context/types";
+const context = { mode: "organization", userId: "synthetic-user", orgId: "synthetic-org", canUseOrganizationData: true, allowedDataScopes: ["work_org"], requiresContextChoice: false, membership: { status: "active", orgId: "synthetic-org", roles: ["ADMIN"] } } as unknown as ToroResolvedContext;
+beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("TORO_MCP_ENABLED", "true"); vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "true"); vi.stubEnv("TORO_OWNER_ATTENTION_READ_ENABLED", "true"); view.mockResolvedValue({ runtime: { realData: false }, projection: { synthetic: true } }); attention.mockResolvedValue({ items: [], generatedAt: "2026-10-22T10:00:00Z", contractVersion: "owner-attention-v1", coverage: { partial: true } }); });
+afterEach(() => vi.unstubAllEnvs());
+it("R50-10 reads priority evidence without unrelated Brain sources or layout", async () => {
+  const result = await runToroMcpReadTool("get_priorities", {}, { context, supabase: {} as never });
+  expect(result.error).toBeUndefined(); expect(result.partial).toBe(true);
+  expect(result.context?.scopeRef).toBeTruthy();
+  expect(attention).toHaveBeenCalledOnce(); expect(view).not.toHaveBeenCalled();
+});
+it.each(["TORO_BRAIN_CANONICAL_READ_ENABLED", "TORO_OWNER_ATTENTION_READ_ENABLED"])("R50-10 preserves %s gate before priority reads", async flag => {
+  vi.stubEnv(flag, "false"); const result = await runToroMcpReadTool("get_priorities", {}, { context, supabase: {} as never });
+  expect(result.error).toBeDefined(); expect(attention).not.toHaveBeenCalled(); expect(view).not.toHaveBeenCalled();
+});
+it("R50-10 preserves role and context restrictions", async () => {
+  const denied = { ...context, membership: { ...context.membership!, roles: ["EMPLEADO"] } } as ToroResolvedContext;
+  expect((await runToroMcpReadTool("get_priorities", {}, { context: denied, supabase: {} as never })).error).toBeDefined();
+  expect(attention).not.toHaveBeenCalled(); expect(view).not.toHaveBeenCalled();
+});
+it.each([
+  { requiresContextChoice: true }, { canUseOrganizationData: false },
+  { membership: { ...context.membership!, status: "suspended" } },
+  { membership: { ...context.membership!, orgId: "other-org" } },
+])("R50-10 rejects unresolved organization access %j before reads", async changed => {
+  const denied = { ...context, ...changed } as ToroResolvedContext;
+  expect((await runToroMcpReadTool("get_priorities", {}, { context: denied, supabase: {} as never })).error).toBeDefined();
+  expect(attention).not.toHaveBeenCalled(); expect(view).not.toHaveBeenCalled();
+});
+it("R50-08 rejects reversed receipt bounds at the tool boundary without I/O", async () => {
+  const result = await runToroMcpReadTool("get_execution_receipts", { since: "2026-10-23T00:00:00Z", until: "2026-10-22T00:00:00Z" }, { context, supabase: {} as never });
+  expect(result.error?.code).toBe("invalid_request"); expect(view).not.toHaveBeenCalled();
+});
+
+const ledgerContext: ToroResolvedContext = {
+  ...context,
+  membership: {
+    ...context.membership!,
+    membershipId: "synthetic-membership",
+    source: "organization_memberships",
+  },
+};
+const ledgerRow = {
+  id: "receipt-1", org_id: "synthetic-org", run_id: "e5981cb0-713d-4f7f-af57-aa4c947da4ae",
+  action_key: "synthetic.verify", receipt_type: "verification", status: "verified",
+  actor_ref: "synthetic-actor", correlation_id: "synthetic-correlation",
+  verification_status: "passed", source_receipt_system: "test-source",
+  created_at: "2026-12-10T20:00:00Z", raw_payload: "must-not-be-returned",
+};
+function ledgerClient(data: unknown[], error: { code: string; message: string } | null = null) {
+  const q = {
+    select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+    is: vi.fn().mockReturnThis(), or: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(), gte: vi.fn().mockReturnThis(),
+    lte: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockResolvedValue({ data, error }),
+  };
+  const from = vi.fn(() => q);
+  const schema = vi.fn(() => ({ from }));
+  const rpc = vi.fn().mockResolvedValue({ data, error });
+  return { q, from, schema, rpc, client: { from, schema, rpc } as never };
+}
+it("canonical decisions use the selected org and do not depend on the Brain projection", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
+  const { client, rpc, schema, from } = ledgerClient([{
+    id: "decision-1", org_id: "synthetic-org", decision_title: "Synthetic decision",
+    status: "Pendiente", recommendation: "Synthetic recommendation", updated_at: ledgerRow.created_at,
+  }]);
+  const result = await runToroMcpReadTool("get_pending_decisions", {}, { context: ledgerContext, supabase: client });
+  expect(result.error).toBeUndefined();
+  expect(rpc).toHaveBeenCalledWith("toro_mcp_pending_decisions_read_v1", { p_org_id: "synthetic-org", p_limit: 10 });
+  expect(schema).not.toHaveBeenCalled();
+  expect(from).not.toHaveBeenCalled();
+  expect(result.data).toMatchObject({ items: [{ decisionRef: "operations.executive_decisions/decision-1", updatedAt: ledgerRow.created_at }] });
+  expect(result.sources[0].authoritySystem).toBe("operations.executive_decisions");
+  expect(view).not.toHaveBeenCalled();
+});
+it("canonical receipts preserve source, date and verification, not raw payload", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
+  const { client, q, from } = ledgerClient([ledgerRow]);
+  const result = await runToroMcpReadTool("get_execution_receipts", {
+    receiptCorrelationId: ledgerRow.correlation_id, workflowRunRef: ledgerRow.run_id,
+    actionRef: ledgerRow.action_key, since: "2026-12-10T00:00:00Z", limit: 999,
+  }, { context: ledgerContext, supabase: client });
+  expect(result.error).toBeUndefined();
+  expect(from).toHaveBeenCalledWith("toro_execution_receipts");
+  expect(q.eq).toHaveBeenCalledWith("org_id", "synthetic-org");
+  expect(q.eq).toHaveBeenCalledWith("run_id", ledgerRow.run_id);
+  expect(q.eq).toHaveBeenCalledWith("correlation_id", ledgerRow.correlation_id);
+  expect(q.eq).toHaveBeenCalledWith("action_key", ledgerRow.action_key);
+  expect(q.gte).toHaveBeenCalledWith("created_at", "2026-12-10T00:00:00Z");
+  expect(q.limit).toHaveBeenCalledWith(25);
+  expect(result.data).toMatchObject({ items: [{ receiptRef: "public.toro_execution_receipts/receipt-1",
+    occurredAt: ledgerRow.created_at, sourceSystem: "test-source", verificationState: "verified" }] });
+  expect(JSON.stringify(result)).not.toContain("must-not-be-returned");
+  expect(view).not.toHaveBeenCalled();
+});
+it.each(["get_pending_decisions", "get_execution_receipts"] as const)("canonical %s rejects a foreign requested scope before I/O", async tool => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
+  const { client, schema, from, rpc } = ledgerClient([]);
+  const result = await runToroMcpReadTool(tool, { scopeRef: "foreign-scope" }, { context: ledgerContext, supabase: client });
+  expect(result.error?.code).toBe("forbidden");
+  expect(from).not.toHaveBeenCalled();
+  expect(schema).not.toHaveBeenCalled();
+  expect(rpc).not.toHaveBeenCalled();
+});
+it.each([
+  { ...ledgerContext.membership!, roles: ["EMPLEADO"] },
+  { ...ledgerContext.membership!, source: "legacy_user_roles", membershipId: null },
+  { ...ledgerContext.membership!, status: "suspended" },
+])("canonical receipts deny unqualified membership before I/O (%j)", async membership => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
+  const { client, from } = ledgerClient([ledgerRow]);
+  const denied = { ...ledgerContext, membership } as ToroResolvedContext;
+  const result = await runToroMcpReadTool("get_execution_receipts", {}, { context: denied, supabase: client });
+  expect(result.error?.code).toBe("forbidden");
+  expect(from).not.toHaveBeenCalled();
+});
+it("canonical receipt reader rejects unexpected cross-org rows", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
+  const { client } = ledgerClient([{ ...ledgerRow, org_id: "foreign-org" }]);
+  const result = await runToroMcpReadTool("get_execution_receipts", {}, { context: ledgerContext, supabase: client });
+  expect(result.error?.code).toBe("forbidden");
+  expect(result.data).toBeUndefined();
+});
+it("canonical receipt reader distinguishes missing data-plane permission from authentication and redacts provider errors", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
+  const { client } = ledgerClient([], { code: "42501", message: "private-provider-detail" });
+  const result = await runToroMcpReadTool("get_execution_receipts", {}, { context: ledgerContext, supabase: client });
+  expect(result.error?.code).toBe("capability_unavailable");
+  expect(JSON.stringify(result)).not.toContain("private-provider-detail");
+});
+it("canonical receipt reader fails closed when its capability is disabled", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
+  vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "false");
+  const { client, from } = ledgerClient([]);
+  const result = await runToroMcpReadTool("get_execution_receipts", {}, { context: ledgerContext, supabase: client });
+  expect(result.error?.code).toBe("capability_unavailable");
+  expect(from).not.toHaveBeenCalled();
+});
+
+it("canonical ledger remains excluded from portal deployment even with inherited MCP flags", async () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  const { client, from } = ledgerClient([]);
+  const result = await runToroMcpReadTool("get_execution_receipts", {}, { context: ledgerContext, supabase: client });
+  expect(result.error?.code).toBe("capability_unavailable");
+  expect(from).not.toHaveBeenCalled();
+});

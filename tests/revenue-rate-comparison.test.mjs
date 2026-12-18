@@ -90,3 +90,49 @@ test('unknown payload is rejected without runtime TypeError',()=>{for(const q of
 test('session identifiers in source URLs are rejected',()=>bad(modify(q=>q.source.url='https://example.invalid/?sessionid=private-session'),'SOURCE_URL_UNSAFE'));
 test('conflicting reference observation invalidates every computed difference',()=>{const a=quote(),alias=structuredClone(a),b=other();alias.quoteId='reference-conflict';alias.price.amount='10';const r=batch(a,[a,alias,b],{...policy,expectedSlots:['direct','booking']});assert.deepEqual(r.lowestObservedQuoteIds,[]);assert.equal(r.referenceStatus,'NOT_COMPARABLE');});
 test('different FX bases do not manufacture a same-currency price advantage',()=>{const a=quote({currency:'CRC'}),b=other({currency:'CRC'});for(const q of [a,b])q.fx={from:'CRC',to:'USD',rate:'0.002',asOf:policy.now,sourceRef:'fixture:fx',purpose:'comparison'};b.fx.rate='0.003';const r=compare(a,b,policy);assert.equal(r.status,'CONDITIONAL');assert.ok(r.reasons.includes('FX_BASIS_MISMATCH'));});
+
+// The gate is a commercial diagnostic; even an aligned result does not grant send permission.
+const promoCore = await import('../src/lib/revenue-rate-comparison.mjs');
+const promoPolicy = { now:'2026-12-18T21:20:00Z', maxAgeSeconds: 3600 };
+const promoBase = {
+  propertyKey:'hotel-a', channel:'booking', accountKey:'account-a', nativeOfferKey:'promotion-12',
+  mappingEvidenceRef:'map:authenticated-scope', observedAt:'2026-12-18T21:05:00Z', evidenceRef:'sample:receipt',
+  terms:{discountBps:6000, startsOn:'2026-12-18', endsOn:'2026-12-31', leadFromMinutes:0, leadToMinutes:300, audienceKey:'public', eligibilityKey:'room-rate-scope-a', stackingKey:'none'}
+};
+const krossPromo = (more={}) => ({...promoBase, delivery:'sent', ...more});
+const channelPromo = (more={}) => ({...promoBase, listing:'active', ...more});
+const gate = (a,b) => promoCore.assessPromotionDrift(a,b,promoPolicy);
+
+test('active destination plus no source acknowledgement means no resend', () => {
+  const r=gate(krossPromo({delivery:'not_sent'}),channelPromo());
+  assert.equal(r.status,'active_without_source_ack');
+  assert.equal(r.canSend,false);
+});
+test('sent acknowledgement does not establish publication', () => {
+  assert.equal(gate(krossPromo(),null).status,'destination_unverified');
+  assert.equal(gate(krossPromo(),channelPromo({listing:'unknown'})).status,'destination_unverified');
+});
+test('matching labels cannot override confirmed property or account mismatch', () => {
+  assert.equal(gate(krossPromo(),channelPromo({accountKey:'account-other'})).status,'scope_unverified');
+  assert.equal(gate(krossPromo(),channelPromo({nativeOfferKey:null})).status,'scope_unverified');
+});
+test('stale observations cannot be labeled aligned', () => {
+  assert.equal(gate(krossPromo(),channelPromo({observedAt:'2026-12-18T18:00:00Z'})).status,'destination_unverified');
+  assert.equal(gate(krossPromo({observedAt:'2026-12-19T00:00:00Z'}),channelPromo()).status,'source_unverified');
+});
+test('discount and an unknown lead-time bound cannot be silently normalized', () => {
+  const r=gate(krossPromo({terms:{...promoBase.terms,leadToMinutes:null}}),channelPromo({terms:{...promoBase.terms,discountBps:7000}}));
+  assert.equal(r.status,'terms_unverified');
+  assert.deepEqual(r.unknownFields,['leadToMinutes']);
+  assert.deepEqual(r.differences,['discountBps']);
+  assert.equal(r.canSend,false);
+});
+test('differing dates, eligible plans or stack rules never match', () => {
+  const r=gate(krossPromo(),channelPromo({terms:{...promoBase.terms, endsOn:'2026-12-29',eligibilityKey:'room-rate-scope-b',stackingKey:'member'}}));
+  assert.equal(r.status,'terms_differ');
+  assert.deepEqual(r.differences,['endsOn','eligibilityKey','stackingKey']);
+});
+test('valid matching readbacks remain read-only', () => {
+  assert.equal(gate(krossPromo(),channelPromo()).status,'aligned');
+  assert.equal(gate(krossPromo(),channelPromo()).canSend,false);
+});

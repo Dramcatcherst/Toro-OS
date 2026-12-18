@@ -62,6 +62,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className="h-full antialiased">
+      <head><meta name="toro-revision" content={process.env.VERCEL_GIT_COMMIT_SHA ?? "local"} /></head>
       <body className="min-h-full flex flex-col bg-[#030712] text-slate-100">{children}</body>
     </html>
   );

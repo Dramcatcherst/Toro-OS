@@ -239,3 +239,53 @@ export function estimateHotelContribution(input) {
     return {status:'UNKNOWN',contribution:null,marginPercent:null,reasons:[e.message],isAccountingEntry:false};
   }
 }
+
+
+/**
+ * Read-only mismatch classification for one already-mapped native promotion.
+ * A transport ack, display label, or matching price never proves publication.
+ * Scope/evidence refs must come from a trusted server-side resolver; the
+ * diagnostic does not authenticate them or confer any write capability.
+ */
+export function assessPromotionDrift(source, destination, policy) {
+  const result = (status, differences = [], unknownFields = []) =>
+    ({ status, differences, unknownFields, canSend:false });
+  let now;
+  try {
+    if (!record(policy) || !whole(policy.maxAgeSeconds, 1, 86400)) return result('source_unverified');
+    now = timestamp(policy.now);
+  } catch { return result('source_unverified'); }
+  function fresh(observation) {
+    if (!record(observation) || !id(observation.evidenceRef)) return false;
+    try {
+      const age = now - timestamp(observation.observedAt);
+      return age >= 0 && age <= policy.maxAgeSeconds * 1000;
+    } catch { return false; }
+  }
+  if (!fresh(source) || !['sent','not_sent'].includes(source.delivery)) return result('source_unverified');
+  if (!fresh(destination) || !['active','inactive'].includes(destination.listing)) return result('destination_unverified');
+  const identity = ['propertyKey','channel','accountKey','nativeOfferKey','mappingEvidenceRef'];
+  if (!identity.every(key => id(source[key]) && id(destination[key]) && source[key] === destination[key])) {
+    return result('scope_unverified');
+  }
+  if (destination.listing !== 'active') return result('publication_gap_review');
+  if (source.delivery === 'not_sent') return result('active_without_source_ack');
+  const fields = ['discountBps','startsOn','endsOn','leadFromMinutes','leadToMinutes','audienceKey','eligibilityKey','stackingKey'];
+  function validTerms(t) {
+    if (!record(t)) return {};
+    let validPeriod = false;
+    try { validPeriod = civil(t.startsOn) <= civil(t.endsOn); } catch { /* no assumed eligibility */ }
+    const low = whole(t.leadFromMinutes, 0, 525600);
+    const high = whole(t.leadToMinutes, 0, 525600) && (!low || t.leadToMinutes >= t.leadFromMinutes);
+    return {
+      discountBps:whole(t.discountBps, 0, 10000), startsOn:validPeriod, endsOn:validPeriod,
+      leadFromMinutes:low, leadToMinutes:high,
+      audienceKey:id(t.audienceKey), eligibilityKey:id(t.eligibilityKey), stackingKey:id(t.stackingKey),
+    };
+  }
+  const proposed = validTerms(source.terms), actual = validTerms(destination.terms);
+  const unknown = fields.filter(key => !proposed[key] || !actual[key]);
+  const differences = fields.filter(key => proposed[key] && actual[key] && source.terms[key] !== destination.terms[key]);
+  if (unknown.length) return result('terms_unverified', differences, unknown);
+  return result(differences.length ? 'terms_differ' : 'aligned', differences);
+}

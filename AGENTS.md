@@ -12,7 +12,9 @@ Before substantive work:
 
 1. Read `START_HERE.md`.
 2. Read `toro-context.yaml`.
-3. Read `docs/product/TORO_BRAIN_GENERAL_PLAN.md`.
+3. Read the [canonical Plan and its verification guide](docs/product/TORO_BRAIN_GENERAL_PLAN.md#cómo-trabajar-con-el-plan-general-vigente).
+   When starting or resuming material work that depends on the Plan, Codex runs `npm run --silent plan:verificar -- --documentos` from the checkout root on the PC or in Cloud with Git, Node and npm. This compares the working copies of the Plan, catalog and execution prompt with the same revision of `main`. Reuse a successful result from this session for the same checkout and unchanged inputs, including the governance file, when its recorded revision is sufficient for the decision. Recheck after reconnecting, changing these inputs or needing the latest revision.
+   Keep the result and available `main` revision in the session. If GitHub or the tools are unavailable, record freshness as unknown and continue independent work. If the versions differ, preserve local edits and consult the guide before relying on them. A Codex session triggers this read-only check. On an older PC checkout, first fetch `main` and bring this instruction into the worktree while preserving local edits.
 4. Read `docs/product/TORO_BRAIN_CONSTITUTION.md`.
 5. Read `docs/product/TORO_BRAIN_MASTER_ARCHITECTURE.md` when scope/portfolio/product boundaries matter.
 6. Identify whether the task changes product core, Dreamcatcher reference implementation, infrastructure, data, integrations or presentation.
@@ -79,7 +81,19 @@ Do not onboard external businesses until the readiness gate in `docs/product/NEW
 - Vercel: deployment/runtime evidence.
 - Specialist transactional systems retain domain authority.
 
+For web access, follow the [authorized browsing policy](docs/product/TORO_BRAIN_GENERAL_PLAN.md#navegación-web-autorizada). Use a native service connector for supported operations. Use an authorized Chrome tab or profile for browser work, or the Codex browser when available and verified for the task.
+
 Never silently resolve a source conflict. Record the conflict, authority, freshness and required correction.
+
+## Operating configuration and optimization
+
+Apply `toro-context.yaml -> operating_configuration` and the General Plan section `TORO_OPERATING_CONFIGURATION_20261022` when changing deployment, agent/tool configuration or channel integration. They are governance/target contracts, not proof that a runtime setting was installed.
+
+- Reuse the existing channel bridge, Control Plane queue, identity and source registry before adding infrastructure. One account/action has one active writer; local development is not a second production consumer.
+- OpenClaw session separation is not a security boundary between mutually untrusted users. Do not expose an owner Gateway's shell, browser, secrets or session history to team/guest ingress. Pause that rollout until a verified boundary exists; a prompt or agent name cannot establish it.
+- Distinguish configured, tested, integrated, deployed, runtime-verified and measured. Check exact SHA/environment and a destination receipt before claiming completion. Do not turn improvement quotas or passing synthetic tests into operational outcomes.
+- Load task-relevant context and source slices; keep volatile facts out of durable profiles. Use bounded tools/models/workers with declared cost/time/retry limits. Reuse existing supervision/alerts; do not add another scheduler to solve missing access.
+- Classify advisory warnings before acting. Do not broaden grants, add permissive RLS policies, drop indexes or rotate secrets merely to make a checker green. Preserve consumers, verification and rollback.
 
 ## Brand
 

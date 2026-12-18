@@ -1,0 +1,86 @@
+.page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #112a3b;
+  color: #172d3b;
+  color-scheme: light;
+}
+.card, .recovery {
+  width: 100%;
+  background: #fffefa;
+  color: #172d3b;
+  border: 1px solid #d5dbd8;
+  border-top: 3px solid #d5ad65;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+.card { max-width: 400px; box-shadow: 0 12px 36px #06111c33; }
+.brandRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.wordmark { color: #172d3b; font-size: 26px; font-weight: 800; letter-spacing: 4px; line-height: 1; }
+.accessLabel { color: #5a686f; font-size: 12px; }
+.card h1, .recovery h1 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -.4px; }
+.lead { margin: 6px 0 12px; color: #51626c; font-size: 14px; }
+.loading { margin: 0; color: #51626c; font-size: 14px; }
+.form { display: grid; gap: 10px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.fieldLabel { font-size: 13px; font-weight: 650; }
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #9caaaF;
+  border-radius: 7px;
+  background: #fff;
+  color: #172d3b;
+  caret-color: #172d3b;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.input::placeholder { color: #5a6870; opacity: 1; }
+.passwordField { position: relative; display: block; }
+.passwordField .input { padding-right: 48px; }
+.reveal { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 44px; min-height: 44px; border: 0; border-radius: 7px; background: transparent; color: #344f5f; cursor: pointer; }
+.primaryAction, .secondaryAction, .textAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #b3c0c5;
+  border-radius: 7px;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primaryAction { background: #112a3b; color: #fff; border-color: #112a3b; }
+.form > .primaryAction { width: 100%; min-height: 48px; }
+.secondaryAction { background: #f3f3ed; color: #172d3b; }
+.textAction { background: transparent; border-color: transparent; color: #174d70; text-decoration: underline; text-underline-offset: 3px; }
+.form :disabled { opacity: .6; cursor: wait; }
+.error { margin: 0; padding: 9px 10px; border: 1px solid #d6a397; border-radius: 7px; color: #843316; background: #fff0e9; font-size: 14px; }
+.help { border-top: 1px solid #d5dbd8; color: #415a69; }
+.help summary { min-height: 44px; align-content: center; font-size: 13px; font-weight: 650; cursor: pointer; }
+.help p { margin: 0 0 6px; font-size: 13px; line-height: 1.5; }
+.help a { min-height: 44px; display: inline-flex; align-items: center; color: #174d70; text-decoration: underline; text-underline-offset: 3px; }
+.card :is(input, button, a, summary):focus-visible, .recovery :is(button, a):focus-visible { outline: 3px solid #0d6592; outline-offset: 3px; }
+.recovery p { margin: 8px 0; color: #51626c; }
+.recoveryActions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 420px) {
+  .page { padding: 12px; }
+  .card, .recovery { padding: 12px; }
+  .brandRow { margin-bottom: 10px; }
+}
+@media (forced-colors: active) {
+  .page, .card, .recovery, .input, .primaryAction, .secondaryAction, .textAction, .error { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; }
+  .wordmark, .accessLabel, .lead, .loading, .fieldLabel, .help, .recovery p { color: CanvasText; }
+  .help a, .textAction { color: LinkText; }
+  .card :focus-visible, .recovery :focus-visible { outline-color: Highlight; }
+}

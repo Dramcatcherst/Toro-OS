@@ -1,0 +1,24 @@
+.panel { margin-top:8px; padding:8px; border:1px solid #b3bfc4; border-radius:8px; background:#fffefa; color:#233b49; }
+.header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px; }
+.header span, .meta, .note { font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.panel h2 { font-size:17px; font-weight:700; margin:0; }
+.panel h3 { font-size:15px; font-weight:700; margin:0 0 4px; }
+.panel h4 { font-size:13px; font-weight:700; margin:8px 0 4px; }
+.form { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; align-items:end; gap:6px; margin:8px 0; }
+.form label { display:flex; min-width:0; flex-direction:column; gap:2px; font-size:12px; }
+.form input,.form select,.form button,.action { min-height:44px; border-radius:6px; border:1px solid #8eabb7; padding:6px 8px; }
+.form input,.form select { width:100%; min-width:0; font-size:16px; color:#233b49; background:#fff; }
+.form button { background:#203f52; color:#fff; font-weight:600; }
+.action { display:inline-flex; align-items:center; width:fit-content; margin-top:6px; text-decoration:underline; }
+.row { border-top:1px solid #c9d3d7; padding:8px 0; }
+.row p { margin:4px 0; }
+.row a { text-decoration:underline; text-underline-offset:3px; }
+.body { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.55; }
+.excerpt { font-size:13px; overflow-wrap:anywhere; }
+.reference { margin-top:8px; border-top:1px solid #c9d3d7; padding-top:6px; }
+.reference summary { cursor:pointer; min-height:44px; padding:8px 0; font-size:13px; font-weight:600; overflow-wrap:anywhere; }
+.reference ul { padding-left:20px; margin:4px 0; font-size:13px; line-height:1.5; }
+.reference li { margin:4px 0; overflow-wrap:anywhere; }
+.form :focus-visible,.action:focus-visible,.reference summary:focus-visible { outline:3px solid #ac7921; outline-offset:2px; }
+@media(max-width:600px) { .form { grid-template-columns:minmax(0,1fr) auto; } .form label:first-of-type { grid-column:1 / -1; } }
+@media(forced-colors:active) { .panel,.row,.reference,.form input,.form select,.form button,.action { border-color:CanvasText; } }

@@ -1,14 +1,17 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 
 import { safeNextPath } from "./safe-next";
+import { authFetch, withAuthBudget } from "./request-budget";
+import styles from "./auth.module.css";
+import { oauthConsentNextPath } from "./oauth-consent";
 
-export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boolean }) {
+export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamTeamAccess?: boolean; authorizationId?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
@@ -16,19 +19,28 @@ export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boole
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const inFlight = useRef(false);
+  const consentNextPath = oauthConsentNextPath(authorizationId);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSubmitting(true);
     setError(null);
+    const requested = searchParams.getAll("next");
+    const nextPath = safeNextPath(requested.length === 1 ? requested[0] : null, { portalOnly: dreamTeamAccess });
 
     try {
       if (dreamTeamAccess) {
-        const response = await fetch("/api/auth/login", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identifier: email.trim(), password, nextPath: safeNextPath(searchParams.get("next")) }),
+        const { response, result } = await withAuthBudget(15_000, async signal => {
+          const response = await authFetch(signal)("/api/auth/login", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identifier: email.trim(), password, nextPath: consentNextPath ?? nextPath }),
+          });
+          const result = await response.json();
+          return { response, result };
         });
-        const result = await response.json();
         if (!response.ok || result.ok !== true) {
           setError(result.error || "No pudimos verificar tu acceso.");
           return;
@@ -36,7 +48,7 @@ export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boole
         setPassword("");
         // Cookies are issued by the server. Start a new document so an earlier
         // anonymous Router Cache entry cannot survive a successful sign-in.
-        window.location.replace(safeNextPath(result.nextPath));
+        window.location.replace(consentNextPath ?? safeNextPath(result.nextPath, { portalOnly: true }));
         return;
       } else {
         const supabase = createBrowserSupabaseClient();
@@ -45,65 +57,76 @@ export function LoginForm({ dreamTeamAccess = false }: { dreamTeamAccess?: boole
           setError("No pudimos entrar. Revisa tu correo y contraseña.");
           return;
         }
-        router.replace(safeNextPath(searchParams.get("next")));
+        if (consentNextPath) {
+          setPassword("");
+          window.location.replace(consentNextPath);
+          return;
+        }
+        router.replace(nextPath);
       }
       setPassword("");
       router.refresh();
     } catch {
-      setError("No pudimos iniciar sesión. Revisa la configuración e inténtalo de nuevo.");
+      setError("No pudimos conectar para iniciar sesión. Inténtalo de nuevo.");
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   }
 
   return (
-    <form className="space-y-3" onSubmit={handleSubmit}>
-      <label className="block space-y-1">
-        <span className="text-sm font-medium">{dreamTeamAccess ? "Usuario o correo de DreamTeam" : "Correo"}</span>
+    <form className={styles.form} onSubmit={handleSubmit} aria-busy={submitting} aria-describedby={error ? "login-error" : undefined}>
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>{dreamTeamAccess ? "Usuario o correo" : "Correo"}</span>
         <input
+          name="identifier"
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
           placeholder={dreamTeamAccess ? "Tu usuario habitual" : "tu-correo@ejemplo.com"}
-          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-slate-950 caret-slate-950 outline-none focus:border-sky-500"
+          className={styles.input}
           onChange={(event) => setEmail(event.target.value)}
           required
           type={dreamTeamAccess ? "text" : "email"}
+          disabled={submitting}
           maxLength={254}
           value={email}
         />
       </label>
-      <label className="block space-y-1">
-        <span className="text-sm font-medium">Contraseña</span>
-        <span className="relative block">
+      <label className={styles.field}>
+        <span className={styles.fieldLabel}>Contraseña</span>
+        <span className={styles.passwordField}>
         <input
+          name="password"
           autoComplete="current-password"
-          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white pl-3 pr-12 text-slate-950 caret-slate-950 outline-none focus:border-sky-500"
+          className={styles.input}
           onChange={(event) => setPassword(event.target.value)}
           required
           type={showPassword ? "text" : "password"}
+          disabled={submitting}
           value={password}
           maxLength={128}
         />
-        <button type="button" className="absolute inset-y-0 right-0 flex min-h-11 w-11 items-center justify-center text-slate-600"
+        <button type="button" className={styles.reveal}
+          disabled={submitting}
           aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} aria-pressed={showPassword}
           onClick={() => setShowPassword(value => !value)}>
           {showPassword ? <EyeOff aria-hidden="true" size={18} /> : <Eye aria-hidden="true" size={18} />}
         </button>
         </span>
       </label>
-      {error ? <p className="text-sm text-amber-300" role="alert">{error}</p> : null}
+      {error ? <p id="login-error" className={styles.error} role="alert">{error}</p> : null}
       <button
-        className="min-h-11 w-full rounded-lg bg-slate-950 px-4 font-semibold text-white disabled:opacity-50"
+        className={styles.primaryAction}
         disabled={submitting}
         type="submit"
       >
         {submitting ? "Entrando…" : "Entrar a TORO"}
       </button>
-      <details className="rounded-lg border border-slate-600 px-3 text-sm">
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium">Ayuda de acceso</summary>
-        <p className="mb-2">{dreamTeamAccess ? "Mismo usuario y contraseña. La sesión de este sitio se abre por separado." : "Usa tu correo de trabajo."}</p>
-        <a className="inline-flex min-h-11 items-center underline" href="https://dream-team-public.vercel.app/dreamteam/ingresar" target="_blank" rel="noopener noreferrer">Abrir DreamTeam ↗</a>
+      <details className={styles.help}>
+        <summary>Ayuda para entrar o recuperar el acceso</summary>
+        <p>{dreamTeamAccess ? "Usa el mismo usuario y contraseña. Si debes actualizar tu acceso, completa el proceso en DreamTeam y vuelve aquí. Cada sitio conserva su sesión." : "Usa tu correo de trabajo. Si no puedes entrar, solicita ayuda al administrador de tu cuenta."}</p>
+        {dreamTeamAccess ? <a href="https://dream-team-public.vercel.app/dreamteam/ingresar" target="_blank" rel="noopener noreferrer">Abrir acceso de DreamTeam ↗</a> : null}
       </details>
     </form>
   );

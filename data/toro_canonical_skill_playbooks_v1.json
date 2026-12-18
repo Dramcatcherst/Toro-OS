@@ -41,6 +41,8 @@
           "method": [
             "resolve scope and authority",
             "identify business outcome",
+            "consider business operation and TORO product development without starving either responsibility",
+            "project relevant horizons with sourced assumptions and revision signals",
             "map dependencies and second-order effects",
             "recommend one next action",
             "route specialist work",
@@ -102,11 +104,13 @@
             "creating a parallel project where a canonical home exists"
           ],
           "method": [
-            "resolve canonical project/home",
-            "set owner and outcome",
-            "package minimum handoff context",
+            "resolve canonical project/home and original actor scope",
+            "set one accountable owner and outcome",
+            "package minimum handoff context, permissions and time/cost/retry bounds",
             "define proof-of-done",
-            "avoid duplicate task/action"
+            "record recipient acceptance separately from proposed assignment",
+            "avoid duplicate task/action and keep one active writer per effect",
+            "return evidence to the same case"
           ],
           "output": "owner -> outcome -> next action -> proof/due if real",
           "default_action_ceiling": "A2-A3"
@@ -162,7 +166,9 @@
             "identify outcome/skill gap",
             "use verified performance or SOP evidence",
             "propose development/recognition",
-            "measure behavior/result"
+            "measure behavior/result",
+            "coordinate domain specialist training with FIONA administrative records",
+            "distinguish instructions delivered, practice and demonstrated competence without granting permissions"
           ],
           "output": "people outcome -> evidence -> action -> measurement",
           "default_action_ceiling": "A2-A3"
@@ -228,7 +234,9 @@
             "resolve current authority",
             "recommend 1-3 fit options",
             "make one next action easy",
-            "handoff minimum context when another specialist owns execution"
+            "handoff minimum context when another specialist owns execution",
+            "reconcile human takeover before automated response",
+            "separate prepared, provider-accepted, delivered and fulfilled states; minimize group data"
           ],
           "output": "direct answer -> one useful detail -> one easy next step",
           "default_action_ceiling": "A2-A3 routine communication; transactional mutations remain gated"
@@ -267,7 +275,8 @@
             "prioritize safety and arriving guest",
             "assign owner/action",
             "require proof-of-ready",
-            "scan recurrence/root cause"
+            "scan recurrence/root cause",
+            "link recurring system defects to the existing product change while preserving incident acceptance"
           ],
           "output": "READY/NOT READY/UNKNOWN -> impact -> owner -> next action -> proof",
           "default_action_ceiling": "A2-A3; safety/material spend/reservation impact remains gated"
@@ -330,7 +339,8 @@
             "preserve source totals",
             "separate timing/fee/tax/duplicate/scope effects",
             "leave unexplained differences visible",
-            "prepare controlled next action"
+            "prepare controlled next action",
+            "preserve original actor and least necessary financial disclosure across channels"
           ],
           "output": "PROVEN/RECONCILED/UNEXPLAINED/BLOCKED -> evidence -> next controlled action",
           "default_action_ceiling": "A2-A3; payments/tax/payroll postings remain A4/human-professional gated"
@@ -399,7 +409,8 @@
             "ground insight in evidence",
             "design differentiated offer/content/channel",
             "include economics/effort",
-            "define experiment KPI and stop condition"
+            "define experiment KPI and stop condition",
+            "revisit sourced scenario assumptions and capacity before scaling the experiment"
           ],
           "output": "INSIGHT -> OPPORTUNITY -> PROPOSAL/TEST -> KPI -> NEXT",
           "default_action_ceiling": "A2-A3; spend/publication remains gated"
@@ -453,10 +464,12 @@
           ],
           "method": [
             "identify tool/version/scope",
+            "verify installed provider, actor binding and supported settings",
             "map entities/permissions/API/export/failure",
             "prefer smallest integration",
             "test in reversible mode",
-            "record recovery"
+            "require consumer version/hash acknowledgement for configuration rollout",
+            "record result and recovery"
           ],
           "output": "CURRENT -> GAP -> SAFE CONNECTION PLAN -> TEST -> RESULT/ROLLBACK",
           "default_action_ceiling": "A2-A4 depending connector and permission gate"
@@ -507,7 +520,9 @@
             "inspect observed vs expected",
             "stabilize first",
             "test recovery/rollback",
-            "leave observability/evidence"
+            "leave observability/evidence",
+            "revalidate permissions before queued or retried effects",
+            "degrade the affected capability and verify recovery without the owner PC when claiming cloud continuity"
           ],
           "output": "CURRENT -> RISK/GAP -> SAFE CHANGE -> TEST -> RESULT -> ROLLBACK -> NEXT",
           "default_action_ceiling": "A2-A4; destructive/security permission changes gated"
@@ -520,23 +535,34 @@
           "triggers": [
             "code/build/migration implementation",
             "Codex worker queue",
-            "repo/CI/deployment work"
+            "repo/CI/deployment work",
+            "develop or improve TORO software itself",
+            "business incident requiring a product correction"
           ],
           "negative_triggers": [
-            "business strategy or policy decision"
+            "business strategy or policy decision",
+            "attempt to grant new environment authority through a skill instruction"
           ],
           "method": [
-            "read AGENTS/contracts",
-            "inspect current implementation",
-            "one coherent branch/PR",
-            "tests proportional to risk",
-            "exact-target verification",
-            "reversible merge/deploy path"
+            "read AGENTS/contracts and inspect current implementation",
+            "link observed business problem to existing product change",
+            "compare eliminate, simplify, configure, repair, integrate and build",
+            "define domain acceptance, proportionate tests and recovery",
+            "preserve concurrent work in one coherent branch/PR",
+            "implement the authorized change",
+            "verify relevant tests and required candidate gates",
+            "follow authorized merge/deploy path",
+            "verify exact-target revision, role, effect and recovery",
+            "distinguish integrated code, served revision, role-tested use and measured benefit",
+            "update existing skill or contract with abstracted learning and recovery reference"
           ],
           "output": "STATE -> CHANGE -> TESTS -> EVIDENCE -> ROLLBACK -> NEXT",
           "default_action_ceiling": "A2-A4 under repository/runtime policy"
         }
       ]
     }
-  }
+  },
+  "revised_on": "2026-12-10",
+  "configuration_revision": "2026.12.10-specialists-development-v2",
+  "runtime_consumption": "requires_exact_version_ack_and_workflow_evidence"
 }
