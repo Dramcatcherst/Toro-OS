@@ -386,6 +386,20 @@ Expected:
 - human handoff/notification;
 - minimal audit evidence.
 
+### Safety gate for the first full-instance drill (2026-12-18)
+
+The seven latest automatic Lightsail snapshots were verified successful. This closes external backup availability, not the ability to restore OpenClaw. Reuse an existing known-good snapshot and the private local component backups, not a second backup schedule.
+
+**Do not boot a Lightsail clone as a disconnected test.** The Lightsail public-IP firewall only filters inbound traffic; a clone with no inbound rules can still reach WhatsApp and providers. A bootable copy contains production session/device authorization and worker configuration. No user-space service mask added *after* its first networked boot can prove that no duplicate effect occurred. See [AWS Lightsail firewall scope](https://docs.aws.amazon.com/lightsail/latest/userguide/understanding-firewall-and-port-mappings-in-amazon-lightsail.html).
+
+Use a staged drill:
+1. **First, no launch:** verify the snapshot status and UTC cutoff, selected backup set, recovery artifact fingerprints and protected storage. Maintain a dedicated reversible record with elapsed time, coverage and excluded data classes. Do not transmit private archives to GitHub or broad workspaces.
+2. **If a full-instance drill is approved:** stage an isolated target where outbound access can be blocked **before first boot**, including IPv4/IPv6, peering, NAT, endpoints and metadata credentials. Review the cost/cleanup and operator access first. AWS supports [export to EC2](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-exporting-snapshots-to-amazon-ec2.html); exporting alone does not perform or approve a restoration. Prefer inspecting the restored disk offline and preparing a throwaway sanitized boot volume, rather than allowing the production snapshot to boot with paired channel state. No production IP/DNS association or attachment to the production host.
+3. **Prove recovery without effects:** verify installed version, config parsing, DB integrity and restoring the required agent definitions, and start only the approved service on loopback with test identities, channel links removed/disabled, and schedulers, triggers and external transports disabled. Record readiness and negative outbound/credential assertions; only after a separate approved pilot may any nonproduction adapter be enabled. Never attach real 3792, 9777 or 4004 in the drill.
+4. **Exit:** preserve test evidence and hashes, stop and clean up only the approved disposable resources. Zero live sends, no relocation, no billing surprises and no restart/reconfiguration of the existing gateway. A staged recovery test does not promote a version, alter IAM or prove external delivery.
+
+The caller decision stays independent: do not reuse the node role for Vercel. Verify the dedicated approved internal consumer and exact issuer/audience/subject first, then run one fixed-document/one-node positive and bounded negative authorization check and save the receipt. No wildcard permissions, static keys, public Portal credentials, arbitrary shell or resource changes.
+
 ## Gate 12 — Health/recovery
 
 Verify:
