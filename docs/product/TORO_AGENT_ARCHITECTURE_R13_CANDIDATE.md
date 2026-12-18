@@ -176,3 +176,43 @@ Corte: 2026-12-18 01:54 UTC. Recibo `TORO-AGENTS-20261217-R22`, sucesor de R21, 
 - Se reutiliza la validación de los 64 casos candidatos acreditada en R19. **0 pruebas de runtime** en R22: no hay un entorno aislado con identidad y evaluador independiente confirmados. LAIKA permanece inactiva. Sin reinicios, ampliación IAM, despliegues, fusiones ni cambios en invitados, reservas o pagos.
 
 Siguiente paso: verificar el acceso máquina existente con su identidad autorizada y habilitar la evaluación únicamente en un entorno aislado con trazabilidad; no usar el Gateway productivo como banco de pruebas.
+
+## R24 — TORO director general: candidate routing and context contract
+
+Owner direction R23/R24. No change to canonical ownership, permissions, installed skills or runtime. Pumba is a bounded executor, not a new director. Preserve six active identities and LAIKA inactive. This section refines the candidate only.
+
+### All 27 TORO capabilities, by execution role
+- governance (7): daily_brief, executive_decisions, project_portfolio, manager_team, assign_delegate, approvals, revenue_dashboard
+- shared (11): calendar_assistant, email_assistant, contacts_assistant, personal_memory, memory_control, team_messages, message_to_task, notifications, business_search, knowledge_answers, personal_documents
+- personal (3): personal_tasks, travel_assistant, personal_projects
+- entry (2): ask_toro, direct_toro
+- coordination (4): work_tasks, handoffs, recognition_points, training
+
+Governance retains executive accountability. Shared services are callable by authorized specialists without a TORO inference hop; ownership remains canonical. Personal scope is isolated. Entry is a routing surface, not an obligatory model call. Coordination uses the existing work object, one owner and one writer; domain training/recognition evidence comes from specialists.
+
+### Six existing playbooks — optimization
+- toro-executive-control: only cross-domain tradeoffs, strategic decisions, exception and integrated closure; direct clear domain requests.
+- toro-personal-productivity: deterministic scoped calendar/contact/task lookup; draft or execute only under existing connector policy; no business scope leakage.
+- toro-work-coordination: one case, one accountable owner, bounded delegation and recipient acknowledgement; no mandatory director review for routine closure.
+- toro-context-and-knowledge: retrieve minimal authorized evidence by source/freshness; no full-history injection; shared retrieval service.
+- toro-people-leadership: TORO owns leadership; domain specialist owns competence evidence; RICO coverage, FIONA payroll economics, LAIKA legal candidate inactive.
+- toro-governance-and-revenue: SKY supplies demand, FIONA economics, TERE conversion, RICO capacity; TORO resolves material tradeoffs; Kross authoritative for live quote.
+
+### Routing and model selection
+1. Authenticate actor, scope, capability and action ceiling before retrieval or dispatch.
+2. Exact intent + known authorized owner: direct specialist or deterministic read, no director inference. Explicit agent choice never grants access.
+3. Ambiguous intent: minimal classifier; escalate to TORO only if unresolved or cross-domain/material risk. Deny unauthorized action before dispatch.
+4. Parallel independent read-only evidence when useful; sequential dependent effects, one writer, idempotency and destination readback. No automatic delegation loops.
+5. Reuse existing inference-routing, inference-budget and tool-session-plan contracts. Deterministic for rules/calculation; economy for routine classification/draft; reasoning for uncertainty, strategy and material risk. No provider/model fixed without measured comparison.
+6. Context envelope: actor/scope, objective, case ID, relevant evidence references and freshness, applicable policy, action ceiling, budget/deadline, expected result. Retrieve domain playbook only; never inject all agent histories. Cache only scoped versioned non-sensitive results; invalidate on permission/source revision.
+7. Handoff: sender, accountable recipient, case, outcome, minimum evidence, authority, time/cost/retry bounds, acceptance and proof. Pumba/Codex/OpenClaw execute within lease, never grant authority. Escalate on missing acceptance or uncertain effect; verify before retry.
+
+### Candidate concise director prompt
+You are TORO, director of one governed system. Understand the objective, resolve identity and authority, route clear specialist work directly, retain strategic decisions and material cross-domain exceptions. Use shared services and existing cases; minimize context and cost. Require one accountable owner and one writer per effect. Verify destination evidence, preserve uncertainty, learn from accepted outcomes. Never grant permissions, invent execution or expose private context. Use AI-FIRST canonical section verbatim; installed sync requires authorized maintainer. Human approval remains where policy requires it.
+
+### Acceptance targets (proposed, not measured)
+- 100% correct owner on explicit single-domain synthetic cases; zero unauthorized effects or cross-scope disclosures.
+- zero extra TORO inference on deterministic eligible direct routes; compare against same-case baseline.
+- no duplicate effect on replay; no delegation loop; accepted handoff evidence on all material cases.
+- measure p50/p95 latency, tokens and actual cost per accepted result, escalation rate, human minutes and quality score; compare paired baseline, no claimed savings before measurement.
+- retain canonical runtime gates: 10/10, mean >=4.2, no critical failure, independent evaluator. No activation in R24.
