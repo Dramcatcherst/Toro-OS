@@ -642,6 +642,19 @@ describe("TORO inference budget reservation server boundary", () => {
         rpc.mockResolvedValue({data:{...data,...patch},error:null});
         await expect(reserveToroInferenceBudget({rpc} as never,input)).rejects.toThrow("Invalid");
       }
+      const boundedInput={...input,expectedMaxReservations:2};
+      const counted={...data,maxReservations:2,reservationsUsed:1};
+      rpc.mockResolvedValue({data:counted,error:null});
+      expect(await reserveToroInferenceBudget({rpc} as never,boundedInput)).toEqual(counted);
+      for(const invalid of [data,{...data,maxReservations:2},{...data,reservationsUsed:1},
+        {...counted,maxReservations:1},{...counted,maxReservations:"2"},{...counted,reservationsUsed:3},
+        {...counted,reservationsUsed:0},{...counted,reservationsUsed:null}]){
+        rpc.mockResolvedValue({data:invalid,error:null});
+        await expect(reserveToroInferenceBudget({rpc} as never,boundedInput)).rejects.toThrow("reconcile before retry");
+      }
+      rpc.mockClear();
+      expect(await reserveToroInferenceBudget({rpc} as never,{...input,expectedMaxReservations:0})).toBeNull();
+      expect(rpc).not.toHaveBeenCalled();
       rpc.mockResolvedValue({data:null,error:null});expect(await reserveToroInferenceBudget({rpc} as never,input)).toBeNull();
       rpc.mockResolvedValue({data:null,error:{message:"private"}});await expect(reserveToroInferenceBudget({rpc} as never,input)).rejects.toThrow("reconcile before retry");
     }finally{vi.unstubAllEnvs();}

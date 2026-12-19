@@ -22,6 +22,8 @@ export type ToroInferenceReservation = {
   modelRevision: string;
   reservedUsdMicros: number;
   remainingUsdMicros: number;
+  reservationsUsed?: number;
+  maxReservations?: number;
   canDispatch: false;
   providerCallOccurred: false;
 };
@@ -35,6 +37,8 @@ type ReservationInput = {
   workerId: string;
   fencingToken: number;
   requestDigest: string;
+  // Bound from trusted admission metadata, never from the user or model.
+  expectedMaxReservations?: number;
   plan: Candidate;
 };
 
@@ -54,6 +58,7 @@ export async function reserveToroInferenceBudget(
   if (!input || !input.plan || input.plan.state!=="candidate" || input.plan.canDispatch!==false ||
       ![input.orgId,input.taskId,input.parentRunId,input.runId].every(uuid) ||
       input.parentRunId===input.runId || !positive(input.parentFence) || !positive(input.fencingToken) ||
+      (input.expectedMaxReservations !== undefined && (!positive(input.expectedMaxReservations) || input.expectedMaxReservations>128)) ||
       !bounded(input.workerId) || !/^[0-9a-f]{64}$/.test(input.requestDigest) ||
       !positive(input.plan.upperBoundUsdMicros) || !positive(input.plan.timeoutMs) ||
       !positive(input.plan.maxOutputTokens) ||
@@ -79,5 +84,14 @@ export async function reserveToroInferenceBudget(
       !nonnegative(receipt.remainingUsdMicros) || !uuid(receipt.receiptId) ||
       receipt.canDispatch!==false || receipt.providerCallOccurred!==false)
     throw new Error("Invalid TORO inference reservation receipt.");
+  const hasCount = Object.prototype.hasOwnProperty.call(receipt,"reservationsUsed");
+  const hasCap = Object.prototype.hasOwnProperty.call(receipt,"maxReservations");
+  if (hasCount !== hasCap ||
+      (hasCap && (!positive(receipt.maxReservations) || receipt.maxReservations>128 ||
+        !positive(receipt.reservationsUsed) || receipt.reservationsUsed>receipt.maxReservations)) ||
+      (input.expectedMaxReservations !== undefined && (!hasCap || receipt.maxReservations!==input.expectedMaxReservations))) {
+    // A receipt may have committed: stop and reconcile, never retry blindly.
+    throw new Error("Invalid TORO inference reservation receipt; reconcile before retry.");
+  }
   return receipt as ToroInferenceReservation;
 }
