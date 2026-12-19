@@ -245,3 +245,46 @@ P2:
 - controlled propagation to website, portal, WhatsApp handoffs, reports, decks, email, social, mobile and future apps;
 - visual regression/brand QA;
 - rollback lineage for every production derivative.
+
+
+## 14. Adaptive Premium — R30, 2026-12-19
+Estado: TARGET documental autorizado para diseño; no implementación, publicación ni automatización. El mandato de reconstrucción desde cero del 11/12 prevalece sobre layouts históricos. Conservar los tres modos Core/Work/Embedded y la marca visible TORO. No crear otro sistema, navegación obligatoria ni fuente de verdad.
+
+### Gramática de experiencia
+- Composición centrada, equilibrada, estilo calculadora premium; cuadrículas independientes por sección, sin alineación artificial entre bloques.
+- Oro antiguo (#B88A44 candidato para acentos UI, no sustitución del canon de marca), reflejos discretos, sin textura cepillada; bordes finos boutique, fondos marfil/blanco de día y azul profundo de noche. Contraste comprobable, mismo isotipo azul oficial en ambos temas; no sustituir maestro sin verificar bytes.
+- Cabecera ambiental superior de una línea: ubicación del ámbito, hora local, clima, viento, lluvia, mareas, luna, amanecer/atardecer bajo demanda. Fuente, corte y ausencia de datos explícitos.
+- Notificaciones compactas diferenciadas de tarjetas: iconos, conteos autorizados, colores semánticos y texto; urgencias, tareas, mensajes, aprobaciones, agenda y avisos. No contar duplicados como asuntos distintos.
+- Doce accesos rápidos candidatos por perfil, iconos grandes, etiquetas completas de una línea, Ver todo. Ajustar columnas antes de truncar o reducir legibilidad.
+- Mi trabajo: título centrado en banda fina, filas densas con tipo, asunto, estado/plazo cuando relevante; ver, resolver si autorizado, más acciones. Scroll interno y expansión accesible; objetivo táctil 44px en controles frecuentes, no sacrificar accesibilidad por densidad.
+- Herramientas: una fila horizontal de hasta 15 favoritas/recientes ordenadas por uso real autorizado, fijación manual, WhatsApp Business separado; logos originales a color verificados. Ver todas abre catálogo por categorías, búsqueda y estado de conexión. No confundir enlace con integración.
+- Menú inferior delgado y deslizable de destinos internos frecuentes, no herramientas externas. Mantener Inicio/TORO reconocibles; selección abre sección, conserva contexto. Orden candidato hasta medir uso.
+- Prompt multimodal persistente, botón + contextual, alternativa manual. Dashboard arriba y espacio de trabajo debajo; ampliar mediante tirador/gesto y botón equivalente, sin secuestrar scroll. Retorno conserva selección, filtros y posición.
+- Móvil: una columna y foco; tablet: paneles simultáneos cuando caben; laptop: accesos/trabajo en paralelo; PC: resumen, trabajo y detalle contextual. Adaptar por ancho/alto real del contenedor, orientación, zoom y entrada, no por dispositivo nominal. Paneles redimensionables, atajos, acciones contextuales, favoritos reordenables y restauración de vista. Modos dashboard/trabajo/enfoque/análisis/presentación son proyecciones, no módulos. Densidad compacta/normal/amplia/accesible.
+- Menos marcos, sombras suaves, jerarquía por tipografía, información bajo demanda, evitar gráficos decorativos. Medir espacio útil, pasos, tiempo, contraste, latencia, teclado, foco, reduced motion, texto 200%, 320px y tamaños 390x844/768x1024/1366x768/1920x1080; no afirmar pruebas ejecutadas.
+- Chrome/Chromium: API/conector primero, Chrome Relay para pestaña elegida, navegador controlado/OpenClaw si autorizado. No iframe de Chrome, copia de cookies ni perfiles indiscriminados. Separar personal/empresa/agente; URL, fecha, ámbito, evidencia, idempotencia, aprobación y recibo en escritor existente. No activar sesiones.
+
+### 18 espacios de trabajo — matriz conceptual
+Cada fila define foco, contenido ampliado y acción candidata; las autoridades y permisos existentes prevalecen. No implica 18 destinos fijos.
+| Área | Vista inicial | Detalle / acción contextual | Autoridad existente |
+|---|---|---|---|
+| Dirección | Decisiones, prioridades, avance | Expediente, delegar, aprobar | Plan General / operations.executive_decisions |
+| Arquitectura | Salud, versiones, dependencias | Diagnóstico, evidencia, preparar corrección | GitHub / infraestructura |
+| Integraciones | Conexiones, frescura, errores | Catálogo, navegador, verificar fuente | integrations / OpenClaw |
+| Contabilidad | Ingresos, gastos, margen | Libro, comprobante, preparar conciliación | Alegra / Kross según hecho |
+| Tesorería | Caja CRC/USD, bancos, vencimientos | PayFlow, conciliar, preparar pago | Bancos/procesadores / finance |
+| Patrimonio | Activos, propiedades, obligaciones | Expediente, valoración, evidencia | Registro Nacional / patrimony |
+| Fiscal | Calendario, obligaciones, diferencias | Documento, preparar revisión | Hacienda/TRIBU y autoridades |
+| Personas | Turnos, asistencia, solicitudes | Jornada propia, planilla autorizada | People / RRHH |
+| Operación | Llegadas, salidas, aseo, averías | Habitación, asignar, verificar reparación | Kross / operations |
+| Clientes | Solicitudes, huéspedes, experiencias | Caso, preparar respuesta, seguimiento | TERE / Kross / catálogo aprobado |
+| Compras | Stock, faltantes, proveedores | Comparar, preparar pedido | assets / evidencia proveedor |
+| Comercial | Revenue, campañas, demanda | Comparar, preparar oferta | revenue / canales oficiales |
+| Reservas | Disponibilidad, tarifa, canales | Cotizar, verificar condiciones | Kross vivo |
+| Multimedia | Galería, derechos, pendientes | Identificar, clasificar, preparar publicación | content.media_assets / Dropbox |
+| Conocimiento | Búsqueda, SOPs, documentos | Fuente, versión, revisar | operations.knowledge_items / Dropbox |
+| Asistencia | Agenda, tareas, comunicación | Delegar, preparar mensaje | operations.tasks / calendario autorizado |
+| Inteligencia | Mercado, alertas, oportunidades | Fuente, comparar, investigar | Radar / fuentes verificadas |
+| Seguridad | Riesgos, accesos, recuperación | Evidencia, revisar, escalar | identity / risk / permisos efectivos |
+
+Responsables: TORO coordina; SOBRESITO valida técnica y accesibilidad; SKY marca; especialistas validan recorridos. Pendientes: recuperar maestro binario, medir uso real, diseñar vistas detalladas y validar consumidores; no confundir matriz conceptual con prototipos completos ni aceptación. Dropbox empresarial custodia originales; Supabase registro operativo; GitHub contratos. Sin construcción, publicación, automatizaciones ni cambio de permisos.
