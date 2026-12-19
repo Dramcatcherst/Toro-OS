@@ -7,6 +7,8 @@ import {
   completeToroExecutionRun,
   finalizeAlegraExecutionRun,
   heartbeatAlegraExecutionRun,
+  normalizeToroExecutionReceiptReadback,
+  readToroExecutionReceiptById,
   normalizeToroWorkerRun,
   planToroWorkerInference,
   reserveToroInferenceBudget,
@@ -58,6 +60,56 @@ describe("TORO worker runtime normalization", () => {
       normalizeToroWorkerRun({
         id: "run-1",
         org_id: "org-1",
+      }),
+    ).toBeNull();
+  });
+  it("normalizes a verified bounded-worker receipt readback", () => {
+    expect(
+      normalizeToroExecutionReceiptReadback({
+        id: "receipt-1",
+        org_id: "org-1",
+        task_id: "task-1",
+        run_id: "run-1",
+        action_key: "google_tasks.connector_preflight",
+        target_system: "google_tasks",
+        execution_authority_level: "L0",
+        source_receipt_ref: "admission-1",
+        status: "verified",
+        verification_status: "passed",
+      }),
+    ).toEqual({
+      id: "receipt-1",
+      orgId: "org-1",
+      taskId: "task-1",
+      runId: "run-1",
+      actionKey: "google_tasks.connector_preflight",
+      targetSystem: "google_tasks",
+      executionAuthorityLevel: "L0",
+      sourceReceiptRef: "admission-1",
+      status: "verified",
+      verificationStatus: "passed",
+    });
+  });
+
+  it.each([
+    ["wrong authority", { execution_authority_level: "L2" }],
+    ["non-terminal status", { status: "executed" }],
+    ["unverified result", { verification_status: "pending" }],
+    ["missing admission reference", { source_receipt_ref: "" }],
+  ])("rejects receipt readback with %s", (_case, patch) => {
+    expect(
+      normalizeToroExecutionReceiptReadback({
+        id: "receipt-1",
+        org_id: "org-1",
+        task_id: "task-1",
+        run_id: "run-1",
+        action_key: "google_tasks.connector_preflight",
+        target_system: "google_tasks",
+        execution_authority_level: "L0",
+        source_receipt_ref: "admission-1",
+        status: "verified",
+        verification_status: "passed",
+        ...patch,
       }),
     ).toBeNull();
   });
@@ -644,6 +696,29 @@ describe("TORO inference budget reservation server boundary", () => {
       }
       rpc.mockResolvedValue({data:null,error:null});expect(await reserveToroInferenceBudget({rpc} as never,input)).toBeNull();
       rpc.mockResolvedValue({data:null,error:{message:"private"}});await expect(reserveToroInferenceBudget({rpc} as never,input)).rejects.toThrow("reconcile before retry");
+    }finally{vi.unstubAllEnvs();}
+  });
+});
+
+
+describe("bounded worker receipt readback uses exact native scope",()=>{
+  const input={orgId:"org-1",taskId:"task-1",runId:"run-1",receiptId:"receipt-1"};
+  const row={id:input.receiptId,org_id:input.orgId,task_id:input.taskId,run_id:input.runId,
+    action_key:"fixture.read",target_system:"fixture",execution_authority_level:"L1",
+    source_receipt_ref:"admission-1",status:"verified",verification_status:"passed"};
+  it("rejects mismatched native response even when a transport returns it",async()=>{
+    vi.stubEnv("TORO_DEPLOYMENT_MODE","internal");
+    try{
+      const maybeSingle=vi.fn().mockResolvedValue({data:row,error:null});
+      const eq=vi.fn().mockReturnThis();
+      const from=vi.fn().mockReturnValue({select:vi.fn().mockReturnValue({eq,maybeSingle})});
+      const client={from} as never;
+      expect(await readToroExecutionReceiptById(client,input)).toMatchObject({id:input.receiptId,orgId:input.orgId});
+      expect(eq.mock.calls).toEqual([["id",input.receiptId],["org_id",input.orgId],["task_id",input.taskId],["run_id",input.runId]]);
+      for(const field of ["id","org_id","task_id","run_id"]){
+        maybeSingle.mockResolvedValue({data:{...row,[field]:"foreign"},error:null});
+        expect(await readToroExecutionReceiptById(client,input)).toBeNull();
+      }
     }finally{vi.unstubAllEnvs();}
   });
 });
