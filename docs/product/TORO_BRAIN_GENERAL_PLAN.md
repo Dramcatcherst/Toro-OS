@@ -47,6 +47,8 @@
 
 **Estado comprobado para reanudar.** Kross: respaldo y tres archivos adicionales vinculados al recibo privado R05; el delta de exportación ya está calculado por número visible, no repetirlo. La carga queda pendiente de permiso vigente y cotejo por ID nativo. Calendario/correo: la recepción en el buzón institucional no prueba atención desde un puesto; el cruce de membresía no acreditó un lector de Mantenimiento para el piloto. Comprobar una cuenta institucional ya autorizada, sin compartir Admin. La prueba interna de Contabilidad consta como enviada; no marcar recepción sin acuse o evidencia equivalente. Estos estados no modifican automatizaciones ni permisos.
 
+**Acceso del equipo actualizado (18/12).** Para empleados, el número propio y WhatsApp verificado sustituyen al correo como requisito; correo opcional. Cuenta por teléfono/usuario y contraseña como alternativa, con verificación reforzada para acciones sensibles. TORO, WhatsApp y el futuro Portal consumen la misma identidad, membresía y facultad por puesto y propiedad. Procedimiento, recuperación y aceptación en [Identity §16](TORO_IDENTITY_USER_VAULT_V1.md#phone-first-20261218). Los calendarios y avisos priorizan el perfil TORO y WhatsApp, sin exigir cuenta de Google ni abrir el Portal legado. No cambiar el acceso de nadie por tener el número en la agenda.
+
 **Cómo continuar.** Solo un responsable por efecto y un expediente por resultado. Antes de ejecutar recuperar última evidencia, ID nativo y permiso; al terminar releer destino y actualizar estado: abierto, espera externa, requiere autorización, pausado o cerrado con recibo. Este delta no activa alertas, concesiones de acceso, precios ni procedimientos de producción.
 
 ### Dirección estratégica, rentabilidad y ejecución — 12/12/2026
