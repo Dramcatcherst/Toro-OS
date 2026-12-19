@@ -796,3 +796,8 @@ Proyectar capacidad, costos, deuda técnica, confiabilidad, demanda y necesidade
 
 Medir aceptación en destino, errores y reproceso, tiempo humano requerido, costo por resultado aceptado, continuidad y beneficio del negocio. Detener o revertir una mejora que degrade el resultado acordado. Un ciclo se cierra con resultado, estado y siguiente paso; «seguir mejorando» no autoriza ejecución ilimitada ni otro programador en segundo plano.
 
+
+
+## R13 — arquitectura candidata (2026-12-17)
+
+Ver [anexo R13](TORO_AGENT_R13_CANDIDATE_DESIGN.md), subordinado al Plan General y expediente #30. FIONA financiera; LAIKA jurídica candidata; cuatro transferencias propuestas, sin alterar las seis identidades, 17 playbooks ni 54 capacidades vigentes. No constituye autorización de despliegue. La sección AI-FIRST del superprompt canónico debe conservarse íntegra en las skills consumidoras; la discrepancia de dos líneas requiere sincronización por mantenedor y readback independiente.
