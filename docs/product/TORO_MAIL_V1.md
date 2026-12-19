@@ -212,3 +212,14 @@ contracts, cleanup protections and all current test scripts are preserved.
 Canonical tests, lint, typecheck and the declared build pass; no merge or
 production acceptance is claimed. Rollback is the revert of this slice; it has no live
 provider or database effects.
+
+
+## MAIL MASTER — consolidation 2026-12-19
+
+Owner-directed extension of the existing TORO Mail lane, subordinate to the General Plan communications section and the new Portal TORO only. Preserve the existing 50 test-enforced governance controls; the 100-point MAIL MASTER checklist is a complementary acceptance backlog, not 100 new projects or proof of implementation. Its ten areas are connectivity/recovery, security/cleanup, AI extraction, hotel operations, finance/documents, mailbox organization, communication/follow-up, knowledge/data, portal UX, and reliability.
+
+The assisted audit observed four accounts, 67,200 inbox items (not a unique historical denominator), 2,452 census rows, four incomplete historical checkpoints and 30 recent candidate messages absent by native ID at the observed cut. No new admission or runtime acceptance is claimed. Reconcile current counts before writing; preserve historical cursors. The private project reference must be resolved before updating its checkpoint. Do not recreate it on an empty lookup.
+
+Reuse integrations.mail_ingest_census and mail_ingest_checkpoints; verify the existing authorized writer and consumer receipts. FIONA owns financial effects; mail supplies evidence, not duplicate accounting. Preserve scope isolation and original custody. Use deterministic filtering first, bounded AI for useful extraction, and deep review for ambiguous or material cases. Keep urgent current mail separate from historical backfill. The new Portal projects authorized counts, pending cases, documents, delivery and connection health from existing sources; no legacy portal work or independent database.
+
+Continuous operation is TARGET only: recoverable cursors, idempotency, bounded retries, error visibility, and verified destination acceptance. Existing automation suspension prevails; no scheduler activation, send, deletion, unsubscribe, OAuth or production changes. No incremental spend authorized.
