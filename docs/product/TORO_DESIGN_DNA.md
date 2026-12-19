@@ -288,3 +288,14 @@ Cada fila define foco, contenido ampliado y acción candidata; las autoridades y
 | Seguridad | Riesgos, accesos, recuperación | Evidencia, revisar, escalar | identity / risk / permisos efectivos |
 
 Responsables: TORO coordina; SOBRESITO valida técnica y accesibilidad; SKY marca; especialistas validan recorridos. Pendientes: recuperar maestro binario, medir uso real, diseñar vistas detalladas y validar consumidores; no confundir matriz conceptual con prototipos completos ni aceptación. Dropbox empresarial custodia originales; Supabase registro operativo; GitHub contratos. Sin construcción, publicación, automatizaciones ni cambio de permisos.
+
+
+## 15. R31 — maestro recuperado y recorridos operativos
+Maestro recuperado del DOCX TORO_Guia_Visual_Redisenada_V17.docx, miembro word/media/image1.png, 386285 bytes, SHA-256 15a1b661a12cc020b905188e1638d001cc0a21d2a2f47beb4077843b478be747: coincidencia exacta con Brand Contract. Recuperación local comprobada; custodia corporativa y publicación no realizadas. Usar mismo isotipo en ambos temas.
+### Recorridos prioritarios (TARGET, no implementación)
+- Dirección: atención por excepción, decisiones pendientes, proyectos y metas; lista compacta con responsable/plazo y panel de evidencia; preparar decisión/delegación según permisos. No sumar estados incompatibles.
+- Contabilidad/FIONA: selector período/entidad, ingresos/gastos/margen por moneda, comparativo homogéneo 2025–2026, libro filtrable, comprobante original y diferencias; V1-041–050. Alegra contable, Kross ventas, bancos liquidación; corte parcial explícito.
+- Tesorería/PayFlow: CRC/USD simultáneos sin sumarlos, obligaciones por vencimiento y certeza, caja por denominaciones, conciliación por movimiento/folio; V1-042–050. Preparar pago, nunca enviar por simple selección; esperado ausente no equivale a cero.
+- Operación/RICO: ocupación, llegadas/salidas, estados de habitaciones separados, aseo y mantenimiento; V1-021–030. Vista por habitación, prioridad, asignación y evidencia de cierre; relevo sin duplicar tareas.
+- Reservas/TERE/SKY: fechas, adultos/niños/edades, disponibilidad fresca Kross, tarifa total/moneda/impuestos/régimen/política, comparación equivalente OTA; V1-031–040. Cotizar no confirma reserva; no cambiar tarifa automáticamente.
+En móvil resumen compacto y detalle expandible; tablet dos paneles cuando caben; laptop/PC lista y expediente simultáneos con foco y teclado. Cada acción usa autoridad, permiso, evidencia y recibo existentes. No datos ficticios como reales, ni nuevas automatizaciones. Pendientes: custodia binaria, validación de consumidores, diseños detallados restantes y aceptación.
