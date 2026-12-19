@@ -22,6 +22,25 @@
 
 **Criterio de cierre de la comparación:** requisitos trazables, opciones y conceptos comparados, recorridos, límites y una recomendación fundamentada para elegir dirección. El prototipo detallado no es requisito previo para esa elección: se profundiza después solo la opción elegida y se revisan sus criterios y secuencia de implementación. Ninguna de estas etapas declara construido, publicado ni aceptado todo TORO. El diseño se revisa antes de ejecutar frontend; los checks históricos E1–E6 no autorizan esa ejecución por sí solos.
 
+
+## Continuación de preproducción — 19/12/2026
+
+Dirección ha encargado liderar la preparación integral del nuevo Portal, comenzando por auditoría de TORO y definición de producción. Esta orden reanuda la **preparación** del sustituto, no la publicación del legado ni la promoción de un candidato. Conservar la pausa histórica y el gate de fundación. La [matriz de cobertura y criterios actualizada](../../product/TORO_PORTAL_DESIGN_RULES.md#preparación-del-portal-nuevo--dirección-19122026--auditoría-inicial-de-preproducción) recoge las 54 capacidades, 21 familias y los 12 recorridos Product Proof; el diseño adaptativo es recomendación, no aceptación de interfaz. Detalles privados en el expediente canónico; Git contiene solo documentación publicable.
+
+- [x] Releer Plan General, contrato de despliegue, relevo, diseño y plan, reglas vigentes, catálogo de capacidades y Product Proof.
+- [x] Contrastar destino canónico y artefacto de producción por metadatos Vercel; inventariar superficies existentes sin retirar ninguna.
+- [x] Preparar cruce de claves/estado/responsable/superficie/etapa y comparar conceptualmente tres opciones, preservando independencia entre diseño y aceptación. No acreditar funciones por el catálogo.
+- [ ] Completar auditoría P0 por evidencia, no repetir inventarios previos: F01–F24, roles/ámbitos, lectores, escritor de cada efecto, disponibilidad de conectores y recuperación. Priorizar identidad, aislamiento, fuentes críticas y trazabilidad.
+- [ ] Comparar los 12 recorridos Product Proof sobre las mismas restricciones y ejemplos sintéticos. Resolver destinos en los cuatro modos mediante datos de tarea; mantener el prototipo único, sin datos reales.
+- [ ] Seleccionar y revisar concepto y raíz visual nueva desde acceso; cerrar contratos de pantalla y criterios de prueba, incluidos logo oficial verificado, contraste, estados y continuidad.
+- [ ] Construir aislado solo con dependencias elegibles y gate revisado. Primera entrega: acceso/contexto, shell adaptativo, lectura priorizada y expediente compartido; validar un flujo completo y medición antes de ampliar.
+- [ ] Ampliar por valor/aceptación, no por cantidad de pantallas. Preparar candidato exacto, probar roles y recuperación, solicitar/promover bajo autorización aplicable y confirmar alias/revisión/recorrido. No modificar producción mientras el sustituto no esté aceptado.
+
+**Criterio de cierre de la auditoría:** cada capacidad tiene destino existente, estado acreditado o explícitamente desconocido, fuente/permiso/escritor/consumidor y dependencia; excepciones de P0 registradas en el expediente privado con decisión y prueba. La evidencia de existencia, código, CI y metadatos no sustituye la aceptación real de un flujo. No crear sistema paralelo ni nuevos agentes por la presentación.
+
+**Siguiente paso:** recuperar del expediente privado las pruebas vigentes y verificar una lectura permitida y una denegación por perfil en un entorno autorizado, el flujo de identidad/revocación y las dependencias del piloto de mantenimiento/habitación. Paralelamente, documentar el comportamiento ante fuente vencida o no disponible. No detener la preparación sintética y de lectura inocua por dependencias que solo condicionan efectos reales.
+
+
 ## Global Constraints
 
 - Estado actual: **estudio del reemplazo desde cero; producción fa13 preservada y candidato de densidad suspendido sin publicar**. E4b, People, Identity e IA mantienen sus dependencias funcionales, sin imponer su diseño visual ni reactivar el plan anterior.
