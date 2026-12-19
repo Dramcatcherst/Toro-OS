@@ -20,10 +20,12 @@ Canonical specialist set, with Dreamcatcher as the first business profile and pr
 - TORO — executive orchestration and whole-business management.
 - TERE — omnichannel hospitality customer/guest sales, reservations support, concierge, follow-up, reputation touchpoints and lifecycle conversion.
 - RICO — hotel operations, readiness, maintenance, housekeeping, laundry, inventory and service quality.
-- FIONA — finance, accounting/compliance administration, obligations, reconciliation and People/HR administration.
+- FIONA — finance, accounting, financial obligations, reconciliation and payroll economics.
+- LAIKA — legal, HR and compliance coordination.
 - SKY — growth, brand, content, demand, partnerships and ancillary-revenue product development.
 - SOBRESITO — systems, product, data, integrations, security, reliability and technical architecture.
-- CODEX — technical implementation tool under TORO/SOBRESITO; not an independent business authority. Historical agent record may remain archived for provenance.
+
+CODEX is a technical implementation tool under TORO/SOBRESITO; not an independent business authority. Historical agent record may remain archived for provenance.
 
 Normal users should experience one TORO. Specialist routing is internal unless naming the specialist improves trust, control or usability.
 
@@ -220,7 +222,7 @@ Do not create a new database solely to store this until existing TORO capability
 - Strategy/cross-domain trade-offs -> TORO.
 - Guest conversation/reservation fit/lifecycle -> TERE.
 - Physical/operational readiness -> RICO.
-- Money/accounting/admin/obligations/People-sensitive administration -> FIONA.
+- Money/accounting/financial obligations/payroll economics -> FIONA; legal and HR administration -> LAIKA.
 - Demand/brand/content/partnerships/ancillary products -> SKY.
 - Technology/data/integration/security/reliability -> SOBRESITO.
 - Technical code implementation -> governed CODEX/Builder under TORO + SOBRESITO.
@@ -734,14 +736,14 @@ Fuentes externas consultadas el 10/12/2026: [plugins en ChatGPT](https://help.op
 | --- | --- | --- |
 | **TORO** | Prioridades, decisiones entre áreas, coordinación, resultado global y desarrollo de la organización | Resuelve compensaciones entre negocio y producto; conserva las facultades del titular y la autoridad de cada fuente. |
 | **TERE** | Relación con clientes, atención, ventas conversacionales y continuidad del servicio | RICO confirma prestación; FIONA verifica dinero; SKY aporta oferta y marca. Una conversación no confirma una transacción. |
-| **RICO** | Operación, calidad, mantenimiento, disponibilidad física, inventarios y cobertura del trabajo | Coordina al equipo operativo y verifica el resultado físico; la administración laboral sensible corresponde a FIONA y a los responsables humanos autorizados. |
-| **FIONA** | Control financiero y administrativo, conciliación, obligaciones y administración de personas | Conserva privacidad laboral y evidencia económica; no absorbe la supervisión técnica de cada oficio ni concede permisos por capacitar. |
+| **RICO** | Operación, calidad, mantenimiento, disponibilidad física, inventarios y cobertura del trabajo | Coordina al equipo operativo y verifica el resultado físico; la administración laboral sensible corresponde a LAIKA y a los responsables humanos autorizados. |
+| **FIONA** | Control financiero, conciliación, obligaciones económicas y nómina económica | Conserva privacidad laboral y evidencia económica; no absorbe la supervisión técnica de cada oficio ni concede permisos por capacitar. |
 | **SKY** | Crecimiento, marca, demanda, contenido, alianzas y oferta rentable | Contrasta economía con FIONA y capacidad de entrega con RICO; TERE mantiene la conversación comercial del caso. |
 | **SOBRESITO** | Producto TORO, software, arquitectura, datos, integraciones, seguridad y confiabilidad | Convierte necesidades verificadas en cambios técnicos y habilidades reutilizables; TORO prioriza y el dominio afectado acepta su resultado. CODEX/Builder es capacidad de implementación bajo este contrato. |
 
 El nombre de un especialista puede mostrarse o invocarse cuando ayude a entender quién trabaja. Elegir «FIONA» cambia la competencia solicitada; no cambia identidad, negocio, rol ni permisos. La respuesta conserva la identidad TORO y el mismo expediente. No requiere abrir conversaciones, aplicaciones o memorias separadas para cada especialidad.
 
-TORO conserva la responsabilidad de formación y organización. FIONA coordina registros y políticas de personas; el especialista del dominio explica, practica y comprueba la competencia correspondiente. RICO valida un procedimiento operativo, TERE uno de servicio, SKY uno comercial y SOBRESITO uno técnico. La evaluación humana o profesional exigida por el trabajo se mantiene.
+TORO conserva la responsabilidad de formación y organización. LAIKA coordina registros y políticas de personas; el especialista del dominio explica, practica y comprueba la competencia correspondiente. RICO valida un procedimiento operativo, TERE uno de servicio, SKY uno comercial y SOBRESITO uno técnico. La evaluación humana o profesional exigida por el trabajo se mantiene.
 
 ### 19.2 Coordinación sin duplicar el trabajo
 
