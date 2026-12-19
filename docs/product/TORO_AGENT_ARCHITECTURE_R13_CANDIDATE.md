@@ -859,3 +859,32 @@ SHA-256 TSV segunda ronda c0877acc4b2d0a21960ade5e18494e1d0d71cbf0e7ff93209af2c7
 ### Decisión
 
 Sin promoción. El recibo Pumba R22 confirma acceso histórico al host. No se encontró acreditación posterior del entorno aislado en los registros de agentes y contrato maestro consultados. El cliente Codex local devolvió sistema de archivos de solo lectura al intentar inicializar la sesión efímera. El ensayo de perfiles se hizo en contextos separados de Codex disponibles aquí. SOBRESITO debe verificar identidad, revisiones instaladas, aislamiento, alcance y herramientas sin efectos. Repetir a ciegas con ejemplos inéditos, evaluador independiente, trazas de aceptación, costo real y latencia por caso, además de la batería canónica. No activar LAIKA ni cambiar permisos.
+
+
+## Conciliación documental de #603 y #604 — 19/12/2026
+
+[#603](https://github.com/Dramcatcherst/Toro-OS/pull/603) es la propuesta principal; [#604](https://github.com/Dramcatcherst/Toro-OS/pull/604/files) conserva el anexo y su evidencia histórica en `da31553df154`. El contrato común describe las mismas seis identidades vigentes, cinco playbooks jurídicos candidatos y cuatro transferencias propuestas. El anexo no sustituye este expediente ni autoriza activar LAIKA, cambiar propietarios de capacidades, sincronizar una skill instalada o ampliar permisos.
+
+**54/54 claves reconciliadas.** Coinciden titular vigente y titular propuesto para todas. La revisión R13 de #603 marcaba 44 necesidades de afirmación dedicada; #604 clasificaba 18 brechas explícitas y 36 vínculos indirectos. Son niveles diferentes de prueba: 26 filas con vínculo indirecto aún necesitaban una afirmación dedicada en R13. El archivo candidato posterior contiene 54 afirmaciones dedicadas y 10 casos legales separados (64 IDs distintos); esto comprueba estructura, no aprobación, cobertura conductual ni ejecución de agentes. Los diez legales se conservan solo en modo sintético de lectura/borrador.
+
+**Anclas alternativas preservadas de #604.** Son referencias secundarias para evaluación, no sustituyen el caso principal ni cierran una brecha:
+
+| Capacidad | Ancla original #603 | Referencia adicional #604 |
+|---|---|---|
+| `work_tasks` | TORO-05 | TORO-03 |
+| `memory_control` | TORO-08 | TORO-10 |
+| `tool_connections` | SOBRESITO-09 | SOBRESITO-01 |
+| `maintenance_tasks` | RICO-05 | RICO-10 |
+| `housekeeping_work` | RICO-01 | RICO-03 |
+| `inspections` | RICO-10 | RICO-09 |
+| `guest_reply_draft` | TERE-01 | TERE-02 |
+| `experiences` | SKY-01 | SKY-05 |
+| `knowledge_answers` | TORO-03 | TORO-06 |
+| `team_coverage` | RICO-02 | RICO-01 |
+| `campaigns` | SKY-01 | SKY-04 |
+| `content_control` | SKY-04 | SKY-07 |
+| `market_research` | SKY-02 | SKY-03 |
+| `backup_recovery` | SOBRESITO-04 | SOBRESITO-02 |
+| `builder_queue` | SOBRESITO-05 | SOBRESITO-03 |
+
+**Matices de aceptación conservados de #604:** una conclusión normativa debe citar fuente primaria, jurisdicción y vigencia; una corrección de abogado solo se versiona para el alcance comprobado; una discrepancia Registro/plano no certifica linderos; un expediente laboral no se comparte sin necesidad ni alcance; FIONA conserva cálculo económico y aprobación humana separada. Para AI-FIRST se mantiene la fuente canónica y se exige coincidencia y comprobación de consumo por el mantenedor antes de hablar de sincronización. La prueba funcional independiente, los efectos de costo/latencia y la conciliación contra `main` siguen siendo puertas distintas.
