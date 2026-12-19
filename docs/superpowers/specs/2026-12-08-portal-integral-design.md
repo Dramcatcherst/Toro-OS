@@ -402,3 +402,8 @@ Verificar el [correo Auth real](https://supabase.com/docs/guides/auth/auth-smtp)
 Los [contadores de consumo](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-token-metrics.md) deben distinguir operación y servicio para no sumar las mismas inferencias en agente, gateway y modelo. Medir costo por resultado aceptado y conciliación con proveedor; un dato ausente no significa costo cero.
 
 **Consolidación final:** la revisión documental conserva además main `b4af32d24bc11bf5ae2e00d3bf0bf02798a61552` (PR544, actualización Kross), observado después del corte del núcleo IA. Sus cambios se conciliaron sin sobrescribir el trabajo concurrente. Esto no acredita un nuevo despliegue del Portal.
+
+
+### Mandato gerencial transversal — R43
+
+El radar gerencial es una proyección de casos existentes en Hoy y Dinero, no otro módulo. Mostrar oportunidades, riesgos, decisiones y resultados comprobados según ámbito y permiso; reutilizar las siete subvistas financieras. Distinguir beneficio estimado de observado, fuente, período, responsable y siguiente acción. No exponer datos personales a perfiles empresariales ni acreditar implementación por este diseño.
