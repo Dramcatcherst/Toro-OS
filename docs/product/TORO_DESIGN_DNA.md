@@ -301,46 +301,29 @@ Maestro recuperado del DOCX TORO_Guia_Visual_Redisenada_V17.docx, miembro word/m
 En móvil resumen compacto y detalle expandible; tablet dos paneles cuando caben; laptop/PC lista y expediente simultáneos con foco y teclado. Cada acción usa autoridad, permiso, evidencia y recibo existentes. No datos ficticios como reales, ni nuevas automatizaciones. Pendientes: custodia binaria, validación de consumidores, diseños detallados restantes y aceptación.
 
 
-## 16. R32 — restantes 13 recorridos (TARGET)
-Complementa R31 sin duplicar la matriz R30. En móvil lista/foco, en escritorio lista/detalle/evidencia según ancho; acciones candidatas sujetas a permisos, recibo y escritor existente.
-| Área | Vista inicial y detalle | Acción / control de aceptación |
-|---|---|---|
-| Personas | Mi jornada, turnos, asistencia, solicitudes; detalle de marcaciones y SOP | Solicitar/corregir con auditoría; nómina restringida; V1-051–060 |
-| Clientes | Bandeja por huésped/estancia, idioma, solicitud, historial y evidencia | Preparar respuesta editable; consentimiento, no reenvío, mismo caso WhatsApp/Portal; V1-084–090 |
-| Comercial | Demanda, tarifa comparable, canales, campañas, margen y excepciones | Preparar oferta; validar capacidad/precio/margen y aprobación; V1-036–040,088–089 |
-| Compras | Faltantes, stock, proveedores, pedidos, recepción y diferencias | Comparar y preparar pedido; confirmar recepción con evidencia; no contratar/pagar implícitamente |
-| Integraciones | Catálogo por categoría, estado, cuenta/ámbito, frescura, navegador | Abrir original, verificar/capturar selección; Google scopes separados; V1-064–065,071–083 |
-| Arquitectura | Servicios, versiones, salud, dependencias, incidencias | Diagnosticar y preparar corrección con prueba/rollback; V1-097–100 |
-| Patrimonio | Propiedad, sociedad, activos, obligaciones, valoración fechada | Abrir expediente y contrastar registro; no confundir titularidad/deuda/valor |
-| Fiscal | Obligaciones, calendario, documentos y diferencias por período | Preparar revisión TRIBU/Hacienda; no declarar/pagar sin gate |
-| Multimedia | Galería por sujeto, calidad, duplicados, derechos, destinos | Clasificar, comparar y preparar derivado; preservar originales y hash; publicación con gate |
-| Conocimiento | Búsqueda, SOPs, versiones, fuente, cobertura y vigencia | Proponer corrección con autor/evidencia; V1-061–063,073–074 |
-| Asistencia | Agenda, tareas, mensajes, responsables y plazos | Delegar/preparar, conservar objeto canónico y recibo; V1-066–069,072,076 |
-| Inteligencia | Radar, tendencias, alertas, oportunidades, corte y confianza | Comparar equivalentes e investigar; gráficos con unidad/fuente; V1-070,097–099 |
-| Seguridad | Accesos, roles, riesgos, incidentes, respaldo y recuperación | Revisar/escalar, verificar aislamiento y revocación; V1-091–096 |
-Cada recorrido mantiene estado desconocido explícito, accesibilidad y evidencia. Los 18 recorridos tienen especificación conceptual, no aceptación ni implementación. Maestro R31 recuperado localmente; custodia corporativa pendiente de ruta autorizada. No despliegue, automatización ni cambio de permisos.
-
-
-## 16. R32 — recorridos restantes (TARGET documental)
+## 16. R32 — recorridos restantes (TARGET documental consolidado R22)
 Conservar R30/R31 y sus autoridades. Cada área comparte shell adaptativo, ámbito autorizado, corte, evidencia, filtros persistentes, expansión y acciones gobernadas. No activar automatizaciones.
+Complementa R31 sin duplicar R30; acciones sujetas a permisos, recibo y escritor existente.
 | Área | Inicio y detalle | Acción / aceptación |
 |---|---|---|
-| Personas | Mi jornada, turnos, asistencia, solicitudes; jefatura cobertura y planilla restringida | Solicitar/corregir con evidencia, aprobar por flujo existente; V1-051–060 |
-| Clientes | Bandeja por huésped/caso, idioma, estancia y canal; conversación original y borrador | Preparar respuesta, verificar consentimiento, recibo; V1-084–090 |
-| Comercial | Demanda, revenue, campañas, paridad comparable y oportunidades | Preparar oferta con margen/capacidad, aprobación; V1-036–040,088–089 |
-| Compras | Stock, faltantes, proveedores, cotizaciones, pedidos y recepción | Comparar costo total/unidad, preparar pedido, verificar entrega y factura; assets y FIONA |
-| Integraciones | Catálogo por categoría, cuenta/ámbito, salud, permisos, última lectura y costo | Abrir original, captura elegida Chrome Relay, verificar conector; V1-064–065,071–083 |
-| Arquitectura | Servicios, versiones, dependencias, incidencias, recuperación | Diagnóstico, preparar cambio reversible, pruebas y recibo; V1-097–100 |
-| Patrimonio | Propiedades, activos, titularidad, obligaciones y evidencia registral | Consultar expediente, comparar valoración fechada, revisar diferencias; Registro Nacional/patrimony |
-| Fiscal | Calendario por entidad, declaraciones, obligaciones y documentos | Preparar revisión, verificar autoridad TRIBU/Hacienda; no declarar presentado sin recibo |
-| Multimedia | Galería por sujeto, originales, derechos, duplicados y consumidores | Clasificar, comparar versiones, preparar publicación; no eliminar originales |
-| Conocimiento | Búsqueda autorizada, SOPs, fuentes, versiones y contradicciones | Revisar, proponer corrección con autor/evidencia; V1-061–063,073–074 |
-| Asistencia | Agenda, tareas, comunicaciones, prioridades y seguimiento | Delegar/preparar mensaje, conservar objeto canónico; V1-067–069,072,076,090 |
-| Inteligencia | Radar mercado, eventos, tendencias, oportunidades y confianza | Comparar fuentes/cortes, investigar, preparar decisión; V1-070,088–089 |
-| Seguridad | Identidad, accesos, riesgos, auditoría, respaldos y recuperación | Revisar/escalar, comprobar aislamiento y revocación; V1-091–100 |
+| Personas | Mi jornada, turnos, asistencia, solicitudes; jefatura cobertura y planilla restringida; Mi jornada, turnos, asistencia, solicitudes; detalle de marcaciones y SOP | Solicitar/corregir con evidencia, aprobar por flujo existente; V1-051–060; Solicitar/corregir con auditoría; nómina restringida; V1-051–060 |
+| Clientes | Bandeja por huésped/caso, idioma, estancia y canal; conversación original y borrador; Bandeja por huésped/estancia, idioma, solicitud, historial y evidencia | Preparar respuesta, verificar consentimiento, recibo; V1-084–090; Preparar respuesta editable; consentimiento, no reenvío, mismo caso WhatsApp/Portal; V1-084–090 |
+| Comercial | Demanda, revenue, campañas, paridad comparable y oportunidades; Demanda, tarifa comparable, canales, campañas, margen y excepciones | Preparar oferta con margen/capacidad, aprobación; V1-036–040,088–089; Preparar oferta; validar capacidad/precio/margen y aprobación; V1-036–040,088–089 |
+| Compras | Stock, faltantes, proveedores, cotizaciones, pedidos y recepción; Faltantes, stock, proveedores, pedidos, recepción y diferencias | Comparar costo total/unidad, preparar pedido, verificar entrega y factura; assets y FIONA; Comparar y preparar pedido; confirmar recepción con evidencia; no contratar/pagar implícitamente |
+| Integraciones | Catálogo por categoría, cuenta/ámbito, salud, permisos, última lectura y costo; Catálogo por categoría, estado, cuenta/ámbito, frescura, navegador | Abrir original, captura elegida Chrome Relay, verificar conector; V1-064–065,071–083; Abrir original, verificar/capturar selección; Google scopes separados; V1-064–065,071–083 |
+| Arquitectura | Servicios, versiones, dependencias, incidencias, recuperación; Servicios, versiones, salud, dependencias, incidencias | Diagnóstico, preparar cambio reversible, pruebas y recibo; V1-097–100; Diagnosticar y preparar corrección con prueba/rollback; V1-097–100 |
+| Patrimonio | Propiedades, activos, titularidad, obligaciones y evidencia registral; Propiedad, sociedad, activos, obligaciones, valoración fechada | Consultar expediente, comparar valoración fechada, revisar diferencias; Registro Nacional/patrimony; Abrir expediente y contrastar registro; no confundir titularidad/deuda/valor |
+| Fiscal | Calendario por entidad, declaraciones, obligaciones y documentos; Obligaciones, calendario, documentos y diferencias por período | Preparar revisión, verificar autoridad TRIBU/Hacienda; no declarar presentado sin recibo; Preparar revisión TRIBU/Hacienda; no declarar/pagar sin gate |
+| Multimedia | Galería por sujeto, originales, derechos, duplicados y consumidores; Galería por sujeto, calidad, duplicados, derechos, destinos | Clasificar, comparar versiones, preparar publicación; no eliminar originales; Clasificar, comparar y preparar derivado; preservar originales y hash; publicación con gate |
+| Conocimiento | Búsqueda autorizada, SOPs, fuentes, versiones y contradicciones; Búsqueda, SOPs, versiones, fuente, cobertura y vigencia | Revisar, proponer corrección con autor/evidencia; V1-061–063,073–074; Proponer corrección con autor/evidencia; V1-061–063,073–074 |
+| Asistencia | Agenda, tareas, comunicaciones, prioridades y seguimiento; Agenda, tareas, mensajes, responsables y plazos | Delegar/preparar mensaje, conservar objeto canónico; V1-067–069,072,076,090; Delegar/preparar, conservar objeto canónico y recibo; V1-066–069,072,076 |
+| Inteligencia | Radar mercado, eventos, tendencias, oportunidades y confianza; Radar, tendencias, alertas, oportunidades, corte y confianza | Comparar fuentes/cortes, investigar, preparar decisión; V1-070,088–089; Comparar equivalentes e investigar; gráficos con unidad/fuente; V1-070,097–099 |
+| Seguridad | Identidad, accesos, riesgos, auditoría, respaldos y recuperación; Accesos, roles, riesgos, incidentes, respaldo y recuperación | Revisar/escalar, comprobar aislamiento y revocación; V1-091–100; Revisar/escalar, verificar aislamiento y revocación; V1-091–096 |
 
 Priorizar Personas, Clientes, Comercial, Compras e Integraciones. En cada una: móvil lista compacta y detalle ampliable; tablet lista/detalle; laptop/PC paneles simultáneos cuando caben. Acciones sensibles separan preparación/aprobación/ejecución/verificación. Logo maestro R31 recuperado localmente; custodia corporativa pendiente, no sustituir ni afirmar publicación. 18/18 recorridos documentados, no 18/18 implementados ni aceptados. Mantener pruebas de accesibilidad, datos desconocidos explícitos y ausencia de efectos externos.
 
+
+La consolidación conserva los criterios de ambas matrices históricas, sin acreditar ejecución. En interfaces propias de TORO, el logo oficial centrado arriba es el primer elemento de identidad; respetar la marca del huésped en superficies de terceros.
 
 ## ULTRA R09 — Consolidación y experiencia conversacional (TARGET)
 Subordinado al Plan General y PR #602/#611. Conservar R01–R08 y checkpoint R12. Metas independientes: consolidación >=15% y simplificación de interacción >=15%, sin pérdida de información, funciones, permisos o evidencia. Matriz candidata: 223 IDs históricos a 189 vistas (15,25%), 24 formatos a 20 (16,67%); unión documental de 54 capacidades preservada, 18 áreas conservadas. No acredita paridad runtime ni reducción real de pasos.
