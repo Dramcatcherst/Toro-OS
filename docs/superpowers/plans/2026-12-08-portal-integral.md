@@ -374,3 +374,27 @@ Conservar PR #613, R01–R02 (head solicitado `5ea506be4fe64025114854acff4c4b465
 - [ ] **Gate de publicación:** autorización independiente según Plan General y evidencia real, sin alias, merge, despliegue o automatización anticipados.
 
 El artefacto R03 es una prueba de experiencia, no un nuevo proyecto, ruta productiva ni un sistema de permisos. Las pruebas y la evidencia detallada se custodian en privado; Git conserva decisiones y continuidad saneadas. No asignar un porcentaje de producción a las 38 pruebas sintéticas.
+
+## TORO PORTAL MASTER R04 — preparación del primer incremento nuevo · 19/12/2026
+
+Reanudar R03 en el mismo PR #613 y preservar `f42f0c6017b772ef127dae9f63cfde674f23f0fa`. El incremento R04 es una evolución de la única prueba de experiencia privada, NO una extensión o promoción del Portal obsoleto. Reusar el Plan General, catálogo, reglas de diseño y los contratos existentes. La revisión de las dos rutas de documentos contra el nuevo corte main no encontró líneas de contenido exclusivas de main; no se integró main ni se cambió la aplicación.
+
+### Evidencia y corte
+- [x] Reejecutar las 38 pruebas R03 sin perder las 54 claves, 12 recorridos y cuatro modos.
+- [x] Preparar y ejecutar 20 pruebas adicionales: frontera de lectura sintética, respuesta tardía, revocación/caducidad, distinto ámbito, formato y lote inválido, cobertura parcial/vacía, caída/vencimiento, controlador real de UI en DOM de prueba, navegación limitada de invitación y contraste nominal de los temas. RED→GREEN en las pruebas nuevas del motor y contraste; total 58/58, sin omitidas.
+- [x] Evolucionar artefacto privado existente, versión 2 preservando R03 versión 1, mismos catálogo/logo comprobados. Sin respaldo paralelo del producto, datos, peticiones de red o credenciales.
+- [x] Contrastar las firmas y cuerpos de Brain/Atención con `src/lib/server/portal-read-rpc.ts`, `src/features/brain/canonical-read.ts` y `src/features/attention/owner-attention-server.ts`. Conservar límites, distinto techo de rol y revalidación de contexto. Las proyecciones se consumen en el servidor, no en el cliente. No fingir sesiones con el conector privilegiado.
+- [x] Inspeccionar el escritor feedback acotado; no habilitarlo como escritor general. La lectura preparada no tiene efectos y no requiere inventar un escritor.
+- [ ] Validación visual y accesibilidad efectivas con navegador real: 320/360/390/1280/1440, ampliación 200%, teclado, lector, foco, ausencia de recortes, tiempo y pasos reales por rol. El ejecutable Chromium no está disponible en este entorno: solo se probó DOM mínimo y pares de color, no capturas ni aceptación visual.
+- [ ] Demostrar una identidad real autorizada y restringida, asignación de ámbito efectiva, revalidación y denegaciones negativas; verificar transporte/flags y candidato exacto sin ampliarlos.
+- [ ] Recuperación aislada del alcance de lanzamiento: custodio, backup vigente, versión, restauración y lectura reconciliada con muestra/hash, registro de discrepancias y rollback; no confundir copia en memoria ni backup histórico con restore actual.
+- [ ] Solo tras gate correspondiente: lectura del caso de Dirección (Brain primero y Atención solo para el rol permitido), y prueba de propiedad de Mantenimiento usando lector/contrato existente. No exponer registros financieros a otros perfiles.
+
+### Incremento funcional E1/E2: orden de aceptación
+1. Contexto servidor → sesión/rol/propiedad acreditados; elegir vista sin otorgar permisos; denegar antes de obtener datos si falta autoridad.
+2. Transporte autorizado → cargar proyección ya versionada; validar flags, esquema/ámbito y revalidación al regresar; tratar corte y cobertura como atributos del dato, impedir inferencias de vacío/total ni fallback privilegiado. Portar solo el estado de presentación R04 al shell del nuevo Portal; no portar la identidad ficticia ni los fixtures a producción.
+3. Inicio/Trabajo → prioridades y expediente único por referencia autorizada, búsqueda filtrada; reflejar sin conexión, vacío parcial, carga y sesión caducada; revalidar tras espera, descartar datos de contexto anterior. El lector Brain admite un techo de rol diferente de Atención, y la muestra acotada no equivale a censo. Para el piloto operativo usar el contrato property-bound ya existente, no inferirlo desde el perfil de demostración.
+4. Ejecutar pruebas en el candidato exacto: un rol permitido lee su objeto y coteja fuente/corte; rol restringido y ámbito ajeno denegados; revocación durante lectura no devuelve muestra; fuente no disponible no muestra cifra cero; muestra vacía parcial no equivale a ausencia; propiedad equivocada denegada. CI/build y recuperación comprobados aparte. Solo tras aceptación se admite una acción específica con escritor autorizado, ID idempotente, aprobación si aplica, conflicto, readback, recibo nativo y recuperación. Feedback existente es un candidato únicamente para su alcance explícito, no reemplazo del reporte de mantenimiento.
+5. Cerrar evidencia en los expedientes de F01–F24/Product Proof ya existentes. No promover control operativo por 58 pruebas de simulación. No merge, publicación, despliegue, gastos, mutación DB o automatizaciones.
+
+**Siguiente gate:** operador autorizado + sesión restringida + lectura exacta y prueba negativa; luego revisión visual del único artefacto vigente. No introducir otro catálogo, aplicación, escritor o backlog.
