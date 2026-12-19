@@ -7,6 +7,13 @@
 **Runtime rule:** documentation/configuration is not proof of deployment.  
 **No-parallel rule:** this is a subordinate product contract, not another plan, brain, registry, scheduler or permission engine.
 
+## MASTER ONE R14 — Shared execution and learning (2026-12-19)
+
+TORO is one intelligence across authorized surfaces. Each surface executes available authorized work first; only genuine unresolved dependencies enter the existing shared task queue, tagged by required tool, capability, scope, blocker, owner and acceptance evidence. Reuse existing task execution, external dependency registry, capability grants and execution receipts; no parallel backlog, scheduler or database. A tool-specific queue is a filtered view of the same task identity. Resume only after availability and authorization are verified; no automatic activation under the current suspension.
+
+Skills are reusable capabilities across the existing 18 functional areas, not exclusive agent possessions. Discover available tools and skills, distinguish catalog presence from authentication, permission, cost and verified execution, and reuse approved methods. Capture verified lessons in existing versioned contracts, preserving scope isolation and provenance. Never copy private client facts into shared product skills. Prefer deterministic processing and incremental work; verify receipts before closure. Maintain one cumulative checkpoint in the General Plan. No production changes, merge, deployment, deletion, automation or incremental contracted cost under this mandate.
+
+
 ## Owner clarification — 2026-12-19 R05
 
 The [Constitution](TORO_BRAIN_CONSTITUTION.md) prevails over historical specialist lists: TORO directs; FIONA owns finance and financial payroll/fiscal work; LAIKA owns legal, HR and compliance coordination; RICO, TERE, SKY and SOBRESITO retain their mandates. CODEX is an implementation tool, not a specialist. Persistent TORO (formerly PUMBA) is a surface, not another agent. Historical lists remain provenance; runtime acceptance is separate.
