@@ -9307,3 +9307,8 @@ Owner solicita usarconectores y evitar transcripciones. Revisadas13fichasDreamTe
 La informacióncanónica fue recuperada; ya no se requiere transcripciónmanual para investigarla. Revisar candidatos confuentes antes de preguntar; no autoconcederroles/membresía, fecharcontratos conmarcaciones, fusionarIDs o eliminarhistorias. Las preguntas se limitan a decisioneshumanas no resueltas porfuentes, con propuestasconcretas.
 
 Lectura delarchivo adjunto y sesiónUI permanecen noverificadas porlimitacionesdeherramienta; navegadorlocal no conectado y perfilremoto sin signinDreamTeam registrado. Consultardatosporconector no certifica lecturaExcel o comportamientoRLSinteractivo. Continuar matrizautorización/fieldauthority bajoPR281, sin pedircopy/paste delarchivo ni haceraltausuarios.
+
+
+### Continuidad financiera multientidad — R53
+
+Priorizar cierre documental y contable 2026 y 2025 de personas, sociedades y propiedades autorizadas; incorporar hallazgos históricos elegibles sin desviar prioridad. Reutilizar los criterios de cierre R52 del [contrato financiero](DREAMCATCHER_FINANCIAL_CONTROL_CENTER_V1.md#criterios-de-cierre-financiero-20252026--r52), el mandato gerencial y las siete subvistas existentes. Conservar los expedientes privados, originales, contrapartidas y permisos; no publicar datos personales en el Plan. ChatGPT ejecuta lo accesible y Pumba es apoyo opcional, no dependencia. Priorizar recuperación, conciliación, escritor autorizado y aceptación de consumidores; registrar bloqueos con evidencia y siguiente acción. No activar automatizaciones, modificar saldos, ampliar permisos ni desplegar. Esta referencia no acredita cierre financiero ni runtime.
