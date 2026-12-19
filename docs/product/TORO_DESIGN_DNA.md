@@ -319,3 +319,24 @@ Complementa R31 sin duplicar la matriz R30. En móvil lista/foco, en escritorio 
 | Inteligencia | Radar, tendencias, alertas, oportunidades, corte y confianza | Comparar equivalentes e investigar; gráficos con unidad/fuente; V1-070,097–099 |
 | Seguridad | Accesos, roles, riesgos, incidentes, respaldo y recuperación | Revisar/escalar, verificar aislamiento y revocación; V1-091–096 |
 Cada recorrido mantiene estado desconocido explícito, accesibilidad y evidencia. Los 18 recorridos tienen especificación conceptual, no aceptación ni implementación. Maestro R31 recuperado localmente; custodia corporativa pendiente de ruta autorizada. No despliegue, automatización ni cambio de permisos.
+
+
+## 16. R32 — recorridos restantes (TARGET documental)
+Conservar R30/R31 y sus autoridades. Cada área comparte shell adaptativo, ámbito autorizado, corte, evidencia, filtros persistentes, expansión y acciones gobernadas. No activar automatizaciones.
+| Área | Inicio y detalle | Acción / aceptación |
+|---|---|---|
+| Personas | Mi jornada, turnos, asistencia, solicitudes; jefatura cobertura y planilla restringida | Solicitar/corregir con evidencia, aprobar por flujo existente; V1-051–060 |
+| Clientes | Bandeja por huésped/caso, idioma, estancia y canal; conversación original y borrador | Preparar respuesta, verificar consentimiento, recibo; V1-084–090 |
+| Comercial | Demanda, revenue, campañas, paridad comparable y oportunidades | Preparar oferta con margen/capacidad, aprobación; V1-036–040,088–089 |
+| Compras | Stock, faltantes, proveedores, cotizaciones, pedidos y recepción | Comparar costo total/unidad, preparar pedido, verificar entrega y factura; assets y FIONA |
+| Integraciones | Catálogo por categoría, cuenta/ámbito, salud, permisos, última lectura y costo | Abrir original, captura elegida Chrome Relay, verificar conector; V1-064–065,071–083 |
+| Arquitectura | Servicios, versiones, dependencias, incidencias, recuperación | Diagnóstico, preparar cambio reversible, pruebas y recibo; V1-097–100 |
+| Patrimonio | Propiedades, activos, titularidad, obligaciones y evidencia registral | Consultar expediente, comparar valoración fechada, revisar diferencias; Registro Nacional/patrimony |
+| Fiscal | Calendario por entidad, declaraciones, obligaciones y documentos | Preparar revisión, verificar autoridad TRIBU/Hacienda; no declarar presentado sin recibo |
+| Multimedia | Galería por sujeto, originales, derechos, duplicados y consumidores | Clasificar, comparar versiones, preparar publicación; no eliminar originales |
+| Conocimiento | Búsqueda autorizada, SOPs, fuentes, versiones y contradicciones | Revisar, proponer corrección con autor/evidencia; V1-061–063,073–074 |
+| Asistencia | Agenda, tareas, comunicaciones, prioridades y seguimiento | Delegar/preparar mensaje, conservar objeto canónico; V1-067–069,072,076,090 |
+| Inteligencia | Radar mercado, eventos, tendencias, oportunidades y confianza | Comparar fuentes/cortes, investigar, preparar decisión; V1-070,088–089 |
+| Seguridad | Identidad, accesos, riesgos, auditoría, respaldos y recuperación | Revisar/escalar, comprobar aislamiento y revocación; V1-091–100 |
+
+Priorizar Personas, Clientes, Comercial, Compras e Integraciones. En cada una: móvil lista compacta y detalle ampliable; tablet lista/detalle; laptop/PC paneles simultáneos cuando caben. Acciones sensibles separan preparación/aprobación/ejecución/verificación. Logo maestro R31 recuperado localmente; custodia corporativa pendiente, no sustituir ni afirmar publicación. 18/18 recorridos documentados, no 18/18 implementados ni aceptados. Mantener pruebas de accesibilidad, datos desconocidos explícitos y ausencia de efectos externos.
