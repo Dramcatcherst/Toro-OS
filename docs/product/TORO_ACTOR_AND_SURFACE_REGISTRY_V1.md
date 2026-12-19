@@ -5,6 +5,10 @@
 **Owner:** TORO Governance + TORO Agents  
 **Runtime authorities:** Supabase Control Plane + ChatGPT Scheduled Tasks + connected domain systems
 
+## Owner clarification — 2026-12-19 R05
+
+The [Constitution](TORO_BRAIN_CONSTITUTION.md) prevails: TORO is the persistent Dot identity; PUMBA is a historical alias only. CODEX belongs to implementation tools, not durable specialists. LAIKA owns legal and HR; FIONA owns financial administration including payroll economics. Existing runtime IDs and historical references are retained until verified migration. No runtime activation.
+
 ## 1. Purpose
 
 This registry prevents TORO from turning into a collection of independent bots.
