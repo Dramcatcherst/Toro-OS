@@ -116,3 +116,72 @@ El Portal representa el trabajo de SKY dentro de los recorridos existentes de Cr
 - La aceptación de diseño requiere verificar recorridos por rol, aislamiento entre ámbitos, fuente vencida, recuperación y ausencia de duplicados. Medir éxito de tarea, tiempo, errores y costo contra una referencia. Diseño documentado y uso real conservan estados separados.
 
 La pausa de implementación y publicación del Portal permanece vigente. La aceptación y el despliegue requieren sus controles propios.
+
+
+## Preparación del Portal nuevo — dirección 19/12/2026 · auditoría inicial de preproducción
+
+**Dirección vigente:** se inicia la preparación de producción del reemplazo, empezando por auditar la fundación y definir integralmente alcance/criterios antes de construir. No se revive el legado, no se modifica producción ni se presume superado el gate F01–F24. La aprobación para preparar el producto no equivale a autorización para promoción, gastos adicionales, migraciones destructivas ni automatizaciones. Esta revisión es una propuesta documental subordinada al Plan General; preservar el historial de la pausa y los expedientes existentes.
+
+**Línea base:** se leyeron Plan General, diseño y plan subordinado, relevo, reglas de diseño, contrato de Vercel, Product Proof y catálogo de capacidades. Repositorio canónico `Dramcatcherst/Toro-OS`; proyecto Vercel documentado `toro-pr11-preview`, dominio oficial verificado en el artefacto de producción histórico fa13b96. No abrir otro proyecto ni renombrar al azar. La comprobación de metadatos no prueba recorridos autenticados actuales. El núcleo existente contiene dominios de identidad, operación, datos, finanzas, personas, comercial, contenido, activos, patrimonio y riesgo; existencia no acredita lectura ni efectos por rol. Los detalles privados de controles, conectores y pruebas deben quedar en el expediente restringido, no en Git público.
+
+### Decisión de producto y comparación
+
+| Concepto de investigación | Fortalezas | Riesgos / criterio |
+|---|---|---|
+| Conversación primero | Natural para consultas, voz y preparación; compone respuestas por intención | Poca descubribilidad, dependencia de latencia/costo; mantener acceso manual y repetición rápida |
+| Cerebro visual primero | Descubrimiento, relaciones y trazabilidad de toda la organización | Puede saturar al colaborador o esconder la siguiente acción; usar exploración bajo demanda |
+| Centro de trabajo adaptativo + TORO contextual | Siguiente acción inmediata, navegación reconocible, búsqueda/IA y exploración en el mismo expediente | Evitar duplicar funciones y esconder destinos; contrastar 12 recorridos por tarea, permiso y recuperación |
+
+**Recomendación de Dirección de producto (por validar mediante prototipo):** tercer concepto. No heredar layout, CSS o navegación R3. Cuatro modos de experiencia por capacidad efectiva: Dirección/Creador, coordinación/administración, ejecución de turno y consulta/invitación acotada; no conceden roles ni cambian ámbitos. Diseño móvil primero con adaptación independiente a tablet/escritorio. Candidato de navegación diaria: Hoy (atención/decisiones), Trabajo (tareas, agenda, operación y casos), TORO (intención contextual), Explorar (negocio, conocimiento, herramientas); comunicación y dinero serán accesibles por intención y accesos directos persistentes donde el rol los necesite. Probarlo frente a variantes y permitir que un acceso contextual lleve al mismo objeto sin duplicarlo. Logo oficial centrado arriba, recuperado y comprobado contra master antes de prototipo final; paleta arena/carbón/oro como candidata, contraste verificado, identidad no sustituida. Inclusión de pie de autor ya documentado. No mostrar funcionalidades de acción si no existe escritor autorizado.
+
+### Cruce de cobertura de las 54 capacidades canónicas
+
+El catálogo publicado tiene 54 claves únicas / 21 familias / 6 responsables primarios: 20 F (implemented_foundation), 19 P (partial), 14 E (specified), 1 PL (planned). Son estados del catálogo, no porcentaje de producción ni pruebas reales. Las siguientes ubicaciones y etapas candidatas son proyecciones de las mismas claves, no nuevas entidades, planes ni módulos. P1 = núcleo y piloto; P2 = operación ampliada por aceptación; P3 = evolución posterior. Toda capacidad conserva fuente, permiso, ámbito, escritor, estado, evidencia y continuidad.
+
+| Familia | Claves y estado del catálogo | Responsables del catálogo | Superficie candidata / etapa |
+|---|---|---|---|
+| toro_entry | `ask_toro` (P), `direct_toro` (E) | TORO | TORO contextual · P1 |
+| executive_control | `daily_brief` (P), `executive_decisions` (P), `project_portfolio` (F) | TORO | Centro de decisiones · P1 |
+| personal_productivity | `personal_tasks` (E), `calendar_assistant` (E), `email_assistant` (E), `contacts_assistant` (E), `travel_assistant` (E), `personal_projects` (E) | TORO | Mi ámbito privado · P3 |
+| work_management | `work_tasks` (F), `assign_delegate` (P) | TORO | Trabajo y expediente · P1 |
+| personal_context | `personal_memory` (E), `memory_control` (E), `personal_documents` (E) | TORO | Mi ámbito privado · P3 |
+| systems_tools | `tool_connections` (E) | SOBRESITO | Conexiones y herramientas · P2 |
+| comms_coordination | `team_messages` (F), `handoffs` (E), `message_to_task` (F), `notifications` (F) | TORO | Bandeja y expediente · P1 |
+| people_self_service | `shift_schedule` (F), `attendance_self` (F), `leave_requests` (F), `payroll_self` (P), `employee_profile` (P) | FIONA | Mi jornada · P1 |
+| people_development | `recognition_points` (PL), `training` (P) | TORO | Equipo y competencias · P2 |
+| operations_readiness | `report_issue` (E), `maintenance_tasks` (F), `housekeeping_work` (P), `inspections` (F) | RICO | Operación y expediente · P1 |
+| guest_lifecycle | `guest_assistant` (P), `guest_reply_draft` (F), `guest_handoff` (E) | TERE | Recepción y cliente · P2 |
+| growth_products | `experiences` (F) | SKY | Comercial y experiencias · P2 |
+| knowledge_intelligence | `business_search` (P), `knowledge_answers` (F) | TORO | Explorador y búsqueda · P1 |
+| people_management | `manager_team` (P), `team_coverage` (P) | TORO, RICO | Equipo y administración · P2 |
+| governance | `approvals` (F) | TORO | Decisión y aprobación · P1 |
+| finance_control | `finance_exceptions` (P), `invoice_workflow` (F), `payment_calendar` (F), `reconciliation` (F) | FIONA | Dinero y obligaciones · P2 |
+| revenue_intelligence | `revenue_dashboard` (P) | TORO | Comercial y revenue · P2 |
+| growth_demand | `campaigns` (P), `content_control` (P), `market_research` (F) | SKY | Comercial y Studio · P3 |
+| assets_information | `asset_search` (F) | SOBRESITO | Explorador y activos · P2 |
+| systems_reliability | `system_health` (P), `connector_health` (P), `backup_recovery` (P) | SOBRESITO | Conexiones y continuidad · P1 |
+| systems_builder | `builder_queue` (F) | SOBRESITO | Evolución y proyectos · P2 |
+
+Además, preservar los 22 subsistemas/18 áreas de negocio, incluidos fiscal, patrimonio/legal, dirección operativa, documentación y Media Master, ventas, reservas, experiencias, activos, compras, inventario, entrenamientos, administración, marketing, integraciones y evolución tecnológica, sin inferir que todos tengan una capacidad independiente en este catálogo. Cualquier brecha se vincula al registro correspondiente antes de ampliar el catálogo. LAIKA se mantiene como capacidad jurídica según contrato y estado vigente; no activarla ni crear otra identidad por el diseño.
+
+### Contratos de experiencia universales
+
+- Acceso: teléfono/WhatsApp verificado como ruta preferida del equipo, correo opcional, alternativa de usuario/contraseña según capacidad comprobada; recuperación, expiración, cierre, revocación, cambio de contexto y invitación temporal con alcance inequívoco. No abrir perfiles de finanzas, patrimonio o identidades a roles no autorizados.
+- Inicio: una vista priorizada de excepciones y siguientes pasos, indicadores con fuente, fecha/cobertura y moneda; estado desconocido nunca cero. Creador puede consultar decisiones, proyectos y salud del sistema; colaborador ve solo su trabajo y jornada.
+- Expediente universal: título, estado, impacto, responsable, prioridad, fecha, objeto canónico y relaciones, historia, documentos referenciados, comunicación, evidencia, permisos, acción y recibo. Búsqueda y notificaciones llevan al mismo expediente; volver recupera contexto. Una tarea no se duplica al aparecer en Hoy, calendario y operación.
+- IA: entrada texto y voz/archivo cuando la capacidad esté acreditada; fuente y ámbito autorizados, selección de componentes estructurados, preparación previa a efectos sensibles, explicación y alternativa manual; sin código arbitrario, credenciales expuestas ni acceso por mera pertenencia al chat.
+- Herramientas: catálogo con estado real de conexión, funcionalidad, permiso, salud, última prueba, dependencia y acción disponible; favoritos por usuario y ámbito. No confundir disponibilidad del conector con consumo desde servidor.
+- Comunicación, dinero, operación y proyectos: conservar escrituras por efecto bajo su autoridad, distinguir preparada/enviada/entregada/resuelta; venta/factura/cobro/liquidación; P0 y prioridad real; vinculaciones por ID, no por título.
+- Documentos y medios: un custodio original, versiones y derechos, referencia autorizada y presentación contextual. No copiar originales privados a Git público ni usar URL pública por comodidad.
+- Estados obligatorios: carga, vacío, no autorizado, sin membresía, dato vencido, cobertura parcial, red degradada, conflicto, borrador y sesión caducada. Alternativa de recuperación y retorno seguro, accesibilidad de teclado y lector, texto 200%, viewport 320 px, objetivo táctil 44 px.
+
+### Secuencia de preparación y gate de construcción
+
+1. **P0 Fundación:** contrastar F01–F24 y prueba de roles/ámbitos, revisar exposición, RLS, RPC/vistas, grants, backup/restauración, un escritor e idempotencia; recuperar evidencias ya existentes. Validar ruta autenticada y negativa con una cuenta autorizada restringida. No resolver permisos ampliándolos indiscriminadamente.
+2. **P0 Contratos:** vincular 54 capacidades y 12 Product Proof a fuentes realmente consumibles, responsables, estados, acciones, permisos y pruebas. Validar frescura de Kross, People, comunicación, dinero y fuentes externas. Mostrar degradación si un conector no está acreditado. No bloquear diseño inocuo por historia sin relación material.
+3. **P1 Prototipo:** una sola raíz visual nueva con datos sintéticos. Comparar las tres opciones en los mismos doce escenarios y seleccionar una; profundizar solo esa opción. Verificar éxito sin asistencia, pasos, tiempo, comprensión, errores, accesibilidad y recuperación; documentar baseline y observaciones, no inventar porcentajes.
+4. **P1 Implementación aislada (solo tras revisión y gate de dependencias):** autenticación/contexto, shell nuevo, lectura segura de prioridades y expediente, búsqueda y Mi jornada, un piloto completo de mantenimiento/habitación y un caso de Dirección; incorporar progresivamente acciones protegidas con recibos. No acoplar UI a tablas físicas; reutilizar contratos y lectores versionados. Fijar pruebas por rol, versión y dispositivos.
+5. **P2 Expansión:** el Product Proof existente gobierna los 12 recorridos; ampliar comercial, recepción, operación, comunicación, People, dinero, patrimonio y herramientas en función de sus dependencias aceptadas. Medir resultado/tiempo/costo por recorrido. Recuperar funciones del legado solo si tienen consumidores o aportan valor probado.
+6. **Gate de publicación:** exact SHA, CI, build, pruebas de contrato y aislamiento, aceptación autenticada de roles autorizados, cobertura del piloto, observabilidad y reversión comprobables; candidato protegido en el proyecto canónico. Mantener el alias oficial anterior hasta una promoción expresamente habilitada y verificada. Preparado, implementado, desplegado, aceptado y medido son estados distintos.
+
+**Siguiente unidad:** recuperar los recibos privados vigentes del gate, validar consumidores/capacidades P0 y cerrar matriz por recorrido; después comparar conceptos con las mismas tareas, construir un solo prototipo sintético revisable y preparar pruebas. No publicar ni ejecutar acciones de negocio en esta fase. El plan subordinado y el relevo existentes conservan la continuidad, sin otro backlog.
