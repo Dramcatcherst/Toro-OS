@@ -7,6 +7,10 @@
 **Runtime rule:** documentation/configuration is not proof of deployment.  
 **No-parallel rule:** this is a subordinate product contract, not another plan, brain, registry, scheduler or permission engine.
 
+## Owner clarification — 2026-12-19 R05
+
+The [Constitution](TORO_BRAIN_CONSTITUTION.md) prevails over historical specialist lists: TORO directs; FIONA owns finance and financial payroll/fiscal work; LAIKA owns legal, HR and compliance coordination; RICO, TERE, SKY and SOBRESITO retain their mandates. CODEX is an implementation tool, not a specialist. Persistent TORO (formerly PUMBA) is a surface, not another agent. Historical lists remain provenance; runtime acceptance is separate.
+
 ## 1. Decision
 
 TORO uses one visible orchestrator and a small set of differentiated internal specialists. The goal is to maintain the smallest agent organization that can deliver authorized work with clear ownership, high quality, low duplication, measurable outcomes and safe handoffs. The same TORO combines management, execution and learning; specialist names never create additional products or permissions.
