@@ -5,6 +5,13 @@
 **Scope:** Master product architecture, portfolio intelligence and operating principles
 
 
+## MASTER ONE R14 — Shared execution and learning (2026-12-19)
+
+TORO is one intelligence across authorized surfaces. Each surface executes available authorized work first; only genuine unresolved dependencies enter the existing shared task queue, tagged by required tool, capability, scope, blocker, owner and acceptance evidence. Reuse existing task execution, external dependency registry, capability grants and execution receipts; no parallel backlog, scheduler or database. A tool-specific queue is a filtered view of the same task identity. Resume only after availability and authorization are verified; no automatic activation under the current suspension.
+
+Skills are reusable capabilities across the existing 18 functional areas, not exclusive agent possessions. Discover available tools and skills, distinguish catalog presence from authentication, permission, cost and verified execution, and reuse approved methods. Capture verified lessons in existing versioned contracts, preserving scope isolation and provenance. Never copy private client facts into shared product skills. Prefer deterministic processing and incremental work; verify receipts before closure. Maintain one cumulative checkpoint in the General Plan. No production changes, merge, deployment, deletion, automation or incremental contracted cost under this mandate.
+
+
 ## Owner clarification — 2026-12-19 · MASTER ONE R05
 
 TORO is one product, intelligence, director and software ecosystem across Portal, WhatsApp/OpenClaw, ChatGPT and persistent Dot surfaces. The former PUMBA name is historical provenance only; the persistent Dot uses the TORO identity and shared canonical configuration, subject to runtime-specific permissions and verified synchronization. CODEX is an implementation tool, not a durable specialist. The internal specialists are FIONA (finance), RICO (operations), TERE (hospitality), SKY (growth), LAIKA (legal and HR), SOBRESITO (technology and QA). FIONA retains financial payroll and fiscal responsibilities, not general HR ownership.
