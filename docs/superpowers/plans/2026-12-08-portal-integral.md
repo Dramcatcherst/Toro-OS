@@ -338,3 +338,20 @@ No fijar calendario o presupuesto de implementación como compromiso sin reconci
 
 
 **Consolidación final:** la revisión documental conserva además main `b4af32d24bc11bf5ae2e00d3bf0bf02798a61552` (PR544, actualización Kross), observado después del corte del núcleo IA. Sus cambios se conciliaron sin sobrescribir el trabajo concurrente. Esto no acredita un nuevo despliegue del Portal.
+
+## TORO PORTAL MASTER R02 — corte de continuidad · 19/12/2026
+
+Conservar PR #613 y commit de R01 `f0ca76e14384727403825d2102fc6886eb1263c3`. La [definición R02](../../product/TORO_PORTAL_DESIGN_RULES.md#toro-portal-master-r02--definición-y-dependencias-de-preproducción--19122026) amplía el mismo expediente. No crear otro plan ni convertir un avance documental en aceptación.
+
+- [x] Recuperar y revisar el registro F01–F24; vincular evidencias existentes y comprobar recibo anterior 2/2 documental. Conservar estados del registro: no hay nuevas aceptaciones operativas por este trabajo.
+- [x] Contrastar el artefacto Vercel oficial READY y código exacto de producción frente a main; comprobar contratos de lectura, proyección y preparación existentes. Inspección de políticas y metadatos; no implica sesión efectiva.
+- [x] Consolidar cruce de las 54 capacidades (41 de los 12 recorridos + 13 complementarias), las 21 familias y las 18 áreas como proyecciones del mismo registro, con salida y gate por recorrido. No ampliar catálogo ni escritores.
+- [x] Comprobar bytes del logo existente por hash del master; conservar asset canónico y paleta candidata con contrastes calculados. No publicar logo nuevo ni promociones.
+- [x] Definir concepto único para profundizar, seis pantallas de referencia, cuatro experiencias, contrato transversal de expediente, actividad/degradación y matriz de aceptación. Decisión de diseño por valorar en prototipo, pruebas de uso no ejecutadas.
+- [ ] **P0.** Verificar una sesión restringida autorizada y negativas entre ámbitos, revocación y transporte efectivo de los lectores. Recuperar evidencia actual de credenciales y restauración aislada; consultar expediente del custodio, nunca copiar secretos ni rotar permisos durante esta ronda.
+- [ ] **P0.** Validar admisión y escritor único del primer efecto operativo, recibo nativo, idempotencia y recuperación. Revisar frescura de fuentes y ACK pendientes mediante autoridad de cada dominio. No repetir suites históricas sin delta material ni correr efectos reales en la prueba visual.
+- [ ] **P1.** Con la matriz R02, comparar los doce casos sintéticos por éxito, tiempo, pasos, errores y recuperación. Prototipo de un solo concepto, desde login a Trabajo, TORO, Entorno y Herramientas; incluir representación de los cuatro roles y estados negativos. Usar logo verificado únicamente de custodia autorizada. No implementar integración activa antes de revisar los gates que la afectan.
+- [ ] **P1.** Aceptar contrato definitivo de interfaz y preparar primer incremento aislado en el proyecto canónico; probar dispositivos, accesibilidad, sesión, autoridad y degradación. Un piloto de campo más un flujo real de Dirección antes de ampliar.
+- [ ] **Gate de promoción.** SHA exacto, CI/build, pruebas de roles y contratos, aceptación, observabilidad y retorno verificado; autorización de promoción independiente. Mantener alias oficial que R02 volvió a comprobar. No publicar anticipadamente.
+
+**Dependencias:** si una fuente o un escritor no se acredita, presentar dato vencido/desconocido, preparación o escalamiento manual en la futura UX; no alternativa que duplique registros o eluda políticas. Mantener los recibos privados en los expedientes restringidos. La definición visual y las fixtures sintéticas no requieren ejecutar un efecto real. Cuando el gate permita implementación, respetar el carril Superpowers ya acordado y el Plan General.
