@@ -43,15 +43,20 @@ before(async () => {
       if not exists(select from pg_roles where rolname='service_role') then create role service_role bypassrls; end if;
     end $$;
     create schema operations;
+    create schema private;
     create table public.organizations(id uuid primary key);
-    create table operations.tasks(id uuid primary key,org_id uuid,status text);
+    create table operations.tasks(id uuid primary key,org_id uuid,status text,
+      property_id uuid, active boolean default true, needs_revalidation boolean default false,
+      blocking_reason text, updated_at timestamptz default clock_timestamp());
     create table operations.executive_decisions(id uuid primary key,org_id uuid);
   `);
   await db.query("insert into public.organizations values($1)", [org]);
-  await db.query("insert into operations.tasks values($1,$2,'in_progress')", [task, org]);
+  await db.query("insert into operations.tasks(id,org_id,status) values($1,$2,'in_progress')", [task, org]);
   await db.query(sql("20260930_toro_control_plane_runtime_v1.sql"));
   await db.query(sql("20261210_toro_inference_budget_reservation_v1.sql"));
   await db.query(sql("20261210_toro_expired_run_quarantine_v1.sql"));
+  await db.query(sql("20261001_toro_targeted_worker_claim_v1.sql"));
+  await db.query(sql("20261213_toro_planned_internal_read_claim_v1.sql"));
 });
 
 after(async () => {
@@ -61,13 +66,13 @@ after(async () => {
   await admin.end();
 });
 
-async function transaction(isolation = "READ COMMITTED") {
+async function transaction(isolation = "READ COMMITTED", ownerQA = false) {
   assert.ok(["READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE"].includes(isolation));
   const client = new Client({ ...connection, database });
   clients.add(client);
   await client.connect();
   await client.query("begin isolation level " + isolation);
-  await client.query("set local role service_role");
+  if (!ownerQA) await client.query("set local role service_role");
   await client.query("set local statement_timeout='5s'");
   return client;
 }
@@ -243,4 +248,82 @@ test("quarantine rechecks a changed live lease after waiting and preserves the b
   const preserved = await row(value.id);
   assert.equal(preserved.status, "running"); assert.equal(preserved.fencing_token, "1");
   assert.equal((await db.query("select status from operations.tasks where id=$1", [task])).rows[0].status, "in_progress");
+});
+
+
+// U2 native CAS: only disposable owner QA; no runtime-role grant or provider.
+const plannedFn="private.toro_claim_planned_internal_read_v1(uuid,uuid,uuid,uuid,timestamptz,timestamptz,text,timestamptz,text,integer)";
+async function plannedSeed(){
+  const id=randomUUID(), taskId=randomUUID(), sha=randomUUID().replaceAll("-","")+"12345678";
+  const property=randomUUID();
+  await db.query("insert into operations.tasks(id,org_id,property_id,status) values($1,$2,$3,'in_progress')",[taskId,org,property]);
+  await db.query("insert into public.toro_execution_runs(id,org_id,task_id,run_key,idempotency_key,correlation_id,actor_kind,actor_ref,action_key,target_system,execution_authority_level,business_risk,status,verification_status,attempt_count,max_attempts,fencing_token,safe_metadata) values($1::uuid,$2::uuid,$3::uuid,$4,$4,$1::uuid::text,'system','TORO Worker Canary','runtime.control_plane_read_canary','Supabase/TORO Control Plane','L1','Low','queued','pending',0,1,0,$5::jsonb)",
+    [id,org,taskId,"toro_worker_canary:"+sha,JSON.stringify({canary:true,gitCommitSha:sha,externalActions:0})]);
+  const {rows}=await db.query("select r.updated_at::text as run_rev,t.updated_at::text as task_rev from public.toro_execution_runs r join operations.tasks t on t.id=r.task_id where r.id=$1",[id]);
+  return {id,taskId,property,sha,runRev:rows[0].run_rev,taskRev:rows[0].task_rev,expires:new Date(Date.now()+120000)};
+}
+async function plannedClaim(client,v,worker="fixture:worker"){
+  return (await client.query("select private.toro_claim_planned_internal_read_v1($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::timestamptz,$6::timestamptz,$7::text,$8::timestamptz,$9::text,30) as result",
+    [org,v.property,v.taskId,v.id,v.taskRev,v.runRev,v.sha,v.expires,worker])).rows[0].result;
+}
+test("planned internal read uses the existing writer and admits only one concurrent claim",async()=>{
+  const v=await plannedSeed(), first=await transaction("READ COMMITTED",true), second=await transaction("READ COMMITTED",true);
+  const result=await plannedClaim(first,v);
+  assert.equal(result.state,"claimed_unadmitted");assert.equal(result.runId,v.id);
+  assert.equal(result.taskId,v.taskId);assert.equal(result.fencingToken,1);assert.equal(result.canDispatch,false);
+  const waiting=plannedClaim(second,v,"fixture:second");await waitUntilBlocked(second);
+  await finish(first);assert.equal(await waiting,null);await finish(second);
+  const native=await row(v.id);assert.equal(native.status,"claimed");assert.equal(native.attempt_count,1);
+  assert.equal(native.fencing_token,"1");assert.equal(native.lease_owner,"fixture:worker");
+  assert.equal((await receiptsFor(v.id)).length,0);
+  assert.equal((await db.query("select updated_at::text as revision from operations.tasks where id=$1",[v.taskId])).rows[0].revision,v.taskRev);
+});
+test("rolled-back planned claim leaves one real claim to the waiting worker",async()=>{
+  const v=await plannedSeed(), first=await transaction("READ COMMITTED",true), second=await transaction("READ COMMITTED",true);
+  await plannedClaim(first,v);
+  const waiting=plannedClaim(second,v,"fixture:second");await waitUntilBlocked(second);
+  await finish(first,"rollback");assert.equal((await waiting).canDispatch,false);await finish(second);
+  assert.equal((await row(v.id)).lease_owner,"fixture:second");
+  assert.equal((await row(v.id)).attempt_count,1);
+});
+test("task state is rechecked after waiting for the exact native task lock",async()=>{
+  const v=await plannedSeed(), first=await transaction("READ COMMITTED",true), second=await transaction("READ COMMITTED",true);
+  const before=await row(v.id);
+  await first.query("update operations.tasks set status='blocked',updated_at=clock_timestamp() where id=$1",[v.taskId]);
+  const waiting=plannedClaim(second,v);await waitUntilBlocked(second);await finish(first);
+  assert.equal(await waiting,null);await finish(second);
+  assert.deepEqual(await row(v.id),before);assert.equal((await receiptsFor(v.id)).length,0);
+});
+test("preflight expiring while blocked on the run lock cannot create a lease",async()=>{
+  const v=await plannedSeed();
+  v.expires=new Date(Date.now()+30800);
+  const before=await row(v.id);
+  const first=await transaction("READ COMMITTED",true), second=await transaction("READ COMMITTED",true);
+  await first.query("select id from public.toro_execution_runs where id=$1 for update",[v.id]);
+  const waiting=plannedClaim(second,v);await waitUntilBlocked(second);
+  await delay(Math.max(0,v.expires.getTime()-30000-Date.now()+25));await finish(first);
+  assert.equal(await waiting,null);await finish(second);
+  assert.deepEqual(await row(v.id),before);
+});
+test("planned claim rejects mismatched scopes, revisions, external actions, exhausted runs and untrusted roles",async()=>{
+  const v=await plannedSeed(), before=await row(v.id);
+  for(const patch of [{property:randomUUID()},{taskId:randomUUID()},{sha:"f".repeat(40)},{runRev:"2001-01-01T00:00:00Z"},{taskRev:"2001-01-01T00:00:00Z"},{expires:new Date(Date.now()+1000)}]){
+    assert.equal(await plannedClaim(db,{...v,...patch}),null);
+  }
+  assert.deepEqual(await row(v.id),before);
+  for(const [field,value] of [["execution_authority_level","L2"],["action_key","fixture.external.read"],["actor_ref","untrusted"],["attempt_count",1]]){
+    await db.query("update public.toro_execution_runs set "+field+"=$2 where id=$1",[v.id,value]);
+    assert.equal(await plannedClaim(db,v),null);
+    await db.query("update public.toro_execution_runs set "+field+"=$2 where id=$1",[v.id,before[field]]);
+  }
+  const role=(await db.query("select prosecdef,has_function_privilege('anon',oid,'execute') as anon,has_function_privilege('authenticated',oid,'execute') as authenticated,has_function_privilege('service_role',oid,'execute') as service from pg_proc where oid=$1::regprocedure",[plannedFn])).rows[0];
+  assert.deepEqual(role,{prosecdef:false,anon:false,authenticated:false,service:false});
+  const service=await transaction();
+  await assert.rejects(()=>plannedClaim(service,v),{code:"42501"});await finish(service,"rollback");
+  for(const isolation of ["REPEATABLE READ","SERIALIZABLE"]){
+    const session=await transaction(isolation,true);
+    assert.equal(await plannedClaim(session,v),null);await finish(session);
+  }
+  assert.deepEqual(await row(v.id),before);
+  assert.equal((await receiptsFor(v.id)).length,0);
 });
