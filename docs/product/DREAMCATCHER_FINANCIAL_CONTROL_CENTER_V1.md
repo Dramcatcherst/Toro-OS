@@ -984,3 +984,8 @@ Subordinado al mandato gerencial R42 y a los expedientes vigentes, priorizar 202
 20. Reporte de cobertura y cierre, consumidores y aprendizaje medido, sin emitir balance definitivo antes de aceptación.
 
 Aplicar extracción incremental, hash e identidad de producto; clasificación por titular y beneficiario; SQL determinista; enlace factura-pago; no duplicar abonos de tarjeta; continuidad de saldos; contrapartidas; separación laboral y societaria; beneficios comprobados; calendario existente; anomalías; fiscalidad; rentabilidad por unidad; escenarios; radar de oportunidades; persistencia privada y aprendizaje medible. Mantener originales, permisos y un escritor por efecto. Registrar evidencia, bloqueo, responsable y siguiente acción en el expediente existente. No activar automatizaciones, modificar saldos, desplegar ni ampliar permisos.
+
+
+### Custodia documental y reconstrucción histórica — R54
+
+Dropbox custodia los originales en la estructura existente por titular, entidad, proveedor, tipo y período; preservar PDF, XML, recibos y adjuntos originales. Supabase mantiene identidad canónica, referencia de origen, hash SHA-256 cuando se verifiquen bytes, alcance privado y vínculos económicos. Gmail/Outlook aportan evidencia; Airtable consume referencias operativas; Alegra conserva autoridad contable y Krossbooking autoridad de reservas. GitHub documenta contratos sin datos privados. No duplicar originales por consumidor ni crear formatos o registros paralelos. Distinguir documento localizado, recuperado, custodiado, verificado y conciliado; no declarar respaldo sin lectura posterior. Priorizar 2026 y 2025 e incorporar historia elegible. No mover originales sin verificar destino y permisos, ni modificar saldos o activar automatizaciones.
