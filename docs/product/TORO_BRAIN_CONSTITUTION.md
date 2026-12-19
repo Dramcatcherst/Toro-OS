@@ -4,6 +4,13 @@
 **Approved:** 2026-09-22
 **Scope:** Master product architecture, portfolio intelligence and operating principles
 
+
+## Owner clarification — 2026-12-19 · MASTER ONE R05
+
+TORO is one product, intelligence, director and software ecosystem across Portal, WhatsApp/OpenClaw, ChatGPT and persistent Dot surfaces. The former PUMBA name is historical provenance only; the persistent Dot uses the TORO identity and shared canonical configuration, subject to runtime-specific permissions and verified synchronization. CODEX is an implementation tool, not a durable specialist. The internal specialists are FIONA (finance), RICO (operations), TERE (hospitality), SKY (growth), LAIKA (legal and HR), SOBRESITO (technology and QA). FIONA retains financial payroll and fiscal responsibilities, not general HR ownership.
+
+One coordinated admission per source/version/scope serves all authorized consumers. Reuse existing checkpoints, native IDs, hashes, coverage and receipts; process deltas and justified exceptions only. Historical closure requires verified coverage and destination. Archival or retirement additionally requires dependency, retention, recovery and authorization checks. Never infer permission from shared identity. The Constitution owns permanent principles, the General Plan owns direction and decisions, and Master Architecture owns component relationships; subordinate contracts and guides reference these authorities rather than duplicate rules. This clarification is a documentation change, not runtime activation or deletion approval.
+
 ## 1. Product definition
 
 TORO is a continuously improving AI operating brain for people, businesses and portfolios.
