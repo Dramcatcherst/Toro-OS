@@ -172,6 +172,43 @@ it.each(["portal", "PORTAL", " portal "])("mode %s cannot activate legacy reads,
   expectNoIo();
 });
 
+describe("isolated MCP deployment capabilities", () => {
+  beforeEach(() => vi.stubEnv("TORO_DEPLOYMENT_MODE", "mcp"));
+
+  it("admits only independently enabled MCP reads and protected configuration health", () => {
+    expect(isPublicDemo()).toBe(false);
+    expect(isPortalDeployment()).toBe(false);
+    for (const name of ["TORO_MCP_ENABLED", "TORO_RUNTIME_HEALTH_ENABLED",
+      "TORO_BRAIN_CANONICAL_READ_ENABLED", "TORO_OWNER_ATTENTION_READ_ENABLED"]) {
+      vi.stubEnv(name, "true");
+      expect(internalCapabilityEnabled(name)).toBe(true);
+      for (const flag of [undefined, "false", "TRUE", " true "]) {
+        vi.stubEnv(name, flag);
+        expect(internalCapabilityEnabled(name)).toBe(false);
+      }
+    }
+    expectNoIo();
+  });
+
+  it("rejects inherited operational flags and privileged runtime access", () => {
+    for (const name of ["TORO_LEGACY_OPERATIONS_ENABLED", "TORO_INTERNAL_WORK_WRITE_ENABLED",
+      "TORO_WORKER_CANARY_ENABLED", "TORO_FUTURE_WRITE_ENABLED"]) {
+      vi.stubEnv(name, "true");
+      expect(internalCapabilityEnabled(name)).toBe(false);
+    }
+    expect(() => assertInternalRuntime()).toThrow(/disabled/i);
+    expectNoIo();
+  });
+
+  it.each(["MCP", " mcp ", "mcp-only"])("keeps unrecognized mode %s in the closed demo profile", mode => {
+    vi.stubEnv("TORO_DEPLOYMENT_MODE", mode);
+    vi.stubEnv("TORO_MCP_ENABLED", "true");
+    expect(isPublicDemo()).toBe(true);
+    expect(internalCapabilityEnabled("TORO_MCP_ENABLED")).toBe(false);
+    expectNoIo();
+  });
+});
+
 it.each(["ADMIN", "GERENCIA", "EMPLEADO"])("explicit internal write retains scoped role policy for %s", async (role) => {
   vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
   const insert = vi.fn();

@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   router: { replace: vi.fn(), refresh: vi.fn() },
   documentReplace: vi.fn(),
   search: vi.fn(),
+  searchValues: null as string[] | null,
   fetch: vi.fn(),
   browser: vi.fn(),
   signIn: vi.fn(),
@@ -38,7 +39,7 @@ vi.mock("react", async () => ({
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => mocks.router,
-  useSearchParams: () => ({ get: mocks.search }),
+  useSearchParams: () => ({ get: mocks.search, getAll: () => mocks.searchValues ?? [mocks.search()].filter(value => value != null) }),
 }));
 vi.mock("@/lib/supabase/browser", () => ({
   createBrowserSupabaseClient: mocks.browser,
@@ -54,6 +55,7 @@ beforeEach(() => {
   mocks.states = [" qa.operator ", "synthetic-password", null, false, false];
   mocks.setters = [];
   mocks.search.mockReturnValue("/portal");
+  mocks.searchValues = null;
   mocks.browser.mockReturnValue({ auth: { signInWithPassword: mocks.signIn } });
   mocks.signIn.mockResolvedValue({ error: null });
   vi.stubGlobal("fetch", mocks.fetch);
@@ -62,8 +64,8 @@ beforeEach(() => {
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-async function submit(dreamTeamAccess = true) {
-  const form = LoginForm({ dreamTeamAccess });
+async function submit(dreamTeamAccess = true, authorizationId?: string) {
+  const form = LoginForm({ dreamTeamAccess, authorizationId });
   const preventDefault = vi.fn();
   await form.props.onSubmit({ preventDefault } as unknown as FormEvent<HTMLFormElement>);
   expect(preventDefault).toHaveBeenCalledOnce();
@@ -76,6 +78,14 @@ function noNavigation() {
 }
 
 describe("DreamTeam login navigation", () => {
+  it("uses the original fallback when a login URL supplies duplicate next values", async () => {
+    mocks.searchValues = ["/portal?view=people", "https://outside.invalid"];
+    mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: "/my-toro" }));
+    await submit();
+    expect(JSON.parse(mocks.fetch.mock.calls[0][1].body).nextPath).toBe("/my-toro");
+    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith("/my-toro");
+  });
+
   it("loads a fresh document after successful sign-in instead of reusing anonymous router state", async () => {
     mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: "/portal" }));
 
@@ -214,5 +224,38 @@ describe("legacy login navigation", () => {
 
     noNavigation();
     expect(mocks.states[2]).toEqual(expect.any(String));
+  });
+});
+
+describe("OAuth consent login continuation", () => {
+  const authorizationId = "f54b6a70-920d-4cec-8b36-7117b455c801";
+  const nextPath = `/login?authorization_id=${authorizationId}`;
+
+  it("retains the verified authorization request across the DreamTeam login", async () => {
+    mocks.search.mockReturnValue("https://outside.example/ignored");
+    mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath }));
+
+    await submit(true, authorizationId);
+
+    const request = mocks.fetch.mock.calls[0][1] as RequestInit;
+    expect(JSON.parse(request.body as string).nextPath).toBe(nextPath);
+    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith(nextPath);
+  });
+
+  it("reloads the local consent page after internal sign-in so a prior anonymous state cannot survive", async () => {
+    await submit(false, authorizationId);
+
+    expect(mocks.signIn).toHaveBeenCalledOnce();
+    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith(nextPath);
+    expect(mocks.router.replace).not.toHaveBeenCalled();
+    expect(mocks.router.refresh).not.toHaveBeenCalled();
+    expect(mocks.states[1]).toBe("");
+  });
+
+  it("never forwards a malformed authorization identifier into the login destination", async () => {
+    await submit(false, "../../private?code=secret");
+
+    expect(mocks.router.replace).toHaveBeenCalledExactlyOnceWith("/portal");
+    expect(mocks.documentReplace).not.toHaveBeenCalled();
   });
 });
