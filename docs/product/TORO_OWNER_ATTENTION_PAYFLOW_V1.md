@@ -259,3 +259,8 @@ V1 is operational when:
 - Portal and OpenClaw return the same state;
 - WeSpeak Voice and any payment capability feed the same governed pipeline;
 - no money movement or contract acceptance occurs without the required gate.
+
+
+### Mandato gerencial transversal — R43
+
+Integrar oportunidades y riesgos anticipados en el mismo expediente PayFlow: calendario, liquidez proyectada, gastos, ingresos, impuestos, retenciones, cobros, bancos y tarjetas. Separar flujos confirmados y estimados, cuantificar impacto y costo, mostrar fuente y fecha, priorizar decisiones materiales sin duplicar bandejas ni activar pagos o automatizaciones.
