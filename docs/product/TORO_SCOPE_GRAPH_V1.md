@@ -4,6 +4,8 @@
 **Date:** 2026-09-22
 **Implementation:** design first; do not add graph tables until required by the portability/second-scope pilot.
 
+**Parent:** [TORO Master Architecture](TORO_BRAIN_MASTER_ARCHITECTURE.md) and [Constitution](TORO_BRAIN_CONSTITUTION.md). Scope relationships apply to every TORO surface, including persistent TORO; no identity alias grants cross-scope access. Reuse existing registries and verified source coverage.
+
 ## 1. Problem
 
 A flat tenant/client model is insufficient.
