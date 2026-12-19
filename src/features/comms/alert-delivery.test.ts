@@ -8,6 +8,11 @@ import { describe, expect, it } from "vitest";
 import type { OwnerAttentionItem } from "@/features/attention/owner-attention";
 import {
   formatAlertDelivery,
+  directOperationalQueryDigest,
+  prepareDirectOperationalQuery,
+  type DirectOperationalQuery,
+  type DirectQueryBinding,
+  type DirectQueryContext,
   moduleAlertRoute,
   moduleAlertSignal,
   ownerAttentionSignal,
@@ -527,5 +532,86 @@ describe("WhatsApp provider delivery readback", () => {
       expect(validateAlertDeliveryReceipt(a, r, observed)).toMatchObject({ valid: false, deliveryVerified: false });
     }
     expect(validateAlertDeliveryReceipt(attempt, receipt, NaN).valid).toBe(false);
+  });
+});
+
+
+describe("evidence-first direct operational query preparation", () => {
+  const query: DirectOperationalQuery = {
+    orgId: "fixture-org", objectKey: "fixture-obligation", periodKey: "fixture-period",
+    version: "v1", purpose: "confirm-status", recipientUserId: "fixture-user",
+    recipientEmployeeId: "fixture-employee", privacy: "restricted",
+    title: "Consulta de prueba", observedFact: "Se encontró un aviso, no una liquidación.",
+    sourceRef: "fixture:source", sourceCutoff: "2026-12-10T20:00:00Z",
+    missingDecision: "¿Cuál es el estado?", dueLabel: "Fecha contractual de prueba",
+    options: ["Pagado — referencia", "Pendiente — fecha prevista", "En revisión — motivo"],
+  };
+  const binding: DirectQueryBinding = {
+    id: "fixture-direct-binding", orgId: query.orgId, userId: query.recipientUserId,
+    employeeId: query.recipientEmployeeId, accountBindingId: "fixture-account",
+    scope: "organization", privacy: "restricted", channel: "whatsapp", provider: "openclaw",
+    endpointKind: "direct", verificationStatus: "verified", membershipStatus: "active",
+    employmentStatus: "active", revokedAt: null, verifiedAt: "2026-12-10T19:00:00Z",
+    healthCheckedAt: "2026-12-10T20:00:00Z", authStatus: "connected", sendEnabled: true, active: true,
+  };
+  const context: DirectQueryContext = {
+    orgId: query.orgId, accountBindingId: binding.accountBindingId,
+    nowMs: Date.parse("2026-12-10T20:01:00Z"), maxHealthAgeMs: 120000,
+    maxSourceAgeMs: 120000, messageBudget: {maxFieldBytes: 1024, maxMessageBytes: 4096},
+    currentObjectVersion: query.version, approvedContentDigest: directOperationalQueryDigest(query),
+    authorizationRef: "fixture-approval", actorAuthorized: true, decisionStillOpen: true,
+    humanTakeover: false, priorAttemptState: "none", runtimeAccepted: true,
+  };
+  const prepare = (q = query, bs: DirectQueryBinding[] = [binding], c = context) =>
+    prepareDirectOperationalQuery(q, bs, c);
+  it("prepares a bounded numbered question, not an accepted delivery", () => {
+    const result = prepare();
+    expect(result.status).toBe("prepared");
+    expect(result.destinationBindingId).toBe(binding.id);
+    expect(result.message).toContain("1. Pagado");
+    expect(result.message).toContain("3. En revisión");
+    expect(result.message).toContain(query.sourceRef);
+    expect(validateAlertDeliveryReceipt(result, {}).valid).toBe(false);
+  });
+  it.each([
+    ["maintenance", ["Resuelto — evidencia", "En curso — ETA", "Bloqueado — causa"]],
+    ["purchasing", ["Recibido completo", "Parcial — faltante", "No recibido"]],
+    ["systems", ["Comprobado", "Falla reproducida", "No verificable"]],
+  ] as const)("supports %s without a hotel-specific or financial dependency", (purpose, options) => {
+    const q = {...query, purpose, options: [...options]};
+    expect(prepare(q, [binding], {...context, approvedContentDigest: directOperationalQueryDigest(q)}).status).toBe("prepared");
+  });
+  it("keeps a stable logical key after relink and changes it for a new material revision", () => {
+    expect(prepare().dedupeKey).toBe(prepare(query, [{...binding, id: "replacement"}]).dedupeKey);
+    const q = {...query, version: "v2"};
+    expect(prepare(q, [binding], {...context, currentObjectVersion: "v2", approvedContentDigest: directOperationalQueryDigest(q)}).dedupeKey).not.toBe(prepare().dedupeKey);
+  });
+  it.each([
+    {actorAuthorized: false}, {approvedContentDigest: "wrong"}, {currentObjectVersion: "v2"},
+    {decisionStillOpen: false}, {humanTakeover: true}, {priorAttemptState: "exists" as const},
+    {priorAttemptState: "unknown" as const}, {runtimeAccepted: false}, {maxSourceAgeMs: 1000},
+    {orgId: "other"}, {accountBindingId: "other"}, {maxHealthAgeMs: 1000},
+  ])("blocks changed authority, source, replay or runtime: %j", (change) => {
+    expect(prepare(query, [binding], {...context, ...change})).toMatchObject({
+      status: "blocked", destinationBindingId: null, message: "", dedupeKey: null,
+    });
+  });
+  it.each([
+    {orgId: "other"}, {userId: "other"}, {employeeId: "other"}, {scope: "private" as const},
+    {privacy: "internal" as const}, {endpointKind: "group"}, {verificationStatus: "unverified"},
+    {membershipStatus: "inactive"}, {employmentStatus: "terminated"}, {revokedAt: context.nowMs.toString()},
+    {healthCheckedAt: null}, {verifiedAt: "2026-12-10T20:02:00Z"}, {sendEnabled: false}, {active: false},
+  ])("rejects unsafe direct destination: %j", (change) => {
+    expect(prepare(query, [{...binding, ...change}]).status).toBe("blocked");
+  });
+  it("rejects ambiguous active identity and never falls back to a group", () => {
+    expect(prepare(query, [binding, {...binding, id: "second"}]).blockers).toEqual(["direct_query_binding_ambiguous"]);
+    expect(prepare(query, []).blockers).toEqual(["direct_query_binding_missing"]);
+  });
+  it("rejects edited approved text, malformed options and over-budget messages", () => {
+    expect(prepare({...query, observedFact: "changed"}).status).toBe("blocked");
+    expect(prepare({...query, options: ["same", "same"]}).status).toBe("blocked");
+    expect(prepare({...query, options: ["one\n2. injected", "two"]}).status).toBe("blocked");
+    expect(prepare(query, [binding], {...context, messageBudget: {maxFieldBytes: 100, maxMessageBytes: 100}}).status).toBe("blocked");
   });
 });
