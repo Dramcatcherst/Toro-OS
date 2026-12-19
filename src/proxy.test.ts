@@ -29,6 +29,23 @@ it("keeps the official host and protected previews separate and identifies the s
   }
 });
 
+it("admits the example-only design review solely on its protected preview branch", () => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE", "portal");
+  vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("VERCEL_GIT_COMMIT_REF", "codex/portal-diseno-revision-20261209");
+  const host = "toro-pr11-preview-review-sha-dreamcatcher-s-projects.vercel.app";
+  const path = "/portal/diseno";
+  expect(proxy(new NextRequest(`https://${host}${path}`)).headers.get("x-middleware-next")).toBe("1");
+  expect(proxy(new NextRequest(`https://${host}${path}`, { method: "POST" })).status).toBe(404);
+  expect(proxy(new NextRequest(`https://${host}${path}`, { headers: { "Next-Action": "example" } })).status).toBe(404);
+  expect(proxy(new NextRequest(`https://toro.dreamcatcherhotel.com${path}`)).status).toBe(404);
+  vi.stubEnv("VERCEL_GIT_COMMIT_REF", "main");
+  expect(proxy(new NextRequest(`https://${host}${path}`)).status).toBe(404);
+  vi.stubEnv("VERCEL_GIT_COMMIT_REF", "codex/portal-diseno-revision-20261209");
+  vi.stubEnv("VERCEL_ENV", "production");
+  expect(proxy(new NextRequest(`https://${host}${path}`)).status).toBe(404);
+});
+
 const closed = ["/api/approvals", "/api/connectors/airtable?tableId=fake", "/api/connectors/vercel",
   "/api/brain/context", "/api/brain/context/selection", "/api/brain/internal-work", "/api/brain/owner-attention",
   "/api/connector-health", "/api/agent/prepare", "/api/modules", "/api/policy/evaluate",
