@@ -9322,3 +9322,8 @@ Conservar R01–R61 y criterios R52. Prioridad 2026–2025, histórico elegible 
 ### Checkpoint FIONA — R63
 
 R62–R63: recuperados ocho originales bancarios adicionales (tres R62, cinco R63), incluidos certificado BAC de trece meses, estado de adquirencia BAC, liquidaciones Lafise, reportes detallados y consolidado mensual de retenciones. Dos liquidaciones Lafise contrastadas exactamente con cuatro transacciones detalladas; moneda confirmada en ambas. Una transacción independiente adicional identificada. Preservar originales y distinguir liquidación, venta, retención y comisión para evitar duplicidad. Pendientes: custodia Dropbox R4, conciliación bancaria y fiscal/Alegra, escritor privado autorizado, libros históricos y XML. Mantener R52 y R62, prioridad 2026–2025, sin datos privados en GitHub, sin automatizaciones, merge, despliegue ni ajustes contables. No declarar persistencia económica ni cierre definitivo.
+
+
+### Checkpoint FIONA — R64
+
+Recuperados dos XML originales elegibles de una factura del lote R61, factura electrónica v4.4 y respuesta Hacienda con estado Aceptado; coincidencia de clave e importe con PDF, cuatro líneas de producto. Pendiente completar importe ausente en registro existente mediante escritor autorizado; firma criptográfica, pago, custodia Dropbox y conciliación contable no acreditados. No repetir recuperación de este expediente. El conector de carga Dropbox exige archivo inyectado y destino inequívoco; no fabricar referencias ni declarar custodia sin confirmación. Mantener criterios R52, continuidad R62 y resultados R63; priorizar lotes restantes y persistencia privada, sin ajustes, automatizaciones, merge ni despliegue.
