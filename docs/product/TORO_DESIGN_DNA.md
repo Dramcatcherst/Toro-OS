@@ -299,3 +299,23 @@ Maestro recuperado del DOCX TORO_Guia_Visual_Redisenada_V17.docx, miembro word/m
 - Operación/RICO: ocupación, llegadas/salidas, estados de habitaciones separados, aseo y mantenimiento; V1-021–030. Vista por habitación, prioridad, asignación y evidencia de cierre; relevo sin duplicar tareas.
 - Reservas/TERE/SKY: fechas, adultos/niños/edades, disponibilidad fresca Kross, tarifa total/moneda/impuestos/régimen/política, comparación equivalente OTA; V1-031–040. Cotizar no confirma reserva; no cambiar tarifa automáticamente.
 En móvil resumen compacto y detalle expandible; tablet dos paneles cuando caben; laptop/PC lista y expediente simultáneos con foco y teclado. Cada acción usa autoridad, permiso, evidencia y recibo existentes. No datos ficticios como reales, ni nuevas automatizaciones. Pendientes: custodia binaria, validación de consumidores, diseños detallados restantes y aceptación.
+
+
+## 16. R32 — restantes 13 recorridos (TARGET)
+Complementa R31 sin duplicar la matriz R30. En móvil lista/foco, en escritorio lista/detalle/evidencia según ancho; acciones candidatas sujetas a permisos, recibo y escritor existente.
+| Área | Vista inicial y detalle | Acción / control de aceptación |
+|---|---|---|
+| Personas | Mi jornada, turnos, asistencia, solicitudes; detalle de marcaciones y SOP | Solicitar/corregir con auditoría; nómina restringida; V1-051–060 |
+| Clientes | Bandeja por huésped/estancia, idioma, solicitud, historial y evidencia | Preparar respuesta editable; consentimiento, no reenvío, mismo caso WhatsApp/Portal; V1-084–090 |
+| Comercial | Demanda, tarifa comparable, canales, campañas, margen y excepciones | Preparar oferta; validar capacidad/precio/margen y aprobación; V1-036–040,088–089 |
+| Compras | Faltantes, stock, proveedores, pedidos, recepción y diferencias | Comparar y preparar pedido; confirmar recepción con evidencia; no contratar/pagar implícitamente |
+| Integraciones | Catálogo por categoría, estado, cuenta/ámbito, frescura, navegador | Abrir original, verificar/capturar selección; Google scopes separados; V1-064–065,071–083 |
+| Arquitectura | Servicios, versiones, salud, dependencias, incidencias | Diagnosticar y preparar corrección con prueba/rollback; V1-097–100 |
+| Patrimonio | Propiedad, sociedad, activos, obligaciones, valoración fechada | Abrir expediente y contrastar registro; no confundir titularidad/deuda/valor |
+| Fiscal | Obligaciones, calendario, documentos y diferencias por período | Preparar revisión TRIBU/Hacienda; no declarar/pagar sin gate |
+| Multimedia | Galería por sujeto, calidad, duplicados, derechos, destinos | Clasificar, comparar y preparar derivado; preservar originales y hash; publicación con gate |
+| Conocimiento | Búsqueda, SOPs, versiones, fuente, cobertura y vigencia | Proponer corrección con autor/evidencia; V1-061–063,073–074 |
+| Asistencia | Agenda, tareas, mensajes, responsables y plazos | Delegar/preparar, conservar objeto canónico y recibo; V1-066–069,072,076 |
+| Inteligencia | Radar, tendencias, alertas, oportunidades, corte y confianza | Comparar equivalentes e investigar; gráficos con unidad/fuente; V1-070,097–099 |
+| Seguridad | Accesos, roles, riesgos, incidentes, respaldo y recuperación | Revisar/escalar, verificar aislamiento y revocación; V1-091–096 |
+Cada recorrido mantiene estado desconocido explícito, accesibilidad y evidencia. Los 18 recorridos tienen especificación conceptual, no aceptación ni implementación. Maestro R31 recuperado localmente; custodia corporativa pendiente de ruta autorizada. No despliegue, automatización ni cambio de permisos.
