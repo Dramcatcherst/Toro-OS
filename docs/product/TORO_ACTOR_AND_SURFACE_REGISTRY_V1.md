@@ -189,6 +189,10 @@ Do **not** write the Plan General for:
 - repeated analysis with no delta;
 - worker-level implementation detail already captured by run/receipt/evidence.
 
+### R21 — Active mandate and selective context
+
+The current Business Evolution mandate permits one persistent TORO identity only. Historical candidate Dots and scheduled cadences below are retained as provenance, not active proposals or authorization. All automation remains suspended until explicit owner approval. Historical Chat/Work labels describe capabilities, not separate execution authorities. Retrieve the General Plan by relevant heading, canonical task identity and latest verified checkpoint; preserve original content and references. Do not duplicate routine receipts in the Plan or load its entire historical body for every action. Measure context reduction on comparable tasks before claiming savings. No new index store or scheduler is authorized by this rule.
+
 ## 10. Promotion order
 
 Default improvement order:
