@@ -245,3 +245,98 @@ P2:
 - controlled propagation to website, portal, WhatsApp handoffs, reports, decks, email, social, mobile and future apps;
 - visual regression/brand QA;
 - rollback lineage for every production derivative.
+
+
+## 14. Adaptive Premium — R30, 2026-12-19
+Estado: TARGET documental autorizado para diseño; no implementación, publicación ni automatización. El mandato de reconstrucción desde cero del 11/12 prevalece sobre layouts históricos. Conservar los tres modos Core/Work/Embedded y la marca visible TORO. No crear otro sistema, navegación obligatoria ni fuente de verdad.
+
+### Gramática de experiencia
+- Composición centrada, equilibrada, estilo calculadora premium; cuadrículas independientes por sección, sin alineación artificial entre bloques.
+- Oro antiguo (#B88A44 candidato para acentos UI, no sustitución del canon de marca), reflejos discretos, sin textura cepillada; bordes finos boutique, fondos marfil/blanco de día y azul profundo de noche. Contraste comprobable, mismo isotipo azul oficial en ambos temas; no sustituir maestro sin verificar bytes.
+- Cabecera ambiental superior de una línea: ubicación del ámbito, hora local, clima, viento, lluvia, mareas, luna, amanecer/atardecer bajo demanda. Fuente, corte y ausencia de datos explícitos.
+- Notificaciones compactas diferenciadas de tarjetas: iconos, conteos autorizados, colores semánticos y texto; urgencias, tareas, mensajes, aprobaciones, agenda y avisos. No contar duplicados como asuntos distintos.
+- Doce accesos rápidos candidatos por perfil, iconos grandes, etiquetas completas de una línea, Ver todo. Ajustar columnas antes de truncar o reducir legibilidad.
+- Mi trabajo: título centrado en banda fina, filas densas con tipo, asunto, estado/plazo cuando relevante; ver, resolver si autorizado, más acciones. Scroll interno y expansión accesible; objetivo táctil 44px en controles frecuentes, no sacrificar accesibilidad por densidad.
+- Herramientas: una fila horizontal de hasta 15 favoritas/recientes ordenadas por uso real autorizado, fijación manual, WhatsApp Business separado; logos originales a color verificados. Ver todas abre catálogo por categorías, búsqueda y estado de conexión. No confundir enlace con integración.
+- Menú inferior delgado y deslizable de destinos internos frecuentes, no herramientas externas. Mantener Inicio/TORO reconocibles; selección abre sección, conserva contexto. Orden candidato hasta medir uso.
+- Prompt multimodal persistente, botón + contextual, alternativa manual. Dashboard arriba y espacio de trabajo debajo; ampliar mediante tirador/gesto y botón equivalente, sin secuestrar scroll. Retorno conserva selección, filtros y posición.
+- Móvil: una columna y foco; tablet: paneles simultáneos cuando caben; laptop: accesos/trabajo en paralelo; PC: resumen, trabajo y detalle contextual. Adaptar por ancho/alto real del contenedor, orientación, zoom y entrada, no por dispositivo nominal. Paneles redimensionables, atajos, acciones contextuales, favoritos reordenables y restauración de vista. Modos dashboard/trabajo/enfoque/análisis/presentación son proyecciones, no módulos. Densidad compacta/normal/amplia/accesible.
+- Menos marcos, sombras suaves, jerarquía por tipografía, información bajo demanda, evitar gráficos decorativos. Medir espacio útil, pasos, tiempo, contraste, latencia, teclado, foco, reduced motion, texto 200%, 320px y tamaños 390x844/768x1024/1366x768/1920x1080; no afirmar pruebas ejecutadas.
+- Chrome/Chromium: API/conector primero, Chrome Relay para pestaña elegida, navegador controlado/OpenClaw si autorizado. No iframe de Chrome, copia de cookies ni perfiles indiscriminados. Separar personal/empresa/agente; URL, fecha, ámbito, evidencia, idempotencia, aprobación y recibo en escritor existente. No activar sesiones.
+
+### 18 espacios de trabajo — matriz conceptual
+Cada fila define foco, contenido ampliado y acción candidata; las autoridades y permisos existentes prevalecen. No implica 18 destinos fijos.
+| Área | Vista inicial | Detalle / acción contextual | Autoridad existente |
+|---|---|---|---|
+| Dirección | Decisiones, prioridades, avance | Expediente, delegar, aprobar | Plan General / operations.executive_decisions |
+| Arquitectura | Salud, versiones, dependencias | Diagnóstico, evidencia, preparar corrección | GitHub / infraestructura |
+| Integraciones | Conexiones, frescura, errores | Catálogo, navegador, verificar fuente | integrations / OpenClaw |
+| Contabilidad | Ingresos, gastos, margen | Libro, comprobante, preparar conciliación | Alegra / Kross según hecho |
+| Tesorería | Caja CRC/USD, bancos, vencimientos | PayFlow, conciliar, preparar pago | Bancos/procesadores / finance |
+| Patrimonio | Activos, propiedades, obligaciones | Expediente, valoración, evidencia | Registro Nacional / patrimony |
+| Fiscal | Calendario, obligaciones, diferencias | Documento, preparar revisión | Hacienda/TRIBU y autoridades |
+| Personas | Turnos, asistencia, solicitudes | Jornada propia, planilla autorizada | People / RRHH |
+| Operación | Llegadas, salidas, aseo, averías | Habitación, asignar, verificar reparación | Kross / operations |
+| Clientes | Solicitudes, huéspedes, experiencias | Caso, preparar respuesta, seguimiento | TERE / Kross / catálogo aprobado |
+| Compras | Stock, faltantes, proveedores | Comparar, preparar pedido | assets / evidencia proveedor |
+| Comercial | Revenue, campañas, demanda | Comparar, preparar oferta | revenue / canales oficiales |
+| Reservas | Disponibilidad, tarifa, canales | Cotizar, verificar condiciones | Kross vivo |
+| Multimedia | Galería, derechos, pendientes | Identificar, clasificar, preparar publicación | content.media_assets / Dropbox |
+| Conocimiento | Búsqueda, SOPs, documentos | Fuente, versión, revisar | operations.knowledge_items / Dropbox |
+| Asistencia | Agenda, tareas, comunicación | Delegar, preparar mensaje | operations.tasks / calendario autorizado |
+| Inteligencia | Mercado, alertas, oportunidades | Fuente, comparar, investigar | Radar / fuentes verificadas |
+| Seguridad | Riesgos, accesos, recuperación | Evidencia, revisar, escalar | identity / risk / permisos efectivos |
+
+Responsables: TORO coordina; SOBRESITO valida técnica y accesibilidad; SKY marca; especialistas validan recorridos. Pendientes: recuperar maestro binario, medir uso real, diseñar vistas detalladas y validar consumidores; no confundir matriz conceptual con prototipos completos ni aceptación. Dropbox empresarial custodia originales; Supabase registro operativo; GitHub contratos. Sin construcción, publicación, automatizaciones ni cambio de permisos.
+
+
+## 15. R31 — maestro recuperado y recorridos operativos
+Maestro recuperado del DOCX TORO_Guia_Visual_Redisenada_V17.docx, miembro word/media/image1.png, 386285 bytes, SHA-256 15a1b661a12cc020b905188e1638d001cc0a21d2a2f47beb4077843b478be747: coincidencia exacta con Brand Contract. Recuperación local comprobada; custodia corporativa y publicación no realizadas. Usar mismo isotipo en ambos temas.
+### Recorridos prioritarios (TARGET, no implementación)
+- Dirección: atención por excepción, decisiones pendientes, proyectos y metas; lista compacta con responsable/plazo y panel de evidencia; preparar decisión/delegación según permisos. No sumar estados incompatibles.
+- Contabilidad/FIONA: selector período/entidad, ingresos/gastos/margen por moneda, comparativo homogéneo 2025–2026, libro filtrable, comprobante original y diferencias; V1-041–050. Alegra contable, Kross ventas, bancos liquidación; corte parcial explícito.
+- Tesorería/PayFlow: CRC/USD simultáneos sin sumarlos, obligaciones por vencimiento y certeza, caja por denominaciones, conciliación por movimiento/folio; V1-042–050. Preparar pago, nunca enviar por simple selección; esperado ausente no equivale a cero.
+- Operación/RICO: ocupación, llegadas/salidas, estados de habitaciones separados, aseo y mantenimiento; V1-021–030. Vista por habitación, prioridad, asignación y evidencia de cierre; relevo sin duplicar tareas.
+- Reservas/TERE/SKY: fechas, adultos/niños/edades, disponibilidad fresca Kross, tarifa total/moneda/impuestos/régimen/política, comparación equivalente OTA; V1-031–040. Cotizar no confirma reserva; no cambiar tarifa automáticamente.
+En móvil resumen compacto y detalle expandible; tablet dos paneles cuando caben; laptop/PC lista y expediente simultáneos con foco y teclado. Cada acción usa autoridad, permiso, evidencia y recibo existentes. No datos ficticios como reales, ni nuevas automatizaciones. Pendientes: custodia binaria, validación de consumidores, diseños detallados restantes y aceptación.
+
+
+## 16. R32 — restantes 13 recorridos (TARGET)
+Complementa R31 sin duplicar la matriz R30. En móvil lista/foco, en escritorio lista/detalle/evidencia según ancho; acciones candidatas sujetas a permisos, recibo y escritor existente.
+| Área | Vista inicial y detalle | Acción / control de aceptación |
+|---|---|---|
+| Personas | Mi jornada, turnos, asistencia, solicitudes; detalle de marcaciones y SOP | Solicitar/corregir con auditoría; nómina restringida; V1-051–060 |
+| Clientes | Bandeja por huésped/estancia, idioma, solicitud, historial y evidencia | Preparar respuesta editable; consentimiento, no reenvío, mismo caso WhatsApp/Portal; V1-084–090 |
+| Comercial | Demanda, tarifa comparable, canales, campañas, margen y excepciones | Preparar oferta; validar capacidad/precio/margen y aprobación; V1-036–040,088–089 |
+| Compras | Faltantes, stock, proveedores, pedidos, recepción y diferencias | Comparar y preparar pedido; confirmar recepción con evidencia; no contratar/pagar implícitamente |
+| Integraciones | Catálogo por categoría, estado, cuenta/ámbito, frescura, navegador | Abrir original, verificar/capturar selección; Google scopes separados; V1-064–065,071–083 |
+| Arquitectura | Servicios, versiones, salud, dependencias, incidencias | Diagnosticar y preparar corrección con prueba/rollback; V1-097–100 |
+| Patrimonio | Propiedad, sociedad, activos, obligaciones, valoración fechada | Abrir expediente y contrastar registro; no confundir titularidad/deuda/valor |
+| Fiscal | Obligaciones, calendario, documentos y diferencias por período | Preparar revisión TRIBU/Hacienda; no declarar/pagar sin gate |
+| Multimedia | Galería por sujeto, calidad, duplicados, derechos, destinos | Clasificar, comparar y preparar derivado; preservar originales y hash; publicación con gate |
+| Conocimiento | Búsqueda, SOPs, versiones, fuente, cobertura y vigencia | Proponer corrección con autor/evidencia; V1-061–063,073–074 |
+| Asistencia | Agenda, tareas, mensajes, responsables y plazos | Delegar/preparar, conservar objeto canónico y recibo; V1-066–069,072,076 |
+| Inteligencia | Radar, tendencias, alertas, oportunidades, corte y confianza | Comparar equivalentes e investigar; gráficos con unidad/fuente; V1-070,097–099 |
+| Seguridad | Accesos, roles, riesgos, incidentes, respaldo y recuperación | Revisar/escalar, verificar aislamiento y revocación; V1-091–096 |
+Cada recorrido mantiene estado desconocido explícito, accesibilidad y evidencia. Los 18 recorridos tienen especificación conceptual, no aceptación ni implementación. Maestro R31 recuperado localmente; custodia corporativa pendiente de ruta autorizada. No despliegue, automatización ni cambio de permisos.
+
+
+## 16. R32 — recorridos restantes (TARGET documental)
+Conservar R30/R31 y sus autoridades. Cada área comparte shell adaptativo, ámbito autorizado, corte, evidencia, filtros persistentes, expansión y acciones gobernadas. No activar automatizaciones.
+| Área | Inicio y detalle | Acción / aceptación |
+|---|---|---|
+| Personas | Mi jornada, turnos, asistencia, solicitudes; jefatura cobertura y planilla restringida | Solicitar/corregir con evidencia, aprobar por flujo existente; V1-051–060 |
+| Clientes | Bandeja por huésped/caso, idioma, estancia y canal; conversación original y borrador | Preparar respuesta, verificar consentimiento, recibo; V1-084–090 |
+| Comercial | Demanda, revenue, campañas, paridad comparable y oportunidades | Preparar oferta con margen/capacidad, aprobación; V1-036–040,088–089 |
+| Compras | Stock, faltantes, proveedores, cotizaciones, pedidos y recepción | Comparar costo total/unidad, preparar pedido, verificar entrega y factura; assets y FIONA |
+| Integraciones | Catálogo por categoría, cuenta/ámbito, salud, permisos, última lectura y costo | Abrir original, captura elegida Chrome Relay, verificar conector; V1-064–065,071–083 |
+| Arquitectura | Servicios, versiones, dependencias, incidencias, recuperación | Diagnóstico, preparar cambio reversible, pruebas y recibo; V1-097–100 |
+| Patrimonio | Propiedades, activos, titularidad, obligaciones y evidencia registral | Consultar expediente, comparar valoración fechada, revisar diferencias; Registro Nacional/patrimony |
+| Fiscal | Calendario por entidad, declaraciones, obligaciones y documentos | Preparar revisión, verificar autoridad TRIBU/Hacienda; no declarar presentado sin recibo |
+| Multimedia | Galería por sujeto, originales, derechos, duplicados y consumidores | Clasificar, comparar versiones, preparar publicación; no eliminar originales |
+| Conocimiento | Búsqueda autorizada, SOPs, fuentes, versiones y contradicciones | Revisar, proponer corrección con autor/evidencia; V1-061–063,073–074 |
+| Asistencia | Agenda, tareas, comunicaciones, prioridades y seguimiento | Delegar/preparar mensaje, conservar objeto canónico; V1-067–069,072,076,090 |
+| Inteligencia | Radar mercado, eventos, tendencias, oportunidades y confianza | Comparar fuentes/cortes, investigar, preparar decisión; V1-070,088–089 |
+| Seguridad | Identidad, accesos, riesgos, auditoría, respaldos y recuperación | Revisar/escalar, comprobar aislamiento y revocación; V1-091–100 |
+
+Priorizar Personas, Clientes, Comercial, Compras e Integraciones. En cada una: móvil lista compacta y detalle ampliable; tablet lista/detalle; laptop/PC paneles simultáneos cuando caben. Acciones sensibles separan preparación/aprobación/ejecución/verificación. Logo maestro R31 recuperado localmente; custodia corporativa pendiente, no sustituir ni afirmar publicación. 18/18 recorridos documentados, no 18/18 implementados ni aceptados. Mantener pruebas de accesibilidad, datos desconocidos explícitos y ausencia de efectos externos.
