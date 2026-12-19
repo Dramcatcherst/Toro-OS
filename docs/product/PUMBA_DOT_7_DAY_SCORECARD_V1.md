@@ -1,4 +1,6 @@
-# PUMBA DOT — 7-Day Scorecard v1
+# TORO — Persistent surface 7-Day Scorecard v1
+
+Historical filename retained for compatibility. No activation or cadence change.
 
 Status: CANONICAL REVIEW TEMPLATE
 Owner: Mauricio / TORO
@@ -17,11 +19,11 @@ Cadence: every 7 days after operational activation
 - attributable_revenue_cost_risk_service_benefit
 
 ## Decision
-Keep one PUMBA by default.
+Keep one persistent TORO surface by default.
 Create a second permanent Dot only if evidence shows a persistent domain bottleneck with clear ownership, low collision risk and measurable expected gain.
 
 ## Review output
-1. What PUMBA materially advanced
+1. What persistent TORO materially advanced
 2. What was verified
 3. What remained blocked
 4. What required Mauricio
