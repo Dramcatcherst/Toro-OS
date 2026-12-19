@@ -6,6 +6,15 @@
 **Repository:** `Dramcatcherst/Toro-OS`
 **Current proving ground:** Dreamcatcher Hotel
 
+## PLAN GENERAL — Product control and continuous evolution (2026-12-19)
+
+The existing General Plan is the single coordination authority for TORO product development and its business deployments, not a parallel task store. Distinguish product architecture, skills, security, commercial readiness and creator controls from client-specific operations. Dreamcatcher is the first proving ground. Preserve scope isolation.
+
+Recover existing projects, conversation checkpoints, decisions and evidence incrementally. Admit only new or changed facts using stable native identifiers, provenance, scope, version, consumers and acceptance evidence. Do not assume access to all chats or automatic cross-chat synchronization. Use existing project/task/dependency/receipt registries and documentary authorities; resolve conflicts before writes and avoid concurrent duplicate execution. Archive or retire only after parity, retention, consumer review, restore proof and approval.
+
+Creator Control Center is a future authorized portal projection of existing authorities: direction, projects, intelligence, knowledge, tools, architecture, control and evolution. Provide scoped data exploration, relationship views, progress and versioned rule/configuration editing with validation, impact preview, approval and rollback. No raw unrestricted database access, secrets or production activation. Keep the five existing checklists and distinguish verified, estimated and unknown progress. Assess the 100 additional evolution criteria across direction, conversation consolidation, architecture, data, AI, tools, execution, security, portal and product growth against existing work before creating tasks. Measure simplification without losing functions. Execute available authorized work first, preserve durable checkpoints and accumulate only demonstrated blockers. No new structures, merge, deployment, deletion, automation or incremental contracted cost.
+
+
 ## Owner clarification — 2026-12-19 R05
 
 Apply the [Constitution](TORO_BRAIN_CONSTITUTION.md) single-identity and source-lifecycle rules. Persistent TORO (formerly PUMBA), Portal, ChatGPT and WhatsApp/OpenClaw are surfaces of the same TORO, not independent brains. Keep runtime isolation, scoped permissions and canonical receipts. CODEX is tooling. Reuse source_asset_registry, source_authority_rules, source_row_archive, document_manifest and mail_ingest_checkpoints for coverage and retirement; do not introduce parallel registries. Dreamcatcher remains a governed business scope, not the product boundary.
