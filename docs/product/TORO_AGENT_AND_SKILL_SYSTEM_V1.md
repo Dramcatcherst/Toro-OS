@@ -796,3 +796,8 @@ Proyectar capacidad, costos, deuda técnica, confiabilidad, demanda y necesidade
 
 Medir aceptación en destino, errores y reproceso, tiempo humano requerido, costo por resultado aceptado, continuidad y beneficio del negocio. Detener o revertir una mejora que degrade el resultado acordado. Un ciclo se cierra con resultado, estado y siguiente paso; «seguir mejorando» no autoriza ejecución ilimitada ni otro programador en segundo plano.
 
+
+
+### Mandato gerencial transversal — R43
+
+Cada especialista contribuye a objetivos autorizados de crecimiento rentable, eficiencia, prevención y aprendizaje. TORO prioriza transversalmente; FIONA evalúa impacto económico; SKY demanda y margen; RICO productividad; TERE conversión y servicio; SOBRESITO confiabilidad y costo. Reutilizar capacidades existentes, medir beneficio observado frente a línea base y distinguir propuesta, autorización, ejecución y aceptación. No ampliar permisos ni activar automatizaciones.

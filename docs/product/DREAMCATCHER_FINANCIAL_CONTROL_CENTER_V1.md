@@ -949,3 +949,38 @@ Además de §15.10, comprobar: apertura ausente no convertida a cero; conteo tar
 Medir con fuente, período y denominador: cierres completos/esperados; aceptados/preparados; diferencias abiertas y resueltas por moneda; antigüedad de abiertos; correcciones tras aceptación; minutos reales de preparación/revisión; preguntas repetidas; propuestas IA correctas/revisadas, abstenciones y falsos emparejamientos; demora de fuentes/recuperación y costo por cierre aceptado. Separar cobros y devoluciones al medir importes conciliados para evitar cancelaciones engañosas. Pronóstico se evalúa aparte del dinero observado. No declarar mejora por aumentar reportes, reglas, alertas o llamadas de IA.
 
 **Reversión y límite de esta entrega.** El cambio documental es reversible por Git; la adenda privada conserva preimagen, revisión y recibo. Las mejoras de formato/regla preservan versión anterior y vigencia. No modifica por sí mismo movimientos, asientos, precios, permisos, envíos, despliegues ni estados de cierres. Cada siguiente unidad debe entregar un resultado observado dentro de este mismo expediente.
+
+
+### Dirección gerencial transversal — R42
+
+FIONA aplica el mandato gerencial de TORO en ámbitos personales y empresariales autorizados: además de controlar, busca crecimiento rentable, ahorro, liquidez, aprovechamiento de activos y prevención anticipada. Reutiliza Resumen, Cobros, Pagos, Conciliación, Cierres, Resultados y Documentos; no crea módulos, colas ni autoridades adicionales. Gastos, ingresos, calendarios, impuestos, retenciones, instrumentos de cobro, bancos, tarjetas, recompensas, seguros, nómina, socios y PayFlow son capacidades o filtros de los mismos expedientes.
+
+Cada oportunidad o riesgo conserva objetivo, ámbito, fuente, período, moneda, cobertura, impacto estimado, costo, incertidumbre, responsable, siguiente acción y criterio de aceptación. Separar propuesta, autorización, ejecución y beneficio observado. Priorizar por impacto, urgencia, esfuerzo, dependencia y riesgo; usar cálculos deterministas y IA para interpretar, detectar anomalías y explicar escenarios. Comparar resultados antes/después con denominador y revertir cambios que empeoren exactitud, privacidad o costo. El Portal proyecta excepciones y decisiones del mismo caso, sin otra bandeja. No mezclar patrimonios ni inferir permisos por centro de costos; conservar contrapartidas de socios y evidencia privada. No activar automatizaciones, pagos, asientos, despliegues ni consumo incremental por esta adenda.
+
+
+### Criterios de cierre financiero 2025–2026 — R52
+
+Subordinado al mandato gerencial R42 y a los expedientes vigentes, priorizar 2026 y 2025; incorporar hallazgos históricos elegibles sin desviar el cierre. No crear tareas paralelas. Los siguientes resultados son criterios de aceptación, no logros acreditados:
+
+1. Cobertura bancaria mensual por titular y moneda, con faltantes explícitos.
+2. Saldos de apertura y cierre enlazados entre ejercicios.
+3. Originales recuperados con hash, período y fuente.
+4. Movimientos normalizados y deduplicados contra registro canónico.
+5. Tarjetas vigentes e históricas diferenciadas por contrato y titular.
+6. Beneficios, tasas y comisiones comprobados con condiciones vigentes.
+7. Facturas vinculadas a pagos y movimientos sin duplicar gasto.
+8. Ingresos clasificados por origen y beneficiario.
+9. Gastos recurrentes y anomalías con ahorro neto comprobable.
+10. Préstamos con principal, interés, amortización y residual.
+11. Aportes de construcción y contrapartidas documentadas.
+12. Salarios y aguinaldos conciliados con planilla y pago; faltantes separados.
+13. Dividendos candidatos separados de reembolsos y préstamos.
+14. Conciliación bilateral de socios y empresas autorizadas.
+15. Kross, emisión fiscal, Alegra y banco enlazados con residual explicado.
+16. Impuestos y retenciones con evidencia y calendario.
+17. Patrimonio, inversiones, seguros y pensiones por ámbito.
+18. PayFlow con obligaciones, caja proyectada y escenarios separados.
+19. Escritor privado autorizado con relectura y prueba de aislamiento.
+20. Reporte de cobertura y cierre, consumidores y aprendizaje medido, sin emitir balance definitivo antes de aceptación.
+
+Aplicar extracción incremental, hash e identidad de producto; clasificación por titular y beneficiario; SQL determinista; enlace factura-pago; no duplicar abonos de tarjeta; continuidad de saldos; contrapartidas; separación laboral y societaria; beneficios comprobados; calendario existente; anomalías; fiscalidad; rentabilidad por unidad; escenarios; radar de oportunidades; persistencia privada y aprendizaje medible. Mantener originales, permisos y un escritor por efecto. Registrar evidencia, bloqueo, responsable y siguiente acción en el expediente existente. No activar automatizaciones, modificar saldos, desplegar ni ampliar permisos.

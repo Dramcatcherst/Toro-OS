@@ -469,3 +469,8 @@ Consultadas el 10/12/2026; sustentan patrones y límites, no certifican el runti
 - [Google Calendar: canales y notificaciones](https://developers.google.com/workspace/calendar/api/guides/push).
 - [Supabase: Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
+
+
+### Inteligencia gerencial transversal — R43
+
+TORO reutiliza los objetivos, casos, fuentes, capacidades y permisos existentes para observar, analizar, anticipar, decidir, ejecutar y aprender. Las oportunidades y riesgos se relacionan con el objetivo autorizado y su evidencia; conservar impacto estimado, costo, incertidumbre, responsable y aceptación. Medir resultados observados frente a línea base, no actividad. Personal y empresa permanecen aislados; los cruces autorizados conservan contrapartida y mínimo dato necesario. No crear otro motor, registro, scheduler ni escritor; el Portal proyecta los mismos casos. Esta adenda no activa runtime ni amplía permisos.
