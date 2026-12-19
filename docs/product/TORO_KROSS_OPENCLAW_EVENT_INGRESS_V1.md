@@ -188,6 +188,12 @@ select count(*) as cases,count(*) filter(where legacy is distinct from expected)
 ```
 
 
+### Lectores efectivos y evidencia de promoción — 18/12/2026 CR
+
+- **Reutilizar, no duplicar.** La vista desplegada `operations.current_reservations_safe` ya excluye el espejo histórico: exige autoridad Kross, registro nativo verificado, dos sellos no futuros de hasta seis horas (origen y sincronización) y fechas de estancia. La proyección comercial desplegada ya la usa y coteja organización, propiedad e ID nativo. Conservar ese control. La RPC Brain devuelve `kross_snapshot_health` como diagnóstico por organización; no usar su bandera como permiso para declarar datos vigentes. No se demostró uso erróneo por el Portal ni se propone modificarlo.
+- **Prueba de aceptación antes de activar el lector operativo.** Para cada uno de dos cortes nativos consecutivos sin el PC, conservar el comprobante del transporte autorizado, propiedad, tipo de informe, hora de origen, hora de recepción y huella del lote. Los dos deben tener horas de origen distintas, crecientes y vigentes para su tipo; un reenvío del mismo lote no cuenta. Validar un cambio o cancelación por ID nativo y un abono sin duplicado antes de habilitar sus respectivas lecturas. No inferir vigencia financiera, desayunos o limpieza a partir de que el lector de reservas funcione.
+- **Resultado del corte:** Dreamcatcher tiene 7 paquetes archivados y 0 con hora de origen; la vista de reservas devuelve 0 filas elegibles, no 0 huéspedes. Mostrar «por verificar» y, si corresponde, el último corte identificado como histórico. Referencia de verificación: expediente privado `plan_general_kross_pr381_reconciliation_20261218.current_state_gate_20261218_1939_cr`. Sin cambio en producción, permisos o datos.
+
 ### Retiro operativo de SimpleBooking y unidad #27 — decisión TORO, 17/12/2026
 
 Dirección confirma que SimpleBooking ya no es un canal autorizado para operar. Conservar historial de reservas, folios, atribución, conciliaciones y prueba de retiro; «sin huella operativa» no significa borrar evidencia ni reclasificar reservas históricas. Esta decisión sigue el criterio de retiro y recuperación del [contrato de estrategia de TORO](TORO_BUSINESS_STRATEGY_EXECUTION_V1.md) y no autoriza cambios destructivos, sincronización masiva o cierre de cuenta.
