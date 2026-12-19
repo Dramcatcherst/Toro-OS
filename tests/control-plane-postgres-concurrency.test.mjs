@@ -52,6 +52,7 @@ before(async () => {
   await db.query(sql("20260930_toro_control_plane_runtime_v1.sql"));
   await db.query(sql("20261210_toro_inference_budget_reservation_v1.sql"));
   await db.query(sql("20261210_toro_expired_run_quarantine_v1.sql"));
+  await db.query(sql("20261213_toro_renew_lease_real_clock_v1.sql"));
 });
 
 after(async () => {
@@ -243,4 +244,71 @@ test("quarantine rechecks a changed live lease after waiting and preserves the b
   const preserved = await row(value.id);
   assert.equal(preserved.status, "running"); assert.equal(preserved.fencing_token, "1");
   assert.equal((await db.query("select status from operations.tasks where id=$1", [task])).rows[0].status, "in_progress");
+});
+
+
+async function renewClockCandidate(client, id, worker = "worker", fence = 1) {
+  return (await client.query(
+    "select public.toro_renew_execution_lease_v1($1::uuid,$2::text,$3::bigint,30) result",
+    [id, worker, fence],
+  )).rows[0].result;
+}
+
+test("renewal rejects an expired lease even when the caller transaction began earlier", async () => {
+  const caller = await transaction();
+  const expires = Date.now() + 800;
+  const id = await seed(null, { expires });
+  const before = await row(id);
+  await delay(Math.max(0, expires - Date.now() + 20));
+  assert.equal(await renewClockCandidate(caller, id), false);
+  await finish(caller);
+  assert.deepEqual(await row(id), before);
+});
+
+test("renewal rechecks expiry after waiting for the same run lock", async () => {
+  const expires = Date.now() + 1200;
+  const id = await seed(null, { expires }), before = await row(id);
+  const first = await transaction(), second = await transaction();
+  await first.query("select id from public.toro_execution_runs where id=$1 for update", [id]);
+  assert.ok(Date.now() < expires, "fixture must be live when renewal starts");
+  const waiting = renewClockCandidate(second, id);
+  await waitUntilBlocked(second);
+  await delay(Math.max(0, expires - Date.now() + 20));
+  await finish(first);
+  assert.equal(await waiting, false);
+  await finish(second);
+  assert.deepEqual(await row(id), before);
+});
+
+test("a live renewal receives its requested TTL from the post-lock time", async () => {
+  const id = await seed();
+  const first = await transaction(), second = await transaction();
+  await first.query("select id from public.toro_execution_runs where id=$1 for update", [id]);
+  const waiting = renewClockCandidate(second, id);
+  await waitUntilBlocked(second);
+  await delay(300);
+  const beforeRelease = (await db.query("select clock_timestamp() as at")).rows[0].at;
+  await finish(first);
+  assert.equal(await waiting, true);
+  await finish(second);
+  const afterFinish = (await db.query("select clock_timestamp() as at")).rows[0].at;
+  const updated = await row(id);
+  assert.ok(+updated.lease_expires_at >= +beforeRelease + 30000 - 100);
+  assert.ok(+updated.lease_expires_at <= +afterFinish + 30000 + 100);
+  assert.equal(+updated.lease_expires_at - +updated.updated_at, 30000);
+  assert.equal(updated.lease_owner, "worker");
+  assert.equal(updated.fencing_token, "1");
+});
+
+test("a waiting old holder cannot renew after the owner or fence changes", async () => {
+  const id = await seed();
+  const first = await transaction(), second = await transaction();
+  await first.query("update public.toro_execution_runs set lease_owner='successor',fencing_token=2 where id=$1", [id]);
+  const expected = (await first.query("select * from public.toro_execution_runs where id=$1", [id])).rows[0];
+  const waiting = renewClockCandidate(second, id);
+  await waitUntilBlocked(second);
+  await finish(first);
+  assert.equal(await waiting, false);
+  await finish(second);
+  assert.deepEqual(await row(id), expected);
 });
