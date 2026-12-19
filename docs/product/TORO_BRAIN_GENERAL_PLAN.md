@@ -9332,3 +9332,8 @@ Recuperados dos XML originales elegibles de una factura del lote R61, factura el
 ### Checkpoint FIONA — R65
 
 R65: contraste de nueve facturas recuperadas contra consultas de compras Alegra por cuatro proveedores, noviembre–diciembre 2026, sin resultados devueltos. Consulta de movimientos bancarios por importes exactos y tres nombres de proveedor tampoco devuelve coincidencias. No equivale a ausencia de contabilización ni impago. Continuar por identificadores de contacto, comprobantes de egreso, asientos, tarjetas y cobertura temporal. Conservar evidencia R61–R64, sin duplicar facturas. Custodia Dropbox, escritor privado y procesamiento histórico pendientes. No incorporar importes privados al Plan ni efectuar ajustes contables, merge, despliegue o automatizaciones.
+
+
+### Checkpoint FIONA — R67
+
+Auditoría bilateral privada: recuperar y conciliar derechos de participación por alojamiento, remuneraciones, reintegros, dividendos y préstamos sin compensación unilateral. R67 verificó ausencia de producción mensual del segundo semestre en tabla consultada y recuperó ambas páginas completas de comprobantes de préstamos del ejercicio; priorizar comprobantes de mayor importe y gastos imputados con terceros como beneficiarios. No duplicar informe de préstamos externo con libro diario. Pendientes originales, segundo semestre, pagos efectivos, clasificación y escritor privado. No publicar importes, identificadores personales ni documentos financieros en GitHub. Mantener continuidad R52–R65, sin ajustes contables ni automatizaciones.
