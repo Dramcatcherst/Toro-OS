@@ -8,6 +8,10 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+## Dirección 19/12/2026 — MASTER ONE R05
+
+La [Constitución](TORO_BRAIN_CONSTITUTION.md) establece una sola identidad TORO, incluido el asistente persistente antes PUMBA; CODEX es herramienta. La [Arquitectura](TORO_BRAIN_MASTER_ARCHITECTURE.md) y contratos subordinados aplican la misma regla. LAIKA: legal/RRHH; FIONA: finanzas, nómina económica y fiscal. Mantener historial, permisos y separación por ámbito. La admisión integral por fuente/version y los checkpoints existentes evitan reprocesamiento; retirar fuentes solo con cobertura, destino, dependencias, retención, recuperación y autorización verificadas. Reutilizar los expedientes existentes, sin nuevo backlog. R01–R04: 130 propuestas/reglas de referencia, 436 identidades de fuentes, 59 candidatos a archivo (57 sujetos a verificación final y 2 exportaciones pendientes), 2552 registros de correo y 459 prioritarios. Son cortes históricos, no cierres ni permisos. R05 solo documentación reversible en rama existente; sin merge, despliegue, automatización ni eliminación.
+
 <a id="fundacion-unica-20261211"></a>
 ## Fundación única, reemplazable y mejora acumulativa — dirección 11/12/2026
 
