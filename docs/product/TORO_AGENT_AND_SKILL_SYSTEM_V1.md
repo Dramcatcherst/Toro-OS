@@ -231,6 +231,14 @@ Every TORO-managed skill should eventually expose:
 
 Do not create a new database solely to store this until existing TORO capability/knowledge/governance structures prove insufficient.
 
+### 7.1 Business procedure and opportunity acceptance
+
+Business Evolution R21 (2026-12-19): extend the existing skill contract to business SOPs and policies where applicable, without another registry. Record stable identity, authority, owner, scope, applicability, inputs, procedure, exceptions, risks, permissions, dependencies, consumers, acceptance evidence, KPI and change history. Reference inherited rules instead of copying them. A standalone document requires a distinct purpose and identified consumers.
+
+For opportunities use the existing task/case identity: hypothesis, evidence, expected impact, effort, risk, accountable owner and next action. Distinguish identified, estimated, approved and realized benefit; record baseline, period and source before claiming realized value. Prioritize revenue, margin, cash flow, service quality, productivity and risk reduction; include ancillary services, groups and asset utilization where relevant. Do not commit prices, spend, publish or contract without authorization.
+
+Reuse the same admission and evidence across permitted consumers; a specialist assignment does not grant access. LAIKA validates legal/HR implications and FIONA validates financial implications when applicable. Prefer deterministic extraction and existing workflows; preserve the five General Plan checklists and require individual evidence before changing progress. No automation activation, new persistent intelligence, production change or incremental contracted cost under the current mandate.
+
 ## 8. Cross-agent routing contract
 
 - Strategy/cross-domain trade-offs -> TORO.
