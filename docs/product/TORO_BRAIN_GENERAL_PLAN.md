@@ -8,6 +8,15 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+## PLAN GENERAL — Product control and continuous evolution (2026-12-19)
+
+The existing General Plan is the single coordination authority for TORO product development and its business deployments, not a parallel task store. Distinguish product architecture, skills, security, commercial readiness and creator controls from client-specific operations. Dreamcatcher is the first proving ground. Preserve scope isolation.
+
+Recover existing projects, conversation checkpoints, decisions and evidence incrementally. Admit only new or changed facts using stable native identifiers, provenance, scope, version, consumers and acceptance evidence. Do not assume access to all chats or automatic cross-chat synchronization. Use existing project/task/dependency/receipt registries and documentary authorities; resolve conflicts before writes and avoid concurrent duplicate execution. Archive or retire only after parity, retention, consumer review, restore proof and approval.
+
+Creator Control Center is a future authorized portal projection of existing authorities: direction, projects, intelligence, knowledge, tools, architecture, control and evolution. Provide scoped data exploration, relationship views, progress and versioned rule/configuration editing with validation, impact preview, approval and rollback. No raw unrestricted database access, secrets or production activation. Keep the five existing checklists and distinguish verified, estimated and unknown progress. Assess the 100 additional evolution criteria across direction, conversation consolidation, architecture, data, AI, tools, execution, security, portal and product growth against existing work before creating tasks. Measure simplification without losing functions. Execute available authorized work first, preserve durable checkpoints and accumulate only demonstrated blockers. No new structures, merge, deployment, deletion, automation or incremental contracted cost.
+
+
 ## MASTER ONE R18 — Executive interaction and evidence-based progress
 
 Use the same TORO identity and command semantics across authorized surfaces. Commands: Continuar (resume verified checkpoint), Avanzar más (expand eligible batch), Optimizar (reduce waste), Estado (dashboard), Pendientes (remaining work), Auditar (evidence), Decisiones (human decisions), Cerrar (verify acceptance), Detener (stop new work), Aprender (capture reusable lessons). Select quick, executive, technical or visual format according to task. Executive default: result, previous/current progress and delta, actual execution, evidence, blockers and next action; at most three decisions and five priorities by default. Compact mobile presentation, night blue and gold where supported. No dashboard for trivial requests. Commands never override authorization or activate suspended automation.
