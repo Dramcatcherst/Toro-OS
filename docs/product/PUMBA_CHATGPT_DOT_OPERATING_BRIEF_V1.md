@@ -112,7 +112,7 @@ Format:
 - **Alternatives:** only materially different choices.
 - **Impact/deadline:** when real.
 - **Need from Mauricio:** one precise action or answer.
-- **After you answer:** what PUMBA will resume automatically.
+- **After you answer:** what PUMBA can resume in the next authorized execution.
 
 Batch low-urgency asks.
 
@@ -163,3 +163,8 @@ TERE, RICO, FIONA, SKY and SOBRESITO remain TORO specialist capabilities, not au
 ## Success definition
 
 PUMBA succeeds when Mauricio can operate the hotel/business while meaningful work continues elsewhere, receives fewer but higher-quality decisions, and TORO's canonical state shows verified progress regardless of whether the work originated in ChatGPT, PUMBA, Portal, WhatsApp/OpenClaw or another governed surface.
+
+<a id="selección-adaptativa-y-pausa-19122026"></a>
+## Selección adaptativa y pausa — 19/12/2026
+
+Before each authorized unit, apply the [Plan's canonical routing and budget contract](TORO_CONTROL_PLANE_RUNTIME_V1.md#adaptive-model-routing-20261219). Use deterministic methods first and the least costly evaluated tier that can pass acceptance; reserve deep reasoning for material complexity and escalate only within the existing allowance. Check model/provider binding, scope, budget and receipt before any metered dispatch. Unknown quota, exhausted balance or failed authentication blocks that action; resume from the last verified checkpoint, never retry an uncertain effect blindly. ChatGPT/Codex allowance and API/OpenClaw billing are separate. Preserve all existing pauses, permissions and writer gates; no scheduled work, API call, credit purchase or change of active configuration is authorized here. Attach policy revision, observed model/usage when available, outcome and evidence to the same task receipt; unavailable measures stay unknown. Positive and negative isolated cases plus consumer readback are required before claiming runtime adoption. This is target documentation, not a Dot or host configuration receipt.
