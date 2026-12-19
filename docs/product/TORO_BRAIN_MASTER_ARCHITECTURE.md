@@ -6,6 +6,10 @@
 **Repository:** `Dramcatcherst/Toro-OS`
 **Current proving ground:** Dreamcatcher Hotel
 
+## Owner clarification — 2026-12-19 R05
+
+Apply the [Constitution](TORO_BRAIN_CONSTITUTION.md) single-identity and source-lifecycle rules. Persistent TORO (formerly PUMBA), Portal, ChatGPT and WhatsApp/OpenClaw are surfaces of the same TORO, not independent brains. Keep runtime isolation, scoped permissions and canonical receipts. CODEX is tooling. Reuse source_asset_registry, source_authority_rules, source_row_archive, document_manifest and mail_ingest_checkpoints for coverage and retirement; do not introduce parallel registries. Dreamcatcher remains a governed business scope, not the product boundary.
+
 ## 1. Product hierarchy
 
 ### TORO
