@@ -9327,3 +9327,8 @@ R62–R63: recuperados ocho originales bancarios adicionales (tres R62, cinco R6
 ### Checkpoint FIONA — R64
 
 Recuperados dos XML originales elegibles de una factura del lote R61, factura electrónica v4.4 y respuesta Hacienda con estado Aceptado; coincidencia de clave e importe con PDF, cuatro líneas de producto. Pendiente completar importe ausente en registro existente mediante escritor autorizado; firma criptográfica, pago, custodia Dropbox y conciliación contable no acreditados. No repetir recuperación de este expediente. El conector de carga Dropbox exige archivo inyectado y destino inequívoco; no fabricar referencias ni declarar custodia sin confirmación. Mantener criterios R52, continuidad R62 y resultados R63; priorizar lotes restantes y persistencia privada, sin ajustes, automatizaciones, merge ni despliegue.
+
+
+### Checkpoint FIONA — R65
+
+R65: contraste de nueve facturas recuperadas contra consultas de compras Alegra por cuatro proveedores, noviembre–diciembre 2026, sin resultados devueltos. Consulta de movimientos bancarios por importes exactos y tres nombres de proveedor tampoco devuelve coincidencias. No equivale a ausencia de contabilización ni impago. Continuar por identificadores de contacto, comprobantes de egreso, asientos, tarjetas y cobertura temporal. Conservar evidencia R61–R64, sin duplicar facturas. Custodia Dropbox, escritor privado y procesamiento histórico pendientes. No incorporar importes privados al Plan ni efectuar ajustes contables, merge, despliegue o automatizaciones.
