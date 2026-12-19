@@ -430,3 +430,82 @@ La aceptación documental se distingue de implementación, deployment, runtime y
 **Investigación oficial consultada el 10/12/2026.** [OpenClaw WhatsApp](https://docs.openclaw.ai/channels/whatsapp) documenta transporte WhatsApp Web/Baileys y plugin separado. Distingue QR de cuenta y admisión de remitentes, y exige ID de salida del proveedor para considerar enviada una respuesta automática. Su [modelo de confianza](https://docs.openclaw.ai/gateway/security/trust-model) asigna una frontera de confianza a cada Gateway: separar sesiones o especialistas no establece aislamiento entre usuarios no confiables. Aplicar solo las opciones compatibles con la versión instalada; la lectura de documentación no identifica esa versión ni acredita su estado en TORO.
 
 La ficha y los pasos de comprobación del [runbook](../runbooks/TORO_OPENCLAW_RUNTIME_AUDIT.md#configuración-de-toro-con-especialistas-y-evolución--10122026) preparan la activación revisable. Los recibos de su ejecución pertenecen al checkpoint privado ya existente.
+
+## 16. Simplificación multiplataforma y conservación — 13/12/2026
+
+**Estado: TARGET investigado, implementación y aceptación pendientes.** Esta sección desarrolla la dirección del [Plan General](TORO_BRAIN_GENERAL_PLAN.md#toro-comms-propio-transición-progresiva-desde-wespeak--decisión-de-dirección-11122026-cr), dentro de PR568 y los expedientes #170/#209/#122. No crea otro Plan, base, cola, CRM ni programador. El [runbook de diagnóstico](../runbooks/TORO_OPENCLAW_RUNTIME_AUDIT.md#diagnóstico-correlacionado-y-descarte--13122026) concentra el descarte técnico. Las capturas y referencias privadas permanecen en su custodio; no publicar credenciales, números, conversaciones o inventarios de host en este repositorio público.
+
+### 16.1. Decisión recomendada
+
+Conservar el centro cloud existente y simplificar configuración, diagnóstico y acceso. PC y teléfono actúan como clientes; no necesitan un servidor independiente por dispositivo. El adaptador de WhatsApp conserva transporte y estado acotado; TORO conserva identidad, permisos, conocimiento, tareas, aprobaciones y recibos en sus objetos existentes. ChatGPT y Codex consumen esos mismos objetos mediante conectores autorizados; la sesión o los plugins de ChatGPT no se transfieren automáticamente a OpenClaw.
+
+La atención empresarial puede usar Meta directa cuando supere sus gates; los chats/grupos existentes de las cuentas personal e interna pueden seguir necesitando el adaptador vinculado. WeSpeak conserva su función mientras no haya paridad comprobada y una decisión contractual de retiro. Esta combinación es una propuesta de transición, no dos escritores simultáneos para la misma conversación.
+
+| Opción | Ventaja para el objetivo | Costo o límite | Decisión |
+| --- | --- | --- | --- |
+| Simplificar el Gateway cloud existente | Reutiliza cuentas, configuración útil y trabajo de integración | Sigue exigiendo recuperación y operación del adaptador | Primera opción para recuperar el recorrido completo |
+| Separar owner y operación en procesos/perfiles aislados sobre el mismo servidor | Puede separar credenciales, herramientas y fallos de configuración | Más recursos y mantenimiento; no aporta redundancia de host; perfiles solos no son frontera de seguridad | Solo si la revisión demuestra necesidad de aislamiento y capacidad suficiente; usuarios/almacenamiento/secretos/sockets y permisos efectivos separados |
+| Meta directa para atención pública + adaptador vinculado para personal/interno | Usa el canal empresarial oficial sin perder por diseño las funciones únicas de los grupos actuales | Requiere elegibilidad, plantillas, costos y coordinación con el escritor vigente | Candidata después del piloto y comparación de costo total |
+| Proveedor gestionado | Soporte e interfaz pueden reducir trabajo operativo | Cuota/recargo; exportación, grupos y dependencia deben verificarse | Comparar con el contrato real, no contratar por precio de portada |
+| PC o celular como centro permanente | Puede reducir una factura visible | Traslada dependencia a energía, conectividad, reinicios y mantenimiento local | No es la recomendación para continuidad hotelera |
+
+OpenClaw documenta [un Gateway como caso habitual y varios cuando se necesita aislamiento](https://docs.openclaw.ai/gateway/multiple-gateways). No duplicar un consumidor activo de WhatsApp para probar una instalación nueva. Una transición cambia un solo escritor y reconcilia primero envíos inciertos. Ningún cambio de esta sección autoriza infraestructura adicional.
+
+### 16.2. Modos comprensibles y acceso útil para todo el equipo
+
+| Modo visible propuesto | Comportamiento |
+| --- | --- |
+| Observar | Extraer hechos/tareas candidatos del contenido autorizado; no enviar respuestas espontáneas |
+| Proponer | Preparar una respuesta y presentarla al dueño con destinatario y referencia; ejecutar tras aprobación vigente de ese contenido |
+| Atender | Resolver acciones rutinarias ya autorizadas con identidad y fuentes vigentes; escalar excepciones |
+| Pausa humana | Suspender respuestas; conservar o suspender lectura según la preferencia de privacidad de esa conversación |
+
+**Privacidad es un control separado:** «no analizar este chat» detiene procesamiento nuevo; «pausar respuestas» no significa lo mismo. Pausa global, exclusión y toma humana prevalecen, persisten tras reinicios y no reactivan borradores vencidos. Una respuesta humana puede tomar el control del caso; el retorno a automatización debe ser visible y definido. Estos nombres describen producto, no comandos instalados.
+
+La cuenta personal empieza en **Proponer**: observación autorizada, propuesta privada al dueño y aprobación exacta/de un solo uso antes de contestar a terceros. Si hay varias propuestas, un «sí» ambiguo no elige destinatario. La aprobación vincula persona, conversación, contenido y vigencia. Probar autochat y protección contra ecos antes de usar el mismo número como bandeja de aprobación.
+
+La cuenta interna empieza con operaciones verificadas. Todo empleado reconocido puede consultar y solicitar ayuda rutinaria; no se le encierra artificialmente en un menú o departamento. La autorización depende del dato/acción y del ámbito, especialmente para información personal, dinero y cambios comerciales. Desconocidos reciben información pública y derivación a la línea oficial verificada. Un teléfono interno no se convierte en número comercial por su nombre. Los contactos de empleados solo se comparten si son laborales y autorizados para ese uso.
+
+La lectura amplia pedida por Dirección comprende chats/grupos accesibles y autorizados de cada cuenta; captura, aprendizaje, respuesta y herramientas son decisiones distintas. Inventariar y clasificar sin copiar contenido personal al hotel. Para observar mensajes sin mención se necesita una ruta de observación comprobada sin facultades de dueño; cambiar solo la activación del agente no implementa esa separación. No exponer shell, secretos ni sesiones personales a remitentes externos. No prometer historial completo; medir cobertura desde el corte y vía de adquisición reales.
+
+### 16.3. Compatibilidad real de WhatsApp
+
+Fuentes de Meta consultadas el **13/12/2026**:
+
+- [Groups API](https://developers.facebook.com/documentation/business-messaging/whatsapp/groups) existe: exige Official Business Account, permite grupos creados por API mediante invitación y publica máximo ocho participantes. No está disponible para números de WhatsApp Business app/coexistencia. No equivale a incorporar los grupos existentes del teléfono.
+- [Coexistencia](https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users) puede sincronizar hasta seis meses de conversaciones individuales; los grupos existentes no se sincronizan. El alta desvincula companions y permite volver a enlazar los compatibles; la página excluye actualmente WhatsApp para Windows y WearOS. Probar el flujo de dispositivos antes de migrar una línea.
+- No confundir el acceso del adaptador vinculado con un canal oficialmente soportado por Meta. Sus cambios y mantenimiento forman parte del costo de continuidad; el funcionamiento observado no concede garantía de estabilidad futura.
+
+### 16.4. Celular, PC y control cotidiano
+
+La primera interfaz cotidiana es el mismo Portal/Control UI autorizado: estado, pendientes, propuestas y pausa. La terminal es una vía de mantenimiento.
+
+| Superficie | Configuración propuesta | Aceptación |
+| --- | --- | --- |
+| Android | Cliente o app acompañante al Gateway existente; terminal SSH solo para mantenimiento autorizado | Acceso autenticado, pausa y reconexión conservadas; apagar el cliente no detiene operaciones cloud |
+| Windows | Navegador o Windows Hub con «Connect to an existing Gateway»; no instalar otro Gateway por defecto | Mismo caso/estado que móvil, sin segundo consumidor; prueba con PC desconectada |
+| ChatGPT/Codex | Herramientas gobernadas de TORO; sesión y permisos propios | Lectura permitida, negativa de otro ámbito, acción autorizada y recibo sobre el mismo objeto |
+| Operación central | Servicio cloud supervisado y versiones compatibles fijadas | Recuperación observada, un escritor, señal de fallo y sin replay de respuestas antiguas |
+
+La documentación [Android](https://docs.openclaw.ai/platforms/android) define un nodo acompañante, no un Gateway. [Windows](https://docs.openclaw.ai/platforms/windows) ofrece Hub nativo y conexión remota/SSH; WSL2 es una opción, no requisito universal. Comprobar compatibilidad app/protocolo y permisos por capacidad antes de habilitar funciones del dispositivo. Aprovechar acceso administrativo existente; una VPN nueva no es requisito de recuperación.
+
+### 16.5. Costo total y decisiones de ahorro
+
+**Tarifas de referencia del 13/12/2026, no factura ni presupuesto del hotel:** [Lightsail Linux/IPv4](https://aws.amazon.com/lightsail/pricing/) publica US$12/mes para 2 GB y US$24 para 4 GB. El ahorro aritmético de US$12/mes no justifica reducir capacidad sin medir carga sostenida y recuperación. Comparar antes recursos consumidos por procesos de diagnóstico abandonados, herramientas redundantes y concurrencia.
+
+[Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) publica cobro por entrega/categoría/mercado y, desde 01/10/2026, tramo gratuito de 1.000 mensajes de servicio por número/mes; posteriores sujetos a tarifa. Ventana de 24 horas no equivale a gratuidad ilimitada. [Twilio](https://www.twilio.com/en-us/whatsapp/pricing) publica US$0,005 por mensaje entrante/saliente además de Meta: 10.000 mensajes representarían US$50 de recargo, ejemplo calculado sin atribuir ese volumen al negocio. [Tailscale](https://tailscale.com/pricing) publica Standard US$8/usuario/mes; Personal gratuito es para uso no comercial.
+
+[OpenAI](https://developers.openai.com/api/docs/guides/chatgpt-api-credits) documenta créditos API para determinadas suscripciones Pro/Business elegibles, sujetos a activación, organización receptora, límites y caducidad. Verificar concesión y saldo antes de contar con ellos; [ChatGPT y API mantienen facturación separada](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform). No afirmar API ilimitada ni activar recarga automática por esta revisión.
+
+FIONA compara factura real de WeSpeak/AWS/modelos, volumen por categoría/país/cuenta, almacenamiento, soporte y horas humanas. Medir costo por caso resuelto, no solo por mensaje. Filtrar eventos y deduplicar antes del modelo, recuperar contexto acotado y agrupar observaciones no urgentes; usar el modelo adecuado a la tarea. Mantener presupuesto vigente y cero nuevos servicios contratados en esta fase.
+
+### 16.6. Secuencia de aceptación y conservación
+
+1. **SOBRESITO:** conservar evidencia, configuración útil y canal funcional; seguir una entrada real conforme al runbook. Cierre: frontera del fallo identificada, no una lista adicional de comandos.
+2. **SOBRESITO/TORO:** corregir una causa y verificar mensajes nuevos, salida final/destinatario, ausencia de duplicados, reinicio y recuperación. Piloto propuesto de 24 horas con PC desconectada; no afirmar vigilancia activa antes de habilitarla.
+3. **TORO/People:** probar identidad de empleado y negativa de desconocido/revocado/otro ámbito; habilitar observación y propuestas personales sin heredar herramientas del dueño. Pausas verificadas antes de ampliar audiencia.
+4. **TERE/RICO:** resolver una consulta de habitación desde Kross vigente y un mensaje autorizado al ocupante correcto. Recuperar contactos faltantes por fuente legítima; identificar qué componente llama Dirección «Hook». Separar titular, ocupante y agencia; conservar notas humanas. Revisar precios/condiciones como diferencias, sin cambiar transacciones por esta revisión. Reutilizar #170, PR381 y el escritor de dominio admitido.
+5. **SOBRESITO:** habilitar clientes móvil/PC después de estabilidad central; comprobar continuidad y revocación de un dispositivo sin afectar los demás.
+6. **FIONA/TERE/TORO:** comparar cobertura, costo y soporte de la opción empresarial, ensayar por capacidad y decidir migración/contrato solo con evidencia y autorización aplicable.
+
+Conservar paquete y matriz previos: actualizar alcance y evidencia sin borrar pruebas pendientes ni convertir pruebas sintéticas en operación. Respaldar datos, credenciales y estado únicamente en el custodio privado autorizado y probar restauración antes de reconstruir. Conservar versiones y cambios concurrentes. Un nuevo perfil de ensayo permanece sin conexión productiva hasta desactivar/reconciliar el anterior. La reversión restaura únicamente el cambio de esta intervención y nunca reenvía una cola a ciegas.
