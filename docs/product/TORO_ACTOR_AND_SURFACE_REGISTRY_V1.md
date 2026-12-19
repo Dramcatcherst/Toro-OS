@@ -33,7 +33,7 @@ No Dot, Scheduled Task, ChatGPT Work thread, Plugin/App, Codex session or UI sur
 
 ## 3. Persistent Dots
 
-### PUMBA / CONTROL
+### TORO / persistent control (historical alias PUMBA)
 **State:** FIRST DOT / candidate for runtime bridge  
 **Mission:** persistent control and exception supervision.
 
@@ -46,7 +46,7 @@ Owns no business truth. Watches:
 - owner attention;
 - policy/runtime drift.
 
-PUMBA may select/coordinate governed work only after the canonical worker/deployment gates pass.
+Persistent TORO may select/coordinate governed work only after the canonical worker/deployment gates pass.
 
 ### Candidate future Dots
 
@@ -64,7 +64,7 @@ Promotion requires:
 4. worker path;
 5. receipt/trace;
 6. measurable value;
-7. demonstrated non-duplication with PUMBA/schedules.
+7. demonstrated non-duplication with persistent TORO/schedules.
 
 ## 4. Durable TORO specialists
 
@@ -73,10 +73,10 @@ Promotion requires:
 | TORO | portfolio orchestration, policy, cross-domain reasoning | yes |
 | TERE | guest sales, concierge, guest-fit reasoning | yes |
 | RICO | operations, maintenance, readiness | yes |
-| FIONA | finance, reconciliation, administration/people support | yes |
+| FIONA | finance, reconciliation, payroll economics | yes |
+| LAIKA | legal, HR and compliance coordination | yes |
 | SKY | growth, demand, commercial productization | yes |
 | SOBRESITO | systems, data, reliability, integrations | yes |
-| CODEX | governed implementation/build work | implementation tool, not business authority |
 
 Specialist identity is not a worker lease, schedule, model session or prompt.
 
@@ -208,7 +208,7 @@ Default improvement order:
 3. internal L0/L1 Worker Runtime cycle;
 4. verified receipt;
 5. authenticated MCP read QA;
-6. PUMBA Control Plane bridge;
+6. Persistent TORO Control Plane bridge;
 7. maintenance scheduled-write migration;
 8. observation period;
 9. decide whether Finance Control deserves promotion as second Dot.
