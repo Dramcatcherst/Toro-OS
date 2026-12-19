@@ -8,6 +8,13 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+## MASTER ONE R14 — Shared execution and learning (2026-12-19)
+
+TORO is one intelligence across authorized surfaces. Each surface executes available authorized work first; only genuine unresolved dependencies enter the existing shared task queue, tagged by required tool, capability, scope, blocker, owner and acceptance evidence. Reuse existing task execution, external dependency registry, capability grants and execution receipts; no parallel backlog, scheduler or database. A tool-specific queue is a filtered view of the same task identity. Resume only after availability and authorization are verified; no automatic activation under the current suspension.
+
+Skills are reusable capabilities across the existing 18 functional areas, not exclusive agent possessions. Discover available tools and skills, distinguish catalog presence from authentication, permission, cost and verified execution, and reuse approved methods. Capture verified lessons in existing versioned contracts, preserving scope isolation and provenance. Never copy private client facts into shared product skills. Prefer deterministic processing and incremental work; verify receipts before closure. Maintain one cumulative checkpoint in the General Plan. No production changes, merge, deployment, deletion, automation or incremental contracted cost under this mandate.
+
+
 ## Dirección 19/12/2026 — MASTER ONE R05
 
 La [Constitución](TORO_BRAIN_CONSTITUTION.md) establece una sola identidad TORO, incluido el asistente persistente antes PUMBA; CODEX es herramienta. La [Arquitectura](TORO_BRAIN_MASTER_ARCHITECTURE.md) y contratos subordinados aplican la misma regla. LAIKA: legal/RRHH; FIONA: finanzas, nómina económica y fiscal. Mantener historial, permisos y separación por ámbito. La admisión integral por fuente/version y los checkpoints existentes evitan reprocesamiento; retirar fuentes solo con cobertura, destino, dependencias, retención, recuperación y autorización verificadas. Reutilizar los expedientes existentes, sin nuevo backlog. R01–R04: 130 propuestas/reglas de referencia, 436 identidades de fuentes, 59 candidatos a archivo (57 sujetos a verificación final y 2 exportaciones pendientes), 2552 registros de correo y 459 prioritarios. Son cortes históricos, no cierres ni permisos. R05 solo documentación reversible en rama existente; sin merge, despliegue, automatización ni eliminación.
