@@ -58,13 +58,13 @@ Use Work for:
 
 Work should read TORO context through plugins/MCP and return outputs/evidence to canonical TORO surfaces.
 
-Work is a **human-delegated executor**, not PUMBA and not the always-on control plane.
+Work is a **human-delegated executor**, not the persistent TORO surface and not the always-on control plane.
 
 ## 3. Dots — persistent mission workers
 
 Current intended persistent organization:
 
-### PUMBA / CONTROL
+### TORO / persistent control (historical alias PUMBA)
 Purpose:
 - watch Control Plane health;
 - surface stale/failed/unverified runs;
@@ -103,10 +103,12 @@ Durable specialists remain:
 - TORO — executive orchestration;
 - TERE — guest sales / concierge / lifecycle;
 - RICO — operations / readiness / service quality;
-- FIONA — finance / admin / people-sensitive administration;
+- FIONA — finance, accounting and payroll economics;
+- LAIKA — legal, HR and compliance coordination;
 - SKY — growth / brand / demand / ancillary products;
 - SOBRESITO — systems / data / integrations / security / reliability;
-- CODEX — bounded implementation worker under TORO + SOBRESITO, not business authority.
+
+Codex is a bounded implementation tool under TORO + SOBRESITO, not a specialist or business authority.
 
 Agent identity is distinct from Dot identity.
 
@@ -297,7 +299,7 @@ Canonical backend remains:
 2. Bind runtime to current Control Plane RPCs.
 3. Add safe L0/L1 worker adapter.
 4. Add OpenAI trace/correlation bridge.
-5. Bind PUMBA to the runtime.
+5. Bind persistent TORO to the runtime.
 6. Migrate retained legacy scheduled executors into trigger-only Control Plane intake.
 7. Add first governed MCP action tool.
 8. Promote a second persistent Dot only if metrics justify it.
