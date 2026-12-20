@@ -24,6 +24,9 @@
 **Aprendizaje acumulativo.** Cada mejora reutiliza el mismo caso, registra el problema y la causa, compara alternativas, mide antes/después, verifica en destino y promueve solo el aprendizaje validado al dato, proceso, skill, prueba o código que corresponde. Medir reducción de reproceso, costo por resultado aceptado, tiempo humano, calidad y valor neto; no confundir crecimiento de inventario o cantidad de tareas con avance. Conservar controles de regresión y reversión. Aplicar la política desde los coordinadores existentes, sin programador paralelo.
 
 
+
+**Curación y optimización transversal — mandato de Dirección 20/12/2026.** Incorporar al mismo TORO la [política de utilidad, calidad y curación de todas las fuentes autorizadas (C01–C30)](TORO_STUDIO_V1.md#cross-source-curation-20261220), coordinada por TORO con los responsables existentes de Assets/Media Master, Mail Master, custodia documental, People y fuentes de negocio. Priorizar valor, fidelidad, clasificación, prevención de ruido, duplicados comprobados, reutilización, recuperación y aprendizaje sobre volumen o mera liberación de espacio. Conservar autoridad por hecho, privacidad por titular, recuperación, escritor único y aprobaciones vigentes. El contrato es dirección aprobada; las capacidades y efectos requieren evidencia propia, no se activan automatizaciones, no se amplían permisos ni se autoriza borrado permanente o publicación. Registrar el checkpoint y resultados privados en los objetos existentes; GitHub conserva solo política reusable. Aplicar en próximas pasadas por delta y sin gasto incremental no aprobado.
+
 <a id="continuidad-pendientes-20261218"></a>
 ### Continuidad: solicitudes abiertas de Dirección — corte 18/12/2026
 
