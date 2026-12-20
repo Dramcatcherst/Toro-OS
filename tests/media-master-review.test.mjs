@@ -99,6 +99,17 @@ test("identity conflicts, unreadable files and MIME mismatch prevent cleanup sug
   assert.throws(() => review(fixture("dont-ignore", { holds: ["unknown_hold"] })), /protection/);
 });
 
+test("native manifest subtypes work without exposing filenames or needing MIME", () => {
+  const r = review(
+    fixture("jpeg", { asset_type: "image_jpeg", filename: undefined }),
+    fixture("webp", { asset_type: "image_webp", filename: undefined }),
+    fixture("movie", { asset_type: "video_mp4", filename: undefined }),
+  );
+  assert.ok(item(r, "jpeg").labels.includes("type:image"));
+  assert.ok(item(r, "webp").labels.includes("type:image"));
+  assert.ok(item(r, "movie").labels.includes("type:video"));
+});
+
 test("the report preserves evidence gaps and omits paths, filenames and unneeded private attributes", () => {
   const result = reviewManifest({
     scope: { ...scope, private_note: "never-in-the-report" },

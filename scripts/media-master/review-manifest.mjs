@@ -50,7 +50,8 @@ function normalize(row, scope, index) {
     || row.property_id !== scope.property_id || !providers.has(row.provider)
     || !token(row.account_ref) || !token(row.provider_file_id)) fail(`Invalid source or scope at row ${index + 1}`);
   const expected = inferredKind(row.mime_type, row.filename);
-  const declared = kinds.has(row.asset_type) ? row.asset_type : null;
+  const manifestFamily = typeof row.asset_type === "string" ? row.asset_type.trim().toLowerCase().split(/[_/]/, 1)[0] : null;
+  const declared = kinds.has(manifestFamily) ? manifestFamily : null;
   const holds = Array.isArray(row.holds) ? row.holds : [];
   if (holds.some((h) => !holdReasons.has(h))) fail(`Unknown protection reason at row ${index + 1}`);
   const algorithm = Object.hasOwn(hashes, row.hash_algorithm) ? row.hash_algorithm : null;
