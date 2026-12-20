@@ -212,6 +212,14 @@ PASS requires:
 - missing external identity is quarantined / rejected, not guessed;
 - room/property mapping ambiguity does not auto-resolve silently.
 
+A fresh source alone does not authorize operational work. Keep the exact native reservation status and join allocations by native reservation ID; an allocation ID or a guest-registration marker is not a reservation status. Preserve canceled and checked-out rows as evidence without creating occupied-room work from them.
+
+The breakfast-prefill candidate gate recognizes `confirmed`, `CONF`, `IN`, `Check-in` and `Confirmada (Lista para Check In)` after trimming surrounding whitespace and matching case. New/review, payment-only and unknown states remain visible as `BLOCKED_RESERVATION_STATUS`. In particular, `WAIT` and `PAY` retain their distinct source values. Extending eligibility requires a verified source mapping and consumer acceptance; status does not prove breakfast entitlement, physical occupancy, consumption or payment. The candidate view never posts these transactions.
+
+Migration: `supabase/migrations/20261213041407_kross_breakfast_status_guard_r147.sql`.
+Rollback: `supabase/drafts/20261213041407_kross_breakfast_status_guard_r147_rollback.sql`.
+Both directions have definition guards. A registered migration proves the database change; reception and the operational consumer still require their own acceptance receipt.
+
 ## Time gate
 
 PASS requires:
@@ -224,6 +232,8 @@ PASS requires:
 - absolute general safe-view ceiling remains 6 hours.
 
 A newly imported old snapshot is still old.
+
+Manual informational captures use the General Plan's stricter ceiling of 60 minutes. They remain dated, `source_is_live=false` evidence and do not enter the safe view merely because they were refreshed. The six-hour live-view ceiling does not override that manual-source rule or the consumer's acceptance gate.
 
 ## Quality gate
 
