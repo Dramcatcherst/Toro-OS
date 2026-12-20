@@ -48,7 +48,7 @@ El flujo amplía Media Master dentro de TORO Assets y TORO Studio. El objetivo e
 | 34 | Calcular similitud visual y detectar ráfagas | Siguiente | Un conjunto de comprobación separa variaciones, tomas distintas y duplicados verdaderos. |
 | 35 | Revisar videos por audio, duración y segmentos repetidos | Siguiente | Se valida audio inaudible, silencios, fotogramas corruptos y versiones con evidencia por tramo. |
 | 36 | Optimizar derivados según destino | Siguiente | Se comparan tamaño, calidad, recorte y color, preservando fuente, derechos y posibilidad de revertir. |
-| 37 | Exponer lista priorizada en el Portal | Siguiente | El operador filtra por ámbito, bytes, calidad y protección, y acepta o corrige en la misma ficha. |
+| 37 | Abrir la bandeja de revisión en el Portal | Piloto en Portal | Una sesión autorizada abre el informe de su ámbito, filtra hallazgos y descarga decisiones y etiquetas en un borrador local. |
 | 38 | Probar respaldo, restauración y caducidad | Siguiente | Un ensayo recupera el original con identidad y contenido y registra el plazo de recuperación. |
 | 39 | Aplicar cambios mediante aprobación específica y relectura | Siguiente | Se verifica identidad, lote, destino, versión, acción, autorización y recibo sin duplicar efectos. |
 | 40 | Aprender de correcciones y medir resultados | Siguiente | Se comparan falsos positivos, excepciones y ahorro comprobado. Las correcciones permanecen en su ámbito. |
@@ -66,6 +66,16 @@ node --test tests/media-master-review.test.mjs
 La entrada usa `scope: { org_id, property_id }` y `items`. Los campos principales corresponden a `integrations.media_file_manifest`: `org_id`, `property_id`, `provider`, `provider_file_id`, `asset_type`, `byte_size`, `content_hash`, `copy_role`, `consumer_check_status`, `subject_key`, `last_verified_at` y `active`. La admisión agrega `account_ref` opaco, algoritmo y verificación de huella, `consumers_verified_at`, marcas de retención y evidencia de recuperación de la copia. Los tamaños en JSON son enteros positivos medidos. Se admite `property_id: null` cuando el ámbito asignado no es una propiedad. No se debe habilitar un importador escribiente sin validar la autorización por organización, propiedad y cuenta. El modo local usa FFprobe y FFmpeg para señales visuales, y Poppler y Tesseract para señales de legibilidad de PDF. El OCR de muestra usa el idioma instalado por defecto y sirve para comprobar si detecta texto, no para certificar transcripciones ni decidir por todo el documento. Usa solo copias locales aprobadas y no edita ni sobrescribe los archivos. El informe se emite por salida estándar. Las estimaciones por cuenta se representan como enteros decimales con unidades en bytes.
 
 Las etiquetas son propuestas, no estados de los sistemas fuente. Una foto oscura puede ser intencional. Un documento borroso puede ser el único original. Un parecido no es prueba de duplicación. Los 30 días de vigencia son un límite de QA para este piloto e impiden sugerir limpieza cuando el registro de verificación no es reciente. Un historial antiguo puede volver a revisión mediante evidencia nueva. La reversión de la pasada consiste en descartar la salida. Una futura operación de papelera requiere restauración ensayada, cinco controles vigentes —autoridad, fuente, destinatario, respaldo y recibo— y aprobación del lote específico.
+
+## Bandeja de revisión en el Portal
+
+En **Gestión → Plan → Revisión de archivos**, abre un informe generado por el piloto. Si el lote es de una propiedad, selecciónala en **Conocimiento del negocio** y consulta antes de abrirlo. El Portal toma la organización, propiedad y actor del lector canónico de Conocimiento. Una consulta sin ámbito verificado no entrega el selector de archivos.
+
+La bandeja valida y lee el JSON en memoria del navegador. Muestra el estado, el proveedor, la referencia y los hallazgos de cada fila. Para copias exactas muestra el original que el informe identifica como conservado y el total lógico por cuenta. Permite conservar, pedir verificación o preparar una propuesta de limpieza de una copia exacta vigente, además de proponer etiquetas. La limpieza sigue pendiente de aprobación en el sistema de origen.
+
+**Descargar borrador** exporta `mode: review_draft`, versión, ámbito, corte y las decisiones elegidas. Cerrar el lote descarta los cambios en memoria. Un informe con otra organización o propiedad, identidades duplicadas o una copia que no tenga original protegido en la misma cuenta se rechaza. Los totales se recalculan por fila y no constituyen una medición de cuota. Los borradores vencidos de limpieza quedan fuera de la exportación.
+
+La bandeja consume informes del piloto. La consulta automática del manifiesto, el guardado de decisiones por el escritor autorizado y la integración con Picker y Takeout siguen la matriz de mejoras.
 
 ## Google y demás fuentes
 

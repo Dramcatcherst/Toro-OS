@@ -490,3 +490,37 @@ it("does not read knowledge for contributor profiles or ambiguous query paramete
   const page=await PortalPage({searchParams:Promise.resolve({view:"reports",knowledgeQuery:"relevo"})});
   expect(mocks.knowledge).not.toHaveBeenCalled();expect(workspaceProps(page)!.knowledgePanel).toBeUndefined();
 });
+
+it("opens the browser-only media review for the scope confirmed by the knowledge reader", async () => {
+  const data = view();
+  data.context.membership!.source = "organization_memberships";
+  data.context.membership!.membershipId = "00000000-0000-4000-8000-000000000099";
+  const propertyId = "00000000-0000-4000-8000-000000000040";
+  mocks.menu.mockResolvedValue(data);
+  mocks.knowledge.mockResolvedValue({ state:"ready", data:{
+    actorId:data.context.userId, orgId:data.context.orgId, propertyId, rows:[],
+    properties:[{id:propertyId,orgId:data.context.orgId,name:"Propiedad QA"}], mode:"catalog",
+  } });
+  const reportQuery = { view: "reports", knowledgeProperty: propertyId };
+  const html = renderToStaticMarkup(await PortalPage({searchParams:Promise.resolve(reportQuery)}));
+  expect(html).toContain("Revisión de archivos");
+  expect(html).toContain('aria-label="Abrir informe JSON"');
+  expect(html).toContain("Propiedad QA");
+  expect(html).toContain("El archivo se procesa en este navegador.");
+});
+
+it("withholds the media review file input on a mismatched scope or contributor profile", async () => {
+  const data = view();
+  const propertyId = "00000000-0000-4000-8000-000000000040";
+  mocks.menu.mockResolvedValue(data);
+  mocks.knowledge.mockResolvedValue({ state:"ready", data:{
+    actorId:data.context.userId, orgId:data.context.orgId,
+    propertyId:"00000000-0000-4000-8000-000000000041", rows:[], properties:[], mode:"catalog",
+  } });
+  const query = {searchParams:Promise.resolve({view:"reports", knowledgeProperty:propertyId})};
+  const mismatch = renderToStaticMarkup(await PortalPage(query));
+  expect(mismatch).not.toContain('aria-label="Abrir informe JSON"');
+  data.context.membership!.positionCode = "RECEPTION";
+  const contributor = renderToStaticMarkup(await PortalPage(query));
+  expect(contributor).not.toContain("Revisión de archivos");
+});
