@@ -78,11 +78,15 @@ function normalize(row, scope, index) {
     altMissing: ["es", "en"].filter((language) => !(typeof row[`alt_${language}`] === "string" && row[`alt_${language}`].trim())),
     pixelSignals: Array.isArray(row.pixelSignals) ? row.pixelSignals.filter((signal) =>
       ["dark_frame", "bright_frame", "low_edge_detail"].includes(signal)) : [],
+    documentSignals: Array.isArray(row.documentSignals) ? row.documentSignals.filter((signal) =>
+      ["pdf_weak_text_layer", "pdf_ocr_text_on_sample", "pdf_ocr_unconfirmed", "pdf_ocr_unavailable"].includes(signal)) : [],
+    documentPages: positive(row.documentPages) ? row.documentPages : null,
+    sampledPages: positive(row.sampledPages) ? row.sampledPages : null,
   };
 }
 
 function quality(row) {
-  const signals = new Set(row.pixelSignals);
+  const signals = new Set([...row.pixelSignals, ...row.documentSignals]);
   if ((row.kind === "image" || row.kind === "video") && row.width && row.height
     && Math.max(row.width, row.height) < 1280) signals.add("small_for_commercial_use");
   if (row.unreadable) signals.add("preview_failed");
@@ -168,6 +172,7 @@ export function reviewManifest(manifest, now = new Date()) {
     return {
       provider: row.provider, account_ref: row.account_ref, provider_file_id: row.provider_file_id,
       status, labels, quality: flags, reasons: notes, potentialLogicalBytes,
+      ...(row.documentPages ? { documentPages: row.documentPages, sampledPages: row.sampledPages } : {}),
       ...(status === "review_exact_copy" ? { retainedFileId: keeper.provider_file_id } : {}),
     };
   });
@@ -194,6 +199,36 @@ export function reviewManifest(manifest, now = new Date()) {
 
 const supportedVisualExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".gif", ".mov", ".mp4", ".webm", ".mkv", ".avi"]);
 const permittedFormats = "image2,jpeg_pipe,png_pipe,webp_pipe,tiff_pipe,gif,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi";
+
+function inspectPdf(target) {
+  const options = { timeout: 9000, maxBuffer: 256 * 1024, stdio: ["ignore", "pipe", "ignore"] };
+  const info = execFileSync("pdfinfo", [target], { ...options, env: { ...process.env, LC_ALL: "C" } });
+  const documentPages = Number(info.toString().match(/^Pages:\s+(\d+)/m)?.[1]);
+  if (!positive(documentPages)) fail("Unable to determine PDF page count");
+  const pages = [...new Set([1, Math.ceil(documentPages / 2), documentPages])];
+  const weak = [];
+  const readableGlyphs = (data) => (data.toString("utf8").match(/[\p{L}\p{N}]/gu) || []).length;
+  for (const page of pages) {
+    const text = execFileSync("pdftotext", ["-f", String(page), "-l", String(page), "-nopgbrk", target, "-"], options);
+    if (readableGlyphs(text) < 12) weak.push(page);
+  }
+  const documentSignals = [];
+  if (weak.length) {
+    documentSignals.push("pdf_weak_text_layer");
+    try {
+      const sample = execFileSync("pdftoppm", [
+        "-f", String(weak[0]), "-l", String(weak[0]), "-scale-to", "1200", "-singlefile", "-png", target,
+      ], { ...options, maxBuffer: 3 * 1024 * 1024 });
+      const ocr = execFileSync("tesseract", ["stdin", "stdout", "--psm", "11"], {
+        ...options, input: sample, stdio: ["pipe", "pipe", "ignore"],
+      });
+      documentSignals.push(readableGlyphs(ocr) >= 12 ? "pdf_ocr_text_on_sample" : "pdf_ocr_unconfirmed");
+    } catch {
+      documentSignals.push("pdf_ocr_unavailable");
+    }
+  }
+  return { documentPages, sampledPages: pages.length, documentSignals };
+}
 
 async function inspectFile(root, row) {
   const candidate = path.resolve(root, row.local_path);
@@ -238,6 +273,13 @@ async function inspectFile(root, row) {
         }
       }
       result.pixelSignals = [...histogram].filter(([, n]) => n > timestamps.length / 2).map(([signal]) => signal);
+    } catch {
+      result.unreadable = true;
+    }
+  }
+  if (kind === "document" && path.extname(target).toLowerCase() === ".pdf") {
+    try {
+      Object.assign(result, inspectPdf(target));
     } catch {
       result.unreadable = true;
     }

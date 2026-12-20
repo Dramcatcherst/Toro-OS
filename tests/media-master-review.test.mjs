@@ -184,6 +184,43 @@ test("video quality samples multiple times and does not treat a dark intro as a 
   assert.ok(!data.items[0].pixelSignals.includes("dark_frame"));
 });
 
+test("PDF inspection distinguishes a useful text layer from a blank page without returning extracted text", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "toro-media-pdf-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  function pdf(text) {
+    const stream = text ? `BT /F1 18 Tf 20 80 Td (${text}) Tj ET` : "";
+    const objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+      `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    ];
+    let data = "%PDF-1.4\n";
+    const offsets = objects.map((object, i) => {
+      const offset = data.length;
+      data += `${i+1} 0 obj\n${object}\nendobj\n`;
+      return String(offset).padStart(10, "0") + " 00000 n \n";
+    });
+    const crossRef = data.length;
+    return data + "xref\n0 6\n0000000000 65535 f \n" + offsets.join("")
+      + `trailer\n<< /Root 1 0 R /Size 6 >>\nstartxref\n${crossRef}\n%%EOF\n`;
+  }
+  await writeFile(path.join(root, "text.pdf"), pdf("Fixture text for the document review"));
+  await writeFile(path.join(root, "blank.pdf"), pdf(""));
+  const data = await inspectManifest({ scope, items: [
+    fixture("text", { asset_type: "document_pdf", local_path: "text.pdf", filename: "text.pdf" }),
+    fixture("blank", { asset_type: "document_pdf", local_path: "blank.pdf", filename: "blank.pdf" }),
+  ] }, root);
+  const report = reviewManifest(data, now);
+  assert.equal(item(report, "text").documentPages, 1);
+  assert.equal(item(report, "text").status, "catalog");
+  assert.equal(item(report, "blank").sampledPages, 1);
+  assert.equal(item(report, "blank").status, "review_quality");
+  assert.deepEqual(item(report, "blank").quality, ["pdf_ocr_unconfirmed", "pdf_weak_text_layer"]);
+  assert.doesNotMatch(JSON.stringify(report), /Fixture text/);
+});
+
 test("the CLI emits a normal report and refuses overscoped or malformed input", async (t) => {
   const root = await mkdtemp(path.join(tmpdir(), "toro-media-cli-"));
   t.after(() => rm(root, { recursive: true, force: true }));
