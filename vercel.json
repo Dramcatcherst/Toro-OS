@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
-      "docs/toro-admision-kross-alegra-20261220": false
+      "docs/toro-admision-kross-alegra-20261220": false,
+      "docs/toro-admision-historica-20261220": false
     }
   }
 }
