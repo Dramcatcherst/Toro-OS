@@ -5,12 +5,15 @@ import { ArrowLeft, ArrowUpRight, CalendarDays, ShieldCheck } from "lucide-react
 import Link from "next/link";
 import type { BookingAssistPrefill } from "./booking-assist-prefill";
 import { buildOfficialKrossSearchUrl } from "./public-search-link";
+import { preparePublicBookingHandoff } from "./quote-handoff";
 import styles from "./booking-assist.module.css";
 
 export function KrossBookingAssist({
   initial,
+  localToday,
 }: {
   initial: BookingAssistPrefill;
+  localToday: string;
 }) {
   const [from, setFrom] = useState(initial.from);
   const [to, setTo] = useState(initial.to);
@@ -19,18 +22,20 @@ export function KrossBookingAssist({
   const [currency, setCurrency] = useState<"USD" | "CRC">(initial.currency);
   const [submitted, setSubmitted] = useState(false);
 
-  const result = useMemo(
-    () =>
-      buildOfficialKrossSearchUrl({
-        from,
-        to,
-        adults,
-        children,
-        currency,
-        lang: "es",
-      }),
-    [from, to, adults, children, currency],
-  );
+  const result = useMemo(() => {
+    const facts = { from, to, adults, children, currency, lang: "es" as const };
+    const handoff = preparePublicBookingHandoff({ ...facts, rooms: 1 }, localToday);
+    if (handoff.state === "ready") return { url: handoff.url, issues: [] };
+    const validation = buildOfficialKrossSearchUrl(facts);
+    return {
+      url: null,
+      issues: validation.issues.length ? validation.issues : [
+        handoff.state === "needs_input"
+          ? "La fecha de llegada debe ser hoy o posterior."
+          : "Consulta esta búsqueda con Recepción.",
+      ],
+    };
+  }, [from, to, adults, children, currency, localToday]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

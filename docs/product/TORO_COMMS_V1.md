@@ -719,3 +719,18 @@ La prueba unitaria valida la transformación local con datos sintéticos. No acr
 
 Documentación de referencia sobre firmas de notificaciones de Meta
 https://developers.facebook.com/docs/graph-api/webhooks/getting-started
+
+### 20.4. Reservas y conectores de Meta
+
+El enlace público del motor es una ruta de derivación para nuevas reservas. La búsqueda oficial recibe fechas y ocupación de una habitación. El enlace no acredita disponibilidad ni precio y no crea una reserva. El componente de asistencia reutiliza `preparePublicBookingHandoff` y valida la fecha local de la propiedad. Cuando faltan datos solicita solo los pendientes. Las búsquedas de varias habitaciones o fuera de los límites del enlace se derivan a Recepción. No incluir nombres, teléfonos, pagos ni referencias de reserva en la URL.
+
+Meta documenta conectores personalizados HTTP/MCP y herramientas por operación. Una integración de disponibilidad en vivo requiere una fuente autorizada de tarifas e inventario, un endpoint seguro verificable, autenticación del servidor y límites de uso. Un enlace del motor no sustituye esa fuente. No publicar un endpoint ni habilitar conectores de escritura, cobros o cambios de reservas sin los controles y la autorización correspondientes.
+
+La configuración de Meta observada ofrece conectores de CRM y calendarios, hojas de cálculo y un origen de Google Drive para archivos seleccionados. Calendarios, hojas y CRM no acreditan inventario del hotel. Evitar duplicar datos y accesos cuando el motor y TORO ya cubren la función. Los archivos públicos seleccionados pueden servir como conocimiento auxiliar si hay una necesidad concreta y se autorizan sus permisos.
+
+Para una futura conexión de lectura, preparar una herramienta de búsqueda por fechas y ocupación que devuelva solo opciones públicas, hora de consulta, moneda, precio y condiciones verificadas. Separar una consulta sin resultados de un fallo de fuente. Verificar aislamiento de propiedad, expiración, límites, respuesta ante caída y pruebas sintéticas antes de registrar la herramienta en Meta. La consulta de reservas existentes exige verificación independiente de identidad y alcance. Las mutaciones quedan fuera de esta primera etapa.
+
+Referencias
+- https://developers.facebook.com/documentation/meta-business-agent/reference/configure/connectors
+- https://developers.facebook.com/documentation/meta-business-agent/reference/configure/connector-tools
+- https://www.krossbooking.com/es/caracteristicas/booking-engine
