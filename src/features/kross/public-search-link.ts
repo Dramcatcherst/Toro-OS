@@ -3,6 +3,7 @@ export type KrossSearchInput = {
   to: string;
   adults: number;
   children: number;
+  childAges?: readonly number[];
   currency?: "USD" | "CRC";
   lang?: "en" | "es";
 };
@@ -34,6 +35,11 @@ export function isKrossChildCount(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 6;
 }
 
+export function areKrossChildAges(value: unknown, count: number): value is readonly number[] {
+  return Array.isArray(value) && value.length === count &&
+    Array.from(value).every(age => Number.isInteger(age) && age >= 0 && age <= 17);
+}
+
 export function buildOfficialKrossSearchUrl(
   input: KrossSearchInput,
 ): KrossSearchBuildResult {
@@ -55,6 +61,10 @@ export function buildOfficialKrossSearchUrl(
   if (!isKrossChildCount(input.children)) {
     issues.push("Niños debe estar entre 0 y 6.");
   }
+  const ages = input.childAges ?? [];
+  if (isKrossChildCount(input.children) && !areKrossChildAges(ages, input.children)) {
+    issues.push("Indica una edad de 0 a 17 años por cada menor.");
+  }
 
   if (issues.length) return { url: null, issues };
 
@@ -65,7 +75,7 @@ export function buildOfficialKrossSearchUrl(
     rooms: "1",
     guests: String(guests),
     n_guests: String(guests),
-    guests_rooms: `${input.adults},${input.children};`,
+    guests_rooms: `${input.adults},${input.children}${ages.length ? `,${ages.join(",")}` : ""};`,
     kross_lang: input.lang ?? "es",
     from: input.from,
     to: input.to,

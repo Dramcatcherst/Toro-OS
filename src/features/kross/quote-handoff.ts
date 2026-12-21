@@ -1,5 +1,5 @@
 import { buildBookingAssistPath } from "./booking-assist-prefill";
-import { buildOfficialKrossSearchUrl, isKrossDateOnly, isKrossAdultCount, isKrossChildCount } from "./public-search-link";
+import { areKrossChildAges, buildOfficialKrossSearchUrl, isKrossDateOnly, isKrossAdultCount, isKrossChildCount } from "./public-search-link";
 
 export type QuoteHandoffFacts = {
   from?: string | null;
@@ -7,6 +7,7 @@ export type QuoteHandoffFacts = {
   adults?: number | null;
   children?: number | null;
   currency?: "USD" | "CRC" | null;
+  lang?: "es" | "en" | null;
 };
 
 export type QuoteHandoffPreparation =
@@ -52,6 +53,7 @@ export function prepareQuoteHandoff(
       adults: facts.adults ?? undefined,
       children,
       currency: facts.currency ?? "USD",
+      ...(facts.lang ? { lang: facts.lang } : {}),
     }),
     missing: [],
   };
@@ -83,10 +85,10 @@ export function nextQuoteHandoffQuestion(
 
 export type PublicBookingHandoffFacts = QuoteHandoffFacts & {
   rooms?: number | null;
-  lang?: "es" | "en" | null;
+  childAges?: readonly number[] | null;
 };
 
-type PublicBookingField = "from" | "to" | "adults" | "children" | "rooms";
+type PublicBookingField = "from" | "to" | "adults" | "children" | "childAges" | "rooms";
 
 export type PublicBookingHandoff =
   | { state: "ready"; url: string; availability: "not_checked" }
@@ -120,6 +122,8 @@ export function preparePublicBookingHandoff(
   if (!to) missing.push("to");
   if (!isKrossAdultCount(facts.adults)) missing.push("adults");
   if (!isKrossChildCount(facts.children)) missing.push("children");
+  if (isKrossChildCount(facts.children) &&
+    !areKrossChildAges(facts.childAges ?? [], facts.children)) missing.push("childAges");
   if (facts.rooms !== 1) missing.push("rooms");
   if (missing.length || !from || !to || !isKrossAdultCount(facts.adults) ||
     !isKrossChildCount(facts.children)) {
@@ -131,6 +135,7 @@ export function preparePublicBookingHandoff(
     to,
     adults: facts.adults,
     children: facts.children,
+    childAges: facts.childAges ?? [],
     lang: facts.lang ?? "es",
     currency: facts.currency ?? undefined,
   });

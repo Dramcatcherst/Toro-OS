@@ -6,6 +6,7 @@ export type BookingAssistPrefill = {
   adults: number;
   children: number;
   currency: "USD" | "CRC";
+  lang?: "es" | "en";
 };
 
 function cleanDate(value: string | null) {
@@ -29,6 +30,7 @@ export function parseBookingAssistPrefill(
   params: Pick<URLSearchParams, "get">,
 ): BookingAssistPrefill {
   const currency = params.get("currency");
+  const lang = params.get("lang");
   const from = cleanDate(params.get("from"));
   const to = cleanDate(params.get("to"));
 
@@ -38,6 +40,7 @@ export function parseBookingAssistPrefill(
     adults: boundedInt(params.get("adults"), 2, 1, 12),
     children: boundedInt(params.get("children"), 0, 0, 6),
     currency: currency === "CRC" ? "CRC" : "USD",
+    ...(lang === "es" || lang === "en" ? { lang } : {}),
   };
 }
 
@@ -53,6 +56,7 @@ export function buildBookingAssistPath(
     params.set("children", String(input.children));
   }
   if (input.currency) params.set("currency", input.currency);
+  if (input.lang === "es" || input.lang === "en") params.set("lang", input.lang);
 
   const query = params.toString();
   return query ? `/booking-assist?${query}` : "/booking-assist";

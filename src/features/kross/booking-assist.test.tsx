@@ -25,7 +25,7 @@ describe("KrossBookingAssist", () => {
   });
 
   it("renders a usable official link independently of the popup for a valid search", () => {
-    const html = renderToStaticMarkup(<KrossBookingAssist initial={initial} localToday="2026-11-01" />);
+    const html = renderToStaticMarkup(<KrossBookingAssist initial={{ ...initial, children: 0 }} localToday="2026-11-01" />);
     const anchor = html.match(/<a\b([^>]*)>Abrir búsqueda mediante enlace<\/a>/);
 
     expect(anchor).not.toBeNull();
@@ -37,13 +37,26 @@ describe("KrossBookingAssist", () => {
       from: initial.from,
       to: initial.to,
       adults: "2",
-      children: "1",
+      children: "0",
       rooms: "1",
       currency: "CRC",
     });
     expect(attributes).toContain('target="_blank"');
     expect(attributes).toContain('rel="noopener noreferrer"');
     expect(html).toContain("Si no se abre una pestaña, usa este enlace.");
+  });
+
+  it("asks for each child's age before offering an official link", () => {
+    const html = renderToStaticMarkup(<KrossBookingAssist initial={{ ...initial, children: 2 }} localToday="2026-11-01" />);
+    expect(html).toContain("Edad del menor 1");
+    expect(html).toContain("Edad del menor 2");
+    expect(html).not.toContain("Abrir búsqueda mediante enlace");
+    expect(html).not.toContain('href="https://dreamcatcherhotel.kross.travel/');
+  });
+
+  it("uses the requested language in the official link", () => {
+    const html = renderToStaticMarkup(<KrossBookingAssist initial={{ ...initial, children: 0, lang: "en" }} localToday="2026-11-01" />);
+    expect(html).toContain("kross_lang=en");
   });
 
   it.each([

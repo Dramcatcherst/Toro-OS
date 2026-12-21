@@ -81,6 +81,12 @@ describe("prepareQuoteHandoff", () => {
       "¿Qué fechas tienes en mente para llegada y salida?",
     );
   });
+
+  it("preserves the requested booking language in the assistant path", () => {
+    const result = prepareQuoteHandoff({ ...knownFacts, lang: "en" });
+    expect(result.path).toContain("lang=en");
+    expect(parseBookingAssistPrefill(new URLSearchParams(result.path!.split("?")[1])).lang).toBe("en");
+  });
 });
 
 describe("preparePublicBookingHandoff", () => {
@@ -104,6 +110,17 @@ describe("preparePublicBookingHandoff", () => {
   it("does not assume zero children or one room when they are unknown", () => {
     expect(preparePublicBookingHandoff({ ...facts, children: null, rooms: null }, today))
       .toEqual({ state: "needs_input", missing: ["children", "rooms"] });
+  });
+
+  it("requires each child's age and carries it to the booking search", () => {
+    const withChildren = { ...facts, children: 2 };
+    for (const childAges of [undefined, [], [4], [4, 18], [4, -1], [4, 2.5], [4, NaN]]) {
+      expect(preparePublicBookingHandoff({ ...withChildren, childAges }, today))
+        .toEqual({ state: "needs_input", missing: ["childAges"] });
+    }
+    const result = preparePublicBookingHandoff({ ...withChildren, childAges: [0, 17] }, today);
+    if (result.state !== "ready") throw new Error("Expected a public link");
+    expect(new URL(result.url).searchParams.get("guests_rooms")).toBe("2,2,0,17;");
   });
 
   it("corrects past, invalid and reversed dates", () => {

@@ -56,4 +56,11 @@ describe("booking assist prefill", () => {
       "/booking-assist?from=2026-11-01&to=2026-11-04&adults=2&children=0&currency=USD",
     );
   });
+
+  it("preserves the requested engine language and ignores unsupported values", () => {
+    const path = buildBookingAssistPath({ lang: "en" });
+    expect(path).toBe("/booking-assist?lang=en");
+    expect(parseBookingAssistPrefill(new URLSearchParams("lang=en")).lang).toBe("en");
+    expect(parseBookingAssistPrefill(new URLSearchParams("lang=fr")).lang).toBeUndefined();
+  });
 });
