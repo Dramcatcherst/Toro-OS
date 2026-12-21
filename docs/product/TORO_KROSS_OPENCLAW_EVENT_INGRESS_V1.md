@@ -1,8 +1,8 @@
 # TORO — Ingreso por eventos de Kross, correo y OpenClaw
 
-**Fecha:** 2026-10-24, America/Costa_Rica.  
-**Estado:** TARGET / diseño investigado; no configurado ni activado en runtime.  
-**Autoridad:** único Plan General `TORO_BRAIN_GENERAL_PLAN.md`, `TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md`, `TORO_COMMS_V1.md`, `TORO_KROSS_FIRST_LIVE_READ_ACCEPTANCE_GATE.md` y `TORO_OPENCLAW_RUNTIME_AUDIT.md`.  
+**Fecha:** 2026-10-24, America/Costa_Rica.\
+**Estado:** TARGET / diseño investigado; no configurado ni activado en runtime.\
+**Autoridad:** único Plan General `TORO_BRAIN_GENERAL_PLAN.md`, `TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md`, `TORO_COMMS_V1.md`, `TORO_KROSS_FIRST_LIVE_READ_ACCEPTANCE_GATE.md` y `TORO_OPENCLAW_RUNTIME_AUDIT.md`.\
 **Continuidad:** PR #381 y el expediente privado EXISTENTE `operations.knowledge_items/kross_toro_housekeeping_integration_plan_2026_09_v1`. Reutilizar `Kross y WeSpeak · Continuidad`, `Dreamcatcher · Auditorías operativas`, `openclaw_whatsapp_runtime_audit_2026_09_19`, `toro_surface_capability_parity_20260922` y el carril existente de Alegra. **No crear scheduler, agente, base, cola, espejo o escritor adicionales.**
 
 ## 1. Evidencia pública contrastada
@@ -89,7 +89,7 @@
 
 ### 7.1 Reglas de siguiente acción (código listo para prueba, no desplegado)
 
-`src/features/kross/native-operations-preflight.ts` es un evaluador **puro y sin efectos externos**, con regresiones en `native-operations-preflight.test.ts`. Acepta solo evidencia autenticada de app/web, con procedencia, tiempo, identidad nativa y permisos. 
+`src/features/kross/native-operations-preflight.ts` es un evaluador **puro y sin efectos externos**, con regresiones en `native-operations-preflight.test.ts`. Acepta solo evidencia autenticada de app/web, con procedencia, tiempo, identidad nativa y permisos.
 - Marca limpia actual y atribuible al trabajador: `cleaning_confirmed`; eliminar pregunta humana redundante, pero `canDeclareReady=false` hasta resolver gates independientes (QA cuando aplique, mantenimiento, reserva y acceso).
 - Nota interna: `pilot_prepared` únicamente con versión nativa, revisión de privacidad y garantía de no notificación al huésped. Sin confirmación de audiencia/no-efectos, BLOQUEADO.
 - Pago: `pilot_prepared` únicamente con folio/importe/moneda nativos, fuente verificable según efectivo/tarjeta/transferencia/Wink, consulta de duplicados e identidad/permisos. Nunca `bankReconciled` o `alegraPosted` por estar en Kross.

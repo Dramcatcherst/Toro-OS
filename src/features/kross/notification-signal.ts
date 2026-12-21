@@ -63,6 +63,7 @@ function timestamp(value: unknown) {
     return Number.NaN;
   }
   // Date.parse can roll impossible days into the next month; reject them.
+  if (Number(value.slice(11, 13)) > 23 || Number(value.slice(14, 16)) > 59 || Number(value.slice(17, 19)) > 59) return Number.NaN;
   const datePart = value.slice(0, 10);
   const calendar = Date.parse(datePart + "T00:00:00Z");
   if (!Number.isFinite(calendar) || new Date(calendar).toISOString().slice(0, 10) !== datePart) {
@@ -119,7 +120,7 @@ export function evaluateNotificationSignal(raw: unknown, nowIso: string): Notifi
   }
 
   const freshness: NotificationSignalResult["freshness"] =
-    !Number.isFinite(now) || !Number.isFinite(receivedAt) || !Number.isFinite(sourceEventAt)
+    reasons.length > 0 || !Number.isFinite(now) || !Number.isFinite(receivedAt) || !Number.isFinite(sourceEventAt)
       ? "unknown"
       : now - sourceEventAt > 24 * 60 * 60 * 1000 ? "old" : "recent";
 

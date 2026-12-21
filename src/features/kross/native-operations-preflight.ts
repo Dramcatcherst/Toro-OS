@@ -12,6 +12,8 @@ export type KrossNativeContext = {
   scopeVerified: boolean;
   roomMappingVerified: boolean;
   nativeObjectReference: string | null;
+  // Optional ceiling from the source-specific freshness policy.
+  maxExpectedAgeMs?: number;
   sourceAsOf: string;
   observedAt: string;
 };
@@ -74,6 +76,7 @@ function validTimestamp(x: unknown): number {
   if (typeof x !== "string" ||
     !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(x)) return NaN;
   // Explicit date-only roundtrip prevents JS date rollover (e.g. Feb 30).
+  if (Number(x.slice(11, 13)) > 23 || Number(x.slice(14, 16)) > 59 || Number(x.slice(17, 19)) > 59) return NaN;
   const datePart = x.slice(0, 10);
   const calendar = Date.parse(datePart + "T00:00:00Z");
   if (!Number.isFinite(calendar) || new Date(calendar).toISOString().slice(0, 10) !== datePart) return NaN;
@@ -92,37 +95,55 @@ export function preflightKrossNativeAction(
   evaluatedAt: string,
 ): KrossNativeActionPreflight {
   const blockers: string[] = [];
+  // TypeScript types do not validate JSON received at runtime. Reject unknown
+  // actions and missing contexts before considering a native fact.
+  if (!input || typeof input !== "object" || Array.isArray(input) ||
+    !["housekeeping_observation", "payment_registration", "reservation_note"].includes(input.type) ||
+    !input.context || typeof input.context !== "object" || Array.isArray(input.context)) {
+    return {
+      ...restricted,
+      status: "blocked",
+      blockers: ["invalid_preflight_input"],
+      skipDuplicateCleaningConfirmation: false,
+      next: "verify_native_state",
+    };
+  }
   const context = input.context;
   const now = validTimestamp(evaluatedAt);
   const sourceTime = validTimestamp(context.sourceAsOf);
   const readTime = validTimestamp(context.observedAt);
 
+const maxAgeMs = context.maxExpectedAgeMs === undefined
+    ? 60 * 60 * 1000
+    : Number.isSafeInteger(context.maxExpectedAgeMs) && context.maxExpectedAgeMs > 0
+      ? Math.min(context.maxExpectedAgeMs, 60 * 60 * 1000)
+      : Number.NaN;
   // Incoming emails and notifications may wake a workflow but cannot establish PMS truth.
   if (context.surface !== "authenticated_app" && context.surface !== "authenticated_web") {
     blockers.push("not_authenticated_native_kross");
   }
-  if (!context.scopeVerified) blockers.push("property_scope_not_verified");
-  if (!context.roleVerified || !context.authorizedForRead) blockers.push("native_actor_or_read_capability_unverified");
-  if (input.type !== "housekeeping_observation" && !context.authorizedForAction) blockers.push("native_action_capability_unverified");
+  if (context.scopeVerified !== true) blockers.push("property_scope_not_verified");
+  if (context.roleVerified !== true || context.authorizedForRead !== true) blockers.push("native_actor_or_read_capability_unverified");
+  if (input.type !== "housekeeping_observation" && context.authorizedForAction !== true) blockers.push("native_action_capability_unverified");
   if (!validRef(context.nativeObjectReference)) blockers.push("missing_native_object_reference");
   if (!Number.isFinite(now) || !Number.isFinite(readTime) || !Number.isFinite(sourceTime) ||
       readTime < sourceTime || readTime > now || sourceTime > now ||
-      now - sourceTime > 2 * 60 * 60 * 1000) {
+      !Number.isFinite(maxAgeMs) || now - sourceTime > maxAgeMs) {
     blockers.push("native_state_not_current");
   }
 
   if (input.type === "housekeeping_observation") {
     const cleanAt = validTimestamp(input.markedAt);
     const dirtyAt = input.lastKnownDirtyAt === null ? null : validTimestamp(input.lastKnownDirtyAt);
-    if (!context.roomMappingVerified) blockers.push("physical_room_mapping_not_verified");
-    if (!input.markedClean || !input.markedByAuthenticatedStaff || !Number.isFinite(cleanAt)) {
+    if (context.roomMappingVerified !== true) blockers.push("physical_room_mapping_not_verified");
+    if (input.markedClean !== true || input.markedByAuthenticatedStaff !== true || !Number.isFinite(cleanAt)) {
       blockers.push("clean_mark_not_confirmed");
     }
     if (Number.isFinite(cleanAt) && Number.isFinite(sourceTime) && cleanAt > sourceTime) {
       blockers.push("clean_mark_after_source_snapshot");
     }
     if (input.lastKnownDirtyAt !== null && (!Number.isFinite(dirtyAt) ||
-         (Number.isFinite(cleanAt) && Number(dirtyAt) > cleanAt))) {
+         (Number.isFinite(cleanAt) && Number(dirtyAt) >= cleanAt))) {
       blockers.push("newer_dirty_or_unknown_reclean_required");
     }
     const ok = blockers.length === 0;
@@ -138,8 +159,8 @@ export function preflightKrossNativeAction(
   if (input.type === "reservation_note") {
     if (!validRef(input.nativeVersionReference)) blockers.push("reservation_version_missing");
     if (input.audience !== "internal_only") blockers.push("note_audience_not_verified_internal");
-    if (!input.contentReviewedByAuthorizedRole) blockers.push("note_privacy_review_missing");
-    if (!input.guestNotificationDisabledVerified) blockers.push("guest_notification_side_effect_unknown");
+    if (input.contentReviewedByAuthorizedRole !== true) blockers.push("note_privacy_review_missing");
+    if (input.guestNotificationDisabledVerified !== true) blockers.push("guest_notification_side_effect_unknown");
   } else {
     if (!validRef(input.nativeFolioReference)) blockers.push("folio_identity_missing");
     if (typeof input.amount !== "number" || !Number.isFinite(input.amount) || input.amount <= 0) {
@@ -149,7 +170,7 @@ export function preflightKrossNativeAction(
       blockers.push("native_currency_missing");
     }
     if (!validRef(input.evidenceReference)) blockers.push("payment_source_evidence_missing");
-    if (!input.duplicateCheckPerformed || input.matchingPaymentAlreadyExists !== false) {
+    if (input.duplicateCheckPerformed !== true || input.matchingPaymentAlreadyExists !== false) {
       blockers.push("duplicate_or_uncertain_native_payment");
     }
     const requiredProof = input.method === "CASH" ? "cash_count_ack" :

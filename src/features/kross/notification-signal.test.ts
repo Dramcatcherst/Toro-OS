@@ -95,3 +95,20 @@ describe("evaluateNotificationSignal", () => {
     expect(result.freshness).toBe("unknown");
   });
 });
+
+describe("quarantined timestamps and trust", () => {
+  it.each([
+    { ...base, sourceEventAt: "2026-10-24T20:00:01Z" },
+    { ...base, receivedAt: "2026-10-24T20:00:01Z" },
+    { ...base, sourceEventAt: "2026-10-23T24:00:00Z" },
+    { ...base, transportVerified: false },
+  ])("never labels quarantined evidence recent %j", input => {
+    const r=evaluateNotificationSignal(input, now);
+    expect(r.state).toBe("quarantined");
+    expect(r.freshness).toBe("unknown");
+    expect(r.dedupeKey).toBeNull();
+    expect(r.canConfirmReservation).toBe(false);
+    expect(r.canRecordPayment).toBe(false);
+    expect(r.canMarkRoomReady).toBe(false);
+  });
+});

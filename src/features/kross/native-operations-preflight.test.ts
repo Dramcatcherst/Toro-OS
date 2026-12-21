@@ -135,3 +135,42 @@ describe("Kross native operations preflight", () => {
     expect(JSON.stringify(result)).not.toContain("synthetic-kross-sensitive");
   });
 });
+
+// Casos de frontera de JSON y vigencia (R06; todo sintético).
+describe("runtime trust and freshness edges", () => {
+  const check = (input: unknown, now = NOW) => preflightKrossNativeAction(input as Parameters<typeof preflightKrossNativeAction>[0], now);
+  it.each([null, undefined, {}, [], { type: "reservation_note" }, { ...payment, type: "unexpected" }, { ...cleaning, context: [] }])("rejects malformed runtime value %j", input => {
+    const r=check(input);
+    expect(r.status).toBe("blocked");
+    expect(r.blockers).toContain("invalid_preflight_input");
+    expect(r.skipDuplicateCleaningConfirmation).toBe(false);
+  });
+  it.each(["false", 1, {}, []])("requires literal authorization %j", value => {
+    for (const field of ["scopeVerified", "roleVerified", "authorizedForRead", "roomMappingVerified"]) {
+      expect(check({ ...cleaning, context: { ...context, [field]: value } }).status).toBe("blocked");
+    }
+    expect(check({ ...cleaning, markedClean: value }).status).toBe("blocked");
+    expect(check({ ...cleaning, markedByAuthenticatedStaff: value }).status).toBe("blocked");
+    expect(check({ ...payment, context: { ...context, authorizedForAction: value } }).status).toBe("blocked");
+    expect(check({ ...payment, duplicateCheckPerformed: value }).status).toBe("blocked");
+    expect(check({ ...note, contentReviewedByAuthorizedRole: value }).status).toBe("blocked");
+    expect(check({ ...note, guestNotificationDisabledVerified: value }).status).toBe("blocked");
+  });
+  it("accepts exactly 60 minutes, enforces any lower positive limit, rejects the next millisecond", () => {
+    const now = "2026-10-24T21:01:00Z";
+    const checkAt=(asOf: string, maxExpectedAgeMs?: number) => check({ ...note,
+      context: { ...context, sourceAsOf: asOf, observedAt: now, maxExpectedAgeMs } }, now);
+    expect(checkAt("2026-10-24T20:01:00Z").status).toBe("pilot_prepared");
+    expect(checkAt("2026-10-24T20:00:59.999Z", 7200000).status).toBe("blocked");
+    expect(checkAt("2026-10-24T20:31:00Z", 1800000).status).toBe("pilot_prepared");
+    expect(checkAt("2026-10-24T20:30:59.999Z", 1800000).status).toBe("blocked");
+    for (const value of [0, -1, Number.NaN, Infinity, 1.5]) expect(checkAt("2026-10-24T21:00:59Z", value).status).toBe("blocked");
+  });
+  it("does not infer clean/dirty order from the same timestamp", () => {
+    expect(check({ ...cleaning, lastKnownDirtyAt: cleaning.markedAt }).blockers).toContain("newer_dirty_or_unknown_reclean_required");
+  });
+  it("rejects rollover 24:00 instead of treating it as a new day", () => {
+    const now = "2026-10-25T00:01:00Z";
+    expect(check({ ...note, context: { ...context, sourceAsOf: "2026-10-24T24:00:00Z", observedAt: now } }, now).status).toBe("blocked");
+  });
+});
