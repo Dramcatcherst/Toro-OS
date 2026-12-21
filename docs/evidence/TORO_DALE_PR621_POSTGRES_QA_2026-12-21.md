@@ -1,6 +1,8 @@
 # DALE · PR621 · QA aislada con PostgreSQL real
 
-Estado: **PREPARADO, SIN PUBLICAR**. Ámbito: TORO Identity/Profile y ejecución
+Estado del primer corte: **PREPARADO, SIN PUBLICAR**. La continuación y su
+control de publicación están en [el preflight sin despliegue](TORO_DALE_PR621_NO_DEPLOY_PREFLIGHT_2026-12-21.md).
+Ámbito: TORO Identity/Profile y ejecución
 gobernada, dentro del PR621 existente. Esta validación no cambia la dirección
 del Plan General ni activa canales, escritores, migraciones o automatizaciones.
 
