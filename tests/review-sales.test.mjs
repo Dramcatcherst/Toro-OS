@@ -146,3 +146,31 @@ test('CLI lee el archivo y devuelve JSON, errores de entrada tienen salida 2', t
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /posterior/);
 });
+
+test('rechaza pagos de otro canal cuando el total de reservas con cargo ya está explicado', () => {
+  for (const [charged, paid] of [
+    [{ Booking: 1 }, { Motor: 1 }],
+    [{ Agencia: 1 }, { Motor: 1 }],
+    [{ Booking: 1, Motor: null }, { Motor: 1 }],
+  ]) {
+    assert.throws(() => reviewSales({ ...base, referencia_conciliacion: 'fixture-recibo',
+      base_observada: { netas: 10, reservas_con_cargo_opcional: 1, pagadas: 1,
+        por_canal: charged, pagadas_por_canal: paid },
+    }), /reservas con cargo/);
+  }
+});
+
+test('conserva los desgloses parciales compatibles sin sumar dos veces el mismo canal', () => {
+  for (const [charged, paid, total] of [
+    [{ Booking: 2 }, { Booking: 1 }, 2],
+    [{ Booking: 1 }, { Motor: 1 }, 2],
+    [{ Booking: 1, Motor: null }, { Motor: 1 }, null],
+  ]) {
+    const report = reviewSales({ ...base, referencia_conciliacion: 'fixture-recibo',
+      base_observada: { netas: 10, reservas_con_cargo_opcional: total, pagadas: 1,
+        por_canal: charged, pagadas_por_canal: paid },
+    });
+    assert.equal(report.base.base_observada.reservas_con_cargo_opcional, total);
+    assert.deepEqual(report.base.base_observada.por_canal, charged);
+  }
+});
