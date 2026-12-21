@@ -50,14 +50,42 @@ authorization, source timestamp, stable reservation identity and unknown billing
 This check made zero provider/PMS calls and is not a live import or dry-run of
 an official reservation payload. The evidence templates remain unchanged.
 
-**Current boundary and next unit:** locate one existing written provider/local
-provider confirmation that fills the four missing gates above. Until it is
-available, keep the canonical lane blocked; do not send/reopen the drafts,
-contact support, activate the paid API, infer credentials or use cookies/OTP.
-Only then populate the existing packet for review; a real first read retains
-its separate authorization and operational acceptance requirements. No new
-connector, scheduler, data write or production action is authorized here.
-Rollback of this documentary reconciliation removes only this checkpoint.
+**Owner decision — API DEFERRED:** Mauricio explicitly deferred the Kross API.
+This is an accepted scope decision, not a provisioning blocker to resolve.
+Stop API-enablement searches and provider follow-ups. Do not send the drafts,
+contact support, activate paid services, collect credentials/cookies/OTP or
+change production. Historical evidence above remains provenance only.
+
+**Active no-API lane:** use already-authorized official exports/artifacts and
+read-only Supabase projections; historical imports never establish live truth.
+No new connector, scheduler, grants or database writes are authorized.
+
+**Executed no-API improvement — aggregate quality control:** the existing
+Supabase mirror was queried read-only: 4,470 Kross rows, zero live rows,
+two conflicts, 44 rows without room identity and zero current-safe rows.
+The increase of 118 versus the prior 4,352-row cut is coverage only; this
+inspection does not establish its ingestion method, completeness or freshness.
+No guest identifiers or individual reservations were retrieved.
+
+Reusable read-only check against the existing mirror (not a scheduled job):
+
+```sql
+select count(*) as total,
+       count(*) filter (where source_is_live) as live,
+       count(*) filter (where data_quality_status = 'conflict') as conflicts,
+       count(*) filter (where room_id is null
+         and nullif(trim(room_code_raw), '') is null) as missing_room,
+       (select count(*) from operations.current_reservations_safe
+         where source_system = 'Kross') as current_safe
+from operations.reservations
+where source_system = 'Kross';
+```
+
+**Next exact unit:** reconcile an already-authorized official export against
+the existing mirror by scoped external identity, room mapping and source time,
+using the existing offline adapter/dry-run. Do not reimport or promote rows
+merely because an aggregate count increased. API work stays deferred.
+Rollback removes only this documentary decision/control; no database state changed.
 
 ### Integrated optional-field code baseline — 2026-10-24 UTC
 
