@@ -1,4 +1,4 @@
-import { routeEmployeeDale, classifyEmployeeReceipt } from "./employee-dale";
+import { prepareEmployeeAction, routeEmployeeDale, classifyEmployeeReceipt } from "./employee-dale";
 import { expect, it } from "vitest";
 import { resolveChannelDale } from "./channel-dale";
 
@@ -104,4 +104,55 @@ it("requires verification in the past", () => {
   const now = Date.parse("2026-12-20T10:00:00Z");
   expect(classifyEmployeeReceipt("succeeded","2026-12-20T09:59:00Z",now)).toBe("verified");
   expect(classifyEmployeeReceipt("succeeded","2026-12-20T10:01:00Z",now)).toBe("review");
+});
+
+const operation = { caseId: "task", revision: "3", propertyId: "hotel",
+  actionKey: "take", capabilityKey: "tasks.take", targetSystem: "tasks", idempotencyKey: "org-task-3-take" };
+type Writer = Parameters<typeof prepareEmployeeAction>[2];
+function argsFor(channel: "portal" | "whatsapp"): Parameters<typeof routeEmployeeDale> {
+  const context = fixture(channel);
+  Object.assign(context.pending[0], operation);
+  context.pending[0].mode = "standard";
+  context.pending[0].capability = "tasks.take";
+  context.authority.capabilityIds = ["tasks.take"];
+  return ["DALE", "direct", context, scope, async () => ({data: row, error: null})];
+}
+it("reserves once across 100 alternating requests using a simulated atomic writer", async () => {
+  const seen = new Set<string>();
+  const writer: Writer = async claim => {
+    const inserted = !seen.has(claim.idempotencyKey);
+    seen.add(claim.idempotencyKey);
+    return { inserted, receipt: {...claim, status:"requested", verifiedAt:null} };
+  };
+  const results = await Promise.all(Array.from({length:100}, (_, i) =>
+    prepareEmployeeAction(argsFor(i % 2 ? "portal" : "whatsapp"), operation, writer)));
+  expect(results.filter(r => r === "reserved")).toHaveLength(1);
+  expect(results.filter(r => r === "pending")).toHaveLength(99);
+});
+for (const delta of [{revision:"2"},{propertyId:"other"},{capabilityKey:"other"},
+  {caseId:"different"},{actionKey:"other"},{idempotencyKey:"different"},{targetSystem:"unrelated"},{actionKey:""},{caseId:""},{targetSystem:""},{idempotencyKey:""}]) {
+  it("blocks invalid " + Object.keys(delta)[0], async () => {
+    expect(await prepareEmployeeAction(argsFor("portal"), {...operation,...delta},
+      async () => { throw Error(); })).toBe("deny");
+  });
+}
+for (const field of ["caseId","revision","employeeId","organizationId","propertyId",
+  "actionKey","capabilityKey","targetSystem","idempotencyKey"]) {
+  it("does not return a receipt mismatched on " + field, async () => {
+    expect(await prepareEmployeeAction(argsFor("whatsapp"),operation,async c =>
+      ({inserted:true,receipt:{...c,[field]:"other",status:"requested",verifiedAt:null}}))).toBe("review");
+  });
+}
+it("never retries an unknown outcome", async () => {
+  let calls = 0;
+  expect(await prepareEmployeeAction(argsFor("portal"),operation,async () => {
+    calls++;
+    throw Error("timeout");
+  })).toBe("review");
+  expect(calls).toBe(1);
+});
+it("does not claim after a receipt", async () => {
+  const args = argsFor("portal");
+  args[2].pending[0].received = true;
+  expect(await prepareEmployeeAction(args,operation,async () => { throw Error(); })).toBe("existing_receipt");
 });
