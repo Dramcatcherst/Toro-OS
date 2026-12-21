@@ -11,6 +11,22 @@ The only visible product/brand is **TORO**. `TORO Brain` and `TORO OS` are depre
 
 `TORO OS` is a technical legacy alias only where older keys, repository names or integrations still require it. It must not be presented as a second product, brand, brain or master plan.
 
+<a id="identidad-verbal-y-consumo"></a>
+### Identidad verbal y consumo — revisión aprobada 21/12/2026
+
+El [canon verbal del Plan General](TORO_BRAIN_GENERAL_PLAN.md#toro-identidad-verbal-20261221) contiene el texto exacto, posicionamiento, personalidad y dos eslóganes. Es la decisión de Dirección sobre el lenguaje, no una modificación de la marca visual o una prueba de despliegue. La expresión anterior «Inteligencia que nos hace mejores» queda como antecedente, no eslogan vigente. No sustituye la doctrina interna de simplificación.
+
+| Consumidor | Regla de aplicación | Aceptación en destino |
+|---|---|---|
+| Portal nuevo / TORO Core | Logotipo intacto; posicionamiento en presentación, personalidad en bienvenida cuando sea útil. No cargar navegación operativa con eslóganes. | Revisión exacta, vista protegida móvil/PC y controles de acceso sin regresión. |
+| WhatsApp TORO | Descripción oficial solo en perfil de TORO (9777); 3792 conserva identidad personal, 4004 conserva Dreamcatcher/WeSpeak. | Cuenta exacta, lectura posterior del perfil y texto íntegro; sin cambios en enrutamiento. |
+| OpenClaw | Consumir la identidad y voz por referencia del mismo TORO, sin cambiar el perfil de permisos, sesiones, herramientas o proveedor. | Revisión de configuración y prueba de respuesta autorizada con evidencia; sin reinicios por cambio de marca. |
+| ChatGPT / skill / especialistas | Referencia compartida, adaptar voz al rol (TERE cálida; FIONA rigurosa; RICO práctica; SKY creativa; SOBRESITO técnica). No editar instrucciones de autorización ni imponer slogans a cada respuesta. | Referencia vigente y prueba de uso; configuración publicada distinta de memoria conversacional. |
+| Documentos, reportes y comercial | Una marca; eslogan donde corresponda al público y objetivo. Respetar tenant, logo y firma existente. | Revisión de texto, procedencia y ausencia de afirmaciones sin evidencia. |
+
+Conservar el registro existente `operations.knowledge_items/toro_brand_identity_v2` como proyección estructurada de la decisión de lenguaje, mediante escritor autorizado con exclusión, CAS y recibo/readback. No crear otra fila ni modificar sus masters visuales o historial; verificar la revisión antes de consumo. Si no se acredita el escritor, registrar bloqueo de sincronización, no declarar paridad. La fecha y comprobación de cada consumidor son independientes. No activar automatizaciones ni publicar sin la puerta correspondiente.
+
+
 ## 2. Core metaphor
 
 - **Blue bull:** the business / living organization.

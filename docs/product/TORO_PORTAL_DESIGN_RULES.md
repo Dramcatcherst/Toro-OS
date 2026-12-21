@@ -8,6 +8,9 @@ El dominio oficial es https://toro.dreamcatcherhotel.com/portal. El corte produc
 
 ## TARGET vigente: experiencia nueva desde cero
 
+Identidad verbal: aplicar la [identidad verbal oficial](TORO_BRAIN_GENERAL_PLAN.md#toro-identidad-verbal-20261221) y [regla de consumo de marca](TORO_BRAND_CONTRACT.md#identidad-verbal-y-consumo) al nuevo Portal protegido, conservando logo original y enfoque compacto. No trasladar eslóganes a tarjetas operativas innecesarias ni modificar Portal legado; validar móvil/PC y mantener controles por rol. Dirección de diseño, no despliegue ni prueba de acceso.
+
+
 1. **Partir del resultado y del negocio.** Investigar capacidades, personas, contexto, recorridos y decisiones antes de proponer navegación. No fijar Hoy/Trabajo/Gestión, otra cantidad de destinos, tarjetas, organigrama visual o menús por anticipado. TORO y sus especialistas internos cooperan sobre el mismo trabajo, sin convertirse en aplicaciones separadas.
 2. **Crear una raíz visual propia.** Diseñar de nuevo el acceso, arquitectura de información, jerarquía, componentes y sistema visual. No copiar ni extender como base los layouts, prototipos, CSS, paletas o tokens anteriores. La lógica no visual y los contratos útiles pueden reutilizarse tras separar sus dependencias de presentación. La identidad oficial TORO mantiene su contrato; no generar un logo sustituto.
 3. **Conservar capacidades y controles.** Datos, IDs, relaciones, identidades, aislamiento, fuentes, integraciones, escritores, evidencias y recuperación mantienen autoridad. La auditoría del sistema anterior sirve para comprobar cobertura y aprender de fallos, no para reproducir su apariencia. Seguridad, permisos, acciones sensibles, privacidad y gates de publicación siguen vigentes.
