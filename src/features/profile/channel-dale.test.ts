@@ -156,3 +156,15 @@ it("does not claim after a receipt", async () => {
   args[2].pending[0].received = true;
   expect(await prepareEmployeeAction(args,operation,async () => { throw Error(); })).toBe("existing_receipt");
 });
+
+for (const channel of ["portal", "whatsapp"] as const) {
+  it(channel + " refreshes a stale case with receipt without calling the writer", async () => {
+    const args = argsFor(channel);
+    args[2].pending[0].received = true;
+    args[2].pending[0].currentRevision = "4";
+    let calls = 0;
+    const result = await prepareEmployeeAction(args, operation, async () => { calls++; throw Error(); });
+    expect(result).toBe("refresh");
+    expect(calls).toBe(0);
+  });
+}
