@@ -9751,3 +9751,25 @@ Reutilizar Editor y Consulta HTML preparados con 109 referencias visuales, sin r
 - Resultado documental de importes visibles: 29/29 para la cola acotada; factura histórica adicional excluida del denominador. No equivale a cierre económico, documentación íntegra custodiada, aceptación de todos los documentos o cobertura global. Mantener el diagnóstico general sin cambiar denominadores. Persistir fuentes y campos solo por escritor acreditado, revisión de colisión, idempotencia, CAS, recibo/readback y separación de titular y moneda. Próxima reentrada por nueva capacidad de edición del expediente privado, escritor/consumidor, originales completos/autoridad fiscal o evidencia independiente de liquidaciones/People/socios. Conservar los controles de compras de Dirección y la rutina existente; no repetir búsqueda del buzón ni del PDF ya localizado.
 - US$0 incremental contratado; sin efectos financieros, pagos, declaraciones, reconocimientos, permisos, Guard, borrado, merge, despliegue ni comunicaciones externas.
 <!-- /FIONA-R35-20261220 -->
+
+<!-- TORO-OPENCLAW-INTEGRACION-R01-20261220 -->
+## TORO · Integración operativa R01 — 20/12/2026
+
+**CURRENT · Dreamcatcher, prueba interna.** Continúan los expedientes de OpenClaw, paridad entre superficies y Owner Attention. El acceso del operador desde una herramienta externa solo acredita esa herramienta. Una vinculación configurada o una respuesta aislada no acreditan identidad, continuidad ni entrega. Los resultados privados y cortes por fuente permanecen en el recibo de ejecución y en el expediente de cada caso.
+
+**P0 · SOBRESITO y TORO.** El diagnóstico de host descarta respuestas de configuración, arranque, pasarela inaccesible y banderas inválidas o contradictorias antes de combinar las dos lecturas de WhatsApp. Una lectura positiva con otra bloqueada queda degradada. Mantener independientes los fallos de proveedor, la salud del proceso y la evidencia de entrega. Sin mensajes de prueba, reinicios, nuevas credenciales ni expansión de permisos. Conservar la cuarentena de Comms R5 y la coordinación con #605.
+
+**NEXT · Criterios de aceptación por frente**
+
+1. **Infraestructura.** En el monitor existente, correlacionar ingreso, enrutamiento, proveedor, respuesta y acuse sin contenido privado. Medir memoria, versión, consumo y recuperación aislada. Exigir evidencia continua antes de aceptar estabilidad.
+2. **Dispositivos.** Validar Dell, Galaxy y Recepción por separado con identidad, ámbito y última actividad. Comprobar independencia del equipo del propietario.
+3. **Escritura.** Conservar un escritor por efecto. Antes del comentario interno de prueba, acreditar sesión, lector, restauración y permiso. Exigir versión esperada, clave idempotente, recibo y relectura sin alterar el estado humano.
+4. **Portal.** Reconciliar el identificador pendiente al iniciar en Portal y proseguir por WhatsApp. Repetir en sentido inverso. Una única revisión y un efecto verificable en ambos canales.
+5. **Kross · TERE.** Separar los controles de #381 del transporte. Exigir dos cortes nativos automáticos independientes con hora de origen y conciliación. Bloquear decisiones sin vigencia del dominio.
+6. **Gmail.** Comprobar la identidad del ejecutor del hotel en lectura, referencia del mensaje, adjunto y custodia. No duplicar la ingesta ni enviar respuestas.
+7. **GitHub.** Validar el ejecutor de OpenClaw contra la misma revisión admitida. Mantener revisión por rama, pruebas y reversión.
+8. **Finanzas · FIONA.** Mantener acotado #614. Separar documentos posteriores. Conciliar banco, datáfono, caja, PMS y Alegra por titular, fecha, moneda y comprobante sin efectos contables.
+9. **Operación · RICO.** Recuperar solo cambios posteriores al último hecho acreditado en asistencia, inventario, consumos, mantenimiento y cierres. Separar fecha del hecho, alta y sincronización. Conservar los faltantes como desconocidos.
+
+**TARGET.** Una instrucción dentro del permiso vigente, un objeto y un recibo consultables desde ambas superficies. Los efectos sensibles, comunicaciones externas y gastos adicionales requieren autorización específica. La aceptación y el despliegue siguen pendientes.
+<!-- /TORO-OPENCLAW-INTEGRACION-R01-20261220 -->

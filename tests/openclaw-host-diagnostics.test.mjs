@@ -732,3 +732,47 @@ test("health evidence must still be fresh at packet emission after later command
   } finally { Date.now = originalNow; }
 });
 
+
+for (const [flag, extra, category] of [
+  ["configuration only", { configOnly: true }, "config_only"],
+  ["unreachable gateway", { gatewayReachable: false }, "config_only"],
+  ["gateway failure", { ok: false }, "gateway_health_failed"],
+  ["gateway starting", { status: "starting" }, "gateway_starting"],
+  ["malformed config flag", { configOnly: "false" }, "gateway_flags_invalid"],
+  ["malformed reachability", { gatewayReachable: 1 }, "gateway_flags_invalid"],
+  ["malformed success", { ok: "true" }, "gateway_flags_invalid"],
+]) {
+  for (const name of ["whatsapp_probe", "whatsapp_health"]) {
+    test(name + " cannot promote " + flag + " even alongside positive account evidence", async () => {
+      const packet = await collectHostDiagnostics((_cmd, args) => {
+        if (args[0] === "health") {
+          return healthResult({ hotel: readyAccount }, Date.now(), name === "whatsapp_health" ? extra : {});
+        }
+        if (args[0] === "channels" && args[1] === "status") {
+          return probeResult([{ accountId: "hotel", probe: { ok: true } }], name === "whatsapp_probe" ? extra : {});
+        }
+        return { status: 0, stdout: "{}" };
+      });
+      const row = packet.commandResults.find(entry => entry.name === name);
+      assert.equal(row.result, "inconclusive");
+      assert.equal(row.state, "unknown");
+      assert.equal(row.category, category);
+      assert.equal(packet.whatsapp.state, "degraded");
+      assert.equal(packet.whatsapp.category, category);
+      assert.equal(packet.verification.delivery, "not_verified");
+    });
+  }
+}
+
+test("fresh reachable gateway observations still support transport but cannot prove delivery", async () => {
+  const flags = { gatewayReachable: true, configOnly: false, ok: true };
+  const packet = await collectHostDiagnostics((_cmd, args) => {
+    if (args[0] === "health") return healthResult({ hotel: readyAccount }, Date.now(), flags);
+    if (args[0] === "channels" && args[1] === "status") {
+      return probeResult([{ accountId: "hotel", probe: { ok: true } }], flags);
+    }
+    return { status: 0, stdout: "{}" };
+  });
+  assert.equal(packet.whatsapp.state, "connected");
+  assert.equal(packet.verification.delivery, "not_verified");
+});

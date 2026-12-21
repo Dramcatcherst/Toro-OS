@@ -80,6 +80,18 @@ function accountInventory(entries, expectedAccounts = []) {
   };
 }
 
+// Both CLI responses can contain cached per-account flags. A contradictory
+// gateway envelope cannot establish a live connection, even with fresh timestamps.
+function gatewayBlocker(value) {
+  if (value.ok === false) return "gateway_health_failed";
+  if (value.configOnly === true || value.gatewayReachable === false) return "config_only";
+  if (String(value.status ?? "").toLowerCase() === "starting") return "gateway_starting";
+  if (["configOnly", "gatewayReachable", "ok"].some(
+    (key) => value[key] !== undefined && typeof value[key] !== "boolean",
+  )) return "gateway_flags_invalid";
+  return null;
+}
+
 function summarizeWhatsAppProbe(value, observedAt, expectedAccounts) {
   const base = {
     scope: "channelAccounts.whatsapp",
@@ -88,12 +100,8 @@ function summarizeWhatsAppProbe(value, observedAt, expectedAccounts) {
     state: "unknown",
   };
   if (!value || typeof value !== "object") return base;
-  if (String(value.status ?? "").toLowerCase() === "starting") {
-    return { ...base, category: "gateway_starting" };
-  }
-  if (value.configOnly === true || value.gatewayReachable === false) {
-    return { ...base, category: "config_only" };
-  }
+  const blocker = gatewayBlocker(value);
+  if (blocker) return { ...base, category: blocker };
   if (!Number.isFinite(observedAt)) return { ...base, category: "observation_clock_invalid" };
   if (value.ts !== undefined && (
     !Number.isFinite(value.ts) || observedAt - value.ts > HEALTH_SNAPSHOT_MAX_AGE_MS ||
@@ -166,11 +174,9 @@ function summarizeWhatsAppHealth(value, observedAt, expectedAccounts) {
     evidence: "gateway_health_verbose",
   };
   if (!value || typeof value !== "object") return base;
-  if (String(value.status ?? "").toLowerCase() === "starting") {
-    return { ...base, category: "gateway_starting" };
-  }
+  const blocker = gatewayBlocker(value);
+  if (blocker) return { ...base, category: blocker };
   if (!Number.isFinite(observedAt)) return { ...base, category: "observation_clock_invalid" };
-  if (value.ok === false) return { ...base, category: "gateway_health_failed" };
 
   const snapshotAt = typeof value.ts === "number" && Number.isFinite(value.ts) ? value.ts : null;
   const ageMs = snapshotAt === null ? null : observedAt - snapshotAt;
@@ -345,9 +351,11 @@ function summarizePacket(commandResults) {
     if (state === "connected") state = "degraded";
     category = "account_coverage_incomplete";
   }
-  if (commandResults.some((row) => row.category === "gateway_health_failed")) {
+  const blocker = ["gateway_health_failed", "config_only", "gateway_starting", "gateway_flags_invalid"]
+    .find((reason) => commandResults.some((row) => row.category === reason));
+  if (blocker) {
     if (state === "connected") state = "degraded";
-    category = "gateway_health_failed";
+    category = blocker;
   }
   return {
     whatsapp: { state, ...(category ? { category } : {}) },
