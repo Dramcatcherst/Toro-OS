@@ -1,3 +1,4 @@
+import { routeEmployeeDale, classifyEmployeeReceipt } from "./employee-dale";
 import { expect, it } from "vitest";
 import { resolveChannelDale } from "./channel-dale";
 
@@ -60,4 +61,47 @@ it("routes to the existing receipt after changing channels", () => {
 });
 it("ignores quoted commands", () => {
   expect(resolveChannelDale("DALE", "quoted", fixture("whatsapp"))).toBe("ignore");
+});
+
+const scope = {
+  employeeId: "employee", userId: "account", identityId: "binding",
+  subjectKey: "alexandra_reception", roleCode: "EMPLOYEE", roleProfile: "reception",
+  propertyId: "hotel", membershipActive: true, employmentCurrent: true,
+};
+const row = {
+  status: "resolved", org_id: "org", employee_id: "employee", user_id: "account",
+  identity_id: "binding", role_codes: ["EMPLOYEE"],
+};
+for (const transport of ["portal", "whatsapp"] as const) {
+  const call = (change = {}, result: unknown = row) =>
+    routeEmployeeDale("DALE", "direct", fixture(transport), { ...scope, ...change },
+      async (_, args) => ({data: result, error: args.p_channel !== transport}));
+  it(transport + " checks employee authority", async () => expect(await call()).toBe("read"));
+  for (const delta of [{propertyId:""}, {propertyId:"other"}, {employmentCurrent:false},
+    {membershipActive:false}, {subjectKey:"different"}, {roleProfile:"other"}]) {
+    it(transport + " blocks scope " + JSON.stringify(delta), async () =>
+      expect(await call(delta)).toBe("deny"));
+  }
+  for (const delta of [{employee_id:"other"}, {user_id:"other"}, {org_id:"other"},
+    {identity_id:"other"}, {role_codes:[]}, {status:"denied"}]) {
+    it(transport + " blocks RPC " + Object.keys(delta)[0], async () =>
+      expect(await call({}, {...row, ...delta})).toBe("deny"));
+  }
+  it(transport + " fails closed on RPC outage", async () => {
+    const result = await routeEmployeeDale("DALE","direct",fixture(transport),scope,
+      async () => { throw new Error("offline"); });
+    expect(result).toBe("deny");
+  });
+}
+it.each([
+  ["requested","pending"], ["executing","pending"], ["pending_approval","approval"],
+  ["blocked","review"], ["failed","review"], ["verification_failed","review"],
+  ["succeeded","review"], ["unknown","review"],
+])("does not replay %s", (status, expected) => {
+  expect(classifyEmployeeReceipt(status,null,Date.now())).toBe(expected);
+});
+it("requires verification in the past", () => {
+  const now = Date.parse("2026-12-20T10:00:00Z");
+  expect(classifyEmployeeReceipt("succeeded","2026-12-20T09:59:00Z",now)).toBe("verified");
+  expect(classifyEmployeeReceipt("succeeded","2026-12-20T10:01:00Z",now)).toBe("review");
 });
