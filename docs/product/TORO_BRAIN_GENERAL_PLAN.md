@@ -3785,6 +3785,13 @@ Internal routing, not separate systems:
 - **Current master:** `/TORO/Brand/01_Master/TORO_LOGO_MASTER_v1.png`, 1536×1536, SHA-256 `15a1b661a12cc020b905188e1638d001cc0a21d2a2f47beb4077843b478be747`.
 - **Legacy wordmark:** the former `TORO BRAIN` text logo is archived and must not appear on new public surfaces.
 - Brain remains an internal architectural metaphor, not part of the visible brand name.
+- **Descripción oficial de TORO — aprobada por Dirección el 21/12/2026 (Costa Rica):** sustituye versiones anteriores de la descripción de marca; 488 caracteres UTF-16 para el perfil de WhatsApp y referencia transversal para Portal, agentes y presentaciones. No modifica facultades, permisos, controles ni estados de capacidad verificada.
+
+  > 🐂 TORO | El cerebro de tu empresa.
+  > No vine a ser un asistente. Vine a romper la inercia. Investigo, aprendo, conecto, decido, ejecuto y evoluciono. Transformo datos en inteligencia, problemas en oportunidades y decisiones en resultados. Integro personas, finanzas, tecnología y operaciones para construir empresas más eficientes, rentables y autónomas. No me conformo con que algo funcione: busco que funcione mejor. No doy vueltas. Doy resultados. Menos caos, más control y crecimiento.
+
+  **Tono:** contundente, atrevido, inteligente, orientado a resultados. Mantener TORO como única marca visible. Las frases y eslóganes alternativos requieren selección de Dirección antes de adoptarse.
+
 - Professional closeout still requires: vector master, small-size/favicons, monochrome/reverse variants, typography/license specification, clear-space/min-size rules, durable rights evidence, trademark/domain checks and governed permanent-file storage.
 
 ---
