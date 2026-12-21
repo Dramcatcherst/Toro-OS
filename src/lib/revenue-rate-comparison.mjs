@@ -186,6 +186,9 @@ export function evaluateRateBatch(reference,quotes,p) {
   requireValue(Array.isArray(quotes) && quotes.length<=500,'BATCH_LIMIT');
   requireValue(Array.isArray(p.expectedSlots) && p.expectedSlots.length>0 && p.expectedSlots.length<=500 && p.expectedSlots.every(id) && new Set(p.expectedSlots).size===p.expectedSlots.length,'EXPECTED_SLOTS_INVALID');
   const a=normalizeRateQuote(reference,p), groups=new Map(),received=new Set(),expected=new Set(p.expectedSlots),ids=new Map();
+  // The reference is an identity anchor even when it is not a batch member.
+  // Do not count it as a received source or an additional observation.
+  if(a.quoteId && a.offerIdentityKey) ids.set(a.quoteId,new Set([a.offerIdentityKey]));
   quotes.forEach((q,i)=>{
     if(id(q?.source?.slot)) received.add(q.source.slot);
     const n=normalizeRateQuote(q,p), identity=n.offerIdentityKey??`invalid-${i}`;
@@ -203,7 +206,9 @@ export function evaluateRateBatch(reference,quotes,p) {
     const economic=new Set(group.map(n=>JSON.stringify([n.economicHash??null,n.status,n.reasons])));
     const n=group[0], sourceSlots=[...new Set(group.map(x=>x.source?.slot).filter(Boolean))].sort();
     const quoteIdConflict=group.some(x=>conflictingIds.has(x.quoteId));
-    if(economic.size>1 || quoteIdConflict) {
+    const referenceEconomicConflict=a.offerIdentityKey && group.some(x=>
+      x.offerIdentityKey===a.offerIdentityKey && x.economicHash!==a.economicHash);
+    if(economic.size>1 || quoteIdConflict || referenceEconomicConflict) {
       conflictCount++;
       rows.push({...n,status:'NOT_COMPARABLE',reasons:[quoteIdConflict?'QUOTE_ID_CONFLICT':'DUPLICATE_CONFLICT'],sourceSlots,quoteIds:group.map(x=>x.quoteId),differenceFromReference:null,differencePercent:null});
       continue;

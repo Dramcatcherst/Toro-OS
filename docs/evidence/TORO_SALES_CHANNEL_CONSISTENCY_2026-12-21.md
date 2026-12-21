@@ -102,3 +102,39 @@ después del push. No se hace merge a main ni se cambia producción.
 Los gates anteriores de piloto real, permisos y captura autorizada del
 comparador permanecen abiertos. Esta corrección no autoriza campañas,
 precios, reservas, pagos ni mensajes.
+
+## Revisión de integración · referencia externa
+
+En esta continuación se concilia también `main` `9dfeb10`, que añade la
+identidad verbal vigente. Se conserva íntegro ese cambio documental y las
+seis líneas propias de este PR en el Plan General.
+
+La revisión localiza los consumidores del comparador en sus pruebas y en el
+paso de CI; no hay ruta de aplicación ni escritor que lo consuma. Las
+exportaciones siguen siendo funciones puras. No se amplían permisos ni se
+conecta un proveedor por medio de esta corrección.
+
+Se reproduce un defecto en `evaluateRateBatch`: al recibir la referencia
+fuera del array de candidatos, un alias con distinto importe o una oferta
+distinta que reutiliza su identificador podía conservar el ranking. Las dos
+regresiones nuevas fallan en el candidato anterior. Ahora la identidad de la
+referencia participa en la detección de conflictos sin añadirse al número
+de observaciones ni a la cobertura de fuentes. Una contradicción económica
+contra esa referencia invalida las diferencias del lote. Un alias idéntico
+sigue siendo válido.
+
+Prueba focal: 99 casos del comparador y 17 de ventas/ocupación, 116/116
+aprobados. Se comprueban ambos órdenes de candidatos, reutilización de ID y
+alias idéntico sin inflar observaciones ni ofertas únicas. Los logs de esta
+revisión están en `/workspace/scratch/toro-review-*.log`.
+La suite general, lint y build con TypeScript aprobaron también. Solo se
+conserva el aviso previo de lint de la ruta OAuth, fuera de este cambio.
+
+La revisión de código no acredita el piloto real. Requisitos concretos aún
+ausentes: un consumidor autorizado que resuelva identidad/ámbito y verifique
+las referencias de origen, un manifiesto de ofertas observadas con fechas,
+grupo, condiciones y correspondencias sustentadas, y un adaptador de
+persistencia autorizado con comprobaciones de acceso y relectura. No se
+convierte una fixture en oferta observada ni se usa una referencia de texto
+como prueba de permisos. Esos gates permanecen abiertos, sin tocar fuentes
+productivas ni crear otra infraestructura para sustituirlos.

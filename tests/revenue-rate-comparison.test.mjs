@@ -89,6 +89,33 @@ test('cross-scope rejection does not return foreign property or price',()=>{cons
 test('unknown payload is rejected without runtime TypeError',()=>{for(const q of [null,undefined,[],{},true,'text'])assert.equal(normalize(q,policy).status,'NOT_COMPARABLE');});
 test('session identifiers in source URLs are rejected',()=>bad(modify(q=>q.source.url='https://example.invalid/?sessionid=private-session'),'SOURCE_URL_UNSAFE'));
 test('conflicting reference observation invalidates every computed difference',()=>{const a=quote(),alias=structuredClone(a),b=other();alias.quoteId='reference-conflict';alias.price.amount='10';const r=batch(a,[a,alias,b],{...policy,expectedSlots:['direct','booking']});assert.deepEqual(r.lowestObservedQuoteIds,[]);assert.equal(r.referenceStatus,'NOT_COMPARABLE');});
+test('a conflicting reference alias blocks ranking even when reference is outside the candidate array',()=>{
+  const a=quote(),alias=structuredClone(a),b=other();
+  alias.quoteId='external-reference-conflict';alias.price.amount='10';
+  for(const rows of [[alias,b],[b,alias]]) {
+    const r=batch(a,rows,{...policy,expectedSlots:['direct','booking']});
+    assert.equal(r.referenceStatus,'NOT_COMPARABLE');
+    assert.deepEqual(r.lowestObservedQuoteIds,[]);
+    assert.ok(r.rows.every(row=>row.differenceFromReference===null));
+  }
+});
+test('reusing the external reference quote ID for another offer blocks ranking',()=>{
+  const a=quote(),b=other({quoteId:a.quoteId});
+  const r=batch(a,[b],{...policy,expectedSlots:['booking']});
+  assert.equal(r.referenceStatus,'NOT_COMPARABLE');
+  assert.deepEqual(r.lowestObservedQuoteIds,[]);
+});
+test('an identical external reference alias stays comparable without inflating batch coverage',()=>{
+  const a=quote(),alias=structuredClone(a);alias.quoteId='reference-alias';
+  alias.source.slot='google';
+  const r=batch(a,[alias],{...policy,expectedSlots:['direct','google']});
+  assert.equal(r.referenceStatus,'COMPARABLE');
+  assert.equal(r.observationCount,1);
+  assert.equal(r.uniqueOfferCount,1);
+  assert.equal(r.coverage.receivedSlots,1);
+  assert.deepEqual(r.coverage.missingSlots,['direct']);
+  assert.equal(r.rows[0].differenceFromReference,'0.00');
+});
 test('different FX bases do not manufacture a same-currency price advantage',()=>{const a=quote({currency:'CRC'}),b=other({currency:'CRC'});for(const q of [a,b])q.fx={from:'CRC',to:'USD',rate:'0.002',asOf:policy.now,sourceRef:'fixture:fx',purpose:'comparison'};b.fx.rate='0.003';const r=compare(a,b,policy);assert.equal(r.status,'CONDITIONAL');assert.ok(r.reasons.includes('FX_BASIS_MISMATCH'));});
 
 // The gate is a commercial diagnostic; even an aligned result does not grant send permission.
