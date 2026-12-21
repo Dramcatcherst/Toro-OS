@@ -102,6 +102,7 @@ function accountProbeState(account) {
       (account.enabled !== undefined && typeof account.enabled !== "boolean")) return "unknown";
   const probe = account.probe && typeof account.probe === "object" ? account.probe : null;
   const audit = account.audit && typeof account.audit === "object" ? account.audit : null;
+  if ([probe, audit].some((item) => item?.ok !== undefined && typeof item.ok !== "boolean")) return "unknown";
 
   // Transport/lifecycle fields are runtime snapshots and can be stale. Only an
   // explicit per-account probe or audit result is fresh enough for this gate.
@@ -134,6 +135,18 @@ function accountInventory(entries, expectedAccounts = []) {
   };
 }
 
+// Both CLI responses can contain cached per-account flags. A contradictory
+// gateway envelope cannot establish a live connection, even with fresh timestamps.
+function gatewayBlocker(value) {
+  if (value.ok === false) return "gateway_health_failed";
+  if (value.configOnly === true || value.gatewayReachable === false) return "config_only";
+  if (String(value.status ?? "").toLowerCase() === "starting") return "gateway_starting";
+  if (["configOnly", "gatewayReachable", "ok"].some(
+    (key) => value[key] !== undefined && typeof value[key] !== "boolean",
+  )) return "gateway_flags_invalid";
+  return null;
+}
+
 function summarizeWhatsAppProbe(value, observedAt, expectedAccounts) {
   const base = {
     scope: "channelAccounts.whatsapp",
@@ -142,12 +155,8 @@ function summarizeWhatsAppProbe(value, observedAt, expectedAccounts) {
     state: "unknown",
   };
   if (!value || typeof value !== "object") return base;
-  if (String(value.status ?? "").toLowerCase() === "starting") {
-    return { ...base, category: "gateway_starting" };
-  }
-  if (value.configOnly === true || value.gatewayReachable === false) {
-    return { ...base, category: "config_only" };
-  }
+  const blocker = gatewayBlocker(value);
+  if (blocker) return { ...base, category: blocker };
   if (!Number.isFinite(observedAt)) return { ...base, category: "observation_clock_invalid" };
   if (value.ts !== undefined && (
     !Number.isFinite(value.ts) || observedAt - value.ts > HEALTH_SNAPSHOT_MAX_AGE_MS ||
@@ -161,6 +170,13 @@ function summarizeWhatsAppProbe(value, observedAt, expectedAccounts) {
 
   const inventory = accountInventory(accounts.map((account) => [account?.accountId, account]), expectedAccounts);
   if (!inventory.active.length) return { ...base, accountCount: accounts.length, ...inventory.details, category: "no_enabled_accounts" };
+  if (inventory.active.some((account) =>
+    (account?.enabled !== undefined && typeof account.enabled !== "boolean") ||
+    [account?.probe, account?.audit].some((item) => item !== undefined && (
+      !item || typeof item !== "object" || Array.isArray(item) ||
+      (item.ok !== undefined && typeof item.ok !== "boolean")
+    ))
+  )) return { ...base, accountCount: accounts.length, ...inventory.details, category: "account_flags_invalid" };
   const states = inventory.active.map(accountProbeState);
   const connected = states.filter((state) => state === "connected").length;
   const disconnected = states.filter((state) => state === "disconnected").length;
@@ -185,6 +201,9 @@ function summarizeWhatsAppProbe(value, observedAt, expectedAccounts) {
 function accountHealthState(account) {
   if (!account || typeof account !== "object" || Array.isArray(account) ||
       (account.enabled !== undefined && typeof account.enabled !== "boolean")) return "unknown";
+  if (["configured", "linked", "running", "connected", "ingressUnavailable", "terminalDisconnect"].some(
+    (key) => account[key] !== undefined && typeof account[key] !== "boolean",
+  )) return "unknown";
   const healthState = String(account.healthState ?? "").toLowerCase();
   if (
     account.ingressUnavailable === true ||
@@ -220,11 +239,9 @@ function summarizeWhatsAppHealth(value, observedAt, expectedAccounts) {
     evidence: "gateway_health_verbose",
   };
   if (!value || typeof value !== "object") return base;
-  if (String(value.status ?? "").toLowerCase() === "starting") {
-    return { ...base, category: "gateway_starting" };
-  }
+  const blocker = gatewayBlocker(value);
+  if (blocker) return { ...base, category: blocker };
   if (!Number.isFinite(observedAt)) return { ...base, category: "observation_clock_invalid" };
-  if (value.ok === false) return { ...base, category: "gateway_health_failed" };
 
   const snapshotAt = typeof value.ts === "number" && Number.isFinite(value.ts) ? value.ts : null;
   const ageMs = snapshotAt === null ? null : observedAt - snapshotAt;
@@ -248,6 +265,9 @@ function summarizeWhatsAppHealth(value, observedAt, expectedAccounts) {
 
   const inventory = accountInventory(Object.entries(accountMap), expectedAccounts);
   if (!inventory.active.length) return { ...base, accountCount: accounts.length, ...inventory.details, category: "no_enabled_accounts" };
+  if (inventory.active.some((account) => ["enabled", "configured", "linked", "running", "connected", "ingressUnavailable", "terminalDisconnect"].some(
+    (key) => account?.[key] !== undefined && typeof account[key] !== "boolean",
+  ))) return { ...base, accountCount: accounts.length, ...inventory.details, category: "account_flags_invalid" };
   const states = inventory.active.map(accountHealthState);
   const healthy = states.filter((state) => state === "healthy").length;
   const unhealthy = states.filter((state) => state === "unhealthy").length;
@@ -400,9 +420,11 @@ function summarizePacket(commandResults) {
     if (state === "connected") state = "degraded";
     category = "account_coverage_incomplete";
   }
-  if (commandResults.some((row) => row.category === "gateway_health_failed")) {
+  const blocker = ["gateway_health_failed", "config_only", "gateway_starting", "gateway_flags_invalid", "account_flags_invalid"]
+    .find((reason) => commandResults.some((row) => row.category === reason));
+  if (blocker) {
     if (state === "connected") state = "degraded";
-    category = "gateway_health_failed";
+    category = blocker;
   }
   return {
     whatsapp: { state, ...(category ? { category } : {}) },
@@ -541,4 +563,3 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   }
   if (options) process.stdout.write(`${JSON.stringify(await collectHostDiagnostics(undefined, options), null, 2)}\n`);
 }
-
