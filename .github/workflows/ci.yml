@@ -56,7 +56,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: npm
+          # Keep this public-repository validation free of additional cache storage.
+          cache: ${{ github.head_ref != 'codex/revenue-rate-comparison-20261016-0514' && 'npm' || '' }}
 
       - name: Verify canonical General Plan offline
         run: |
