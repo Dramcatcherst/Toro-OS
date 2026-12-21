@@ -138,3 +138,41 @@ persistencia autorizado con comprobaciones de acceso y relectura. No se
 convierte una fixture en oferta observada ni se usa una referencia de texto
 como prueba de permisos. Esos gates permanecen abiertos, sin tocar fuentes
 productivas ni crear otra infraestructura para sustituirlos.
+
+## Preparación ejecutable del piloto · copias locales
+
+Se añade `scripts/revenue/prepare-rate-pilot.mjs`, consumidor local de revisión
+que reutiliza `evaluateRateBatch`, sin red, proveedores, credenciales ni
+escritura productiva. No es un consumidor autenticado de aplicación. Comprueba
+ámbito declarado y modo antes de leer archivos, exige copias de las referencias
+de fuente/correspondencia/FX, verifica su integridad y limita las lecturas.
+En modo observado utiliza el reloj del proceso para detectar antigüedad.
+
+Genera únicamente un informe local privado nuevo (0600 en Linux), sin
+sobrescribir archivos o enlaces. La consola muestra solo estado y conteos.
+`READY_FOR_SOURCE_REVIEW` no es aprobación: autenticidad, autorización,
+persistencia, publicación y ejecución permanecen sin acreditar o deshabilitadas.
+Los contenidos originales no se copian al informe.
+
+La [guía del piloto](../runbooks/TORO_REVENUE_RATE_PILOT.md) especifica formato,
+recorrido para canales propios y competidores, revisión humana, límites y
+criterio de aceptación. La muestra en `tests/fixtures/rate-pilot/` es
+explícitamente sintética. Se ejecutó el comando completo sobre esa muestra:
+dos referencias íntegras, cero incidencias y ejecución deshabilitada. No se
+capturaron ofertas reales ni se etiquetaron las fixtures como fuentes verificadas.
+
+Pruebas locales: 18 del preparador y 116 comerciales previas, 134/134.
+Se verifican evidencia ausente/alterada, rutas y enlaces fuera de la carpeta,
+mezcla de ámbitos/modos, reloj observado, conflictos de referencia, evidencia
+FX, duplicados, límites individuales/agregados, banderas de autorización
+inventadas y el recorrido CLI con archivos privados y protección de salida.
+La suite general, lint y build con TypeScript pasaron; queda el aviso previo
+de lint. El paso Revenue del CI existente incluye las pruebas nuevas, sin
+pipeline paralelo, dependencias nuevas, caché adicional ni artefactos subidos.
+Logs: `/workspace/scratch/toro-pilot-*.log`.
+
+Para ejecutar una revisión real faltan las copias autorizadas y sus
+correspondencias del caso concreto. Para aceptar operación integrada siguen
+faltando la identidad/autoridad resueltas por servidor, las fuentes contrastadas
+y la persistencia canónica autorizada con relectura. La preparación local
+reduce el trabajo pendiente sin declarar resueltos esos requisitos.
