@@ -776,3 +776,42 @@ test("fresh reachable gateway observations still support transport but cannot pr
   assert.equal(packet.whatsapp.state, "connected");
   assert.equal(packet.verification.delivery, "not_verified");
 });
+
+
+
+for (const [label, signal] of [
+  ["ingress string", { ingressUnavailable: "true" }],
+  ["disconnect string", { terminalDisconnect: "true" }],
+  ["running number", { running: 1 }],
+  ["enabled string", { enabled: "true" }],
+]) {
+  test(`malformed health ${label} cannot be masked by positive probe`, async () => {
+    const packet = await collectHostDiagnostics((_cmd, args) => {
+      if (args[0] === "health") return healthResult({ hotel: { ...readyAccount, ...signal } }, Date.now());
+      if (args[0] === "channels" && args[1] === "status") return probeResult([{ accountId: "hotel", probe: { ok: true } }]);
+      return { status: 0, stdout: "{}" };
+    });
+    assert.equal(packet.whatsapp.state, "degraded");
+    assert.equal(packet.whatsapp.category, "account_flags_invalid");
+    assert.equal(packet.verification.delivery, "not_verified");
+  });
+}
+
+for (const [label, signal] of [
+  ["audit string", { probe: { ok: true }, audit: { ok: "false" } }],
+  ["probe string", { probe: { ok: "false" }, audit: { ok: true } }],
+  ["audit non-object", { probe: { ok: true }, audit: "bad" }],
+  ["probe array", { probe: [], audit: { ok: true } }],
+  ["enabled string", { enabled: "true", probe: { ok: true } }],
+]) {
+  test(`malformed probe ${label} cannot be masked by positive health`, async () => {
+    const packet = await collectHostDiagnostics((_cmd, args) => {
+      if (args[0] === "health") return healthResult({ hotel: readyAccount }, Date.now());
+      if (args[0] === "channels" && args[1] === "status") return probeResult([{ accountId: "hotel", ...signal }]);
+      return { status: 0, stdout: "{}" };
+    });
+    assert.equal(packet.whatsapp.state, "degraded");
+    assert.equal(packet.whatsapp.category, "account_flags_invalid");
+    assert.equal(packet.verification.delivery, "not_verified");
+  });
+}
