@@ -39,8 +39,9 @@ export function routeDale(
       s.assigned !== true || !s.scope.trim() || !actor.allowedDataScopes.includes(s.scope) ||
       !s.capability.trim() || !actor.capabilityIds.includes(s.capability) ||
       !(Date.parse(s.expiresAt) > now)) return "deny";
+  if (!s.revision.trim() || s.revision !== s.currentRevision) return "refresh";
   if (s.received === true) return "existing_receipt";
-  if (s.received !== false || !s.revision.trim() || s.revision !== s.currentRevision) return "refresh";
+  if (s.received !== false) return "refresh";
   if (s.mode === "read") return "read";
   if (s.mode === "standard") return "check_writer";
   return "explicit_approval_required";

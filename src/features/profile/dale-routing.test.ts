@@ -31,3 +31,5 @@ it("rejects expired binding", () => expect(routeDale("DALE","direct",actor,[step
 it("requires identity", () => expect(routeDale("DALE","direct",null,[step],now)).toBe("deny"));
 it("clarifies ambiguity", () => expect(routeDale("DALE","direct",actor,[step,step],now)).toBe("clarify"));
 it("does not imply global direction", () => expect(routeDale("DALE","direct",actor,[],now)).toBe("lookup_authorized_next"));
+
+it("refreshes a stale step even if a prior receipt exists", () => expect(run({revision:"1",received:true})).toBe("refresh"));
