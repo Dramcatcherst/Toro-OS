@@ -135,6 +135,12 @@ operating_configuration:
     cross_task_grouping_uses_correlation_not_synthetic_parent_task: true
     current_inference_reservation_is_not_cross_task_or_global_budget: true
     incremental_extraction_requires_coverage_checkpoint_and_custody: true
+    reuse_checked_source_revision_before_reading_again: true
+    shared_review_statuses: [verified, pending, blocked]
+    reopen_on: [source_revision, correction, freshness_expiry, material_signal]
+    checkpoint_records: [scope, source, object_id, revision_or_cursor, source_as_of, coverage, evidence_ref, owner, next_trigger]
+    quota_exhaustion_stops_provider_retries_until_verified_recovery: true
+    usage_observed_once_per_window_and_shared_by_integration_owner: true
     unknown_effect_requires_destination_reconciliation_before_retry: true
     planning_is_not_claim_or_provider_dispatch: true
     automatic_tool_grouping_and_consumer_ack: unverified
