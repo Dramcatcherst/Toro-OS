@@ -9766,3 +9766,18 @@ Reutilizar Editor y Consulta HTML preparados con 109 referencias visuales, sin r
 - Resultado documental de importes visibles: 29/29 para la cola acotada; factura histórica adicional excluida del denominador. No equivale a cierre económico, documentación íntegra custodiada, aceptación de todos los documentos o cobertura global. Mantener el diagnóstico general sin cambiar denominadores. Persistir fuentes y campos solo por escritor acreditado, revisión de colisión, idempotencia, CAS, recibo/readback y separación de titular y moneda. Próxima reentrada por nueva capacidad de edición del expediente privado, escritor/consumidor, originales completos/autoridad fiscal o evidencia independiente de liquidaciones/People/socios. Conservar los controles de compras de Dirección y la rutina existente; no repetir búsqueda del buzón ni del PDF ya localizado.
 - US$0 incremental contratado; sin efectos financieros, pagos, declaraciones, reconocimientos, permisos, Guard, borrado, merge, despliegue ni comunicaciones externas.
 <!-- /FIONA-R35-20261220 -->
+
+
+### Meta y distribución: prioridades propuestas — 21/12/2026
+
+Incorporar estas oportunidades a los carriles y casos existentes; esta sección no acredita implementación, conexión, gasto ni automatización.
+
+- P0 · SOBRESITO + TORO: auditar aplicación Meta, permisos, webhooks y recorrido 9777, identidad 3792 y exclusión de doble respuesta; proteger 4004/WeSpeak. Cierre: prueba autorizada de recepción, procesamiento y entrega, con recibo y sin exponer secretos.
+- P1 · TERE + SOBRESITO: bandeja y casos multicanal, vinculación verificada de huésped/reserva, responsables, urgencias, sugerencias y traspaso humano. Reutilizar escritor, identidad y permisos vigentes; no fusionar por nombre. Cierre: caso completo probado por rol y fuente.
+- P1 · SKY + SOBRESITO: auditar motor de reservas, Pixel y conversiones; priorizar corrección de fallos ya documentados y evitar eventos duplicados. Medir reservas confirmadas y contribución con línea base. No activar campañas ni transmitir datos sin verificar fundamento y configuración.
+- P2 · TERE + SKY: evaluar cotización con fuente vigente, mensajes, traducción, botones, información de estancia y experiencias; sujetar envíos a permisos, ventana, tarifa y presupuesto. No prometer disponibilidad sin comprobarla.
+- P2 · SKY: contenido, comentarios, menciones y métricas de Instagram/Facebook; usar activos y autorizaciones existentes, preparar antes de publicar.
+- P3 · SOBRESITO + SKY: comparar alternativas de PMS/channel manager y viabilidad de conectividad OTA certificada, costos, migración y reversión; mantener Kross como autoridad hasta aceptación real.
+- Aplazar llamadas y grupos de WhatsApp, catálogos/anuncios dinámicos y MCP adicional hasta demostrar elegibilidad, necesidad y costo-beneficio. Descartar tratar Meta como channel manager o crear otro núcleo, escritor o proyecto.
+
+US$0 incremental; no activar programaciones, campañas, envíos, permisos o cambios de producción por esta priorización. En cada frente conservar fuente, fecha, responsable funcional, línea base, criterio de cierre y evidencia. Las asignaciones no implican acuse.
