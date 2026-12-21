@@ -734,3 +734,21 @@ Referencias
 - https://developers.facebook.com/documentation/meta-business-agent/reference/configure/connectors
 - https://developers.facebook.com/documentation/meta-business-agent/reference/configure/connector-tools
 - https://www.krossbooking.com/es/caracteristicas/booking-engine
+
+### 20.5. Puente HTTP preparado para Meta
+
+El borrador incorpora `POST /api/connectors/meta/booking-search`. Reutiliza la misma función de asistencia y solo devuelve un enlace público de búsqueda o los datos faltantes y la derivación a Recepción. Nunca consulta inventario ni crea reservas, envía mensajes o cobra. La respuesta `availability: not_checked` debe comunicarse como disponibilidad pendiente de confirmar en el motor.
+
+El puente permanece cerrado por defecto. Solo admite el entorno interno con `TORO_META_BOOKING_LINK_ENABLED=true` y una clave de servidor `TORO_META_BOOKING_LINK_KEY` de 32 a 128 caracteres alfanuméricos, guion o guion bajo. Generar una clave aleatoria en el gestor autorizado y guardarla también en la configuración segura del conector como cabecera `x-toro-meta-key`. Nunca incluirla en el repositorio o la conversación. El portal público, el modo demo y el entorno MCP no habilitan esta capacidad. El cuerpo JSON se limita a 4 KiB y cinco segundos. Las respuestas no se almacenan en caché.
+
+Configuración propuesta en Meta, pendiente de despliegue y verificación de acceso HTTPS al entorno autorizado
+
+| Campo | Valor |
+| --- | --- |
+| Conector | `toro_booking_search`, protocolo HTTP, autenticación API_KEY por cabecera |
+| Dirección base | Origen HTTPS verificado del entorno interno habilitado |
+| Herramienta | `prepare_booking_search`, método POST, ruta `/api/connectors/meta/booking-search` |
+| Cuerpo | JSON con `from` y `to` como fechas YYYY-MM-DD, `adults`, `children` y `rooms` como enteros, `childAges` como lista de edades y `lang` como es o en |
+| Autenticación del huésped | No requerida para esta búsqueda pública sin datos personales |
+
+Solicitar edades si hay menores. Usar el enlace solo con estado `ready`, solicitar los campos de `needs_input` y derivar `reception` a Recepción. Los errores de autenticación o servicio requieren una alternativa humana. No afirmar precio ni disponibilidad. Antes de habilitar, verificar aislamiento, protección de la clave, límites de tráfico en la entrada y comportamiento con una prueba controlada. La activación del conector y su registro en Meta siguen pendientes.
