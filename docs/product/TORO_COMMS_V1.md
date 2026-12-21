@@ -688,3 +688,34 @@ Medidas: mensajes observables vs capturados/archivados (denominador y ventana de
 - Supabase oficial: https://supabase.com/docs/guides/platform/backups — el backup de base de datos no incluye los binarios guardados mediante Storage API; configuración/retención real del proyecto todavía no comprobadas.
 - OpenClaw oficial: https://docs.openclaw.ai/channels/whatsapp — leído para cuentas, WhatsApp Web/Baileys, políticas, history y efectos de lectura/reconnect. Versión instalada y capacidad local sin verificar.
 - Meta oficial: https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users — recuperación fallida; elegibilidad y límites requieren documentación vigente/soporte autorizado antes de elegir esa ruta.
+
+## 20. Meta Business Agent y canales nativos
+
+### 20.1. Responsabilidad y alcance
+
+TORO Comms conserva la autoridad de ingesta, identidad y continuidad del hilo. TERE prepara las respuestas de atención al huésped con contexto autorizado. Meta Business Agent puede servir como superficie externa de atención y configuración. Su configuración en Meta no acredita por sí sola una conexión de ejecución con TORO.
+
+El adaptador `src/features/comms/meta-inbox.ts` prepara eventos nativos de WhatsApp, Messenger e Instagram en modo de observación. Comprueba la firma sobre los bytes originales, exige cuentas y activos registrados por el servidor, seudonimiza el remitente con el HMAC existente y produce una clave estable por mensaje. Procesa texto y respuestas de botones o listas de WhatsApp. Los eventos no admitidos se contabilizan como omitidos. El adaptador no registra cuerpos, identificadores de origen ni secretos. El texto resultante sigue siendo privado y los consumidores deben protegerlo.
+
+La función no instala un webhook, no guarda eventos, no concede identidad y no envía mensajes. La API nativa de eventos y la disponibilidad o exportación de conversaciones del Business Agent requieren verificación independiente por canal. No se presume que un evento nativo represente una respuesta del agente.
+
+### 20.2. Integración y activación
+
+| Superficie | Responsabilidad |
+| --- | --- |
+| Comms | Reusar registro de cuentas, identidad, deduplicación durable, recibos y continuidad del hilo. Un único escritor por cuenta y acción. |
+| TERE | Resolver preguntas y derivaciones con evidencia vigente de reservas, tarifas, disponibilidad y políticas. Probar los escenarios del contrato de aceptación existente. |
+| Portal | Proyectar el estado autorizado de Comms, la fuente, hora, responsable y siguiente paso. Evitar una segunda bandeja o memoria. |
+| Control Plane | Gestionar reintentos, exclusión y observabilidad mediante el mecanismo existente. Separar ingestión, decisión y envío. |
+| Meta Business Suite | Mantener la configuración de prueba limitada al equipo hasta acreditar el flujo y sus costos. La activación pública requiere revisión de las condiciones de canal y autorización. |
+
+Antes de conectar una ruta pública, verificar permisos y titularidad de cada activo, suscripción y secreto en el servidor, límites de cuerpo en el transporte, validación del desafío de suscripción, escritura durable con exclusión y deduplicación, readback y tratamiento de eventos omitidos. No confirmar recepción antes de guardar o registrar la excepción conforme al contrato del escritor. Verificar la vinculación del remitente, las reglas de consentimiento y el único responsable de responder. No habilitar respuestas simultáneas de Meta, TERE u otro proveedor para una misma conversación.
+
+Medir antes y después la cobertura de eventos, los duplicados, la latencia hasta la atención, las derivaciones y el costo por conversación. Probar mensajes sintéticos, firmas inválidas, activos ajenos, reintentos, mensajes no soportados y casos sensibles. Mantener desactivado cualquier envío automático mientras falten las pruebas o el control de gasto. Si falla, desconectar la ruta nueva y conservar la evidencia y la atención existente. La reversión de código se realiza revirtiendo el cambio del adaptador, sus pruebas y su referencia de ejecución.
+
+### 20.3. Evidencia y límites
+
+La prueba unitaria valida la transformación local con datos sintéticos. No acredita suscripciones, escritor, identidad real, sincronización con Meta Business Agent ni entrega. El estado de producción permanece sin verificar hasta disponer de un recibo independiente y lectura posterior. No añadir un programador ni un repositorio de conversaciones independiente.
+
+Documentación de referencia sobre firmas de notificaciones de Meta
+https://developers.facebook.com/docs/graph-api/webhooks/getting-started
