@@ -8,6 +8,14 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+<a id="toro-one-3-reglas-15-16-20261222"></a>
+## Dirección aprobada — reglas 15 y 16 · 22/12/2026 CR
+
+15. Sustituir progresivamente bloqueos generales de escritura por controles específicos de capacidad, identidad, rol y riesgo. Conservar interruptor de emergencia, aislamiento, RLS, idempotencia, recibos y reversión; no habilitar un control global antes de acreditar su sustituto mediante pruebas positivas y negativas.
+16. Cada departamento gestiona sus tareas rutinarias dentro de su autoridad y ámbito autorizados, sin aprobación individual del propietario. Acciones fuera del ámbito, sensibles o irreversibles conservan sus controles. Reutilizar operations.tasks y el escritor internal-work existente; no ampliar permisos efectivos por mera aprobación documental.
+
+Priorizar implementación y pruebas de extremo a extremo 9777, Portal y Chrome sobre nuevas auditorías. Pareto 80/20, Kross aplazado, US$0, sin reactivar automatizaciones ni afectar 4004.
+
 <a id="toro-one-3-tareas-autonomia-20261222"></a>
 ## Dirección aprobada — tareas unificadas y continuidad funcional · 22/12/2026 CR
 
