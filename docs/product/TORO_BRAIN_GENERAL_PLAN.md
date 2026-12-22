@@ -1,5 +1,13 @@
 # TORO — Plan General
 
+<!-- TORO-ONE-OPT-20261222 -->
+## Dirección vigente — optimización integral TORO ONE · 22/12/2026
+
+Aprobada expresamente por Dirección. Prevalece sobre instrucciones incompatibles anteriores, conservadas como historial. Priorizar Kross-Supabase (lectura y preparación técnica autorizada), recuperación económica y WhatsApp 9777. La pausa de automatizaciones permanece: no activar sincronización programada ni ampliar permisos. Frescura: objetivo de 60 minutos para datos operativos; referencia provisional de 24 horas para consulta manual con advertencia; disponibilidad, tarifas y saldos críticos requieren revalidación específica. No bloquear funciones independientes.
+
+Organizar capacidades existentes en cinco áreas visibles: Comercial, Finanzas, Operaciones, Personas y Sistemas. Un TORO, una cola canónica, especialistas internos, sin duplicar datos ni escritores. Distribución orientativa de esfuerzo: datos 30%, economía 25%, WhatsApp 20%, operación 15%, Portal y otros 10%; ajustar por Pareto y dependencias. Medir resultados aceptados, utilidad, ahorro, frescura y evidencia, no rondas. Objetivos: +50% utilidad, reducción de complejidad mínima 15% y aspiracional 25%, reducción de trabajo manual 30% previa línea base. US$0 adicionales, proteger 4004, no reactivar automatizaciones suspendidas. No declarar implementación por aprobación documental. Conservar historial y reutilizar expedientes; no repetir auditorías sin cambios.
+
+
 **Status:** CURRENT MASTER PLAN
 **Fecha del corte base:** 2026-10-24
 **Revisión de dirección:** 2026-12-11 · fundación única primero; reconstrucción de experiencias sobre capacidades verificadas
