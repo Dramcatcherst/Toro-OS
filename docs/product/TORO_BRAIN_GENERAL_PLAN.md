@@ -8,6 +8,22 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+<a id="toro-one-3-direccion-r16-20261222"></a>
+## Dirección aprobada R16 — ejecución y simplificación · 22/12/2026 CR
+
+Por aprobación expresa de Dirección, estas ocho reglas complementan la consolidación ONE 3.0 y prevalecen sobre prácticas incompatibles, sin borrar historial ni ampliar autoridad.
+
+1. Medir resultados operativos aceptados, pruebas ejecutadas y efectos verificados; separar diagnósticos, propuestas y entregables sin desplegar.
+2. Ejecutar por objetivos de cierre y condiciones de aceptación; las rondas son referencias de evidencia, no requisitos de avance.
+3. Evaluar inversiones futuras por retorno, costo total, riesgo y alternativas; presupuesto incremental vigente US$0, sin autorización de gasto.
+4. Diferenciar frescura por finalidad: disponibilidad y cotización requieren revalidación particular; reservas y movimientos operativos máximo 60 minutos; históricos conservan fecha original. Definir SLA por dominio para aseo, mantenimiento, caja, finanzas y documentos sin confundir importación con vigencia.
+5. Integrar especialistas como capacidades internas del único TORO, conservando responsabilidades, permisos, contratos y trazabilidad; retirar duplicados solo tras equivalencia y reversión verificadas.
+6. Modernizar controles de integridad con contratos versionados, pruebas de regresión, detección de cambios no autorizados y rollback; no debilitar hashes, RLS ni controles existentes antes de acreditar sustitución.
+7. Reportar novedades, resultados acumulados y excepciones abiertas; detalle bajo demanda, evidencia en expedientes existentes.
+8. No repetir bloqueos sin cambio material de dependencia o alternativa viable; registrar condición de reentrada y avanzar trabajo independiente elegible.
+
+Prioridad de implementación: Kross–Supabase, escritor autorizado, contrato único de frescura, paridad 9777/Portal/Chrome. Mantener US$0, sin ampliar permisos, reactivar automatizaciones, afectar 4004 ni desplegar por esta aprobación documental. La aprobación no acredita implementación.
+
 <a id="toro-one-3-consolidacion-20261222"></a>
 ## Dirección vigente · TORO ONE 3.0 — consolidación aprobada, 22/12/2026 CR
 
