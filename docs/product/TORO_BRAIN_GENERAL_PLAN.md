@@ -8,6 +8,16 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+<a id="toro-one-3-tareas-autonomia-20261222"></a>
+## Dirección aprobada — tareas unificadas y continuidad funcional · 22/12/2026 CR
+
+1. Ningún módulo queda completamente bloqueado por una integración externa: aislar únicamente las funciones dependientes y continuar las independientes con evidencia y alcance explícitos.
+2. Priorizar capacidades completas, utilizables y verificadas sobre inventarios de funcionalidades, aplicando Pareto 80/20.
+3. Toda tarea creada desde 9777, Portal o Chrome corresponde al mismo registro canónico, con identidad, alcance, idempotencia, responsable, estado y recibo verificables; reutilizar escritor y contratos existentes.
+4. Permitir acciones internas rutinarias dentro del rol y autoridad vigentes sin aprobación individual de Dirección; conservar controles de seguridad, trazabilidad, revisión de efectos materiales y permisos existentes. Esta regla no concede permisos nuevos ni habilita escritores no acreditados.
+
+Primer objetivo de cierre: instrucción natural desde 9777, creación autorizada de una tarea interna, lectura posterior del mismo identificador en Portal y Chrome, asignación y cambio de estado conforme al rol, prueba negativa y recibo. Mantener Kross aplazado, US$0, sin reactivar automatizaciones ni afectar 4004. No confundir aprobación documental con ejecución funcional.
+
 <a id="toro-one-3-kross-pausa-20261222"></a>
 ## Dirección vigente — desacoplar Kross y continuar el resto del Plan · 22/12/2026 CR
 
