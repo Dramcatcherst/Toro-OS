@@ -8,6 +8,11 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+<a id="toro-one-3-kross-pausa-20261222"></a>
+## Dirección vigente — desacoplar Kross y continuar el resto del Plan · 22/12/2026 CR
+
+Por decisión de Dirección, aplazar la sincronización automática Kross, recuperación de ejecutor y correcciones de frescura asociadas. Usar extracciones manuales cuando estén disponibles, conservando fecha real de origen. Umbral provisional de referencia operativa: 24 horas, en sustitución de 60 minutos; datos más antiguos siguen consultables con fecha y advertencia. No presentar disponibilidad, tarifas, saldos o acciones irreversibles como confirmados sin revalidación específica. El umbral es política documental, no cambio de runtime acreditado. No bloquear Portal, 9777, Chrome, finanzas, personas, proyectos ni demás capacidades por falta de sincronización; usar datos disponibles con alcance explícito y separar funciones que sí requieren información actual. Retomar automatización Kross cuando Dirección lo indique; conservar expedientes y parches existentes, sin repetir auditorías ni contactar proveedor por ahora. Aplicar Pareto 80/20 a los demás objetivos, US$0 y restricciones vigentes.
+
 <a id="toro-one-3-pareto-autonomia-20261222"></a>
 ## Dirección aprobada — autonomía amplia y Pareto 80/20 · 22/12/2026 CR
 
