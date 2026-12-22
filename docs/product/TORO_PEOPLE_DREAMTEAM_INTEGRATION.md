@@ -346,3 +346,27 @@ Primer alcance real: Mi horario publicado propio y período acotado. Proyección
 | Recuperación | Retirar solo vista/adapter propio preserva legado y datos |
 
 Pendientes mínimos: consulta/RPC self-read y mapping; contrato de revocación efectivo; dos identidades elegibles de QA bajo autoridad existente. No crear cuentas/grants para completar documentación. Fuentes: TORO_IDENTITY_USER_VAULT_V1.md, TORO_PEOPLE_CODE_MIGRATION_V1.md, context/resolver.ts, lib/supabase/server.ts/browser.ts, auth/login-form.tsx/safe-next y portal/model.ts. No pruebas autenticadas ejecutadas ni retiradaDreamTeam. Sesión común no se presume por subdominio.
+
+## Employee interaction and training — R05 candidate · 2026-12-22
+
+Subordinate to the single General Plan, result C/09 Personas. This is a documentary candidate, not a runtime release or permission grant. Reuse Knowledge manual index `wa_admin_20261024_manual_index`, its six role manuals, eleven SOP extensions and three annexes. R01/R02 add interaction and simulated practice; R04 records 33 not_started modules for eleven reconciled internal people in `employee_onboarding_progress`. Do not certify attendance or scores without supervised evidence.
+
+### Portal contract and acceptance
+
+Use the new Portal's contextual Trabajo entry and existing people_hr contract; no legacy Portal entry, duplicate task list or new login. Show own training modules, manual links, published schedule and authorized tasks; payroll and requests only under their separate effective capabilities. Server resolves authenticated employee, organization and effective permission; never accept an arbitrary employee ID from the client as authorization. Show pending, in progress, completed, failed and unavailable distinctly; empty does not mean completed. No direct privileged browser writes. Preserve existing RLS, receipt and writer contracts. Training records are not capability grants. Test own read, foreign employee denial, wrong organization denial, revoked session, empty result, duplicate request and mobile 320/390 px. Verify real channel parity before release; no 4004 changes or automation activation.
+
+### Practical materials (simulation only)
+
+| Role | Prompt | Acceptance |
+| --- | --- | --- |
+| Reception | ¿Qué llegadas y desayunos tengo pendientes? | Source/date visible; no unverified payment or access claim. |
+| Housekeeping | Terminé la limpieza; encontré un daño. | Reuse fresh Kross cleaning evidence; separate defect, QA and readiness. |
+| Maintenance | Reporto una fuga. | Risk escalation, location, authorized action and functional proof before closure. |
+| Administration | ¿Esta factura ya fue pagada? | Separate invoice, payment and reconciliation; no duplicate or payment. |
+| Operations lead | ¿Qué bloquea la entrega de habitaciones? | Separate stages, responsible handoff and verified receipt. |
+| Management | ¿Qué decisiones necesitan mi intervención? | Scope and authority checked; routine work delegated without expanding permissions. |
+| Sales (functional scope, no new position) | Cotiza una estancia de prueba. | Revalidate dates, occupancy, availability, rate, tax and conditions; prepare draft only, no booking or outbound. |
+| External kitchen | ¿Qué desayunos confirmados debo preparar? | Minimum service data only, validated order, served/cancelled receipt; no payroll or guest directory. |
+| Occasional support / laundry | ¿Qué lote o tarea me corresponde? | Assigned scope only, count and handoff; no inferred employment or identity. |
+
+Weekly training target: short video, WhatsApp or interactive Portal plus supervised practice; no scheduler enabled. Record version, evaluator, date, result and evidence only after actual evaluation. Adoption sequence: owner everyday use, Alexandra after security, one reception collaborator, then gradual expansion. External collaborators use a separately authorized service scope, not employee onboarding or payroll. Sales uses current commercial rules and sources, not a new pricing authority. Kross automation remains paused; manual extracts carry original date, provisional 24h reference and specific revalidation for availability/rates/balances. No costs, permission changes, external messages, deployment or 4004 effects.
