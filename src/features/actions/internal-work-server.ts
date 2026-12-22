@@ -243,13 +243,27 @@ export async function createToroInternalWork(
     };
   }
 
-  const task = normalizeTask((inserted.data ?? {}) as SupabaseTaskRow);
-  if (!task) {
-    return {
-      state: "unavailable",
-      error: "Created task could not be normalized.",
-    };
+  const insertedTask = normalizeTask((inserted.data ?? {}) as SupabaseTaskRow);
+  if (!insertedTask) {
+    return { state: "unavailable", error: "Created task could not be normalized; retry with the same idempotency key." };
   }
 
-  return { state: "created", task };
+  // Independently read the persisted row through the same authenticated scope.
+  const readback = await supabase
+    .schema("operations")
+    .from("tasks")
+    .select(TASK_SELECT)
+    .eq("org_id", context.orgId!)
+    .eq("task_key", taskKey)
+    .eq("id", insertedTask.id)
+    .limit(1);
+  const row = Array.isArray(readback.data)
+    ? (readback.data[0] as SupabaseTaskRow | undefined)
+    : undefined;
+  if (readback.error || !row) {
+    return { state: "unavailable", error: "Task readback not confirmed; retry with the same idempotency key." };
+  }
+  const verified = replayResult(row, draft);
+  if (verified.state !== "replayed") return verified;
+  return { state: "created", task: verified.task };
 }
