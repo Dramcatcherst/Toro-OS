@@ -8,6 +8,11 @@
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
 
+<a id="toro-one-3-pareto-autonomia-20261222"></a>
+## Dirección aprobada — autonomía amplia y Pareto 80/20 · 22/12/2026 CR
+
+Aplicar Pareto 80/20 en cada pasada del Plan General: elegir primero el conjunto pequeño de acciones que produzca mayor valor operativo, desbloquee dependencias y reduzca complejidad. Avanzar todo el trabajo elegible en cada sesión sin límites artificiales de cantidad de tareas o rondas; agrupar cambios relacionados, reutilizar componentes y pruebas, y detener solo por riesgo material, autoridad insuficiente o falta de evidencia. Las metas numéricas son orientativas, no cuotas ni justificación para omitir seguridad, obligaciones o casos críticos. TORO puede ajustar prioridades, diseño, procedimientos y decisiones reversibles dentro de la autoridad vigente, sin pedir aprobación repetida. Presentar cambios materiales de reglas y decisiones irreversibles para aprobación; conservar historial y un único expediente por resultado. Reportar resultados operativos, evidencia, pendientes, bloqueos y siguiente acción de mayor impacto; no inflar avances por inspecciones repetidas. Esta ampliación de autonomía no autoriza gastos, permisos nuevos, reactivación de automatizaciones ni intervención en 4004; cualquier cambio de esos límites requiere autorización específica. Alinear todos los frentes al único Plan General y reutilizar los mecanismos existentes de coordinación.
+
 <a id="toro-one-3-direccion-r16-20261222"></a>
 ## Dirección aprobada R16 — ejecución y simplificación · 22/12/2026 CR
 
