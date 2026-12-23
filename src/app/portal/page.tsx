@@ -1,3 +1,5 @@
+import { canCreateToroInternalWork } from "@/features/actions/internal-work";
+import { internalCapabilityEnabled } from "@/lib/server/public-demo";
 import { PrivateViewGuard } from "@/features/auth/private-view-guard";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -102,6 +104,7 @@ async function PortalContent(query: PortalQuery) {
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialView={initialView} navigation={navigation} scopeLabel={scopeLabel}
+        taskIntakeAllowed={operationsAllowed && canCreateToroInternalWork(view.context) && internalCapabilityEnabled("TORO_INTERNAL_WORK_WRITE_ENABLED")}
         planLink={hotelAllowed && navigation.views.includes("reports") ? {label:"Abrir Plan General",href:"https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"} : undefined}
         knowledgePanel={knowledgeAllowed ? <KnowledgePanel view={knowledge} request={knowledgeRequest} /> : undefined}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} includeTasks={false} /> : null}
