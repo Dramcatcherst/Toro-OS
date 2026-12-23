@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { BookingAssistPrefill } from "./booking-assist-prefill";
 import { buildOfficialKrossSearchUrl } from "./public-search-link";
 import styles from "./booking-assist.module.css";
+import { compareManualQuotes } from "./quote-handoff";
 
 export function KrossBookingAssist({
   initial,
@@ -162,6 +163,7 @@ export function KrossBookingAssist({
             ) : null}
           </form>
 
+          <ManualQuoteComparison key={currency} from={from} to={to} currency={currency} />
           <details className={styles.limits}><summary>Cómo funciona</summary><p>
             Esta herramienta usa únicamente un patrón de URL público observado. No es una API ni un contrato del proveedor, no consulta ni interpreta resultados de Kross y no activa disponibilidad live ni reserva desde TORO.
           </p></details>
@@ -169,4 +171,35 @@ export function KrossBookingAssist({
       </div>
     </main>
   );
+}
+
+function ManualQuoteComparison({from,to,currency}:{from:string;to:string;currency:"USD"|"CRC"}) {
+  const [rows,setRows] = useState([{id:"1",rate:"",rooms:"1",discount:"0"},{id:"2",rate:"",rooms:"1",discount:"0"}]);
+  const [nextId,setNextId] = useState(3);
+  const minor = (raw:string) => {
+    if (!/^\d{1,9}(?:[.,]\d{1,2})?$/.test(raw.trim())) return NaN;
+    const [whole,fraction=""] = raw.trim().split(/[.,]/);
+    return Number(whole)*100+Number(fraction.padEnd(2,"0"));
+  };
+  const result = compareManualQuotes(from,to,rows.map(row=>({id:row.id,currency,nightlyMinor:minor(row.rate),
+    rooms:/^[1-5]$/.test(row.rooms)?Number(row.rooms):NaN,discountBps:minor(row.discount)})));
+  const money = (value:number) => new Intl.NumberFormat("es-CR",{style:"currency",currency}).format(value/100);
+  return <section className={styles.panel} aria-label="Comparar cotizaciones">
+    <h2>Comparar cotizaciones</h2>
+    <p className={styles.intro}>Estimaciones manuales en {currency} para las fechas seleccionadas arriba. Cambiar moneda reinicia las propuestas. No confirma tarifas, impuestos, disponibilidad ni reservas.</p>
+    {rows.map((row,index)=><fieldset key={row.id} className={styles.form}>
+      <legend>Propuesta {index+1}</legend>
+      {([["rate","Tarifa por habitación y noche"],["rooms","Habitaciones"],["discount","Descuento (%)"]] as const).map(([field,label])=><label key={field} className={styles.label}>
+        <span className={styles.labelCaption}>{label}</span>
+        <input className={styles.field} type="text" inputMode={field==="rooms"?"numeric":"decimal"} value={row[field]} maxLength={12}
+          onChange={event=>setRows(previous=>previous.map(item=>item.id===row.id?{...item,[field]:event.target.value}:item))}/>
+      </label>)}
+      <button type="button" disabled={rows.length===1} onClick={()=>setRows(previous=>previous.filter(item=>item.id!==row.id))}>Eliminar propuesta {index+1}</button>
+    </fieldset>)}
+    <button type="button" disabled={rows.length>=5} onClick={()=>{setRows(previous=>[...previous,{id:String(nextId),rate:"",rooms:"1",discount:"0"}]);setNextId(nextId+1);}}>Añadir propuesta</button>
+    <div aria-live="polite">{result?<><p>{result.nights} noches · {currency}</p><ul>{result.estimates.map((estimate,index)=><li key={estimate.id}>
+      <strong>Propuesta {index+1}: {money(estimate.netMinor)}</strong><p>Bruto: {money(estimate.grossMinor)} · Descuento: {money(estimate.discountMinor)}</p>
+    </li>)}</ul></>:<p>Completa fechas válidas, tarifas, habitaciones y descuentos para comparar.</p>}</div>
+    <p>Las propuestas son alternativas; no se suman como ventas. No se guardan ni se envían.</p>
+  </section>;
 }
