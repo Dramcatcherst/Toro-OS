@@ -34,7 +34,7 @@ export function selectPortalWorkPage(items: readonly PortalCase[], filters: Port
   const matching = items.filter(item => {
     if (filters.state && workStateKey(item.workState) !== workStateKey(filters.state)) return false;
     if (filters.kind && item.kind !== filters.kind) return false;
-    if (filters.unassigned && item.owner) return false;
+    if (filters.unassigned && item.owner?.trim()) return false;
     if (filters.owner && item.owner !== filters.owner) return false;
     if (filters.urgentOnly && priorityRank(item.priority) > 1) return false;
     const text = normalize([item.title, item.owner, item.area, item.sourceSystem, item.canonicalRef,
