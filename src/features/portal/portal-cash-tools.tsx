@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useReducer, useRef, useState } from "react";
 import {
-  CASH_DENOMINATIONS, buildCashSummary, calculateCashExpression, cashDraftReducer,
+  CASH_DENOMINATIONS, buildCashSummary, calculateCashExpression, calculateProfitability, cashDraftReducer,
   copyCashSummary, createCashDraft, formatCashMoney, getCashCount, parseExpectedMinor, parseQuantity,
   type CalculatorOperation, type CashCurrency, type CashDraft,
 } from "./cash-calculation";
@@ -159,5 +159,39 @@ export function PortalCashTools() {
       <p className={styles.utilityNote}>Hasta 9 dígitos y 6 decimales por número; resultado redondeado a 8 decimales.</p>
       <div className={styles.cashTotal}><span>Resultado</span><output aria-label="Resultado de la calculadora" aria-live="polite">{submitted ? calculation.error ?? resultFormat.format(calculation.value!) : "—"}</output></div>
     </form>
+    <ProfitabilityPanel />
   </div>;
+}
+
+function ProfitabilityPanel() {
+  const [currency, setCurrency] = useState<CashCurrency>("USD");
+  const [input, setInput] = useState({ revenue: "", fixed: "", variable: "" });
+  const result = calculateProfitability(input);
+  const money = (value: number | null) => value === null ? "No disponible" : formatCashMoney(value, currency);
+  const fields = [["revenue", "Ingresos"], ["fixed", "Costos fijos"], ["variable", "Costos variables"]] as const;
+  return <section aria-label="Rentabilidad" className={styles.utilityField}>
+    <h3>Rentabilidad</h3>
+    <label className={styles.utilityField}><span>Moneda de rentabilidad</span>
+      <select value={currency} onChange={event => {
+        setCurrency(event.target.value as CashCurrency);
+        setInput({ revenue: "", fixed: "", variable: "" });
+      }}><option value="USD">USD · Dólares</option><option value="CRC">CRC · Colones</option></select>
+    </label>
+    <div className={styles.calcGrid}>
+      {fields.map(([key, label]) => <label key={key} className={styles.utilityField}><span>{label}</span>
+        <input type="text" inputMode="decimal" maxLength={12} value={input[key]}
+          aria-invalid={Boolean(parseExpectedMinor(input[key]).error)}
+          onChange={event => setInput(previous => ({ ...previous, [key]: event.target.value }))} />
+      </label>)}
+    </div>
+    <p className={styles.utilityNote}>Estimación manual en una moneda. Cambiar moneda borra los montos; no convierte divisas. Independiente del conteo de caja.</p>
+    <div aria-live="polite">
+      <div className={styles.cashTotal}><span>Costos totales</span><output aria-label="Costos totales">{result ? money(result.costMinor) : "—"}</output></div>
+      <div className={styles.cashTotal}><span>Utilidad</span><output aria-label="Utilidad">{result ? money(result.profitMinor) : "—"}</output></div>
+      <div className={styles.cashTotal}><span>Margen</span><output aria-label="Margen">{result?.marginPercent != null ? resultFormat.format(result.marginPercent) + "%" : "—"}</output></div>
+      <div className={styles.cashTotal}><span>Punto de equilibrio</span><output aria-label="Punto de equilibrio">{result ? money(result.breakEvenMinor) : "—"}</output></div>
+    </div>
+    <p className={styles.utilityNote}>Completa los tres montos, incluido cero cuando corresponda. El punto de equilibrio supone una proporción constante de costos variables. No registra movimientos contables.</p>
+    <button type="button" className={styles.utilityButton} onClick={() => setInput({ revenue: "", fixed: "", variable: "" })}>Limpiar rentabilidad</button>
+  </section>;
 }
