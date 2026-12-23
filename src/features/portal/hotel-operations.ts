@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { safeCurrentKrossHealth } from "../kross/acceptance";
 import type { ToroResolvedContext } from "@/features/context/types";
 import { canReadHotelDirectory, DIRECTORY_SCOPE } from "@/features/tools/directory";
 
@@ -25,7 +26,8 @@ const taskRow = z.object({ ...scoped, id: z.string().uuid(), task_name: text,
 const healthRow = z.object({ ...scoped, id: z.string().uuid().nullable(), source_name: nullableText,
   snapshot_kind: nullableText, source_as_of: timestamp.nullable(), observed_at: timestamp.nullable(),
   live_required: z.boolean().nullable(), freshness_status: nullableText,
-  safe_for_current_state: z.boolean().nullable() }).strict();
+  safe_for_current_state: z.boolean().nullable(), use_as_current_state: z.boolean().nullable().optional(),
+  max_expected_age: nullableText.optional() }).strict();
 
 export type HotelTask = {
   canonicalRef: string; title: string; status: string; priority: string; area: string;
@@ -95,7 +97,7 @@ export function projectHotelKrossHealth(input: unknown, readAt: string): HotelOp
       const valid = Number.isFinite(sourceTime) && sourceTime <= now;
       const age = valid ? Math.floor((now - sourceTime) / 60000) : null;
       const freshness = age === null ? "unknown" : now - sourceTime > 60 * 60000 ? "stale"
-        : row.freshness_status === "fresh" && row.safe_for_current_state === true ? "fresh" : "unknown";
+        : safeCurrentKrossHealth(row, readAt, 60 * 60000) ? "fresh" : "unknown";
       return { sourceName: row.source_name ?? "Fuente sin identificar", snapshotKind: row.snapshot_kind ?? "Tipo por verificar",
         sourceAsOf: row.source_as_of, observedAt: row.observed_at, freshness, sourceAgeMinutes: age };
     }) };
