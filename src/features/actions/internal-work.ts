@@ -66,6 +66,9 @@ export type ToroInternalWorkValidation =
   | { ok: false; error: string };
 
 const ACTION_SET = new Set<string>(TORO_INTERNAL_WORK_ACTIONS);
+const REQUEST_FIELDS = new Set([
+ "action", "title", "description", "priority", "projectKey", "dueDate", "idempotencyKey",
+]);
 const PRIORITY_SET = new Set<ToroInternalWorkPriority>([
   "low",
   "medium",
@@ -76,7 +79,8 @@ const PRIORITY_SET = new Set<ToroInternalWorkPriority>([
 function cleanText(value: unknown, maxLength: number) {
   if (typeof value !== "string") return null;
   const clean = value.trim();
-  if (!clean || clean.length > maxLength) return null;
+  if (!clean || clean.length > maxLength ||
+    /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]/u.test(value)) return null;
   return clean;
 }
 
@@ -98,6 +102,14 @@ export function validateToroInternalWorkRequest(
     return { ok: false, error: "Request body must be an object." };
   }
 
+  // Only JSON-shaped, own fields. The model/body cannot select an actor,
+  // permissions, provider, writer, external effect, or approval.
+  if (Object.getPrototypeOf(input) !== Object.prototype && Object.getPrototypeOf(input) !== null) {
+    return { ok: false, error: "Request body must be a plain object." };
+  }
+  if (Reflect.ownKeys(input).some(key => typeof key !== "string" || !REQUEST_FIELDS.has(key))) {
+    return { ok: false, error: "Unexpected internal work request field." };
+  }
   const body = input as Record<string, unknown>;
   const action = cleanText(body.action, 64);
   if (!action || !ACTION_SET.has(action)) {
@@ -105,7 +117,7 @@ export function validateToroInternalWorkRequest(
   }
 
   const title = cleanText(body.title, 180);
-  if (!title || title.length < 3) {
+  if (!title || title.length < 3 || /[\r\n\t]/u.test(title)) {
     return { ok: false, error: "A title between 3 and 180 characters is required." };
   }
 
@@ -179,6 +191,7 @@ export function canCreateToroInternalWork(context: ToroResolvedContext) {
     !context.orgId || context.orgId !== context.orgId.trim() ||
     !context.membership ||
     context.membership.orgId !== context.orgId ||
+    !Array.isArray(context.availableOrgIds) || !context.availableOrgIds.includes(context.orgId) ||
     context.membership.status !== "active" ||
     !context.allowedDataScopes.includes("work_org") ||
     !context.canUseOrganizationData ||
@@ -235,32 +248,43 @@ export function buildToroInternalTaskDraft(input: {
   projectId?: string | null;
   nowIso: string;
 }): ToroInternalTaskDraft {
-  if (!input.context.orgId || !input.context.membership) {
-    throw new Error("Organization context is required.");
+  if (!input.context.orgId || !input.context.membership || !canCreateToroInternalWork(input.context)) {
+    throw new Error("Authorized organization context is required.");
   }
-
-  const route = routeMetadata(input.request, input.context);
+  const parsed = validateToroInternalWorkRequest(input.request);
+  if (!parsed.ok) throw new Error(parsed.error);
+  const request = parsed.value;
+  const projectBound = typeof input.projectId === "string" && input.projectId.length > 0 &&
+    input.projectId === input.projectId.trim();
+  if ((request.projectKey && !projectBound) || (!request.projectKey && input.projectId != null)) {
+    throw new Error("Project binding must come from the canonical scoped lookup.");
+  }
+  if (typeof input.nowIso !== "string" || !Number.isFinite(Date.parse(input.nowIso)) ||
+      new Date(input.nowIso).toISOString() !== input.nowIso) {
+    throw new Error("Verified server creation timestamp is required.");
+  }
+  const route = routeMetadata(request, input.context);
 
   return {
     org_id: input.context.orgId,
-    task_key: `toro_intake:${input.request.idempotencyKey}`,
-    task_name: input.request.title,
+    task_key: `toro_intake:${request.idempotencyKey}`,
+    task_name: request.title,
     project_id: input.projectId ?? null,
     category: route.category,
     status: "planned",
-    priority: input.request.priority,
+    priority: request.priority,
     area: route.area,
     owner_name:
       input.context.membership.employeePreferredName ??
       input.context.displayName,
     created_date: input.nowIso,
-    due_date: input.request.dueDate,
-    description: input.request.description,
+    due_date: request.dueDate,
+    description: request.description,
     source_label: "TORO conversational action",
     active: true,
     source_system: "TORO",
     source_table: "brain.internal-work",
-    source_record_id: input.request.idempotencyKey,
+    source_record_id: request.idempotencyKey,
     canonical_module_key: route.module,
     module_lead: route.lead,
   };
