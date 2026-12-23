@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { decodeOwnScheduleResponse } from "./own-schedule-response";
 import { OwnSchedulePanel } from "./own-schedule-panel";
 import { dateInScheduleZone, type OwnScheduleView } from "./own-schedule";
 import { TORO_TIME_ZONE } from "@/lib/reporting-policy";
@@ -19,7 +20,7 @@ export function OwnScheduleClient() {
         });
         const data = await response.json();
         if (controller.signal.aborted) return;
-        if (response.ok && data?.state === "ready") setView(data);
+        if (response.ok) setView(decodeOwnScheduleResponse(data, from, to));
         else setView({ state: response.status === 401 || response.status === 403 || response.status === 409
           ? "denied" : response.status === 400 ? "invalid_period" : "unavailable" });
       } catch {
