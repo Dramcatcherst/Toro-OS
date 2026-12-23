@@ -27,6 +27,8 @@ import { loadHotelDirectory } from "@/features/tools/server";
 import styles from "./my-toro.module.css";
 import { PortalToolLinks } from "@/features/tools/portal-tool-links";
 import { isPortalDeployment } from "@/lib/server/public-demo";
+import { ownScheduleScope } from "@/features/people/own-schedule";
+import { OwnScheduleQuery } from "@/features/people/own-schedule-panel";
 
 const profileLabels: Record<string, string> = {
   owner_executive: "Dirección",
@@ -195,6 +197,7 @@ async function MyToroContent({
         </nav>
         <div className={styles.layout}>
           <div className={styles.primary}>
+        {ownScheduleScope(view.context) ? <OwnScheduleQuery key={JSON.stringify(ownScheduleScope(view.context))} /> : null}
         {available.length || alternatives.length || submenuParents.length ? <section aria-labelledby="available-heading" className={styles.panel + " " + styles.paperPanel}>
           <h2 id="available-heading" tabIndex={-1} className="text-lg font-bold">Buscar y consultas</h2>
           <div className={styles.menu}>
