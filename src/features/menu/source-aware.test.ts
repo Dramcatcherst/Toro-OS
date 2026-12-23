@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { evaluateSourceAwareCapabilityStates } from "./source-aware";
+import { evaluateSourceAwareCapabilityStates, summarizeKrossCurrentHealth } from "./source-aware";
 
 const probe = (
   rows: number,
@@ -91,7 +91,7 @@ describe("evaluateSourceAwareCapabilityStates", () => {
         inspectionFieldCapture: probe(0),
         reservations: probe(33, { fresh: false }),
         currentReservationsSafe: probe(4),
-        krossCurrentHealth: probe(1),
+        krossCurrentHealth: probe(1, { fresh: true }),
         stays: probe(0),
         rooms: probe(20),
         villas: probe(3),
@@ -199,5 +199,33 @@ describe("evaluateSourceAwareCapabilityStates", () => {
     );
 
     expect(result.states["projects.status"]).toBe("BLOCKED");
+  });
+});
+
+describe("summarizeKrossCurrentHealth", () => {
+  const now = "2026-12-23T19:10:00Z";
+  const row = {
+    snapshot_kind: "arrivals_departures_snapshot",
+    source_as_of: "2026-12-23T19:00:00Z",
+    observed_at: "2026-12-23T19:01:00Z",
+    live_required: true, freshness_status: "fresh", safe_for_current_state: true,
+    use_as_current_state: true, max_expected_age: "01:00:00",
+  };
+  it.each([
+    { use_as_current_state: false }, { use_as_current_state: undefined },
+    { max_expected_age: null }, { max_expected_age: "00:05:00" },
+    { snapshot_kind: "forecast_aggregate_staging" },
+    { snapshot_kind: "breakfast_operations_snapshot" },
+    { source_as_of: "2026-12-22T19:34:00Z" },
+    { observed_at: "2026-12-23T18:59:00Z" },
+    { live_required: false },
+  ])("does not grant menu access from unadmitted, expired or unrelated evidence %j", override => {
+    expect(summarizeKrossCurrentHealth([{ ...row, ...override }], now)).toEqual({ readable: true, rows: 0, fresh: false });
+  });
+  it("only counts the valid current row", () => {
+    expect(summarizeKrossCurrentHealth([row, { ...row, use_as_current_state: false }], now)).toEqual({ readable: true, rows: 1, fresh: true });
+  });
+  it.each([null, {}, Array(26).fill(row)])("fails closed on malformed or truncated input", rows => {
+    expect(summarizeKrossCurrentHealth(rows, now)).toEqual({ readable: false, rows: 0, fresh: false });
   });
 });
