@@ -12,6 +12,7 @@ import { PortalCashTools } from "./portal-cash-tools";
 import { PortalResponseTools } from "./portal-response-tools";
 import { PortalKrossWidget } from "./portal-kross-widget";
 import { portalQuickSearch } from "./portal-quick-search";
+import { formatAttentionAmountWithBasis, formatAttentionCut } from "@/features/attention/owner-attention-presentation";
 import { PortalShell } from "./portal-shell";
 import { portalAvailableViews, portalSectionDestination, portalSectionForView, portalViewHref, resolvePortalView, type PortalView, type PortalNavigationPresentation, type PortalSection } from "./portal-navigation-state";
 import styles from "./portal.module.css";
@@ -67,6 +68,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const hasSearch = Boolean(search.trim());
   const matchingTabs = portalQuickSearch(visibleTabs, search, item => item.label);
   const matchingLinks = hotelAllowed ? portalQuickSearch(links, search, link => getToolPresentation(link).name + " " + getToolPresentation(link).category) : [];
+  const financialEvidence = [...new Map((work?.items ?? []).flatMap(item => item.evidence.filter(e => e.kind === "invoice" || e.kind === "obligation").map(e => [e.ref, { evidence: e, readAt: item.readAt }] as const))).values()];
   const managementViews = visibleTabs.map(item => item.key);
   const section = portalSectionForView(tab);
   const sections = [...new Set(visibleTabs.map(item => portalSectionForView(item.key)))];
@@ -147,7 +149,8 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     {panel("money", <PortalManagementPanel area="money" allowedViews={managementViews} heading="Dinero · conteo y consultas">
       {work?.sources.some(source => source.kind === "attention") ? <section className={styles.panel} aria-label="Seguimiento financiero registrado">
         <h2>Seguimientos financieros</h2>
-        <p className={styles.panelNote}>Consulta los documentos y montos de origen en las prioridades autorizadas. No representan un saldo bancario ni un total conciliado.</p>
+        <p className={styles.panelNote}>Documentos visibles en el lote autorizado: {financialEvidence.length}. No representan ingresos, cobros ni saldos conciliados.</p>
+        {financialEvidence.length ? <ul className="space-y-2">{financialEvidence.slice(0, 5).map(({ evidence, readAt }) => <li key={evidence.ref} className="rounded-lg border border-slate-500/30 p-3"><strong>{evidence.title}</strong><p>{formatAttentionAmountWithBasis(evidence.kind, evidence.amount, evidence.currency)}</p><p className={styles.panelNote}>Fuente: {evidence.sourceSystem} · Consulta: {formatAttentionCut(readAt ?? undefined)}</p></li>)}</ul> : <p role="status">No hay documentos financieros visibles en esta consulta; la cobertura puede ser incompleta.</p>}
         <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Abrir prioridades y documentos<ArrowRight size={15} aria-hidden="true" /></Link>
       </section> : null}
       <PortalCashTools />
