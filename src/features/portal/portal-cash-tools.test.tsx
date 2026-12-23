@@ -215,3 +215,17 @@ describe("profitability", () => {
     expect(calculateProfitability({revenue,fixed:"0",variable:"0"})).toBeNull();
   });
 });
+
+it("renders profitability inputs and unknown outputs without inventing a zero result", () => {
+  const html = renderToStaticMarkup(<PortalCashTools />);
+  expect(html).toContain('aria-label="Rentabilidad"');
+  expect(html).toContain("Moneda de rentabilidad");
+  expect(html).toContain("Ingresos");
+  expect(html).toContain("Costos fijos");
+  expect(html).toContain("Costos variables");
+  for (const label of ["Costos totales", "Utilidad", "Margen", "Punto de equilibrio"]) {
+    expect(html).toContain('aria-label="' + label + '">—</output>');
+  }
+  expect(html).toContain("no convierte divisas");
+  expect(html).toContain("Limpiar rentabilidad");
+});
