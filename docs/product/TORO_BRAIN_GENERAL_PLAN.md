@@ -1,5 +1,22 @@
 # TORO — Plan General
 
+<a id="toro-9777-integral-40-20261222"></a>
+## Dirección aprobada — optimización integral 9777 · 22/12/2026 CR
+
+Consolidar las 40 mejoras aprobadas dentro de las 30 capacidades Brain ULTRA y las cinco áreas TORO ONE, sin duplicar proyectos, agentes, registros ni escritores. Alcance y criterios de aceptación, no evidencia de implementación:
+
+- Inteligencia: continuidad entre mensajes, interpretación semántica, referencias conversacionales, adaptación a identidad/turno, aclaraciones solo materiales.
+- Conocimiento: memoria compartida por ámbito, aprendizaje supervisado sin duplicados, políticas vigentes, precedencia de decisiones, separación público/privado.
+- Datos: sincronización incremental preparada sin activarla, frescura por fuente, distinción previsión/reserva/presencia, cruces de huéspedes/reservas/pagos/unidades, paridad multicanal.
+- Ejecución: selección autorizada de herramientas, acciones reales, descomposición multietapa, verificación posterior, continuidad por checkpoint.
+- Operaciones: reportes por turno, tareas por responsable, incidencias multimedia, coordinación departamental, excepciones accionables.
+- Comercial/Finanzas: cotizaciones pendientes, ofertas personalizadas, upselling, cobros/diferencias, priorización económica verificable.
+- Seguridad: identidad/rol, confirmación por riesgo, defensa ante instrucciones no confiables, idempotencia webhook, aislamiento 4004 y datos privados.
+- Rendimiento: respuestas compactas, modelo mínimo suficiente, consultas agrupadas/caché con frescura/SQL, audio/foto/documentos, métricas de latencia/error/consumo/resultado.
+
+Prueba de regresión prioritaria: después de consultar prioridades del hotel, «Dame el reporte» debe resolver el referente y entregar el cierre contextual disponible sin preguntas redundantes, con procedencia y faltantes explícitos. No inventar datos ni prometer envíos. Validar aislamiento entre usuarios, revocación y replay. Reutilizar el escritor internal-work y operations.tasks; acreditar mismo ID y recibo en 9777, Portal y Chrome. Metas propuestas: 95% comprensión y continuidad en corpus representativo, 100% controles de permisos e idempotencia en pruebas, respuesta simple <=5 s medida, reducción de complejidad 15–25% contra línea base. Mantener pausa Kross, referencia manual provisional 24h con revalidación sensible, US$0 adicionales, sin activar automatizaciones ni afectar 4004. Esta edición en rama candidata no acredita despliegue ni modifica main.
+
+
 <a id="toro-brain-ultra-20261222"></a>
 ## Dirección aprobada — BRAIN ULTRA · 22/12/2026 CR
 
