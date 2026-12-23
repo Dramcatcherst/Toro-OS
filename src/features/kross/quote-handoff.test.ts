@@ -103,6 +103,12 @@ describe("manual quote comparison", () => {
     expect(compare([option,{...option,id:"b",currency:"CRC"}])).toBeNull();
     expect(compare([option,option])).toBeNull();
   });
+  it("rejects duplicate identifiers disguised by whitespace", () => {
+    expect(compare([option,{...option,id:" a "}])).toBeNull();
+  });
+  it("normalizes a single option identifier", () => {
+    expect(compare([{...option,id:" a "}])?.estimates[0].id).toBe("a");
+  });
   it("rejects more than five options and invalid dates", () => {
     expect(compare(Array.from({length:6},(_,i)=>({...option,id:String(i)})))).toBeNull();
     expect(compareManualQuotes("2026-02-30","2026-03-02",[option])).toBeNull();
