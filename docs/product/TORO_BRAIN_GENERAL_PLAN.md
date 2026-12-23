@@ -1,5 +1,11 @@
 # TORO — Plan General
 
+<!-- KITCHEN-BAR-20261222 -->
+## Dreamcatcher Kitchen & Bar — expediente pendiente de aprobación · 22/12/2026
+Dirección autoriza incorporar el expediente, no aprobar ni publicar la carta. Fuente: Machote Menu.pdf (2 páginas, adjunto de conversación); conservar original sin alteración. Propuesta V2.0: entradas, piscina, ensaladas, pastas, principales, cocina costarricense, infantil, postres, bar, bebidas y combos; nombres bilingües, precios y recetas pendientes de revisión. Original USD: entradas 10; piscina e infantil 15; ensaladas 25; pastas 15–25; ribeye 41, entraña 30, salmón 25, Surf & Turf 25; rice and beans 15, sopa 25. Propuesta: entradas 12–14, mozzarella 10, ensaladas 17–23, infantil 9–11, salmón 27, Surf & Turf 42; demás precios y nuevos productos sujetos a revisión. No tratar precios del machote como aprobación acreditada.
+Reutilizar catálogo, recetas, inventario, comandas, cargos y cierre diario existentes; Operaciones responsable, Comercial/Tere y Finanzas/Fiona colaboradores; Portal, 9777 y QR consumen una fuente autorizada. No duplicar escritores ni automatizaciones. Antes de aprobación: verificar gramajes, costos, alérgenos, impuestos y servicio, demanda y márgenes; preservar versiones y evidencia. Estado: pendiente de revisión por Dirección, sin efectos productivos. US$0, sin publicar, cambiar precios, activar automatizaciones, afectar 4004, desplegar ni modificar main. Continuar frentes prioritarios independientes del Plan General.
+<!-- /KITCHEN-BAR-20261222 -->
+
 <a id="toro-brain-ultra-20261222"></a>
 ## Dirección aprobada — BRAIN ULTRA · 22/12/2026 CR
 
