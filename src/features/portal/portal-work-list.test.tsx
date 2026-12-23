@@ -49,3 +49,15 @@ it("preserves grouped documents and currencies without rendering unsafe links or
   expect(html).not.toContain("private-secret"); expect(html).not.toContain("private-mailbox-not-for-ui");
   expect(html).not.toContain("Saldo pendiente:");
 });
+
+
+it("renders the operational deadline and open-work controls", () => {
+  const html = renderToStaticMarkup(<PortalWorkList work={{ items: [], sources: [] }} />);
+  for (const label of ["Solo abiertos", "Vencimiento", "Vencidos", "Hoy", "Próximos", "Sin fecha válida", "Sin responsable"]) expect(html).toContain(label);
+});
+it("does not present completed work as a daily priority", () => {
+  const task = portalCaseFromTask({ canonicalRef: "qa-done", title: "Tarea terminada exclusiva", status: "completed", priority: "critical", area: "Prueba", owner: "Ana", dueDate: "2020-01-01", sourceSystem: "TORO", updatedAt: "2026-12-10T18:00:00Z", needsRevalidation: true }, null);
+  const html = renderToStaticMarkup(<PortalTodayWork work={{ items: [task], sources: [] }} onViewAll={() => {}} />);
+  expect(html).not.toContain("Tarea terminada exclusiva");
+  expect(html).toContain("Vencidos");
+});
