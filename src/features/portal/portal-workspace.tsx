@@ -46,6 +46,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     ? { view: queryValue("view"), tab: queryValue("tab") }
     : { view: initialView }, allowedViews);
   const [favorites, setFavorites] = useState(() => [...preferred.filter(key => links.some(link => link.id === key)), ...links.filter(link => !preferred.includes(link.id)).map(link => link.id)].slice(0, 9));
+  const [search, setSearch] = useState("");
   const [catalogueOpen, setCatalogueOpen] = useState(false);
   const [catalogueVisited, setCatalogueVisited] = useState(false);
   const id = useId();
@@ -62,6 +63,11 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     { key: "modules", label: "Sistemas", Icon: LayoutGrid },
   ] as const satisfies readonly { key: PortalView; label: string; Icon: typeof Home }[];
   const visibleTabs = tabs.filter(item => allowedViews.has(item.key));
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const terms = normalize(search).trim().split(/\s+/).filter(Boolean);
+  const matches = (value: string) => terms.every(term => normalize(value).includes(term));
+  const matchingTabs = terms.length ? visibleTabs.filter(item => matches(item.label)) : [];
+  const matchingLinks = terms.length && hotelAllowed ? links.filter(link => matches(getToolPresentation(link).name + " " + getToolPresentation(link).category)).slice(0, 8) : [];
   const managementViews = visibleTabs.map(item => item.key);
   const section = portalSectionForView(tab);
   const sections = [...new Set(visibleTabs.map(item => portalSectionForView(item.key)))];
@@ -112,6 +118,15 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   </section>;
   return <PortalShell section={section} scopeLabel={scopeLabel} allowedSections={sections} experience={experience} onNavigate={openSection}>
     <div className={styles.workspaceToolbar}><h1>{visibleTabs.find(item => item.key === tab)?.label}</h1><Link href="/my-toro" prefetch={false} className={styles.searchEntry}><Search size={18} aria-hidden="true" /><span>Consultar TORO</span><ArrowRight size={17} aria-hidden="true" /></Link></div>
+    <section className={styles.panel} aria-label="Buscar accesos autorizados">
+      <label htmlFor={`${id}-search`}>Buscar secciones y herramientas</label>
+      <input id={`${id}-search`} type="search" value={search} maxLength={100} onChange={event => setSearch(event.target.value)} placeholder="Ej. equipo, dinero, Kross" className="w-full rounded-lg border border-slate-500 bg-transparent px-3 py-2" />
+      {terms.length ? <div className={styles.utilityRail}>
+        {matchingTabs.map(item => <button key={item.key} type="button" onClick={() => { setSearch(""); openTab(item.key); }}><item.Icon size={17} aria-hidden="true" />{item.label}</button>)}
+        {matchingLinks.length ? <PortalToolLinks links={matchingLinks} idPrefix="quick-search" /> : null}
+        {!matchingTabs.length && !matchingLinks.length ? <p role="status">No hay accesos autorizados que coincidan.</p> : null}
+      </div> : null}
+    </section>
     {sections.map(group => <div key={group} role="tablist" aria-label={`Vistas de ${group === "work" ? "Trabajo" : group === "manage" ? "Gestión" : "Hoy"}`} hidden={section !== group || visibleTabs.filter(item => portalSectionForView(item.key) === group).length < 2} className={styles.workspaceTabs}>{visibleTabs.map((item, index) => portalSectionForView(item.key) === group ? <button key={item.key} ref={element => { controls.current[index] = element; }} type="button" role="tab" id={`${id}-tab-${item.key}`} aria-selected={tab === item.key} aria-controls={`${id}-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1} onClick={() => openTab(item.key)} onKeyDown={event => navigateTabs(event, index)}><item.Icon size={17} aria-hidden="true" />{item.label}</button> : null)}</div>)}
     <PortalCaseWorkspace items={work?.items ?? []} activeView={tab} enabled={Boolean(work)}>
     {panel("today", <>
