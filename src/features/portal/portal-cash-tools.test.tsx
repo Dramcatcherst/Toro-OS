@@ -179,3 +179,20 @@ it("renders unstarted currencies and disables copying rather than presenting a c
   expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reiniciar<\/button>/);
   expect(html).not.toContain("Deshacer reinicio");
 });
+
+describe("exact decimal calculator regression", () => {
+  it.each([
+    ["999999999.000001", "-", "999999999", 0.000001],
+    ["0.000001", "*", "0.005", 0.00000001],
+    ["-0.000001", "*", "0.005", -0.00000001],
+    ["1", "/", "3", 0.33333333],
+    ["-1", "/", "-3", 0.33333333],
+    ["0", "/", "-3", 0],
+    ["1000000", "*", "1000000", 1000000000000],
+  ] as const)("calculates exact decimal %s %s %s", (a, op, b, expected) => {
+    expect(calculateCashExpression(a, op, b)).toEqual({ value: expected, error: null });
+  });
+  it("rejects a large result that loses decimal precision", () => {
+    expect(calculateCashExpression("999999999.000001", "*", "1000.000001").value).toBeNull();
+  });
+});
