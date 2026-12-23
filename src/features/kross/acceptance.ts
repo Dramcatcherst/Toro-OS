@@ -116,3 +116,30 @@ export function evaluateKrossFirstLiveRead(
         : [],
   };
 }
+
+/** A current-state grant requires explicit admission and bounded, coherent source evidence.
+ * Older narrow-RPC payloads omit admission/TTL; they remain informational only. */
+export function safeCurrentKrossHealth(row: unknown, generatedAt: string, maxAgeMs = 6 * 3600000): boolean {
+  if (!row || typeof row !== "object" || Array.isArray(row)) return false;
+  const fields = row as Record<string, unknown>;
+  if (fields.live_required !== true || fields.use_as_current_state !== true ||
+      fields.safe_for_current_state !== true || fields.freshness_status !== "fresh" ||
+      typeof fields.snapshot_kind !== "string" ||
+      /forecast|historical|staging|deferred/i.test(fields.snapshot_kind)) return false;
+  const interval = typeof fields.max_expected_age === "string" &&
+    /^(\d{1,3}):([0-5]\d):([0-5]\d)(?:\.(\d{1,3}))?$/.exec(fields.max_expected_age);
+  if (!interval) return false;
+  const ttl = Math.min(maxAgeMs, 6 * 3600000, Number(interval[1]) * 3600000 +
+    Number(interval[2]) * 60000 + Number(interval[3]) * 1000 +
+    Number((interval[4] ?? "").padEnd(3, "0")));
+  const stamp = (value: unknown) => {
+    const parts = typeof value === "string" && /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.exec(value);
+    if (!parts) return NaN;
+    const day = Date.parse(parts[1] + "T00:00:00Z");
+    return Number.isFinite(day) && new Date(day).toISOString().slice(0,10) === parts[1] ? Date.parse(value as string) : NaN;
+  };
+  const source = stamp(fields.source_as_of), observed = stamp(fields.observed_at), now = stamp(generatedAt);
+  return ttl > 0 && [source, observed, now].every(Number.isFinite) &&
+    source <= observed && observed <= now && now - source <= ttl;
+}
+
