@@ -130,3 +130,10 @@ it("provides commercial follow-up and payment verification drafts without promis
   expect(templates.find(item => item.name === "Seguimiento de cotización")?.text).toContain("reconfirman");
   expect(templates.find(item => item.name === "Verificación de pago")?.text).toContain("verificado el ingreso");
 });
+
+it("preserves recoverable drafts when an unknown runtime action arrives", () => {
+  const state = responseDraftReducer(createResponseDraftState(), { type: "delete" });
+  const unknown = { type: "unrecognized" } as unknown as Parameters<typeof responseDraftReducer>[1];
+  expect(responseDraftReducer(state, unknown)).toBe(state);
+  expect(responseDraftReducer(state, { type: "undo-delete" }).templates).toHaveLength(createResponseDraftState().templates.length);
+});
