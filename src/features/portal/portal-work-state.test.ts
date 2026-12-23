@@ -69,3 +69,9 @@ it("does not treat unknown or normal priority as urgent", () => {
   const items = [caseAt(1, { priority: "unknown" }), caseAt(2, { priority: "normal" }), caseAt(3, { priority: "urgent" })];
   expect(selectPortalWorkPage(items, { ...emptyWorkFilters, urgentOnly: true }).items.map(item => item.canonicalRef)).toEqual(["3"]);
 });
+
+it("keeps localized critical and urgent tasks visible in the urgent queue", () => {
+  const items = [caseAt(1, { priority: "Normal" }), caseAt(2, { priority: " Alta " }), caseAt(3, { priority: "Crítica" }), caseAt(4, { priority: "Urgente" })];
+  expect(selectPortalWorkPage(items, { ...emptyWorkFilters, urgentOnly: true }).items.map(item => item.canonicalRef)).toEqual(["3", "2", "4"]);
+  expect(items.map(item => item.priority)).toEqual(["Normal", " Alta ", "Crítica", "Urgente"]);
+});
