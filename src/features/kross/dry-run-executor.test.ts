@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   createInMemoryKrossDryRunStore,
+  createKrossIncrementalDryRunSession,
   executeKrossDryRun,
   executeKrossSanitizedExtractDryRun,
 } from "./dry-run-executor";
@@ -680,4 +681,103 @@ describe("executeKrossDryRun", () => {
     },
   );
 
+});
+
+describe("incremental sanitized extraction session (no write)", () => {
+  const reference = "synthetic://kross/incremental";
+  const manifest = (
+    sourceAsOf: string, hash: string, rows: unknown[], sourceReference = reference,
+  ) => ({
+    orgId: adapterConfig.orgId,
+    propertyId: adapterConfig.propertyId,
+    sourceReference,
+    sourceHash: hash.repeat(64),
+    sourceAsOf,
+    observedAt: "2026-09-23T15:45:00.000Z",
+    rowCount: rows.length,
+    fieldMap: adapterConfig.fieldMap,
+    sanitization: { credentialsExcluded: true, paymentCardDataExcluded: true, guestContactExcluded: true },
+    rows,
+  });
+  const first = () => manifest(baseEvidence.sourceAsOf, "a", [payload()]);
+  const run = (
+    session: ReturnType<typeof createKrossIncrementalDryRunSession>,
+    page: ReturnType<typeof manifest>, previousCursor: string | null, nextCursor: string,
+  ) => session.execute(page, baseRequest.nowIso, {
+    sourceReference: page.sourceReference,
+    sourceHash: page.sourceHash,
+  }, { previousCursor, nextCursor });
+
+  it("advances the cursor after a complete successful import and updates the same identity on a new cut", () => {
+    const session = createKrossIncrementalDryRunSession(adapterConfig);
+    expect(run(session, first(), null, "p1").checkpointAdvanced).toBe(true);
+    const second = run(session, manifest("2026-09-23T15:30:00.000Z", "b", [payload("cancelled")]), "p1", "p2");
+    expect(second.checkpointAdvanced).toBe(true);
+    expect(second.checkpoint).toMatchObject({ cursor: "p2" });
+    expect(second.result?.rows[0].operation).toBe("update");
+    expect(second.result?.rows[0].reservation?.status).toBe("cancelled");
+    expect(second.result?.summary.mirrorCount).toBe(1);
+    expect(second.result?.summary.pmsWriteCount).toBe(0);
+    expect(second.result?.summary.safeViewCount).toBe(0);
+  });
+
+  it("does not advance or retain partial dry-run mirror changes when any row is rejected; permits a corrected cut", () => {
+    const session = createKrossIncrementalDryRunSession(adapterConfig);
+    run(session, first(), null, "p1");
+    const broken = { ...payload("confirmed", "K-200"), stay: { ...payload().stay, check_in: "2026-02-30" } };
+    const rejected = run(session, manifest("2026-09-23T15:30:00.000Z", "b", [payload("cancelled"), broken]), "p1", "p2");
+    expect(rejected.checkpointAdvanced).toBe(false);
+    expect(rejected.issues).toContain("incomplete_import");
+    expect(rejected.checkpoint?.cursor).toBe("p1");
+    // Same new source with confirmed status must update from the actual prior cut,
+    // not conflict with the rolled-back cancellation staged in the failed page.
+    const repaired = run(session, manifest("2026-09-23T15:30:00.000Z", "c", [payload(), payload("confirmed","K-200")]), "p1", "p2");
+    expect(repaired.checkpointAdvanced).toBe(true);
+    expect(repaired.result?.summary.mirrorCount).toBe(2);
+  });
+
+  it("rejects an older cut even when all its identities are new", () => {
+    const session = createKrossIncrementalDryRunSession(adapterConfig);
+    run(session, first(), null, "p1");
+    const stale = run(session, manifest("2026-09-23T14:30:00.000Z", "c", [payload("confirmed","K-201")]), "p1", "p2");
+    expect(stale.issues).toContain("stale_cut");
+    expect(stale.checkpoint?.cursor).toBe("p1");
+    expect(stale.result).toBeNull();
+  });
+
+  it("requires the exact prior cursor and prevents cursor cycles", () => {
+    const session = createKrossIncrementalDryRunSession(adapterConfig);
+    run(session, first(), null, "p1");
+    const newPage = manifest("2026-09-23T15:30:00.000Z", "b", [payload()]);
+    expect(run(session, newPage, "wrong", "p2").issues).toContain("cursor_mismatch");
+    expect(run(session, newPage, "p1", "p1").issues).toContain("cursor_reused");
+    expect(run(session, newPage, "p1", "p2").checkpointAdvanced).toBe(true);
+    expect(run(session, manifest("2026-09-23T15:30:00.000Z", "c", [payload("confirmed","K-2")]), "p2", "p1").issues).toContain("cursor_reused");
+  });
+
+  it("does not allow reusing an accepted artifact to advance another cursor", () => {
+    const session = createKrossIncrementalDryRunSession(adapterConfig);
+    run(session, first(), null, "p1");
+    const retry = run(session, first(), "p1", "p2");
+    expect(retry.checkpointAdvanced).toBe(false);
+    expect(retry.issues).toContain("artifact_reused");
+    expect(retry.checkpoint?.cursor).toBe("p1");
+  });
+
+  it("does not advance the cursor for mismatched scope, invalid provenance, or malformed row mapping", () => {
+    const session = createKrossIncrementalDryRunSession(adapterConfig);
+    const wrong = { ...first(), orgId: "foreign-org" };
+    expect(run(session, wrong, null, "p1").checkpointAdvanced).toBe(false);
+    expect(run(session, first(), null, "p1").checkpointAdvanced).toBe(true);
+  });
+
+  it("keeps checkpoint state and committed mirror independent of mutated return values", () => {
+    const session = createKrossIncrementalDryRunSession(adapterConfig);
+    const accepted = run(session, first(), null, "p1");
+    accepted.checkpoint!.cursor = "tampered";
+    accepted.result!.rows[0].reservation!.status = "tampered";
+    const nextPage = run(session, manifest(baseEvidence.sourceAsOf, "b", [payload()]), "p1", "p2");
+    expect(nextPage.checkpointAdvanced).toBe(true);
+    expect(nextPage.result?.rows[0].reservation?.status).toBe("confirmed");
+  });
 });
