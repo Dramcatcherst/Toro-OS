@@ -154,6 +154,13 @@ export function evaluateKrossTransportIntake(
     });
   }
 
+  if (reservationTransport && !nonEmpty(input.documentationReference)) {
+    issues.push({ key: "documentation", message: "Provider documentation reference is required before first reservation read." });
+  }
+  if (reservationTransport && input.transportKind === "api" && !nonEmpty(input.credentialScopeSummary)) {
+    issues.push({ key: "credential_scope", message: "API credential scope must be documented before first reservation read." });
+  }
+
   const readyForFirstAuthorizedRead =
     reservationPreparation &&
     input.fieldMapReady === true &&
