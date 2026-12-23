@@ -25,11 +25,11 @@ export function PortalWorkList({ work }: { work: PortalWorkProjection }) {
   const [filters, setFilters] = useState<PortalWorkFilters>(emptyWorkFilters);
   const id = useId();
   const list = useRef<HTMLOListElement>(null);
-  const [owner, setOwner] = useState("");
+  const owner = filters.owner ?? "";
   const owners = [...new Set(work.items.flatMap(item => item.owner ? [item.owner] : []))].sort((a, b) => a.localeCompare(b, "es"));
-  const page = selectPortalWorkPage(owner ? work.items.filter(item => item.owner === owner) : work.items, filters);
+  const page = selectPortalWorkPage(work.items, filters);
   const readable = work.sources.some(source => source.state === "ready");
-  const hasFilter = Boolean(filters.query || filters.state || filters.kind || filters.unassigned || owner);
+  const hasFilter = Boolean(filters.query || filters.state || filters.kind || filters.unassigned || owner || filters.urgentOnly);
   const states = [...new Map(work.items.map(item => [workStateKey(item.workState), workLabel(item.workState)]))];
   function filter(next: Partial<Omit<PortalWorkFilters, "page">>) { setFilters(current => ({ ...current, ...next, page: 1 })); }
   function changePage(next: number) {
@@ -41,15 +41,16 @@ export function PortalWorkList({ work }: { work: PortalWorkProjection }) {
       <label className={styles.query} htmlFor={`${id}-query`}>Buscar asunto, habitación, documento o responsable
         <input id={`${id}-query`} type="search" maxLength={200} value={filters.query} onChange={event => filter({ query: event.target.value })} />
       </label>
-      <button type="button" className={styles.resetFilter} disabled={!hasFilter} aria-label="Limpiar filtros" title="Limpiar filtros" onClick={() => { setOwner(""); setFilters(emptyWorkFilters); }}><RotateCcw size={18} aria-hidden="true" /></button>
+      <button type="button" className={styles.resetFilter} disabled={!hasFilter} aria-label="Limpiar filtros" title="Limpiar filtros" onClick={() => setFilters(emptyWorkFilters)}><RotateCcw size={18} aria-hidden="true" /></button>
       <label htmlFor={`${id}-state`}>Estado del trabajo<select id={`${id}-state`} value={filters.state} onChange={event => filter({ state: event.target.value })}>
         <option value="">Todos</option>{states.map(([state, label]) => <option key={state} value={state}>{label}</option>)}
       </select></label>
       {work.sources.length > 1 ? <label htmlFor={`${id}-kind`}>Origen<select id={`${id}-kind`} value={filters.kind} onChange={event => filter({ kind: event.target.value as PortalWorkFilters["kind"] })}>
         <option value="">Todos</option>{work.sources.map(source => <option key={source.kind} value={source.kind} disabled={source.state !== "ready"}>{source.kind === "task" ? "Tareas" : "Seguimientos"}{source.state !== "ready" ? " · no disponible" : ""}</option>)}
       </select></label> : null}
-      {owners.length ? <label htmlFor={`${id}-owner`}>Responsable<select id={`${id}-owner`} value={owner} onChange={event => { setOwner(event.target.value); filter({ unassigned: false }); }}><option value="">Todos</option>{owners.map(name => <option key={name} value={name}>{name}</option>)}</select></label> : null}
-      <label className={styles.unassigned}><input type="checkbox" checked={filters.unassigned} onChange={event => { if (event.target.checked) setOwner(""); filter({ unassigned: event.target.checked }); }} />Sin responsable</label>
+      {owners.length ? <label htmlFor={`${id}-owner`}>Responsable<select id={`${id}-owner`} value={owner} onChange={event => { filter({ owner: event.target.value, unassigned: false }); }}><option value="">Todos</option>{owners.map(name => <option key={name} value={name}>{name}</option>)}</select></label> : null}
+      <label className={styles.unassigned}><input type="checkbox" checked={filters.unassigned} onChange={event => { filter({ unassigned: event.target.checked, owner: event.target.checked ? "" : owner }); }} />Sin responsable</label>
+      <label className={styles.unassigned}><input type="checkbox" checked={Boolean(filters.urgentOnly)} onChange={event => filter({ urgentOnly: event.target.checked })} />Alta prioridad</label>
     </div>
     <p className={styles.result} role="status" aria-live="polite">{readable ? <>{page.items.length ? `${page.start}–${page.end} de ${page.matched} coincidencias` : "No encontramos coincidencias en esta consulta"}{" · "}{work.items.length} asuntos disponibles</> : "No pudimos consultar los asuntos. Revisa qué fuentes están disponibles."}</p>
     <ol ref={list} tabIndex={-1} data-work-list className={styles.rows} aria-label="Asuntos disponibles">
