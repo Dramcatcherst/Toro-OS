@@ -1,3 +1,5 @@
+import { OwnScheduleClient } from "@/features/people/own-schedule-client";
+import { ownScheduleScope } from "@/features/people/own-schedule";
 import { PrivateViewGuard } from "@/features/auth/private-view-guard";
 import Link from "next/link";
 import { PortalSignOut } from "@/features/auth/portal-sign-out";
@@ -195,6 +197,7 @@ async function MyToroContent({
         </nav>
         <div className={styles.layout}>
           <div className={styles.primary}>
+        {isPortalDeployment() && ownScheduleScope(view.context) ? <OwnScheduleClient key={JSON.stringify([view.context.userId, view.context.orgId, view.context.membership?.employeeId])} /> : null}
         {available.length || alternatives.length || submenuParents.length ? <section aria-labelledby="available-heading" className={styles.panel + " " + styles.paperPanel}>
           <h2 id="available-heading" tabIndex={-1} className="text-lg font-bold">Buscar y consultas</h2>
           <div className={styles.menu}>
