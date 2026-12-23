@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState, useRef, useEffect } from "react";
-import type { OwnScheduleView } from "./own-schedule";
+import { validOwnSchedulePeriod, type OwnScheduleView } from "./own-schedule";
+import { TORO_TIME_ZONE } from "@/lib/reporting-policy";
 import styles from "@/features/portal/portal.module.css";
 
 const day = (value: string) => new Intl.DateTimeFormat("es-CR", {
@@ -58,11 +59,13 @@ export function OwnScheduleQuery() {
   const [to, setTo] = useState("");
   const [view, setView] = useState<OwnScheduleView | null>(null);
   const [loading, setLoading] = useState(false);
+  const valid = validOwnSchedulePeriod({ from, to, timeZone: TORO_TIME_ZONE });
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   return <section className={styles.ownSchedule} aria-label="Consultar mi horario">
     <form className="flex flex-wrap items-end gap-3" onSubmit={async event => {
       event.preventDefault();
+      if (!valid) return;
       pending.current?.abort();
       const controller = new AbortController();
       pending.current = controller;
@@ -82,8 +85,9 @@ export function OwnScheduleQuery() {
     }}>
       <label>Desde<input className="block rounded border p-2" type="date" required value={from} onChange={e => setFrom(e.target.value)} /></label>
       <label>Hasta<input className="block rounded border p-2" type="date" required min={from || undefined} value={to} onChange={e => setTo(e.target.value)} /></label>
-      <button className="min-h-11 rounded border px-4" disabled={loading || !from || !to || to < from}>Consultar mi horario</button>
+      <button className="min-h-11 rounded border px-4" disabled={loading || !valid}>Consultar mi horario</button>
     </form>
+    {from && to && !valid ? <p role="alert">Selecciona un período válido de hasta 31 días.</p> : null}
     {loading ? <p role="status">Consultando horario…</p> : null}
     {view ? <OwnSchedulePanel view={view} /> : null}
   </section>;
