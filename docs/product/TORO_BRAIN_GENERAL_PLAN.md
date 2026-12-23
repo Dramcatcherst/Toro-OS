@@ -9871,3 +9871,12 @@ Reutilizar Editor y Consulta HTML preparados con 109 referencias visuales, sin r
 - Resultado documental de importes visibles: 29/29 para la cola acotada; factura histórica adicional excluida del denominador. No equivale a cierre económico, documentación íntegra custodiada, aceptación de todos los documentos o cobertura global. Mantener el diagnóstico general sin cambiar denominadores. Persistir fuentes y campos solo por escritor acreditado, revisión de colisión, idempotencia, CAS, recibo/readback y separación de titular y moneda. Próxima reentrada por nueva capacidad de edición del expediente privado, escritor/consumidor, originales completos/autoridad fiscal o evidencia independiente de liquidaciones/People/socios. Conservar los controles de compras de Dirección y la rutina existente; no repetir búsqueda del buzón ni del PDF ya localizado.
 - US$0 incremental contratado; sin efectos financieros, pagos, declaraciones, reconocimientos, permisos, Guard, borrado, merge, despliegue ni comunicaciones externas.
 <!-- /FIONA-R35-20261220 -->
+
+
+### FIONA — reentrada por disponibilidad de cuota (2026-12-23)
+
+- P0 · APLAZADO POR CUOTA. Reanudar el expediente privado canónico desde su último checkpoint verificado, sin reiniciar ni duplicar auditorías.
+- Herramientas previstas: Alegra, Supabase, Superpowers y Dropbox, sujetas a disponibilidad y autorización efectiva. Recuperar originales y recibos privados, conciliar deltas y completar checklists A–E; mantener actualizado el handoff Codex/PUMBA.
+- Reentrada: cuota disponible comprobada, identidad y alcance vigentes, exclusión, escritor específico autorizado, idempotencia, CAS, recibo y readback. Sin reintentos ante cuota agotada. US$0 incremental; sin pagos, asientos, declaraciones, cambios de permisos, merge ni despliegues.
+- Responsable: FIONA. Prioridad fiscalidad, conciliaciones, People, socios, patrimonio y obligaciones. Mantener bloqueos externos explícitos y preservar cursores privados. No publicar datos personales ni financieros privados en GitHub.
+- Esta anotación no activa automatizaciones ni concede permisos.
