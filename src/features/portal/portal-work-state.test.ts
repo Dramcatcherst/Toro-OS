@@ -81,3 +81,14 @@ it("includes blank and whitespace owners in the unassigned operational queue", (
   const items = [caseAt(1), caseAt(2, { owner: "" }), caseAt(3, { owner: "  " }), caseAt(4, { owner: "Ana" })];
   expect(selectPortalWorkPage(items, { ...emptyWorkFilters, unassigned: true }).items.map(item => item.canonicalRef)).toEqual(["1", "2", "3"]);
 });
+
+
+it("filters overdue open work using an explicit calendar date and responsible person", () => {
+  const items = [caseAt(1, { owner: "Ana", dueDate: "2026-12-22" }), caseAt(2, { owner: "Ana", dueDate: "2026-12-22", workState: "completed" }), caseAt(3, { owner: "Ana", dueDate: "2026-12-23" }), caseAt(4, { owner: "Otro", dueDate: "2026-12-22" })];
+  expect(selectPortalWorkPage(items, { ...emptyWorkFilters, owner: "Ana", openOnly: true, due: "overdue", referenceDate: "2026-12-23" }).items.map(item => item.ref)).toEqual(["task:001"]);
+  expect(selectPortalWorkPage(items, { ...emptyWorkFilters, due: "overdue" }).matched).toBe(0);
+});
+it("does not classify invalid calendar dates as overdue", () => {
+  const items = [caseAt(1, { dueDate: "2026-02-30" }), caseAt(2, { dueDate: null })];
+  expect(selectPortalWorkPage(items, { ...emptyWorkFilters, due: "undated", referenceDate: "2026-12-23" }).matched).toBe(2);
+});
