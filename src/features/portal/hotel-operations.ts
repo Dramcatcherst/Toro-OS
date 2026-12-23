@@ -75,7 +75,7 @@ export function projectHotelTasks(input: unknown): HotelOperationsView["tasks"] 
   const batch = parsed.data.slice(0, HOTEL_TASK_READ_LIMIT);
   const eligible = batch.filter(row => !terminal.has(row.status?.toLowerCase() ?? ""));
   eligible.sort((a, b) => rank(a.priority) - rank(b.priority) ||
-    (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || b.updated_at.localeCompare(a.updated_at) || a.id.localeCompare(b.id));
+    (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || Date.parse(b.updated_at) - Date.parse(a.updated_at) || a.id.localeCompare(b.id));
   return { state: "ready", rowsRead: batch.length, limitReached: parsed.data.length > HOTEL_TASK_READ_LIMIT,
     total: null, items: eligible.map(row => ({
       canonicalRef: row.id, title: row.task_name, status: row.status ?? "unknown", priority: row.priority ?? "unknown",
