@@ -309,3 +309,54 @@ describe("C50-07 coherent internal-work membership", () => {
     expect(canCreateToroInternalWork({ ...actor, membership: { ...actor.membership!, orgId: "other" } })).toBe(false);
   });
 });
+
+describe("manager total bounded action intake", () => {
+  const req = {
+    action: "maintenance.task" as const,
+    title: "Revisar A/C habitación 26",
+    description: "Inspeccionar y confirmar funcionamiento.\nNo prometer resultado sin verificar.",
+    priority: "high" as const, projectKey: null, dueDate: "2026-12-24", idempotencyKey: "wa9777:fixture-manager-001",
+  };
+  it.each(["send_message","payment.create","reservation.cancel","guest.export","DALE"])("denies unregistered action %s", action => {
+    expect(validateToroInternalWorkRequest({...req, action}).ok).toBe(false);
+  });
+  it.each(["actorId","role","org_id","externalWrite","recipient","amount","approvalId","token","__proto__"])("rejects forbidden additional field %s", key=> {
+    expect(validateToroInternalWorkRequest({...req,[key]:"model-injected"}).ok).toBe(false);
+  });
+  it("rejects inherited authority-bearing input rather than trusting an object's prototype",()=> {
+    expect(validateToroInternalWorkRequest(Object.assign(Object.create(req),{})).ok).toBe(false);
+  });
+  it.each(["Revisar\u0000equipo","Revisar\u202Eequipo","Revisar\nsegunda instrucción"])("rejects concealed or multi-line title %s",title=>{
+    expect(validateToroInternalWorkRequest({...req,title}).ok).toBe(false);
+  });
+  it("allows Spanish multi-line operational facts, preserves exact content",()=>{
+    const parsed=validateToroInternalWorkRequest(req);
+    expect(parsed.ok).toBe(true);
+    if(parsed.ok) expect(parsed.value.description).toBe(req.description);
+  });
+  it("rejects unauthorized direct draft building (does not rely on caller guard)",()=>{
+    expect(()=>buildToroInternalTaskDraft({request:req,context:context(["EMPLEADO"]),nowIso:"2026-12-23T18:00:00.000Z"})).toThrow();
+  });
+  it("denies active membership when org isn't part of authorized available organizations",()=>{
+    expect(canCreateToroInternalWork({...context(["ADMIN"]),availableOrgIds:["org-other"]})).toBe(false);
+  });
+  it("rejects caller-injected project id without matching lookup key",()=>{
+    expect(()=>buildToroInternalTaskDraft({request:req,context:context(["ADMIN"]),projectId:"other-project",nowIso:"2026-12-23T18:00:00.000Z"})).toThrow();
+  });
+  it("rejects unresolved project key rather than quietly writing an unlinked task",()=>{
+    expect(()=>buildToroInternalTaskDraft({request:{...req,action:"project.followup",projectKey:"revenue_2027"},context:context(["GERENCIA"]),nowIso:"2026-12-23T18:00:00.000Z"})).toThrow();
+  });
+  it("rejects forged draft action even with administrator context",()=>{
+    expect(()=>buildToroInternalTaskDraft({request:{...req,action:"send_message" as any},context:context(["ADMIN"]),nowIso:"2026-12-23T18:00:00.000Z"})).toThrow();
+  });
+  it("rejects invalid server creation timestamp",()=>{
+    expect(()=>buildToroInternalTaskDraft({request:req,context:context(["ADMIN"]),nowIso:"mañana"})).toThrow();
+  });
+  it("valid manager action maps maintenance to existing module without external side effect",()=>{
+    const draft=buildToroInternalTaskDraft({request:req,context:context(["GERENCIA"]),nowIso:"2026-12-23T18:00:00.000Z"});
+    expect(draft.status).toBe("planned");
+    expect(draft.module_lead).toBe("RICO");
+    expect(draft.source_table).toBe("brain.internal-work");
+    expect(draft.org_id).toBe("org-1");
+  });
+});
