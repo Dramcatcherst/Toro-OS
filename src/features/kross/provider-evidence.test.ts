@@ -151,3 +151,10 @@ describe("buildKrossTransportIntakeFromProviderEvidence", () => {
     );
   });
 });
+
+it("keeps a fully evidenced billable activation blocked under the current no-spend mandate", () => {
+  const result = buildKrossTransportIntakeFromProviderEvidence({ ...packet(), billableActivationRequired: claim(true), recurringFee: claim("USD 25/month") }, now);
+  expect(result.evidenceIssues).toEqual([]);
+  expect(result.readyForFirstAuthorizedRead).toBe(false);
+  expect(result.intakeEvaluation.issues.map(issue => issue.key)).toContain("billable_activation");
+});
