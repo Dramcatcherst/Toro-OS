@@ -157,5 +157,12 @@ export function calculateProfitability(revenue: string, fixed: string, variable:
   const contribution = r.value - v.value;
   return { revenueMinor: r.value, costsMinor, profitMinor,
     marginPercent: r.value > 0 ? profitMinor / r.value * 100 : null,
-    breakEvenMinor: r.value > 0 && contribution > 0 ? Math.ceil(f.value / (contribution / r.value)) : null };
+    breakEvenMinor: r.value > 0 && contribution > 0 ? safeBreakEvenMinor(f.value, r.value, contribution) : null };
+}
+
+function safeBreakEvenMinor(fixed: number, revenue: number, contribution: number): number | null {
+  const numerator = BigInt(fixed) * BigInt(revenue);
+  const denominator = BigInt(contribution);
+  const rounded = (numerator + denominator - BigInt(1)) / denominator;
+  return rounded <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(rounded) : null;
 }
