@@ -44,7 +44,7 @@ export function PortalWorkList({ work }: { work: PortalWorkProjection }) {
         <option value="">Todos</option>{states.map(([state, label]) => <option key={state} value={state}>{label}</option>)}
       </select></label>
       {work.sources.length > 1 ? <label htmlFor={`${id}-kind`}>Origen<select id={`${id}-kind`} value={filters.kind} onChange={event => filter({ kind: event.target.value as PortalWorkFilters["kind"] })}>
-        <option value="">Todos</option>{work.sources.map(source => <option key={source.kind} value={source.kind}>{source.kind === "task" ? "Tareas" : "Seguimientos"}</option>)}
+        <option value="">Todos</option>{work.sources.map(source => <option key={source.kind} value={source.kind} disabled={source.state !== "ready"}>{source.kind === "task" ? "Tareas" : "Seguimientos"}{source.state !== "ready" ? " · no disponible" : ""}</option>)}
       </select></label> : null}
       <label className={styles.unassigned}><input type="checkbox" checked={filters.unassigned} onChange={event => filter({ unassigned: event.target.checked })} />Sin responsable</label>
     </div>
