@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { PortalCashTools } from "./portal-cash-tools";
 import {
-  CASH_DENOMINATIONS, buildCashSummary, calculateCashExpression, cashDraftReducer,
+  CASH_DENOMINATIONS, buildCashSummary, calculateCashExpression, calculateProfitability, cashDraftReducer,
   copyCashSummary, createCashDraft, getCashCount, parseExpectedMinor, parseQuantity,
 } from "./cash-calculation";
 
@@ -194,5 +194,24 @@ describe("exact decimal calculator regression", () => {
   });
   it("rejects a large result that loses decimal precision", () => {
     expect(calculateCashExpression("999999999.000001", "*", "1000.000001").value).toBeNull();
+  });
+});
+
+describe("profitability", () => {
+  it("calculates profit, margin and break-even in one currency", () => {
+    expect(calculateProfitability({revenue:"1000",fixed:"200",variable:"500"})).toEqual({
+      revenueMinor:100000,costMinor:70000,profitMinor:30000,marginPercent:30,breakEvenMinor:40000
+    });
+  });
+  it("preserves losses and rejects undefined margins", () => {
+    expect(calculateProfitability({revenue:"0",fixed:"20",variable:"0"})).toMatchObject({profitMinor:-2000,marginPercent:null,breakEvenMinor:null});
+    expect(calculateProfitability({revenue:"100",fixed:"20",variable:"100"})).toMatchObject({profitMinor:-2000,breakEvenMinor:null});
+  });
+  it("rounds required revenue upward to the next cent", () => {
+    expect(calculateProfitability({revenue:"3",fixed:"1",variable:"1"} )?.breakEvenMinor).toBe(150);
+    expect(calculateProfitability({revenue:"3",fixed:"1",variable:"0.9"} )?.breakEvenMinor).toBe(143);
+  });
+  it.each(["","-1","1.234","NaN"])("rejects invalid revenue %s", revenue => {
+    expect(calculateProfitability({revenue,fixed:"0",variable:"0"})).toBeNull();
   });
 });
