@@ -76,6 +76,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const modulesFor = (...ordinals: number[]) => modules.filter(module => ordinals.includes(module.ordinal));
   const toolsFor = (...sections: string[]) => links.filter(link => sections.includes(getToolPresentation(link).category));
   const favoritesLinks = favorites.flatMap(key => links.filter(link => link.id === key));
+  const visibleFavoriteIds = new Set(favoritesLinks.map(link => link.id));
   useEffect(() => {
     const active = controls.current.find(control => control?.getAttribute("aria-selected") === "true");
     active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
@@ -137,7 +138,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
             <div className={styles.panelHeading}><h2 id="portal-favorites-heading"><Star size={20} aria-hidden="true" />Favoritos</h2><button type="button" className={styles.textLink} onClick={openCatalogue}>Ver todas<ArrowRight size={15} aria-hidden="true" /></button></div>
             {favoritesLinks.length ? <PortalToolLinks links={favoritesLinks} favorites idPrefix="favorite" /> : <p className={styles.emptyNote}>Selecciona tus favoritos abajo.</p>}
             {catalogueMode === "fallback" ? <p role="status" className={styles.panelNote}>La lista completa no está disponible ahora. Mostramos solo accesos públicos revisados.</p> : null}
-            <details className={styles.subtleDisclosure}><summary>Personalizar · {favoritesLinks.length}/9</summary><p>Selecciona hasta nueve accesos para esta sesión.</p><div className={styles.favoriteOptions}>{links.map(link => <label key={link.id}><input type="checkbox" checked={favorites.includes(link.id)} disabled={!favorites.includes(link.id) && favorites.length >= 9} onChange={event => setFavorites(current => event.target.checked ? [...current, link.id].slice(0, 9) : current.filter(key => key !== link.id))} />{getToolPresentation(link).name}</label>)}</div></details>
+            <details className={styles.subtleDisclosure}><summary>Personalizar · {favoritesLinks.length}/9</summary><p>Selecciona hasta nueve accesos para esta sesión.</p><div className={styles.favoriteOptions}>{links.map(link => <label key={link.id}><input type="checkbox" checked={favorites.includes(link.id)} disabled={!visibleFavoriteIds.has(link.id) && visibleFavoriteIds.size >= 9} onChange={event => setFavorites(current => event.target.checked ? [...new Set([...current.filter(key => links.some(item => item.id === key)), link.id])].slice(0, 9) : current.filter(key => key !== link.id))} />{getToolPresentation(link).name}</label>)}</div></details>
           </section><PortalKrossWidget available={Boolean(motor)} motorUrl={motor?.url} />
         </> : null}
       </div>
