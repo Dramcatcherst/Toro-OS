@@ -9899,3 +9899,9 @@ Reutilizar Editor y Consulta HTML preparados con 109 referencias visuales, sin r
 - Resultado documental de importes visibles: 29/29 para la cola acotada; factura histórica adicional excluida del denominador. No equivale a cierre económico, documentación íntegra custodiada, aceptación de todos los documentos o cobertura global. Mantener el diagnóstico general sin cambiar denominadores. Persistir fuentes y campos solo por escritor acreditado, revisión de colisión, idempotencia, CAS, recibo/readback y separación de titular y moneda. Próxima reentrada por nueva capacidad de edición del expediente privado, escritor/consumidor, originales completos/autoridad fiscal o evidencia independiente de liquidaciones/People/socios. Conservar los controles de compras de Dirección y la rutina existente; no repetir búsqueda del buzón ni del PDF ya localizado.
 - US$0 incremental contratado; sin efectos financieros, pagos, declaraciones, reconocimientos, permisos, Guard, borrado, merge, despliegue ni comunicaciones externas.
 <!-- /FIONA-R35-20261220 -->
+
+
+<!-- TORO-R05-CONSOLIDATION-20261222 -->
+## Dirección aprobada de consolidación R05 — 22/12/2026
+
+Conservar las 54 capacidades, 22 subsistemas y seis especialistas. Consolidar implementaciones y consumidores existentes, sin nuevos registros, motores ni planes paralelos. Prioridad P0: Brain compartido, identidad autenticada, 9777 y ejecución con recibos; P1: rentabilidad y operación; después experiencia del Portal. Objetivo de simplificación medido contra línea base: mínimo 15%, aspiracional 25%, sin pérdida funcional. Las agrupaciones R05 son responsabilidades compartidas, no nuevos subsistemas. Mantener US$0, pausa Kross y automatizaciones, proteger 4004; cambios reversibles en ramas candidatas, sin despliegues. El commit 29f2407afda9493acd2e6fb06082ced8245dee83 es candidato de enrutamiento, no aceptación productiva. Memoria autenticada, pruebas y convergencia R09 siguen pendientes hasta evidencia.
