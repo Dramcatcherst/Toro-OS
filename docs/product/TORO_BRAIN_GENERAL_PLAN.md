@@ -1,5 +1,16 @@
 # TORO — Plan General
 
+<!-- TORO-ONE-CONSOLIDATION-INDEX-20261222 -->
+## Índice ejecutivo de precedencia y ejecución
+
+- Organización: cinco áreas de ejecución (Comercial, Finanzas, Operaciones, Personas, Sistemas); Dirección es la vista transversal, no otro motor ni escritor. Preservar las 54 capacidades, 22 subsistemas y seis especialistas.
+- Frescura: 60 minutos es objetivo futuro; 24 horas es referencia manual provisional vigente durante la pausa Kross. Revalidar específicamente disponibilidad, tarifas y saldos críticos.
+- Eficiencia: reutilizar la regla activa `toro-ceo-resource-efficiency-v1` en Supabase; no duplicarla. Recuperar por ancla y delta, no cargar todo el historial para cada tarea.
+- Consolidación: conservar historial y contratos; retirar duplicados únicamente tras equivalencia funcional, pruebas y reversión. US$0, sin despliegues, cambios de permisos, reactivaciones ni afectar 4004.
+
+Este índice resuelve la lectura operativa de las decisiones existentes; no acredita implementación ni reducción de código.
+
+
 <a id="toro-9777-integral-40-20261222"></a>
 ## Dirección aprobada — optimización integral 9777 · 22/12/2026 CR
 
