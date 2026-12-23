@@ -147,3 +147,15 @@ export function calculateCashExpression(left: string, operation: CalculatorOpera
   // Display calculator results to 8 decimals; cash totals above remain exact integers.
   return { value: Number(value.toFixed(8)), error: null };
 }
+
+/** Manual scenario, one currency and period; never a ledger balance. */
+export function calculateProfitability(revenue: string, fixed: string, variable: string) {
+  const [r, f, v] = [revenue, fixed, variable].map(parseExpectedMinor);
+  if (r.value === null || f.value === null || v.value === null || r.error || f.error || v.error) return null;
+  const costsMinor = f.value + v.value;
+  const profitMinor = r.value - costsMinor;
+  const contribution = r.value - v.value;
+  return { revenueMinor: r.value, costsMinor, profitMinor,
+    marginPercent: r.value > 0 ? profitMinor / r.value * 100 : null,
+    breakEvenMinor: r.value > 0 && contribution > 0 ? Math.ceil(f.value / (contribution / r.value)) : null };
+}
