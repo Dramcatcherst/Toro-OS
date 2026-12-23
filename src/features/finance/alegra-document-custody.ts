@@ -25,9 +25,64 @@ function scopeKey(scope: AlegraWriteScope) {
   if (!scope.tenantId?.trim() || !scope.orgId?.trim() || !scope.legalEntityKey?.trim() || scope.scopeConflict) throw new Error("CUSTODY_SCOPE_INVALID");
   return digest(JSON.stringify([scope.tenantId.trim(), scope.orgId.trim(), scope.legalEntityKey.trim(), scope.propertyId?.trim() || null, scope.projectId?.trim() || null]));
 }
+// Custody preserves original evidence, but provenance/JSON metadata must never
+// persist transient credentials. Use a stable native message/file ID instead.
+function credentialText(value: string): boolean {
+  let candidate = value;
+  for (let pass = 0; pass < 3; pass++) {
+    if (/\bbearer\s+[A-Za-z0-9._~+\/-]+|\bbasic\s+[A-Za-z0-9+/=]{8,}|-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/i.test(candidate) ||
+        /(?:^|[?&#;:\s])(?:access[_-]?token|token|api[_-]?key|password|secret|signature|sig|credential|authorization|session[_-]?id|x-(?:amz|goog)-(?:signature|credential|security-token))\s*=/i.test(candidate)) return true;
+    if (/^https?:/i.test(candidate.trim())) {
+      try { const url = new URL(candidate.trim()); if (url.username || url.password) return true; } catch { /* malformed non-reference text */ }
+    }
+    let decoded: string;
+    try { decoded = decodeURIComponent(candidate); } catch { break; }
+    if (decoded === candidate) break;
+    candidate = decoded;
+  }
+  return false;
+}
+const sensitiveJsonKeys = new Set(["cvv", "cvc", "cvv2", "cvc2", "pan", "cardnumber", "creditcardnumber", "pin", "track1", "track2",
+  "privatekey", "sessionid", "credential", "credentials", "cookie", "setcookie"]);
+function secretKey(key: string): boolean {
+  if (/authorization|token|password|secret|api.?key/i.test(key)) return true;
+  return sensitiveJsonKeys.has(key.replace(/[^a-z0-9]/gi, "").toLowerCase());
+}
 function hasSecret(value: unknown): boolean {
-  if (Array.isArray(value)) return value.some(hasSecret);
-  return Boolean(value && typeof value === "object" && Object.entries(value).some(([key, item]) => /authorization|token|password|secret|api.?key/i.test(key) || hasSecret(item)));
+  // Iterative traversal also handles deeply nested JSON without recursion overflow.
+  const pending: unknown[] = [value];
+  while (pending.length) {
+    const item = pending.pop();
+    if (typeof item === "string" && credentialText(item)) return true;
+    if (item && typeof item === "object") {
+      for (const [key, child] of Object.entries(item)) {
+        if (!Array.isArray(item) && secretKey(key)) return true;
+        pending.push(child);
+      }
+    }
+  }
+  return false;
+}
+function validateSourceRef(ref: unknown): asserts ref is string {
+  if (typeof ref !== "string" || !ref.trim()) throw new Error("CUSTODY_SOURCE_REQUIRED");
+  // Check encoded representations too; percent escaping isn't redaction.
+  let candidate = ref;
+  for (let pass = 0; pass < 3; pass++) {
+    if (/[\u0000-\u001f\u007f]/.test(candidate) || credentialText(candidate) || /^(?:data|javascript|vbscript):/i.test(candidate.trim())) {
+      throw new Error("CUSTODY_SOURCE_UNSAFE");
+    }
+    if (/^https?:/i.test(candidate.trim())) {
+      let url: URL;
+      try { url = new URL(candidate.trim()); } catch { throw new Error("CUSTODY_SOURCE_UNSAFE"); }
+      // Query and fragment are not stable native IDs and can contain provider
+      // signatures, sessions, or sensitive parameters. Do not persist them.
+      if (url.username || url.password || url.search || url.hash) throw new Error("CUSTODY_SOURCE_UNSAFE");
+    }
+    let decoded: string;
+    try { decoded = decodeURIComponent(candidate); } catch { break; }
+    if (decoded === candidate) break;
+    candidate = decoded;
+  }
 }
 function extension(asset: AlegraOriginalAsset) {
   const bytes = Buffer.from(asset.bytes);
@@ -42,9 +97,15 @@ function extension(asset: AlegraOriginalAsset) {
     if (asset.role !== "native_pdf" && asset.role !== "derived_preview") throw new Error("CUSTODY_ROLE_MIME_MISMATCH");
     return "pdf";
   }
-  if ((asset.mime === "application/xml" || asset.mime === "text/xml") && text().trim().startsWith("<") && text().trim().endsWith(">")) {
-    if (asset.role !== "original_xml" && asset.role !== "fiscal_response") throw new Error("CUSTODY_ROLE_MIME_MISMATCH");
-    return "xml";
+  if (asset.mime === "application/xml" || asset.mime === "text/xml") {
+    const xml = text().trim();
+    // Not an XML parser: reject active declarations at the custody boundary
+    // so a later authorized reader cannot resolve external entities/stylesheets.
+    if (/<!\s*(?:DOCTYPE|ENTITY)\b|<\?xml-stylesheet\b/i.test(xml)) throw new Error("CUSTODY_XML_ACTIVE_CONTENT_REJECTED");
+    if (xml.startsWith("<") && xml.endsWith(">")) {
+      if (asset.role !== "original_xml" && asset.role !== "fiscal_response") throw new Error("CUSTODY_ROLE_MIME_MISMATCH");
+      return "xml";
+    }
   }
   const image = asset.role === "original_photo" || asset.role === "derived_preview";
   if (image && asset.mime === "image/png" && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) return "png";
@@ -54,7 +115,8 @@ function extension(asset: AlegraOriginalAsset) {
 
 function validateProvenance(assets: Pick<AlegraPlannedAsset, "role" | "sha256" | "sourceRefs" | "parentSha256">[]) {
   for (const asset of assets) {
-    if (!Array.isArray(asset.sourceRefs) || !asset.sourceRefs.length || [...asset.sourceRefs].some(ref => typeof ref !== "string" || !ref.trim())) throw new Error("CUSTODY_SOURCE_REQUIRED");
+    if (!Array.isArray(asset.sourceRefs) || !asset.sourceRefs.length) throw new Error("CUSTODY_SOURCE_REQUIRED");
+    for (const ref of asset.sourceRefs) validateSourceRef(ref);
     if (asset.role === "derived_preview" && !asset.parentSha256) throw new Error("CUSTODY_DERIVATIVE_PARENT_REQUIRED");
     if (asset.parentSha256 && !assets.some(parent => parent.sha256 === asset.parentSha256 && parent.role !== "derived_preview")) throw new Error("CUSTODY_PARENT_NOT_IN_PACKAGE");
   }
@@ -67,7 +129,7 @@ export function prepareAlegraDocumentCustody(input: CustodyInput): AlegraCustody
   if (input.attachmentLimitBytes !== undefined && (!Number.isSafeInteger(input.attachmentLimitBytes) || input.attachmentLimitBytes <= 0)) throw new Error("CUSTODY_ATTACHMENT_LIMIT_INVALID");
   const assets: AlegraPlannedAsset[] = [];
   for (const original of input.assets) {
-    if (!original.sourceRef.trim()) throw new Error("CUSTODY_SOURCE_REQUIRED");
+    validateSourceRef(original.sourceRef);
     const ext = extension(original);
     if (original.role === "derived_preview" && !original.parentSha256) throw new Error("CUSTODY_DERIVATIVE_PARENT_REQUIRED");
     const hash = digest(original.bytes);
