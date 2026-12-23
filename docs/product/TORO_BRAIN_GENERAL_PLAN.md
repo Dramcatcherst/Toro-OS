@@ -1,5 +1,19 @@
 # TORO — Plan General
 
+<a id="toro-brain-ultra-20261222"></a>
+## Dirección aprobada — BRAIN ULTRA · 22/12/2026 CR
+
+Consolidación transversal de las 30 mejoras aprobadas, subordinada a TORO ONE y sus cinco áreas existentes; no crear otro proyecto, agente maestro, memoria, catálogo, cola o escritor. WhatsApp 9777, Portal nuevo y Chrome consumen el mismo núcleo autorizado. Las mejoras son requisitos de implementación, no evidencia de despliegue.
+
+- Inteligencia (1–6): razonamiento del modelo como ruta principal; comprensión de objetivos; contexto dinámico; planificación multietapa; selección del mínimo modelo suficiente; autocrítica basada en evidencia. Patrones rígidos solo como atajos o validadores, nunca sustituto del modelo.
+- Conocimiento (7–12): memoria canónica compartida por ámbito; conocimiento hotelero recuperado de fuentes autorizadas; decisiones vigentes; aprendizaje supervisado; recuperación selectiva; frescura y cobertura explícitas.
+- Ejecución (13–18): catálogo existente de herramientas seleccionables por IA; ejecución multietapa; especialistas internos; paralelo acotado sin escritores competidores; audio/foto/documentos con procedencia; verificación y recibos antes de declarar efectos.
+- Autonomía (19–24): procesos por objetivos en controlador existente; oportunidades económicas; recuperación acotada; continuidad durable; Pareto; escalamiento humano por riesgo y autoridad. No activar automatizaciones suspendidas.
+- Integración (25–30): núcleo multicanal; catálogo único; instrucciones consolidadas; consultas agrupadas y contexto mínimo; observabilidad central; evaluación continua con casos reales y negativos.
+
+Primer cierre: modelo real del 9777 selecciona herramientas autorizadas, recupera contexto y ejecuta una tarea interna mediante escritor existente, con mismo ID y recibo en Portal y Chrome; probar revocación, aislamiento y replay. Reutilizar PR206/210/348/391 y contratos actuales; verificar transporte efectivo antes de aplicar ajustes OpenClaw. Mantener Kross aplazado para sincronización automática, referencia manual provisional 24h con advertencia y revalidación específica de operaciones sensibles; continuar capacidades independientes. US$0, sin ampliar permisos, sin afectar 4004. Medir resultados aceptados, complejidad y consumo contra línea base; no declarar mejoras implementadas por este cambio documental.
+
+
 <!-- TORO-ONE-OPT-20261222 -->
 ## Dirección vigente — optimización integral TORO ONE · 22/12/2026
 
