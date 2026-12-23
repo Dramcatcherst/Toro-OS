@@ -568,7 +568,7 @@ async function ownerStatus(job,k){
   const facts=file&&file.type!=='audio'?'Analiza solo el adjunto y la pregunta del propietario.':answer.split('Respuestas disponibles hoy:')[0];
   console.info('TORO_AI_ROUTE',file?file.type:'text');
   try{
-   answer=file?await aiMedia(file,key,facts):question?await (env('TORO_9777_BRAIN_CANDIDATE')==='R06'&&action_name==='ai_read'&&eligible(question)?brainAfterClaim(question,facts,key,action_name):consult(question,facts,key)):'Escribe IA y tu pregunta.';
+   answer=file?await aiMedia(file,key,facts):question?await (env('TORO_9777_BRAIN_CANDIDATE')==='R06'&&(action_name==='ai_read'||(publicRead&&['khealth','shift','profile','hours','amenities','sources','tasks','maintenance','inventory','sales','utilities','bills','breakfast'].includes(action_name)&&arg===''))&&eligible(question)?brainAfterClaim(question,facts,key,action_name):consult(question,facts,key)):'Escribe IA y tu pregunta.';
   }catch(e){
    console.info('TORO_AI_STOP',['quota','media','response','unavailable'].includes(e.message)?e.message:'other');
    answer=publicRead&&facts.trim()?facts.trim()+'\n_Consulta directa · IA no disponible._':e.message==='quota'?'Se agotó la cuota gratuita de IA. Escribí *Resumen* para ver el estado del hotel.':e.message==='media'?'No pude validar o descargar el archivo de Meta. No ejecuté acciones.':'La IA no está disponible ahora. Podés seguir con *Resumen*, *Habitaciones* o *Mis notas*.';
