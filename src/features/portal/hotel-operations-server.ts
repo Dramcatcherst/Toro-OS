@@ -36,7 +36,7 @@ export async function checkWebsiteBookingStatus(): Promise<WebsiteBookingStatus>
 }
 
 const taskFields = "id,org_id,property_id,task_name,status,priority,area,owner_name,assignee_name,due_date,source_system,updated_at,needs_revalidation";
-const healthFields = "id,org_id,property_id,source_name,snapshot_kind,source_as_of,observed_at,live_required,freshness_status,safe_for_current_state";
+const healthFields = "id,org_id,property_id,source_name,snapshot_kind,source_as_of,observed_at,live_required,freshness_status,safe_for_current_state,use_as_current_state,max_expected_age";
 
 /** Uses the existing authenticated RLS client. Never allocates a worker/service-role client. */
 export async function loadHotelOperationsWithClient(context: ToroResolvedContext, client: SupabaseClient): Promise<HotelOperationsView> {
