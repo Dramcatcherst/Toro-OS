@@ -55,3 +55,17 @@ it("keeps empty matches explicit and bounds invalid page inputs", () => {
   expect(selectPortalWorkPage(items, { ...emptyWorkFilters, query: "no existe", page: 20 }, 5)).toMatchObject({ items: [], matched: 0, start: 0, end: 0, page: 1 });
   expect(selectPortalWorkPage(items, { ...emptyWorkFilters, page: Number.NaN }, Number.NaN).items).toHaveLength(1);
 });
+
+it("combines exact responsible and urgent priority before pagination", () => {
+  const items = [caseAt(1, { owner: "Ana", priority: "normal" }),
+    caseAt(2, { owner: "Ana", priority: "high" }),
+    caseAt(3, { owner: "Ana María", priority: "critical" }),
+    caseAt(4, { owner: "Ana", priority: "p0" })];
+  const result = selectPortalWorkPage(items, { ...emptyWorkFilters, owner: "Ana", urgentOnly: true }, 1);
+  expect(result.items.map(item => item.canonicalRef)).toEqual(["4"]);
+  expect(result).toMatchObject({ available: 4, matched: 2, pages: 2 });
+});
+it("does not treat unknown or normal priority as urgent", () => {
+  const items = [caseAt(1, { priority: "unknown" }), caseAt(2, { priority: "normal" }), caseAt(3, { priority: "urgent" })];
+  expect(selectPortalWorkPage(items, { ...emptyWorkFilters, urgentOnly: true }).items.map(item => item.canonicalRef)).toEqual(["3"]);
+});
