@@ -194,6 +194,7 @@ async function MyToroContent({
         </header>
 
         <nav aria-label="Accesos de Mi espacio" className={styles.jump}>
+          {isPortalDeployment() && ownScheduleScope(view.context) ? <a href="#mi-horario">Mi horario</a> : null}
           {workAllowed ? <Link href="/portal?view=operations" prefetch={false}>Tareas y asignaciones del hotel</Link> : null}
           {available.length || alternatives.length || submenuParents.length ? <a href="#available-heading">Buscar y proyectos</a> : null}
           {canViewOwnerAttention(view.context) ? <a href="#owner-attention-heading">Hoy y Finance</a> : null}
@@ -201,7 +202,7 @@ async function MyToroContent({
         </nav>
         <div className={styles.layout}>
           <div className={styles.primary}>
-        {isPortalDeployment() && ownScheduleScope(view.context) ? <OwnScheduleClient key={JSON.stringify([view.context.userId, view.context.orgId, view.context.membership?.employeeId])} /> : null}
+        {isPortalDeployment() && ownScheduleScope(view.context) ? <section id="mi-horario" aria-label="Mi horario" className="scroll-mt-4"><OwnScheduleClient key={JSON.stringify([view.context.userId, view.context.orgId, view.context.membership?.employeeId])} /></section> : null}
         {available.length || alternatives.length || submenuParents.length ? <section aria-labelledby="available-heading" className={styles.panel + " " + styles.paperPanel}>
           <h2 id="available-heading" tabIndex={-1} className="text-lg font-bold">Buscar y consultas</h2>
           <div className={styles.menu}>
