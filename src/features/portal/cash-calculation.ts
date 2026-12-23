@@ -171,3 +171,19 @@ export function calculateCashExpression(left: string, operation: CalculatorOpera
   }
   return { value, error: null };
 }
+
+export function calculateProfitability(input: { revenue: string; fixed: string; variable: string }) {
+  const values = [input.revenue, input.fixed, input.variable].map(parseExpectedMinor);
+  if (values.some(item => item.error || item.value === null)) return null;
+  const [revenue, fixed, variable] = values.map(item => item.value!);
+  const cost = fixed + variable;
+  const profit = revenue - cost;
+  const contribution = revenue - variable;
+  // Assumes the observed variable-cost ratio remains constant.
+  const breakEvenMinor = revenue > 0 && contribution > 0
+    ? Number((BigInt(fixed) * BigInt(revenue) + BigInt(contribution) - BigInt(1)) / BigInt(contribution))
+    : null;
+  return { revenueMinor: revenue, costMinor: cost, profitMinor: profit,
+    marginPercent: revenue > 0 ? profit / revenue * 100 : null,
+    breakEvenMinor: breakEvenMinor !== null && Number.isSafeInteger(breakEvenMinor) ? breakEvenMinor : null };
+}
