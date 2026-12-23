@@ -7,6 +7,8 @@ const initialTemplates = [
   { name: "Preparar llegada", text: "¡Hola! Estamos preparando tu llegada a Dreamcatcher 😊 ¿Nos confirmas a qué hora calculas llegar? Revisaremos los detalles de tu reserva y te compartiremos la información para tu check-in." },
   { name: "Solicitud recibida", text: "Gracias por avisarnos. Ya recibimos tu solicitud y vamos a revisarla con el equipo. Te confirmaremos en cuanto tengamos una respuesta." },
   { name: "Después de la estancia", text: "¡Gracias por visitarnos! Esperamos que hayan disfrutado Santa Teresa. Nos encantará conocer cómo estuvo su experiencia y qué podemos mejorar. Un abrazo del equipo Dreamcatcher 🌴" },
+  { name: "Seguimiento de cotización", text: "¡Hola! Queríamos saber si pudiste revisar nuestra propuesta. Si tus fechas o el número de huéspedes cambiaron, podemos revisar nuevas opciones. La tarifa y disponibilidad se reconfirman antes de reservar." },
+  { name: "Verificación de pago", text: "¡Hola! Para revisar el pago de tu reserva, ¿nos compartes la fecha, el importe, la moneda y la referencia de la transacción? Te confirmaremos cuando el equipo haya verificado el ingreso. No compartas datos de tarjetas ni claves." },
 ] as const;
 
 export type ResponseTemplate = { id: string; name: string; text: string };
