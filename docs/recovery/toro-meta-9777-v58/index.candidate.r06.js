@@ -552,16 +552,17 @@ async function ownerStatus(job,k){
  const explicit=file?(file.type==='audio'||explicitAI.test(String(file[file.type]?.caption||''))):explicitAI.test(job.text);
  const question=file?'':job.text.replace(explicitAI,'').trim();
  const tooLong=!file&&job.text.length>2400;
+ const noOperationalWrite=!file&&/\b(?:no (?:crees|cre[eé]s|crear|registres|registrar|ejecutes|ejecutar|modifiques|modificar) (?:ning[uú]n |ninguna |un |una )?(?:registro|registros|tarea|tareas|cambio|cambios|acci[oó]n|acciones))\b/i.test(question);
  const personal=!job.forwarded&&!file&&!explicit&&!tooLong?(interaction67(job.text)||desk63(job.text)||dcOps(job.text)||ownerBrief(job.text)):null;
- const dc=personal||(!job.forwarded&&!/bit[aá]cora/i.test(job.text||'')&&!file&&!explicit&&!tooLong?dcNatural(job.text):null);
- const ordinary=dc?dc:job.forwarded?['media','']:tooLong?['help','']:file?['media','']:explicit?['help','']:route(job.text);
+ const dc=noOperationalWrite?null:personal||(!job.forwarded&&!/bit[aá]cora/i.test(job.text||'')&&!file&&!explicit&&!tooLong?dcNatural(job.text):null);
+ const ordinary=noOperationalWrite?['help','']:dc?dc:job.forwarded?['media','']:tooLong?['help','']:file?['media','']:explicit?['help','']:route(job.text);
  const missing=!dc&&!tooLong&&!file&&withoutPhoto(question)&&!['add','batch','findnote','dcadd'].includes(ordinary[0]);
  const asksAI=!dc&&!(explicit&&!file&&/bit[aá]cora/i.test(question))&&!job.forwarded&&!tooLong&&!restricted&&!missing&&(explicit||!!key&&(file?attachmentPrompt(file):(ordinary[0]==='khealth'&&/recomend|recomiend|suger|sugier|organizo/i.test(job.text))||conversational(job.text,ordinary[0])));
  if(file)console.info('TORO_ATTACHMENT',file.type,!!file[file.type]?.caption?'caption':'plain');
  console.info('TORO_GATE',key?'ready':env('TORO_9777_AI_POLICY')!=='GROQ_FREE_ZDR_3792'?'policy':'key',explicit?'explicit':asksAI?'natural':'local');
  const useAI=!!key&&asksAI;
  // Only explicit text requests get a scoped, read-only fact lookup. Never send private notes.
- const request=useAI&&!file?route(question):null;
+ const request=useAI&&!file&&!noOperationalWrite?route(question):null;
  const publicRead=request&&['khealth','taskfilter','shift','pool','datebrief','badperiod','profile','hours','amenities','room','fit','daily','compareday','stays','sources','breakfast','maintenance','inventory','sales','utilities','bills','tasks'].includes(request[0]);
  const [action_name,arg]=useAI?(publicRead?request:['ai_read','']):ordinary;
  const claim=await fetch(env('SUPABASE_URL')+'/rest/v1/rpc/toro_9777_director',{method:'POST',redirect:'error',headers:{apikey:k,Authorization:'Bearer '+k,'Content-Type':'application/json'},signal:AbortSignal.timeout(4000),body:JSON.stringify({h:job.hash,action_name,arg})});
@@ -589,7 +590,8 @@ async function ownerStatus(job,k){
    else {answer=await mediaReply(job.attachment);if(key&&file.type==='document'&&/^(?:TXT|CSV|XML)/.test(answer))answer+=' Para analizarlo, adjúntalo con “Resume” en el comentario.'}
   }catch{answer='No pude verificar el documento o su permiso de descarga. Límite: 256 KiB. No importé datos.'}
  }
- if(key&&!useAI&&action_name==='help')answer='¿Qué querés revisar: recepción, habitaciones o tareas? Escribí *Menú* si querés ver más opciones.';
+ if(noOperationalWrite&&!useAI&&!job.forwarded)answer='No ejecuté cambios ni creé registros operativos. La consulta requiere una ruta de lectura disponible.';
+ else if(key&&!useAI&&action_name==='help')answer='¿Qué querés revisar: recepción, habitaciones o tareas? Escribí *Menú* si querés ver más opciones.';
  if(key&&action_name==='menu')answer='*TORO · Accesos rápidos*\n• Hotel · Ponme al día / Cambio de turno\n• Habitaciones · Compara la 6 y la 7\n• Operación · Tareas vencidas / Fuentes\n• Privado · Mis notas / Ayuda notas\n• IA · Texto, voz, foto o TXT/CSV/XML con pie “Resume”. Evita datos sensibles.'+(factsTail?'\n'+factsTail:'');
  if(tooLong)answer='Tu consulta supera los 2.400 caracteres. Divídela en partes más cortas. No ejecuté cambios.';
  if(!job.forwarded&&missing)answer=needPhoto+(factsTail?'\n'+factsTail:'');
