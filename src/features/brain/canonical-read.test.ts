@@ -6,6 +6,7 @@ const { createServerSupabaseClientMock } = vi.hoisted(() => ({
   createServerSupabaseClientMock: vi.fn(),
 }));
 
+vi.mock("@/lib/server/portal-read-rpc", () => ({portalReadRpcSelected: () => false, readPortalBrainRpc: vi.fn()}));
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabaseClient: createServerSupabaseClientMock,
 }));
@@ -23,10 +24,10 @@ const AUTHORITY_ID = "33333333-3333-4333-8333-333333333333";
 const GOVERNANCE_ID = "44444444-4444-4444-8444-444444444444";
 const KROSS_ID = "55555555-5555-4555-8555-555555555555";
 
-function buildSlice() {
+function buildSlice(overrides: Record<string, unknown> = {}, generatedAt = "2026-09-23T11:00:00.000Z") {
   return projectCanonicalBrainReadSlice({
     orgId: ORG_ID,
-    generatedAt: "2026-09-23T11:00:00.000Z",
+    generatedAt,
     organization: {
       id: ORG_ID,
       name: "Dreamcatcher Hotel",
@@ -78,6 +79,9 @@ function buildSlice() {
         live_required: true,
         freshness_status: "fresh",
         safe_for_current_state: true,
+        use_as_current_state: true,
+        max_expected_age: "01:00:00",
+        ...overrides,
       },
     ],
   });
@@ -235,6 +239,7 @@ function buildScopedClient() {
 
 describe("loadCanonicalBrainReadSlice isolation", () => {
   beforeEach(() => {
+    vi.stubEnv("TORO_DEPLOYMENT_MODE", "internal");
     vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "true");
     createServerSupabaseClientMock.mockReset();
   });
@@ -315,5 +320,29 @@ describe("loadCanonicalBrainReadSlice isolation", () => {
       field: "id",
       value: ORG_ID,
     });
+  });
+});
+
+describe("Kross current-state admission on December 23", () => {
+  const cut = "2026-12-23T19:10:00Z";
+  const evidence = { source_as_of: "2026-12-23T19:00:00Z", observed_at: "2026-12-23T19:01:00Z" };
+  it.each([
+    { live_required: false, snapshot_kind: "forecast_aggregate_staging" },
+    { snapshot_kind: "forecast_aggregate_staging" },
+    { use_as_current_state: false },
+    { use_as_current_state: undefined },
+    { max_expected_age: null },
+    { max_expected_age: undefined },
+    { freshness_status: "unbounded" },
+    { source_as_of: null },
+    { observed_at: "2026-12-23T19:11:00Z" },
+    { observed_at: "2026-12-23T18:59:00Z" },
+    { source_as_of: "2026-12-22T19:34:00Z" },
+    { max_expected_age: "00:05:00" },
+  ])("does not turn unadmitted/stale evidence into current state (%j)", overrides => {
+    expect(buildSlice({ ...evidence, ...overrides }, cut).krossHealth[0].safeForCurrentState).toBe(false);
+  });
+  it("continues admitting a current evidence row with explicit bounded TTL", () => {
+    expect(buildSlice(evidence, cut).krossHealth[0].safeForCurrentState).toBe(true);
   });
 });
