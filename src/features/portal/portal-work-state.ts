@@ -7,6 +7,9 @@ export type PortalWorkFilters = {
   unassigned: boolean;
   owner?: string;
   urgentOnly?: boolean;
+  openOnly?: boolean;
+  due?: "overdue" | "today" | "upcoming" | "undated";
+  referenceDate?: string;
   page: number;
 };
 export const emptyWorkFilters: PortalWorkFilters = { query: "", state: "", kind: "", unassigned: false, page: 1 };
@@ -27,6 +30,20 @@ const priorityRank = (value: string) => {
     : ["alta", "high", "p1", "urgente", "urgent"].includes(key) ? 1 : 2;
 };
 
+const terminalStates = new Set(["realizado", "cerrado", "cancelado", "completado", "completed", "done", "closed", "cancelled", "canceled"]);
+export const isOpenWork = (item: PortalCase) => !terminalStates.has(workStateKey(item.workState.trim()));
+const validDay = (value: string | null | undefined): value is string => {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+export function workDueState(item: PortalCase, referenceDate?: string) {
+  if (!isOpenWork(item)) return "closed";
+  if (!validDay(item.dueDate)) return "undated";
+  if (!validDay(referenceDate)) return "unknown";
+  return item.dueDate < referenceDate ? "overdue" : item.dueDate === referenceDate ? "today" : "upcoming";
+}
+
 /** Search and order only the supplied authorized batch, before selecting a page. */
 export function selectPortalWorkPage(items: readonly PortalCase[], filters: PortalWorkFilters, requestedSize = 12) {
   const size = Number.isFinite(requestedSize) ? Math.max(1, Math.min(50, Math.floor(requestedSize))) : 12;
@@ -36,6 +53,8 @@ export function selectPortalWorkPage(items: readonly PortalCase[], filters: Port
     if (filters.kind && item.kind !== filters.kind) return false;
     if (filters.unassigned && item.owner?.trim()) return false;
     if (filters.owner && item.owner !== filters.owner) return false;
+    if (filters.openOnly && !isOpenWork(item)) return false;
+    if (filters.due && workDueState(item, filters.referenceDate) !== filters.due) return false;
     if (filters.urgentOnly && priorityRank(item.priority) > 1) return false;
     const text = normalize([item.title, item.owner, item.area, item.sourceSystem, item.canonicalRef,
       ...item.evidence.flatMap(source => [source.title, source.documentNumber, source.sourceSystem])].join(" "));
