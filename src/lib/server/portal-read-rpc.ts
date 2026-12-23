@@ -33,7 +33,8 @@ const brainSchema = z.object({ ...envelope, sources: z.object({
     next_review_at: timestamp.nullable() }).strict(), 25),
   krossHealth: rows(z.object({ ...scope, id: uuid.nullable(), source_name: nullableText, snapshot_kind: nullableText,
     source_as_of: timestamp.nullable(), observed_at: timestamp.nullable(), live_required: z.boolean().nullable(),
-    freshness_status: nullableText, safe_for_current_state: z.boolean().nullable() }).strict(), 25),
+    freshness_status: nullableText, safe_for_current_state: z.boolean().nullable(),
+    use_as_current_state: z.boolean().nullable().optional(), max_expected_age: nullableText.optional() }).strict(), 25),
 }).strict(), hotelOperations: hotelOperationsRpcSchema.optional() }).strict();
 
 const attentionSchema = z.object({ ...envelope, sources: z.object({
