@@ -1,3 +1,11 @@
+function fictionalReference(q){
+ const m=String(q||'').match(/\b(?:recuerda|record[aá]|recuerd[aá]me|recordame)\s+(?:el\s+)?(?:caso|c[oó]digo|referencia)\s+fictici[oa]\s+(PRUEBA-[A-Z0-9]{1,20}(?:-[A-Z0-9]{1,20}){0,3})\b/i);
+ return m&&m[1].length<=64&&/^PRUEBA-[A-Z0-9-]+$/.test(m[1])?m[1]:'';
+}
+function splitOwnerContext(facts){
+ const m=String(facts||'').match(/^OWNER_CONTEXT_V1:([A-Z][A-Z0-9]{1,20}(?:-[A-Z0-9]{1,20}){1,4})\r?\n/);
+ return {ref:m&&m[1].length<=64&&m[1].startsWith('PRUEBA-')?m[1]:'',facts:m?facts.slice(m[0].length):facts};
+}
 function managerialReport(q){
  const s=String(q||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  return /\b(?:poneme al dia|ponme al dia|como (?:va|vamos|esta) (?:el hotel|la operacion)|diagnostico|estado general|informe (?:general|gerencial|operativo)|prioridades reales|como gerente|que no estoy viendo)\b/.test(s);
@@ -564,7 +572,7 @@ async function ownerStatus(job,k){
  // Only explicit text requests get a scoped, read-only fact lookup. Never send private notes.
  const request=useAI&&!file&&!noOperationalWrite?route(question):null;
  const publicRead=request&&['khealth','taskfilter','shift','pool','datebrief','badperiod','profile','hours','amenities','room','fit','daily','compareday','stays','sources','breakfast','maintenance','inventory','sales','utilities','bills','tasks'].includes(request[0]);
- const [action_name,arg]=useAI?(publicRead?request:['ai_read','']):ordinary;
+ const [action_name,arg]=useAI?(publicRead?request:['ai_read',!file&&!job.forwarded?fictionalReference(question):'']):ordinary;
  const claim=await fetch(env('SUPABASE_URL')+'/rest/v1/rpc/toro_9777_director',{method:'POST',redirect:'error',headers:{apikey:k,Authorization:'Bearer '+k,'Content-Type':'application/json'},signal:AbortSignal.timeout(4000),body:JSON.stringify({h:job.hash,action_name,arg})});
  if(!claim.ok)throw Error('director unavailable');
  let answer=await claim.json();
@@ -573,10 +581,12 @@ async function ownerStatus(job,k){
  if(job.forwarded){
   answer=reviewForward(file?caption:job.text,!!file);
  }else if(useAI){
-  const facts=file&&file.type!=='audio'?'Analiza solo el adjunto y la pregunta del propietario.':answer.split('Respuestas disponibles hoy:')[0];
+  const scoped=splitOwnerContext(answer.split('Respuestas disponibles hoy:')[0]);
+  const facts=file&&file.type!=='audio'?'Analiza solo el adjunto y la pregunta del propietario.':scoped.facts;
   console.info('TORO_AI_ROUTE',file?file.type:'text');
   try{
-   answer=file?await aiMedia(file,key,facts):question?await (env('TORO_9777_BRAIN_CANDIDATE')==='R06'&&action_name==='ai_read'&&eligible(question)?brainAfterClaim(question,facts,key,action_name):consult(question,facts,key)):'Escribe IA y tu pregunta.';
+   answer=!file&&scoped.ref&&/\b(?:recuerdas|record[aá]s|cu[aá]l era|qu[eé] caso|qu[eé] referencia)\b/i.test(question)&&!fictionalReference(question)?'🧠 Referencia ficticia vigente: '+scoped.ref+'. No es un registro operativo.':file?await aiMedia(file,key,facts):question?await (env('TORO_9777_BRAIN_CANDIDATE')==='R06'&&action_name==='ai_read'&&eligible(question)?brainAfterClaim(question,facts,key,action_name):consult(question,facts,key)):'Escribe IA y tu pregunta.';
+     if(!file&&fictionalReference(question)&&scoped.ref===fictionalReference(question))answer+='\n🧠 Referencia ficticia temporal confirmada: '+scoped.ref+'. Sin registro operativo.';
   }catch(e){
    console.info('TORO_AI_STOP',['quota','media','response','unavailable'].includes(e.message)?e.message:'other');
    answer=publicRead&&facts.trim()?facts.trim()+'\n_Consulta directa · IA no disponible._':e.message==='quota'?'Se agotó la cuota gratuita de IA. Escribí *Resumen* para ver el estado del hotel.':e.message==='media'?'No pude validar o descargar el archivo de Meta. No ejecuté acciones.':'La IA no está disponible ahora. Podés seguir con *Resumen*, *Habitaciones* o *Mis notas*.';
