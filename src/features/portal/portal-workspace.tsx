@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type FormEvent } from "react";
 import { ArrowRight, LayoutGrid, Search, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home } from "lucide-react";
 import { PortalToolLinks, getToolPresentation } from "@/features/tools/portal-tool-links";
 import type { ToolCatalogueItem, ToolCatalogueMode, ToolLink } from "@/features/tools/directory";
@@ -23,14 +23,55 @@ import type { OwnScheduleView } from "@/features/people/own-schedule";
 import type { PortalWorkProjection } from "./portal-case";
 import { PortalCaseWorkspace, notifyPortalCaseNavigation } from "./portal-case-workspace";
 import { PortalTodayWork, PortalWorkList } from "./portal-work-list";
+export function PortalTaskIntake() {
+  const [title, setTitle] = useState("");
+  const [dueDate, setDueDate] = useState("");
+  const [priority, setPriority] = useState("medium");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pending = useRef<{ key: string; payload: string } | null>(null);
+  const lock = useRef(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (lock.current || title.trim().length < 3) return;
+    const payload = JSON.stringify({ action: "task.create", title: title.trim(), dueDate: dueDate || null, priority });
+    if (pending.current && pending.current.payload !== payload) {
+      setMessage("Hay una solicitud sin confirmar. Recupera sus datos originales antes de reintentar.");
+      return;
+    }
+    lock.current = true; setBusy(true); setMessage("");
+    try {
+      pending.current ??= { key: crypto.randomUUID(), payload };
+      const response = await fetch("/api/brain/internal-work", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...JSON.parse(payload), idempotencyKey: pending.current.key }) });
+      const result = await response.json();
+      if (response.ok && ["created", "replayed"].includes(result.state) && typeof result.task?.id === "string" && result.task.id && result.canonicalWrite === "operations.tasks") {
+        pending.current = null; setTitle(""); setDueDate(""); setPriority("medium");
+        setMessage("Tarea registrada. Actualiza la consulta para verla.");
+      } else {
+        if ([400, 401, 403].includes(response.status)) pending.current = null;
+        setMessage(response.status === 403 ? "Acción no autorizada." : response.status === 409 ? "Conflicto: requiere revisión manual." : "No se confirmó la creación. Revisa el acceso o reintenta con los mismos datos.");
+      }
+    } catch { setMessage("Resultado sin confirmar. Reintenta con los mismos datos."); }
+    finally { lock.current = false; setBusy(false); }
+  }
+  return <form onSubmit={submit} aria-label="Crear tarea interna" className="grid gap-2">
+    <h2>Nueva tarea interna</h2>
+    <label>Título<input required minLength={3} maxLength={180} value={title} disabled={busy} onChange={e => setTitle(e.target.value)} /></label>
+    <label>Vencimiento<input type="date" value={dueDate} disabled={busy} onChange={e => setDueDate(e.target.value)} /></label>
+    <label>Prioridad<select value={priority} disabled={busy} onChange={e => setPriority(e.target.value)}><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option><option value="critical">Crítica</option></select></label>
+    <p>El responsable inicial corresponde a tu identidad autorizada.</p>
+    <button type="submit" disabled={busy || title.trim().length < 3}>{busy ? "Registrando…" : "Crear tarea"}</button>
+    <p role="status">{message}</p>
+  </form>;
+}
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, ownScheduleView, initialView, navigation, work, planLink, knowledgePanel, hotelResourcesOpen = false, scopeLabel = "Organización activa" }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, ownScheduleView, initialView, navigation, work, planLink, knowledgePanel, hotelResourcesOpen = false, taskIntakeAllowed = false, scopeLabel = "Organización activa" }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
   hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; ownScheduleView?: OwnScheduleView; initialView?: PortalView;
   navigation?: PortalNavigationPresentation; scopeLabel?: string;
   planLink?: {href:string; label:string};
   knowledgePanel?: ReactNode;
-  work?: PortalWorkProjection; hotelResourcesOpen?: boolean;
+  work?: PortalWorkProjection; hotelResourcesOpen?: boolean; taskIntakeAllowed?: boolean;
 }) {
   const searchParams = useSearchParams();
   const available = portalAvailableViews(hotelAllowed);
@@ -145,7 +186,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
       </div>
       <div className={styles.utilityRail}>{allowedViews.has("money") ? <button type="button" onClick={() => openTab("money")}><Wallet size={19} aria-hidden="true" /><span>Conteo CRC + USD</span></button> : null}{allowedViews.has("tools") ? <button type="button" onClick={() => openTab("tools")}><Wrench size={19} aria-hidden="true" /><span>Herramientas del negocio</span></button> : null}{hotelAllowed ? <a href="https://home.google.com/" target="_blank" rel="noopener noreferrer"><Home size={19} aria-hidden="true" /><span>Google Home ↗</span></a> : null}{modules.some(module => module.ordinal === 0 && module.href) ? <Link href="/brain" prefetch={false}><LayoutGrid size={19} aria-hidden="true" /><span>Cerebro TORO</span></Link> : null}</div>
     </>)}
-    {hotelAllowed ? panel("operations", <section className={styles.panel + " " + styles.viewPanel}>{work ? <PortalWorkList work={work} /> : null}<details className={styles.subtleDisclosure} open={work ? hotelResourcesOpen : true}><summary>Reservas y recursos del hotel</summary>{hotelOperations ?? <><div className={styles.sectionHeading}><h2>Operación del hotel</h2><span>Fuentes oficiales</span></div><p className={styles.sectionNote}>Reservas, entradas, salidas, cobros y seguimiento del turno.</p></>}<PortalToolLinks links={toolsFor("Operación", "Comunicación")} wide idPrefix="operations" /><div className={styles.grid}>{modulesFor(1, 5, 9).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>La ocupación, habitaciones vacías y precios del día se confirman en Kross. Las tareas muestran su estado registrado y cobertura; no certifican ejecución física.</p></details></section>) : null}
+    {hotelAllowed ? panel("operations", <section className={styles.panel + " " + styles.viewPanel}>{taskIntakeAllowed && !contributor ? <PortalTaskIntake /> : null}{work ? <PortalWorkList work={work} /> : null}<details className={styles.subtleDisclosure} open={work ? hotelResourcesOpen : true}><summary>Reservas y recursos del hotel</summary>{hotelOperations ?? <><div className={styles.sectionHeading}><h2>Operación del hotel</h2><span>Fuentes oficiales</span></div><p className={styles.sectionNote}>Reservas, entradas, salidas, cobros y seguimiento del turno.</p></>}<PortalToolLinks links={toolsFor("Operación", "Comunicación")} wide idPrefix="operations" /><div className={styles.grid}>{modulesFor(1, 5, 9).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>La ocupación, habitaciones vacías y precios del día se confirman en Kross. Las tareas muestran su estado registrado y cobertura; no certifican ejecución física.</p></details></section>) : null}
     {panel("money", <PortalManagementPanel area="money" allowedViews={managementViews} heading="Dinero · conteo y consultas">
       {work?.sources.some(source => source.kind === "attention") ? <section className={styles.panel} aria-label="Seguimiento financiero registrado">
         <h2>Seguimientos financieros</h2>
