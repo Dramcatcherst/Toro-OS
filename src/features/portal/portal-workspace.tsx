@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type FormEvent } from "react";
 import { ArrowRight, LayoutGrid, Search, Star, Users, BedDouble, Wallet, Megaphone, Wrench, ChartNoAxesCombined, Home } from "lucide-react";
 import { PortalToolLinks, getToolPresentation } from "@/features/tools/portal-tool-links";
@@ -24,6 +24,7 @@ import type { PortalWorkProjection } from "./portal-case";
 import { PortalCaseWorkspace, notifyPortalCaseNavigation } from "./portal-case-workspace";
 import { PortalTodayWork, PortalWorkList } from "./portal-work-list";
 export function PortalTaskIntake() {
+  const router = useRouter();
   const [title, setTitle] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [priority, setPriority] = useState("medium");
@@ -46,7 +47,8 @@ export function PortalTaskIntake() {
       const result = await response.json();
       if (response.ok && ["created", "replayed"].includes(result.state) && typeof result.task?.id === "string" && result.task.id && result.canonicalWrite === "operations.tasks") {
         pending.current = null; setTitle(""); setDueDate(""); setPriority("medium");
-        setMessage("Tarea registrada. Actualiza la consulta para verla.");
+        setMessage("Tarea registrada. Actualizando la consulta.");
+        router.refresh();
       } else {
         if ([400, 401, 403].includes(response.status)) pending.current = null;
         setMessage(response.status === 403 ? "Acción no autorizada." : response.status === 409 ? "Conflicto: requiere revisión manual." : "No se confirmó la creación. Revisa el acceso o reintenta con los mismos datos.");
