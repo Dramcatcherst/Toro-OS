@@ -277,10 +277,10 @@ export function buildCanonicalBrainProjection(
 ): BrainProjection {
   const search = options.purpose === "search";
   // Search uses the bounded authorized read, before visual highlights are cut.
-  const projects = slice.projects.slice(0, search ? 25 : PROJECT_LIMIT);
-  const kross = slice.krossHealth.slice(0, search ? 25 : KROSS_LIMIT);
-  const authority = slice.sourceAuthority.slice(0, search ? 25 : AUTHORITY_LIMIT);
-  const governance = slice.domainGovernance.slice(0, search ? 25 : GOVERNANCE_LIMIT);
+  const projects = slice.projects.slice(0, search ? CANONICAL_BRAIN_SEARCH_READ_LIMITS[1].limit : PROJECT_LIMIT);
+  const kross = slice.krossHealth.slice(0, search ? CANONICAL_BRAIN_SEARCH_READ_LIMITS[4].limit : KROSS_LIMIT);
+  const authority = slice.sourceAuthority.slice(0, search ? CANONICAL_BRAIN_SEARCH_READ_LIMITS[2].limit : AUTHORITY_LIMIT);
+  const governance = slice.domainGovernance.slice(0, search ? CANONICAL_BRAIN_SEARCH_READ_LIMITS[3].limit : GOVERNANCE_LIMIT);
 
   const root: BrainNode = {
     id: slice.organization.ref,
