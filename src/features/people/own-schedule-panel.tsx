@@ -1,4 +1,5 @@
-import { useId } from "react";
+"use client";
+import { useId, useState, useRef, useEffect } from "react";
 import type { OwnScheduleView } from "./own-schedule";
 import styles from "@/features/portal/portal.module.css";
 
@@ -50,4 +51,40 @@ export function OwnSchedulePanel({ view }: { view: OwnScheduleView }) {
       <p>Última actualización visible: {view.latestVisibleUpdateAt ? <time dateTime={view.latestVisibleUpdateAt}>{formatTimestamp(view.latestVisibleUpdateAt)}</time> : "No disponible"}</p>
     </details>
   </article>;
+}
+
+export function OwnScheduleQuery() {
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [view, setView] = useState<OwnScheduleView | null>(null);
+  const [loading, setLoading] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  return <section className={styles.ownSchedule} aria-label="Consultar mi horario">
+    <form className="flex flex-wrap items-end gap-3" onSubmit={async event => {
+      event.preventDefault();
+      pending.current?.abort();
+      const controller = new AbortController();
+      pending.current = controller;
+      setView(null); setLoading(true);
+      try {
+        const response = await fetch("/api/people/own-schedule?" + new URLSearchParams({from,to}), {
+          cache: "no-store", credentials: "same-origin", signal: controller.signal,
+        });
+        const result = await response.json() as OwnScheduleView;
+        if (!controller.signal.aborted) setView(response.ok && result.state === "ready" ? result :
+          {state: response.status === 400 ? "invalid_period" : [401,403,409].includes(response.status) ? "denied" : "unavailable"});
+      } catch {
+        if (!controller.signal.aborted) setView({state:"unavailable"});
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }}>
+      <label>Desde<input className="block rounded border p-2" type="date" required value={from} onChange={e => setFrom(e.target.value)} /></label>
+      <label>Hasta<input className="block rounded border p-2" type="date" required min={from || undefined} value={to} onChange={e => setTo(e.target.value)} /></label>
+      <button className="min-h-11 rounded border px-4" disabled={loading || !from || !to || to < from}>Consultar mi horario</button>
+    </form>
+    {loading ? <p role="status">Consultando horario…</p> : null}
+    {view ? <OwnSchedulePanel view={view} /> : null}
+  </section>;
 }
