@@ -4,6 +4,12 @@
   "authority": "docs/product/TORO_AGENT_AND_SKILL_SYSTEM_V1.md",
   "principle": "Six canonical parent skills; capability families become internal playbooks before becoming new skills.",
   "split_gate": "Create a new subskill only when repeated evaluation shows a distinct trigger, context/input contract, permission boundary, evaluator, reusable method, or parent context-budget/false-routing problem.",
+  "shared_execution_policy": {
+    "authority": "docs/product/TORO_CONTROL_PLANE_RUNTIME_V1.md#adaptive-model-routing-20261219",
+    "applies_to": "all canonical agents and playbooks",
+    "method": ["deterministic first when sufficient", "least costly validated reasoning tier", "scope authority and acceptance before effect", "escalate only on material quality gap within approved limits", "resume verified checkpoint; no blind retry", "record observed model and verified outcome; unknown stays unknown"],
+    "runtime_adoption": "requires independent consumer receipt; no activation or budget change"
+  },
   "summary": {
     "canonical_skills": 6,
     "playbooks": 17,

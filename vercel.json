@@ -3,10 +3,12 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "fix/openclaw-gateway-evidence-r01-20261220": false,
       "docs/toro-admision-kross-alegra-20261220": false,
       "docs/toro-admision-historica-20261220": false,
       "docs/toro-control-deltas-consumo-20261220": false,
-      "fix/kross-breakfast-status-guard-20261220": false
+      "fix/kross-breakfast-status-guard-20261220": false,
+      "codex/openclaw-cost-profile-r3": false
     }
   }
 }

@@ -45,6 +45,25 @@ test("siblings share the same allocation; exact duplicate never admits dispatch 
  assert.equal((await call(args(p,b))).remainingUsdMicros,0);await deny(p,c);
  assert.equal((await receipts(p)).length,2);
 });
+test("one pass stops at its approved count even when dollars remain",async()=>{
+ const p=await seed(null,{metadata:{inferenceBudgetV1:{...allocation(10000),maxReservations:2}}});
+ const a=await seed(p),b=await seed(p),c=await seed(p);
+ const first=await call(args(p,a));
+ assert.deepEqual([first.remainingUsdMicros,first.reservationsUsed,first.maxReservations],[9700,1,2]);
+ await deny(p,a);
+ const second=await call(args(p,b));
+ assert.deepEqual([second.remainingUsdMicros,second.reservationsUsed,second.maxReservations],[9400,2,2]);
+ await deny(p,c);
+ const rs=await receipts(p);assert.equal(rs.length,2);
+ assert.deepEqual(rs.map(x=>x.observed_after.reservationsUsed).sort(),[1,2]);
+ assert.ok(rs.every(x=>x.observed_after.maxReservations===2));
+});
+test("invalid optional pass bounds cannot silently remove the stop",async()=>{
+ for(const v of [null,0,-1,1.5,"2",true,129,9007199254740991]){
+  const p=await seed(null,{metadata:{inferenceBudgetV1:{...allocation(10000),maxReservations:v}}});
+  const c=await seed(p);await deny(p,c);
+ }
+});
 test("different request digest, model, policy, scope, fence and quote are denied",async()=>{
  const p=await seed(),c=await seed(p);
  for(const [i,value] of [[0,other],[1,otherTask],[4,2],[5,"other-worker"],[6,2],[7,"b".repeat(64)],[8,"v2"],[9,"other"],[10,"other"],[11,"v2"],[12,299]]){const a=args(p,c);a[i]=value;await deny(p,c,a);}

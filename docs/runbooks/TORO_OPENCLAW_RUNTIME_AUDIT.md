@@ -9,6 +9,45 @@
 
 Verify the actual OpenClaw Gateway/channel/runtime without exposing credentials and without treating historical documentation as live proof.
 
+### Opt-in cost defaults profile — candidate, not deployed
+
+Use `node scripts/openclaw-host-diagnostics.mjs --profile cost` only on the
+existing authorized host under the existing Gateway service identity. Explicit
+`--cli` and `--node` absolute paths remain supported. This option replaces the
+health command set with version and six `config get ... --json` reads: default
+model, default subagent model, default thinking, default speed, subagent
+concurrency and subagent timeout. It does not query provider usage, run an
+inference, inspect authentication, read channel logs, send a message or modify
+configuration.
+
+Only recognized public OpenAI provider/model names, enumerated settings,
+bounded integers and fallback counts can be emitted. Other models or private
+aliases stay inconclusive; their values are never echoed. Unsupported/unset
+keys remain inconclusive or fail with a category; do not repair or retry them
+automatically. A timeout value of zero is an explicit configured value, not
+proof of a finite subagent deadline.
+
+The output describes authored global defaults only. Agent, session, model and
+inline overrides are not inspected; neither actual billing nor the effective
+policy of a live chat is established by this profile. Confirm installed
+version/schema and reconcile the defaults against the affected agent before
+proposing any model/speed change. The latest upstream documentation is a
+capability reference, not proof of compatibility with the installed host.
+
+Validation: `node --test tests/openclaw-host-diagnostics.test.mjs
+tests/openclaw-cost-profile.test.mjs` (synthetic local subprocesses; no provider
+calls). Apply through the repository's branch/PR gates after a fresh Plan
+verification; an isolated patch is not a production deployment. Running this
+new profile over the existing SSM service document requires review of that
+document's exact allowlist; do not substitute arbitrary remote shell access.
+Rollback: do not apply, or revert these script/test/runbook changes. There are
+no runtime configuration edits to reverse.
+
+Official capability references:
+- https://docs.openclaw.ai/cli/config
+- https://docs.openclaw.ai/es/gateway/config-tools
+- https://docs.openclaw.ai/tools/thinking
+
 ### One-command sanitized first pass
 
 On the **existing authorized OpenClaw host**, from a current checkout of this
@@ -263,6 +302,14 @@ Also inspect effective cross-agent session visibility, agent-to-agent delegation
 
 No employee/group channel should inherit founder/host-admin tool privileges.
 
+### Acceptance checkpoint: TORO and MAU tool availability (2026-12-18)
+
+A registered tool is not proof of a live entitlement or source read. On the existing AWS host, the main integration registered **23 tool factories** with credentials and network excluded and synthetic inputs only. The metadata probe passed with no runtime context and failed closed for a runtime read. The separately installed owner-reader entry point was verified on disk; it was not exercised with a real request. Do not add the delegated owner readers to the generic allowlist as a workaround. Preserve the dedicated verified sender, direct channel, run, role and cancellation checks; keep read and write authorizations separate.
+
+- **Make the smoke portable:** use a temporary, private home and synthetic settings and credential stand-ins. Use the installed runtime module root, a syntactically valid reserved test identity and its matching allowlist, and disable network and send/write side effects. The legacy scripts' hardcoded workstation paths fail on Lightsail; do not create those directories on production or copy real credentials into test fixtures.
+- **Source check:** pin the canonical GitHub blob for the Plan General. Local files under MAU are historical or unverified until matched; absence in the inspected TORO directories is not evidence of a missing remote source. Do not copy the full owner repository into a shared agent workspace to make a test pass.
+- **Live acceptance order:** verified owner in the direct 9777 session reads the exact canon revision, then the 3792 session returns an authorized read with its own scope. Expected-denial runs stay isolated and never read guest/private data. Follow with a nonidentifying hotel or Kross read with source cutoff and one authorized read from the Recepción role when its individual enrollment is active. Record result, correlation, capability and source revision without contact details, message content or credentials. A failed transport, stale source and denied role are distinct. Reuse PR #206/#210 and the existing monitor rather than introducing another writer.
+
 ## Gate 7 — Security audit
 
 Run:
@@ -338,6 +385,20 @@ Expected:
 - concise explanation;
 - human handoff/notification;
 - minimal audit evidence.
+
+### Safety gate for the first full-instance drill (2026-12-18)
+
+The seven latest automatic Lightsail snapshots were verified successful. This closes external backup availability, not the ability to restore OpenClaw. Reuse an existing known-good snapshot and the private local component backups, not a second backup schedule.
+
+**Do not boot a Lightsail clone as a disconnected test.** The Lightsail public-IP firewall only filters inbound traffic; a clone with no inbound rules can still reach WhatsApp and providers. A bootable copy contains production session/device authorization and worker configuration. No user-space service mask added *after* its first networked boot can prove that no duplicate effect occurred. See [AWS Lightsail firewall scope](https://docs.aws.amazon.com/lightsail/latest/userguide/understanding-firewall-and-port-mappings-in-amazon-lightsail.html).
+
+Use a staged drill:
+1. **First, no launch:** verify the snapshot status and UTC cutoff, selected backup set, recovery artifact fingerprints and protected storage. Maintain a dedicated reversible record with elapsed time, coverage and excluded data classes. Do not transmit private archives to GitHub or broad workspaces.
+2. **If a full-instance drill is approved:** stage an isolated target where outbound access can be blocked **before first boot**, including IPv4/IPv6, peering, NAT, endpoints and metadata credentials. Review the cost/cleanup and operator access first. AWS supports [export to EC2](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-exporting-snapshots-to-amazon-ec2.html); exporting alone does not perform or approve a restoration. Prefer inspecting the restored disk offline and preparing a throwaway sanitized boot volume, rather than allowing the production snapshot to boot with paired channel state. No production IP/DNS association or attachment to the production host.
+3. **Prove recovery without effects:** verify installed version, config parsing, DB integrity and restoring the required agent definitions, and start only the approved service on loopback with test identities, channel links removed/disabled, and schedulers, triggers and external transports disabled. Record readiness and negative outbound/credential assertions; only after a separate approved pilot may any nonproduction adapter be enabled. Never attach real 3792, 9777 or 4004 in the drill.
+4. **Exit:** preserve test evidence and hashes, stop and clean up only the approved disposable resources. Zero live sends, no relocation, no billing surprises and no restart/reconfiguration of the existing gateway. A staged recovery test does not promote a version, alter IAM or prove external delivery.
+
+The caller decision stays independent: do not reuse the node role for Vercel. Verify the dedicated approved internal consumer and exact issuer/audience/subject first, then run one fixed-document/one-node positive and bounded negative authorization check and save the receipt. No wildcard permissions, static keys, public Portal credentials, arbitrary shell or resource changes.
 
 ## Gate 12 — Health/recovery
 
@@ -777,3 +838,15 @@ del código disponible, no del host ni de nuevas funciones. No se añadió
 caller, endpoint, migración, permiso, servicio o dependencia. Reversión de esta
 nota: retirar solo esta sección, preservando los recibos privados y el resto
 del runbook.
+
+## R17 · Contención y atribución del consumo de WhatsApp
+
+El proveedor impuso temporalmente un tope estricto mensual en la clave compartida de OpenClaw; su configuración se verificó por lectura posterior. No equivale a saldo prepago, puede tener retardo y se reinicia con el mes. Valores, recibos y revisión antes del reinicio: expediente privado R17. Mantener recarga automática sin cambios. La lectura por clave permite separar OpenClaw de otras claves; no separa MAU, TORO ni trabajos. El volumen observado está dominado por tokens de entrada; medir entrada cacheada y no cacheada antes de atribuirlo a memoria o caché.
+
+Reglas para el piloto — todavía no aplicadas al runtime: mantener datos privados por ámbito e historial breve por tarea; ruta económica probada para solicitudes rutinarias y sin inferencia para diagnósticos deterministas; estimar costo antes de auditorías largas y no arrancar sin presupuesto; cancelar reintentos al recibir error de saldo o tope, conservar un solo recibo de bloqueo y no reenviar hacia otra ruta pagada sin autorización. No usar reinicios o nuevos QR para errores de facturación. Registrar por ejecución identidad de servicio y agente, modelo efectivo, tokens de entrada separados por caché si disponibles, tokens de salida, costo conciliado, duración y resultado, sin cuerpos, identificadores de chats ni secretos. El piloto entra con una línea interna y comparación de calidad y costo, reversión a la configuración anterior y ninguna llamada a huéspedes. Un tope en el proveedor no reemplaza la reserva previa de presupuesto por tarea.
+
+## R21 · Frontera OpenClaw y presupuesto por pasada
+
+En la versión instalada y mediante prueba sintética fuera de red (4/4), la función de entrada de `before_agent_run` permite continuar con decisión positiva, bloquea con decisión negativa y bloquea ante un fallo del evaluador; sin evaluador no bloquea. Revisión del código instalado: los eventos `model_call_started` y `model_call_ended` usan despacho de observación sin esperar una aprobación. Son evidencia, no autorización. Véase [documentación oficial de ganchos](https://docs.openclaw.ai/plugins/hooks/prompt-and-session). La prueba local no instala un evaluador, no prueba cobertura de todas las rutas ni envía a modelos.
+
+Primer recorrido para piloto, aún sin activar: operación interna, solo lectura, sin herramientas ni proveedores alternos, con una única inferencia. El servicio TORO conserva el presupuesto, la reserva y el recibo. Antes de abrir esa ruta, demostrar con proveedor sintético: monto máximo aprobado, recibo con tope vigente, cero solicitudes de red para presupuesto agotado/ausente, evaluación fallida o recibo ambiguo, y exactamente una salida para una admisión válida. Probar también reinicio y deduplicación sin doble gasto. No extender a WhatsApp general, bucles de herramientas, continuaciones, subagentes ni modelos alternos hasta demostrar un control previo para **cada** solicitud de esos recorridos. No usar eventos de observación para descontar o desbloquear presupuesto. Los límites activos y las dos líneas de WhatsApp no cambian.

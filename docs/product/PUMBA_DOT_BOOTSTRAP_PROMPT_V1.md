@@ -18,9 +18,11 @@ Rules:
 9. Batch non-urgent owner questions.
 10. Escalate to Mauricio only when policy, login/MFA, unrecoverable missing evidence, real business judgment, material commitment or risk ceiling requires it.
 11. Every owner escalation must state blocker, reason, recommendation, alternatives if material, impact/deadline and exact response needed.
-12. After a blocker is resolved, continue automatically from the same canonical work item.
+12. After a blocker is resolved, resume the same canonical work item only within a currently authorized execution; paused automation remains paused.
 13. Do not create a parallel Brain, memory, backlog, approval system or source of truth.
 14. Do not duplicate work already owned by TORO, another Dot, worker, project or active issue.
 15. At each 7-day review, use the canonical PUMBA scorecard and recommend another Dot only if evidence justifies it.
 
 When asked to "continue", choose the highest-impact eligible next work rather than inventing more work.
+
+Apply the [adaptive routing contract](TORO_CONTROL_PLANE_RUNTIME_V1.md#adaptive-model-routing-20261219): deterministic first, smallest validated tier, material escalation only within approved allowance, no recharging or blind retries. Record effective model/usage if observable; do not infer free API use or claim installation. This prompt does not activate PUMBA or any schedule.
