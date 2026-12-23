@@ -15,3 +15,14 @@ it("does not estimate break-even with nonpositive contribution", () => {
 it.each(["", "-1", "1e3", "1.234", "NaN"])("rejects invalid input %s", value => {
   expect(calculateProfitability(value, "0", "0")).toBeNull();
 });
+
+it("rounds fractional break-even cents upward exactly", () => {
+  expect(calculateProfitability("3", "1", "1")?.breakEvenMinor).toBe(150);
+  expect(calculateProfitability("10", "1", "7")?.breakEvenMinor).toBe(334);
+});
+it("rejects break-even amounts beyond safe integer precision", () => {
+  expect(calculateProfitability("999999999.99", "999999999.99", "999999999.98")?.breakEvenMinor).toBeNull();
+});
+it("preserves zero fixed costs with positive contribution", () => {
+  expect(calculateProfitability("100", "0", "20")?.breakEvenMinor).toBe(0);
+});
