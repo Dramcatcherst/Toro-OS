@@ -10,12 +10,17 @@ import { HotelStaySources } from "./hotel-stay-sources";
 export function HotelOperationsPanel({ view, bookingStatus, includeTasks = true }: { view: HotelOperationsView; bookingStatus?: WebsiteBookingStatus; includeTasks?: boolean }) {
   const allowed = view.state !== "denied";
   if (!allowed) return null;
+  const healthReadable = view.kross.state === "ready";
+  const freshSources = healthReadable ? view.kross.items.filter(item => item.freshness === "fresh").length : null;
+  const staleSources = healthReadable ? view.kross.items.filter(item => item.freshness === "stale").length : null;
   return <section className={hotel.panel} aria-labelledby="hotel-operations-heading">
     <div className={styles.sectionHeading}><h2 id="hotel-operations-heading"><ClipboardList size={18} aria-hidden="true" />Operación · Dreamcatcher</h2>
       <span>Consulta de TORO · sin escrituras</span></div>
     <div className={hotel.sourceGrid}>
       {includeTasks ? <div className={hotel.source}><strong>Trabajo registrado</strong><span>{view.tasks.state === "ready" ? `${view.tasks.items.length} tareas disponibles · muestra parcial` : "No disponible"}</span></div> : null}
       <div className={hotel.source}><strong>Ocupación Kross</strong><span>Sin dato actual verificado</span></div>
+      <div className={hotel.source}><strong>Fuentes Kross recientes</strong><span>{freshSources === null ? "No disponible" : `${freshSources} de ${view.kross.items.length} fuentes consultadas`}</span></div>
+      <div className={hotel.source}><strong>Fuentes con corte caducado</strong><span>{staleSources === null ? "No disponible" : staleSources}</span></div>
     </div>
     {view.readAt ? <p className={hotel.cut}>Consulta: {formatAttentionCut(view.readAt)}. Cada tarea conserva la fecha de su último cambio.</p> : null}
     {view.state === "disabled" ? <p role="status" className={hotel.note}>La lectura canónica no está habilitada en este entorno.</p> : null}
