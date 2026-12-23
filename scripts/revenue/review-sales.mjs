@@ -151,6 +151,13 @@ function snapshot(input) {
     atMost(channelValue(paid, label), net, label + ': reservas pagadas supera netas');
     atMost(channelValue(paid, label), channelValue(charged, label), label + ': pagadas supera reservas con cargo');
   }
+  // Cada reserva pagada también tiene cargo en su propio canal. Los desgloses
+  // parciales deben poder coexistir dentro del total, sin duplicar el solape.
+  const labels = new Set([...Object.keys(charged ?? {}), ...Object.keys(paid ?? {})]);
+  const requiredCharged = knownSum([...labels].map(label =>
+    Math.max(channelValue(charged, label) ?? 0, channelValue(paid, label) ?? 0)));
+  atMost(requiredCharged, values.reservas_con_cargo_opcional,
+    'Los desgloses por canal requieren más reservas con cargo que el total');
   return {
     propiedad, referencia, corte, ventana, referencia_conciliacion: paidReference,
     base_observada: { ...values, por_canal: charged, pagadas_por_canal: paid },
