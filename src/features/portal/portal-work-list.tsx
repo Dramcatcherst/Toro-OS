@@ -65,8 +65,19 @@ export function PortalWorkList({ work }: { work: PortalWorkProjection }) {
 export function PortalTodayWork({ work, onViewAll }: { work: PortalWorkProjection; onViewAll: () => void }) {
   const page = selectPortalWorkPage(work.items, emptyWorkFilters, 3);
   const readable = work.sources.some(source => source.state === "ready");
+  const taskReady = work.sources.some(source => source.kind === "task" && source.state === "ready");
+  const attentionReady = work.sources.some(source => source.kind === "attention" && source.state === "ready");
+  const taskCount = work.items.filter(item => item.kind === "task").length;
+  const attentionCount = work.items.filter(item => item.kind === "attention").length;
+  const urgentCount = work.items.filter(item => ["critical", "high", "p0", "p1", "urgent"].includes(item.priority.toLowerCase())).length;
   return <section className={styles.today} aria-labelledby="portal-priority-heading">
     <div className={styles.heading}><h2 id="portal-priority-heading">Requiere atención</h2><button type="button" onClick={onViewAll}>Ver trabajo<ArrowRight size={16} aria-hidden="true" /></button></div>
+    <dl className="grid grid-cols-3 gap-2 text-sm" aria-label="Indicadores del lote consultado">
+      <div><dt>Tareas</dt><dd className="text-xl font-semibold">{taskReady ? taskCount : "—"}</dd></div>
+      <div><dt>Seguimientos</dt><dd className="text-xl font-semibold">{attentionReady ? attentionCount : "—"}</dd></div>
+      <div><dt>Alta prioridad</dt><dd className="text-xl font-semibold">{readable ? urgentCount : "—"}</dd></div>
+    </dl>
+    <p className={styles.note}>Indicadores de los asuntos recibidos, no totales del hotel.</p>
     {page.items.length ? <ol className={styles.rows} data-work-list tabIndex={-1} aria-label="Prioridades disponibles">{page.items.map(item => <li key={item.ref}><PortalCaseRow item={item} /></li>)}</ol>
       : <p className={styles.note}>{readable ? "No encontramos prioridades en esta consulta. Puede haber pendientes que no aparecen." : "No pudimos consultar las prioridades. Revisa qué fuentes están disponibles."}</p>}
     {readable ? <p className={styles.note}>{page.items.length} de {work.items.length} asuntos recibidos · puede haber más</p> : null}
