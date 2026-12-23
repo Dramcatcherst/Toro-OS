@@ -127,3 +127,18 @@ describe("evaluateKrossTransportIntake", () => {
     expect(result.readyForFirstAuthorizedRead).toBe(false);
   });
 });
+
+describe("zero incremental spend transport activation", () => {
+  it.each([null, undefined, []])("fails closed for a non-object transport envelope", input => {
+    expect(evaluateKrossTransportIntake(input as unknown as KrossTransportIntake)).toMatchObject({
+      validForReservationReadPreparation: false, validForRateAvailabilityPreparation: false,
+      readyForFirstAuthorizedRead: false, issues: [expect.objectContaining({ key: "invalid_envelope" })],
+    });
+  });
+  it("does not mistake known fees or first read approval for approval of spending", () => {
+    const result = evaluateKrossTransportIntake({ ...base, billableActivationRequired: true, setupFee: "USD 25" });
+    expect(result.validForReservationReadPreparation).toBe(true);
+    expect(result.readyForFirstAuthorizedRead).toBe(false);
+    expect(result.issues.map(issue => issue.key)).toContain("billable_activation");
+  });
+});
