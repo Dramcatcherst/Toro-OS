@@ -75,3 +75,9 @@ it("keeps localized critical and urgent tasks visible in the urgent queue", () =
   expect(selectPortalWorkPage(items, { ...emptyWorkFilters, urgentOnly: true }).items.map(item => item.canonicalRef)).toEqual(["3", "2", "4"]);
   expect(items.map(item => item.priority)).toEqual(["Normal", " Alta ", "Crítica", "Urgente"]);
 });
+
+
+it("includes blank and whitespace owners in the unassigned operational queue", () => {
+  const items = [caseAt(1), caseAt(2, { owner: "" }), caseAt(3, { owner: "  " }), caseAt(4, { owner: "Ana" })];
+  expect(selectPortalWorkPage(items, { ...emptyWorkFilters, unassigned: true }).items.map(item => item.canonicalRef)).toEqual(["1", "2", "3"]);
+});
