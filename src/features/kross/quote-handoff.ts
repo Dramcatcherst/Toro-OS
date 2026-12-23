@@ -94,15 +94,15 @@ export function compareManualQuotes(from: string, to: string, options: ManualQuo
   if (currency !== "USD" && currency !== "CRC") return null;
   const estimates = [];
   for (const option of options) {
-    if (!option || typeof option.id !== "string" || !option.id.trim() || ids.has(option.id) ||
+    if (!option || typeof option.id !== "string" || !option.id.trim() || ids.has(option.id.trim()) ||
         option.currency !== currency || !Number.isSafeInteger(option.nightlyMinor) ||
         option.nightlyMinor < 0 || option.nightlyMinor > 99999999999 ||
         !Number.isInteger(option.rooms) || option.rooms < 1 || option.rooms > 5 ||
         !Number.isInteger(option.discountBps) || option.discountBps < 0 || option.discountBps > 10000) return null;
-    ids.add(option.id);
+    ids.add(option.id.trim());
     const grossMinor = option.nightlyMinor * option.rooms * nights;
     const discountMinor = Number((BigInt(grossMinor) * BigInt(option.discountBps) + BigInt(5000)) / BigInt(10000));
-    estimates.push({ id: option.id, grossMinor, discountMinor, netMinor: grossMinor - discountMinor });
+    estimates.push({ id: option.id.trim(), grossMinor, discountMinor, netMinor: grossMinor - discountMinor });
   }
   return { currency, nights, estimates, state: "manual_estimate" as const };
 }
