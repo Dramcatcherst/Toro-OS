@@ -6,6 +6,7 @@ export function readPeopleProjection(ctx:Context,rows:ScopedShift[],from:string,
  if(ctx.mode!=='CANONICAL_READ'||!ctx.orgId||!ctx.employeeId||!ctx.membershipActive||!ctx.employmentActive||!ctx.sessionActive||!ctx.capabilities.includes('people.my_schedule')||ctx.timezone!=='America/Costa_Rica')throw Error('unauthorized');
  if(rows.some(r=>r.orgId!==ctx.orgId||r.employeeId!==ctx.employeeId))throw Error('scope mismatch');
  for(const d of [from,to]){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Number.isFinite(Date.parse(d))||new Date(d).toISOString().slice(0,10)!==d)throw Error('invalid date');}
+ if(from>to)throw Error('invalid date range');
  return ownPlanner(rows,ctx.employeeId,from,to);
 }
 export function attendanceProjection(rows:unknown){const active=activeAttendanceBlockRecords(rows);return {blocks:active,breaks:attendanceBreakSummary(active),payableMinutes:null};}
