@@ -55,6 +55,14 @@ export function evaluateKrossTransportIntake(
   input: KrossTransportIntake,
 ): KrossTransportIntakeResult {
   const issues: KrossTransportIntakeIssue[] = [];
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return {
+      validForReservationReadPreparation: false,
+      validForRateAvailabilityPreparation: false,
+      readyForFirstAuthorizedRead: false,
+      issues: [{ key: "invalid_envelope", message: "A transport intake object is required." }],
+    };
+  }
 
   for (const key of [
     "readOnlyConfirmed", "authorizedByProvider", "reservationsSupported",
@@ -105,6 +113,14 @@ export function evaluateKrossTransportIntake(
     issues.push({
       key: "billing_unknown",
       message: "Billing/activation cost status must be known before activation.",
+    });
+  }
+  // The current first-read gate allows zero incremental cost. Explicitly
+  // knowing a fee and allowing a read do not authorize a paid activation.
+  if (input.billableActivationRequired === true) {
+    issues.push({
+      key: "billable_activation",
+      message: "Paid activation is outside the current zero-incremental-cost gate.",
     });
   }
   if (
