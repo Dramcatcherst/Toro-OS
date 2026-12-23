@@ -1,3 +1,4 @@
+import { safeCurrentKrossHealth } from "../kross/acceptance";
 import type { ToroMenuAvailabilityState } from "./types";
 
 export type ToroSourceProbe = {
@@ -6,6 +7,16 @@ export type ToroSourceProbe = {
   latestAt?: string | null;
   fresh?: boolean;
 };
+
+/** This bounded probe only counts a current, admitted arrivals/stays source. */
+export function summarizeKrossCurrentHealth(rows: unknown, evaluatedAt: string): ToroSourceProbe {
+  if (!Array.isArray(rows) || rows.length > 25) return { readable: false, rows: 0, fresh: false };
+  const eligibleKinds = new Set(["arrivals_departures_snapshot", "deduplicated_daily_movement_snapshot",
+    "reservation_list_current_assisted", "stay_snapshot"]);
+  const eligible = rows.filter(row => row && typeof row === "object" &&
+    eligibleKinds.has(row.snapshot_kind) && safeCurrentKrossHealth(row, evaluatedAt));
+  return { readable: true, rows: eligible.length, fresh: eligible.length > 0 };
+}
 
 export type ToroMenuSourceSnapshot = {
   executiveDecisions: ToroSourceProbe;
@@ -101,7 +112,7 @@ export function evaluateSourceAwareCapabilityStates(
     "guest.arrivals_departures",
     "Llegadas y salidas live",
     usable(snapshot.currentReservationsSafe) &&
-      usable(snapshot.krossCurrentHealth),
+      current(snapshot.krossCurrentHealth),
   );
 
   // A snapshot is not live PMS authority, so quote remains blocked here.
