@@ -54,3 +54,13 @@ describe("portalViewHref", () => {
     expect(current.searchParams.getAll("view")).toEqual(["reports", "money"]);
   });
 });
+
+ it("clears report search parameters when leaving reports", () => {
+  const current = new URL("https://toro.invalid/portal?view=reports&knowledgeQuery=private&knowledgeProperty=p&knowledgeKey=k&source=guide");
+  expect(portalViewHref(current, "people")).toBe("/portal?view=people&source=guide");
+  expect(current.searchParams.get("knowledgeQuery")).toBe("private");
+});
+it("preserves report search parameters when staying in reports", () => {
+  const current = new URL("https://toro.invalid/portal?view=reports&knowledgeQuery=policy");
+  expect(portalViewHref(current, "reports")).toBe("/portal?view=reports&knowledgeQuery=policy");
+});
