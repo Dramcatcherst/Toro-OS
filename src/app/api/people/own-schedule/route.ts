@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { resolveToroContext } from "@/features/context/resolver";
-import { loadOwnSchedule } from "@/features/people/own-schedule-server";
+import { loadOwnScheduleWithClient } from "@/features/people/own-schedule-server";
 import { ownScheduleScope, validOwnSchedulePeriod } from "@/features/people/own-schedule";
-import { TORO_TIME_ZONE } from "@/lib/reporting-policy";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isPublicDemo } from "@/lib/server/public-demo";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +16,24 @@ export async function GET(request: Request) {
     if (isPublicDemo()) return respond({ state: "disabled" }, 403);
     const context = await resolveToroContext({ mode: "organization" });
     if (!context) return respond({ state: "denied" }, 401);
-    if (!ownScheduleScope(context)) return respond({ state: "denied" }, 403);
+    if (context.requiresContextChoice) return respond({ state: "context_choice_required" }, 409);
+    const scope = ownScheduleScope(context);
+    if (!scope) return respond({ state: "denied" }, 403);
     const params = new URL(request.url).searchParams;
     if ([...params.keys()].some(key => key !== "from" && key !== "to") ||
         params.getAll("from").length !== 1 || params.getAll("to").length !== 1) {
       return respond({ state: "invalid_period" }, 400);
     }
-    const period = { from: params.get("from")!, to: params.get("to")!, timeZone: TORO_TIME_ZONE };
-    if (!validOwnSchedulePeriod(period)) return respond({ state: "invalid_period" }, 400);
-    const result = await loadOwnSchedule(context, period);
+    const dates = { from: params.get("from")!, to: params.get("to")! };
+    if (!validOwnSchedulePeriod({ ...dates, timeZone: "UTC" })) return respond({ state: "invalid_period" }, 400);
+    const client = await createServerSupabaseClient();
+    const { data, error } = await client.from("properties").select("timezone")
+      .eq("org_id", scope.orgId).limit(2);
+    if (error || !Array.isArray(data) || data.length !== 1 ||
+        typeof data[0]?.timezone !== "string") return respond({ state: "unavailable" }, 503);
+    const period = { ...dates, timeZone: data[0].timezone };
+    if (!validOwnSchedulePeriod(period)) return respond({ state: "unavailable" }, 503);
+    const result = await loadOwnScheduleWithClient(context, client, period);
     const status = result.state === "ready" ? 200 : result.state === "invalid_period" ? 400 :
       result.state === "denied" || result.state === "disabled" ? 403 : 503;
     return respond(result, status);
