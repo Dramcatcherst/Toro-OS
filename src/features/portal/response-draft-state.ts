@@ -65,7 +65,8 @@ export function responseDraftReducer(state: ResponseDraftState, action: Response
     templates.splice(Math.min(index, templates.length), 0, { ...template });
     return { ...state, templates, selectedId: template.id, deleted: null };
   }
-  return state.deleted ? { ...state, deleted: null } : state;
+  if (action.type === "discard-recovery") return state.deleted ? { ...state, deleted: null } : state;
+  return state;
 }
 
 export function responseDraftAtCapacity(state: ResponseDraftState) {
