@@ -127,3 +127,14 @@ describe("evaluateKrossTransportIntake", () => {
     expect(result.readyForFirstAuthorizedRead).toBe(false);
   });
 });
+
+it.each([null, "", "   "])("blocks undocumented provider transport %j", documentationReference => {
+  const result = evaluateKrossTransportIntake({...base, documentationReference});
+  expect(result.readyForFirstAuthorizedRead).toBe(false);
+  expect(result.issues.map(issue=>issue.key)).toContain("documentation");
+});
+it.each([null, "", "   "])("blocks undocumented API scope %j", credentialScopeSummary => {
+  const result = evaluateKrossTransportIntake({...base, credentialScopeSummary});
+  expect(result.readyForFirstAuthorizedRead).toBe(false);
+  expect(result.issues.map(issue=>issue.key)).toContain("credential_scope");
+});
