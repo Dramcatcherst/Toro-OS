@@ -69,5 +69,11 @@ export function portalViewHref(current: URL, view: PortalView): string {
   params.set("view", view);
   params.delete("tab");
   params.delete("checkBooking");
+  // Knowledge queries belong only to Reports; avoid carrying private search text into other views.
+  if (view !== "reports") {
+    params.delete("knowledgeQuery");
+    params.delete("knowledgeProperty");
+    params.delete("knowledgeKey");
+  }
   return `/portal?${params}${current.hash}`;
 }
