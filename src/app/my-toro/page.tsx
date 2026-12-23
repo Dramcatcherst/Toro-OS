@@ -1,3 +1,5 @@
+import { canReadHotelOperations } from "@/features/portal/hotel-operations";
+import { resolvePortalNavigation } from "@/features/portal/model";
 import { OwnScheduleClient } from "@/features/people/own-schedule-client";
 import { ownScheduleScope } from "@/features/people/own-schedule";
 import { PrivateViewGuard } from "@/features/auth/private-view-guard";
@@ -152,6 +154,7 @@ async function MyToroContent({
   const menu = view.menu;
   const roleLabel = menu ? profileLabels[menu.profileId] ?? "Mi equipo" : "Mi cuenta";
   const hotelAllowed = canReadHotelDirectory(view.context);
+  const workAllowed = view.state === "resolved" && resolvePortalNavigation(view).experience === "management" && canReadHotelOperations(view.context);
   if (returnView && !reviewingContext && isPortalDeployment() && view.state === "resolved" && hasPortalOrganizationContext(view.context)) {
     redirect(portalReturnHref(resolvePortalView({ view: returnView }, portalAvailableViews(hotelAllowed))));
   }
@@ -191,6 +194,7 @@ async function MyToroContent({
         </header>
 
         <nav aria-label="Accesos de Mi espacio" className={styles.jump}>
+          {workAllowed ? <Link href="/portal?view=operations" prefetch={false}>Tareas y asignaciones del hotel</Link> : null}
           {available.length || alternatives.length || submenuParents.length ? <a href="#available-heading">Buscar y proyectos</a> : null}
           {canViewOwnerAttention(view.context) ? <a href="#owner-attention-heading">Hoy y Finance</a> : null}
           {hotelAllowed ? <a href="#hotel-heading">Equipo y herramientas</a> : null}
