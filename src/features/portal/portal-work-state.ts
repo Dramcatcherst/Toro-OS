@@ -5,6 +5,8 @@ export type PortalWorkFilters = {
   state: string;
   kind: "" | PortalCase["kind"];
   unassigned: boolean;
+  owner?: string;
+  urgentOnly?: boolean;
   page: number;
 };
 export const emptyWorkFilters: PortalWorkFilters = { query: "", state: "", kind: "", unassigned: false, page: 1 };
@@ -30,6 +32,8 @@ export function selectPortalWorkPage(items: readonly PortalCase[], filters: Port
     if (filters.state && workStateKey(item.workState) !== workStateKey(filters.state)) return false;
     if (filters.kind && item.kind !== filters.kind) return false;
     if (filters.unassigned && item.owner) return false;
+    if (filters.owner && item.owner !== filters.owner) return false;
+    if (filters.urgentOnly && priorityRank(item.priority) > 1) return false;
     const text = normalize([item.title, item.owner, item.area, item.sourceSystem, item.canonicalRef,
       ...item.evidence.flatMap(source => [source.title, source.documentNumber, source.sourceSystem])].join(" "));
     return terms.every(term => text.includes(term));
