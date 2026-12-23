@@ -266,3 +266,70 @@ it("preserves frozen class adapters with private state and their original receiv
   const restored = await restoreAlegraDocumentCustody(manifest, scope, source, destination);
   expect(restored.state).toBe("RESTORE_TESTED"); expect(restored.locationKey).toBe("private-independent");
 });
+
+describe("R14 document privacy and active content safeguards", () => {
+  it.each([
+    "https://user:fixture-pass@example.invalid/doc",
+    "https://example.invalid/doc?access_token=synthetic-token",
+    "https://example.invalid/doc#credential",
+    "whatsapp:Bearer synthetic-token",
+    "source:token%3Dsynthetic-token",
+    "source:fixture\r\nBearer synthetic-token",
+    "data:text/plain,fixture-secret",
+  ])("rejects credential-bearing or unsafe provenance %s without echoing it", ref => {
+    expect(() => prepareAlegraDocumentCustody({scope, documentKey:"fixture-document",assets:[{ ...assets[0], sourceRef: ref }]}))
+      .toThrow("CUSTODY_SOURCE_UNSAFE");
+  });
+  it.each([
+    '{"cardNumber":"1234567890123456"}',
+    '{"nested":[{"cvv":"123"}]}',
+    '{"notes":"Bearer synthetic-token"}',
+    '{"session_id":"synthetic-session"}',
+    '{"data":"-----BEGIN PRIVATE KEY-----\\nfixture"}',
+    '{"credentials":{"username":"fixture"}}',
+    '{"url":"https://fixture-user:fixture-pass@example.invalid/doc"}',
+    '{"download":"https://example.invalid/doc?X-Amz-Signature=fixture"}',
+    '{"url":"https%3A%2F%2Fexample.invalid%2Fdoc%3Ftoken%3Dfixture"}',
+  ])("rejects secret-bearing snapshot representation %s", content => {
+    expect(() => prepareAlegraDocumentCustody({scope, documentKey:"fixture-document",assets:[{ ...assets[0], bytes: Buffer.from(content) }]}))
+      .toThrow("CUSTODY_SECRET_FIELD_REJECTED");
+  });
+  it.each([
+    '<!DOCTYPE Factura SYSTEM "https://example.invalid/external.dtd"><Factura />',
+    '<!DOCTYPE Factura [<!ENTITY fixture SYSTEM "file:///fixture-secret">]><Factura>&fixture;</Factura>',
+    '<?xml-stylesheet type="text/xsl" href="https://example.invalid/template.xsl"?><Factura/>',
+  ])("rejects active XML instructions before custody: %s", content => {
+    expect(() => prepareAlegraDocumentCustody({scope, documentKey:"fixture-document",assets:[{ ...assets[2], bytes: Buffer.from(content) }]}))
+      .toThrow("CUSTODY_XML_ACTIVE_CONTENT_REJECTED");
+  });
+  it("accepts static original fiscal XML and stable provenance without altering bytes", () => {
+    const bytes = Buffer.from('<?xml version="1.0"?><Factura><Numero>fixture-1</Numero></Factura>');
+    const plan = prepareAlegraDocumentCustody({scope, documentKey:"fixture-document",assets:[{ ...assets[2], bytes, sourceRef:"whatsapp:fixture-message-id" }]});
+    expect(plan.assets[0].bytes).toEqual(new Uint8Array(bytes));
+    expect(plan.assets[0].sourceRefs).toEqual(["whatsapp:fixture-message-id"]);
+    expect(plan.externalUpload).toBe(false);
+  });
+  it("rejects an unsafe post-preparation source reference before any I/O", async () => {
+    const plan = prepareAlegraDocumentCustody({scope, documentKey:"fixture-document",assets});
+    plan.assets[0].sourceRefs = ["https://example.invalid/attachment?token=fixture"];
+    const target = await storage("unsafe-provenance");
+    const write = vi.spyOn(target,"putImmutable"), read = vi.spyOn(target,"read");
+    await expect(materializeAlegraDocumentCustody(plan,scope,target)).rejects.toThrow("CUSTODY_SOURCE_UNSAFE");
+    expect(write).not.toHaveBeenCalled();
+    expect(read).not.toHaveBeenCalled();
+  });
+  it("rejects a hash-consistent legacy manifest with unsafe provenance before destination I/O", async () => {
+    const source = await storage("source-private-ref"), destination = await storage("destination-private-ref");
+    const captured = await materializeAlegraDocumentCustody(prepareAlegraDocumentCustody({scope,documentKey:"fixture-document",assets}),scope,source);
+    const legacy = JSON.parse(Buffer.from(await source.read(captured.manifestReceipt.storageRef)).toString());
+    legacy.assets[0].sourceRefs = ["https://example.invalid/attachment?token=fixture"];
+    const bytes = Buffer.from(JSON.stringify(legacy)), hash = createHash("sha256").update(bytes).digest("hex");
+    const path = `${captured.scopeKey}/${captured.documentKey}/manifests/${hash}.json`;
+    await source.putImmutable(path,bytes);
+    const write = vi.spyOn(destination,"putImmutable");
+    const read = vi.spyOn(destination,"read");
+    await expect(restoreAlegraDocumentCustody({documentKey:captured.documentKey,manifestReceipt:{path,storageRef:path,sha256:hash,revision:"fixture"}}, scope,source,destination)).rejects.toThrow("CUSTODY_SOURCE_UNSAFE");
+    expect(write).not.toHaveBeenCalled();
+    expect(read).not.toHaveBeenCalled();
+  });
+});
