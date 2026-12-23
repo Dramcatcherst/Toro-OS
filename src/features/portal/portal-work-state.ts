@@ -21,8 +21,11 @@ export const workLabel = (value: string) => labels[value.toLowerCase()] ?? value
 const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
 /** Presentation equivalence only; retain the original source state on each case. */
 export const workStateKey = (value: string) => normalize(workLabel(value)).trim().replace(/\s+/g, " ");
-const priorityRank = (value: string) => ["critical", "p0"].includes(value.toLowerCase()) ? 0
-  : ["high", "p1", "urgent"].includes(value.toLowerCase()) ? 1 : 2;
+const priorityRank = (value: string) => {
+  const key = workStateKey(value.trim());
+  return ["critica", "critical", "p0"].includes(key) ? 0
+    : ["alta", "high", "p1", "urgente", "urgent"].includes(key) ? 1 : 2;
+};
 
 /** Search and order only the supplied authorized batch, before selecting a page. */
 export function selectPortalWorkPage(items: readonly PortalCase[], filters: PortalWorkFilters, requestedSize = 12) {
