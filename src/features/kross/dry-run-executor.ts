@@ -343,6 +343,19 @@ export function executeKrossSanitizedExtractDryRun(
   expectedConfig: KrossReservationAdapterConfig,
   expectedArtifact: KrossSanitizedExtractExpectedArtifact,
 ): KrossSanitizedExtractDryRunResult {
+  return executeSanitizedManifestWithStore(
+    rawManifest, nowIso, expectedConfig, expectedArtifact,
+    createInMemoryKrossDryRunStore(),
+  );
+}
+
+function executeSanitizedManifestWithStore(
+  rawManifest: unknown,
+  nowIso: string,
+  expectedConfig: KrossReservationAdapterConfig,
+  expectedArtifact: KrossSanitizedExtractExpectedArtifact,
+  store: KrossDryRunMirrorStore,
+): KrossSanitizedExtractDryRunResult {
   const issues: KrossSanitizedExtractIssue[] = [];
   const manifest = record(rawManifest) ? rawManifest : {};
   if (!record(rawManifest)) issues.push("invalid_manifest");
@@ -468,7 +481,6 @@ export function executeKrossSanitizedExtractDryRun(
     };
   }
 
-  const store = createInMemoryKrossDryRunStore();
   const adapterConfig: KrossReservationAdapterConfig = {
     orgId,
     propertyId,
@@ -641,5 +653,142 @@ export function executeKrossDryRun(
     executionIssues: [],
     canEnterSafeView: false,
     pmsWriteCount: 0,
+  };
+}
+
+
+export type KrossIncrementalDryRunCheckpoint = {
+  cursor: string;
+  sourceAsOf: string;
+  sourceReference: string;
+  sourceHash: string;
+};
+
+export type KrossIncrementalDryRunResult = {
+  checkpoint: KrossIncrementalDryRunCheckpoint | null;
+  checkpointAdvanced: boolean;
+  issues: Array<
+    "invalid_cursor" | "cursor_mismatch" | "cursor_reused" |
+    "artifact_reused" | "stale_cut" | "incomplete_import"
+  >;
+  result: KrossSanitizedExtractDryRunResult | null;
+  pmsWriteCount: 0;
+};
+
+/**
+ * A transactional overlay on the existing in-memory dry-run store. Only touched
+ * identities and receipts are staged, avoiding a full mirror copy per page.
+ * This is deliberately not a database writer or a transport implementation.
+ */
+function stageDryRunPage(base: KrossDryRunMirrorStore) {
+  const mirrors = new Map<string, NormalizedKrossReservation>();
+  const runs = new Map<string, KrossDryRunImportRunEvidence>();
+  let newMirrors = 0;
+  let newRuns = 0;
+  const stage: KrossDryRunMirrorStore = {
+    getMirror: key => mirrors.get(key) ?? base.getMirror(key),
+    saveMirror: (key, value) => {
+      if (!mirrors.has(key) && !base.getMirror(key)) newMirrors++;
+      mirrors.set(key, value);
+    },
+    getImportRun: key => runs.get(key) ?? base.getImportRun(key),
+    saveImportRun: (key, value) => {
+      if (!runs.has(key) && !base.getImportRun(key)) newRuns++;
+      runs.set(key, value);
+    },
+    mirrorCount: () => base.mirrorCount() + newMirrors,
+    importRunCount: () => base.importRunCount() + newRuns,
+  };
+  return {
+    stage,
+    commit() {
+      for (const [key, value] of mirrors) base.saveMirror(key, structuredClone(value));
+      for (const [key, value] of runs) base.saveImportRun(key, structuredClone(value));
+    },
+  };
+}
+
+function validCursor(cursor: unknown): cursor is string {
+  return nonEmptyText(cursor) && cursor === cursor.trim() && cursor.length <= 2048;
+}
+
+/**
+ * Exercises successive authorized-format extracts using the canonical mapper and
+ * normalizer. The provided expected artifact and cursors must come from the
+ * caller's governed read-only evidence, never from an arbitrary payload.
+ * This session is in memory only: it cannot acknowledge a production import,
+ * enter a safe view, contact Kross, or survive a process restart.
+ */
+export function createKrossIncrementalDryRunSession(
+  expectedConfig: KrossReservationAdapterConfig,
+) {
+  const config = structuredClone(expectedConfig);
+  const store = createInMemoryKrossDryRunStore();
+  const consumedCursors = new Set<string>();
+  const consumedArtifacts = new Set<string>();
+  let checkpoint: KrossIncrementalDryRunCheckpoint | null = null;
+
+  function failed(
+    issue: KrossIncrementalDryRunResult["issues"][number],
+    result: KrossSanitizedExtractDryRunResult | null = null,
+  ): KrossIncrementalDryRunResult {
+    return {
+      checkpoint: checkpoint ? { ...checkpoint } : null,
+      checkpointAdvanced: false,
+      issues: [issue],
+      result: structuredClone(result),
+      pmsWriteCount: 0,
+    };
+  }
+
+  return {
+    execute(
+      rawManifest: unknown,
+      nowIso: string,
+      expectedArtifact: KrossSanitizedExtractExpectedArtifact,
+      cursors: { previousCursor: string | null; nextCursor: string },
+    ): KrossIncrementalDryRunResult {
+      if (!record(cursors) ||
+        (cursors.previousCursor !== null && !validCursor(cursors.previousCursor)) ||
+        !validCursor(cursors.nextCursor)) return failed("invalid_cursor");
+      if (cursors.previousCursor !== (checkpoint?.cursor ?? null)) return failed("cursor_mismatch");
+      if (consumedCursors.has(cursors.nextCursor)) return failed("cursor_reused");
+
+      const staged = stageDryRunPage(store);
+      const result = executeSanitizedManifestWithStore(
+        rawManifest, nowIso, config, expectedArtifact, staged.stage,
+      );
+      if (result.status !== "completed" || !record(rawManifest)) {
+        return failed("incomplete_import", result);
+      }
+      const sourceAsOf = invalidEnvelopeText(rawManifest.sourceAsOf);
+      const sourceReference = invalidEnvelopeText(rawManifest.sourceReference);
+      const sourceHash = invalidEnvelopeText(rawManifest.sourceHash).toLowerCase();
+      if (checkpoint && Date.parse(sourceAsOf) < Date.parse(checkpoint.sourceAsOf)) {
+        return failed("stale_cut");
+      }
+      const artifactKey = JSON.stringify([sourceReference, sourceHash]);
+      if (consumedArtifacts.has(artifactKey)) return failed("artifact_reused");
+      // The normalizer intentionally reports these transport issues in dry runs.
+      // Any other row-level problem is unresolved evidence, not a complete page.
+      if (result.rows.some(row => row.status !== "accepted" ||
+        row.adapterIssues.length > 0 ||
+        row.normalizationIssues.some(issue =>
+          issue.code !== "transport_not_authorized" && issue.code !== "transport_not_direct"
+        ))) {
+        return failed("incomplete_import", result);
+      }
+      staged.commit();
+      consumedCursors.add(cursors.nextCursor);
+      consumedArtifacts.add(artifactKey);
+      checkpoint = { cursor: cursors.nextCursor, sourceAsOf, sourceReference, sourceHash };
+      return {
+        checkpoint: { ...checkpoint },
+        checkpointAdvanced: true,
+        issues: [],
+        result: structuredClone(result),
+        pmsWriteCount: 0,
+      };
+    },
   };
 }
