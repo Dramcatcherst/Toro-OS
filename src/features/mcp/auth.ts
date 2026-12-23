@@ -12,6 +12,7 @@ import type { ToroMcpReadRuntime } from "@/features/mcp/read-adapter-server";
 import {
   createBearerSupabaseClient,
   verifySupabaseBearerToken,
+  type BearerReadBudget,
 } from "@/lib/supabase/bearer";
 
 type JwtClaims = {
@@ -57,12 +58,13 @@ function scopesFromClaims(claims: JwtClaims) {
 export async function verifyToroMcpBearerToken(
   _request: Request,
   bearerToken?: string,
+  budget?: BearerReadBudget,
 ): Promise<AuthInfo | undefined> {
   if (!bearerToken) return undefined;
   const config = getToroMcpRuntimeConfig();
   if (!config) return undefined;
 
-  const verified = await verifySupabaseBearerToken(bearerToken);
+  const verified = await verifySupabaseBearerToken(bearerToken, budget);
   if (!verified) return undefined;
 
   // Supabase verifies the credential; TORO additionally verifies that the
@@ -117,6 +119,7 @@ function contextFailureError(failure?: ToroContextFailure): NonNullable<ToroMcpR
 export async function resolveToroMcpBearerRuntime(
   bearerToken: string,
   scopeRef?: string,
+  budget?: BearerReadBudget,
 ): Promise<ToroMcpReadRuntime> {
   if (isPublicDemo()) {
     return { error: {
@@ -125,7 +128,7 @@ export async function resolveToroMcpBearerRuntime(
       retryable: false,
     } };
   }
-  const client = createBearerSupabaseClient(bearerToken);
+  const client = createBearerSupabaseClient(bearerToken, budget);
   let contextFailure: ToroContextFailure | undefined;
 
   let context = await resolveToroContextWithSupabase(
