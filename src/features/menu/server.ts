@@ -13,6 +13,7 @@ import { prioritizeToroMenuByAvailability, resolveToroMenu } from "./resolver";
 import { resolveAvailableToroSubmenus } from "./submenu-resolver";
 import {
   evaluateSourceAwareCapabilityStates,
+  summarizeKrossCurrentHealth,
   type ToroMenuSourceSnapshot,
   type ToroSourceProbe,
   type ToroSourceReadiness,
@@ -67,28 +68,21 @@ async function probeCount(
   };
 }
 
-async function probeFilteredCount(
+async function probeKrossCurrentHealth(
   supabase: SupabaseServerClient,
-  schema: string,
-  table: string,
   orgId: string,
-  filters: Array<{ column: string; value: string | boolean }>,
 ): Promise<ToroSourceProbe> {
-  let query = supabase
-    .schema(schema)
-    .from(table)
-    .select("id", { count: "exact", head: true })
-    .eq("org_id", orgId);
-
-  for (const filter of filters) {
-    query = query.eq(filter.column, filter.value);
-  }
-
-  const { count, error } = await query;
-  return {
-    readable: !error,
-    rows: error ? 0 : count ?? 0,
-  };
+  const { data, error } = await supabase.schema("integrations")
+    .from("kross_snapshot_health")
+    .select("snapshot_kind,source_as_of,observed_at,live_required,freshness_status,safe_for_current_state,use_as_current_state,max_expected_age")
+    .eq("org_id", orgId)
+    .eq("live_required", true)
+    .eq("use_as_current_state", true)
+    .eq("safe_for_current_state", true)
+    .order("observed_at", { ascending: false })
+    .limit(26);
+  return error ? { readable: false, rows: 0, fresh: false }
+    : summarizeKrossCurrentHealth(data, new Date().toISOString());
 }
 
 async function probeLatest(
@@ -172,10 +166,7 @@ async function loadMenuSourceSnapshot(
     ),
     probeLatest(supabase, "operations", "reservations", orgId, "snapshot_as_of", 6),
     probeCount(supabase, "operations", "current_reservations_safe", orgId),
-    probeFilteredCount(supabase, "integrations", "kross_snapshot_health", orgId, [
-      { column: "live_required", value: true },
-      { column: "safe_for_current_state", value: true },
-    ]),
+    probeKrossCurrentHealth(supabase, orgId),
     probeCount(supabase, "operations", "stays", orgId),
     probeCount(supabase, "core", "rooms", orgId),
     probeCount(supabase, "core", "villas", orgId),
