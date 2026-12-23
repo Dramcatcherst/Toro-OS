@@ -1,5 +1,33 @@
 # TORO — Plan General
 
+<!-- TORO-ONE-CONSOLIDATION-INDEX-20261222 -->
+## Índice ejecutivo de precedencia y ejecución
+
+- Organización: cinco áreas de ejecución (Comercial, Finanzas, Operaciones, Personas, Sistemas); Dirección es la vista transversal, no otro motor ni escritor. Preservar las 54 capacidades, 22 subsistemas y seis especialistas.
+- Frescura: 60 minutos es objetivo futuro; 24 horas es referencia manual provisional vigente durante la pausa Kross. Revalidar específicamente disponibilidad, tarifas y saldos críticos.
+- Eficiencia: reutilizar la regla activa `toro-ceo-resource-efficiency-v1` en Supabase; no duplicarla. Recuperar por ancla y delta, no cargar todo el historial para cada tarea.
+- Consolidación: conservar historial y contratos; retirar duplicados únicamente tras equivalencia funcional, pruebas y reversión. US$0, sin despliegues, cambios de permisos, reactivaciones ni afectar 4004.
+
+Este índice resuelve la lectura operativa de las decisiones existentes; no acredita implementación ni reducción de código.
+
+
+<a id="toro-9777-integral-40-20261222"></a>
+## Dirección aprobada — optimización integral 9777 · 22/12/2026 CR
+
+Consolidar las 40 mejoras aprobadas dentro de las 30 capacidades Brain ULTRA y las cinco áreas TORO ONE, sin duplicar proyectos, agentes, registros ni escritores. Alcance y criterios de aceptación, no evidencia de implementación:
+
+- Inteligencia: continuidad entre mensajes, interpretación semántica, referencias conversacionales, adaptación a identidad/turno, aclaraciones solo materiales.
+- Conocimiento: memoria compartida por ámbito, aprendizaje supervisado sin duplicados, políticas vigentes, precedencia de decisiones, separación público/privado.
+- Datos: sincronización incremental preparada sin activarla, frescura por fuente, distinción previsión/reserva/presencia, cruces de huéspedes/reservas/pagos/unidades, paridad multicanal.
+- Ejecución: selección autorizada de herramientas, acciones reales, descomposición multietapa, verificación posterior, continuidad por checkpoint.
+- Operaciones: reportes por turno, tareas por responsable, incidencias multimedia, coordinación departamental, excepciones accionables.
+- Comercial/Finanzas: cotizaciones pendientes, ofertas personalizadas, upselling, cobros/diferencias, priorización económica verificable.
+- Seguridad: identidad/rol, confirmación por riesgo, defensa ante instrucciones no confiables, idempotencia webhook, aislamiento 4004 y datos privados.
+- Rendimiento: respuestas compactas, modelo mínimo suficiente, consultas agrupadas/caché con frescura/SQL, audio/foto/documentos, métricas de latencia/error/consumo/resultado.
+
+Prueba de regresión prioritaria: después de consultar prioridades del hotel, «Dame el reporte» debe resolver el referente y entregar el cierre contextual disponible sin preguntas redundantes, con procedencia y faltantes explícitos. No inventar datos ni prometer envíos. Validar aislamiento entre usuarios, revocación y replay. Reutilizar el escritor internal-work y operations.tasks; acreditar mismo ID y recibo en 9777, Portal y Chrome. Metas propuestas: 95% comprensión y continuidad en corpus representativo, 100% controles de permisos e idempotencia en pruebas, respuesta simple <=5 s medida, reducción de complejidad 15–25% contra línea base. Mantener pausa Kross, referencia manual provisional 24h con revalidación sensible, US$0 adicionales, sin activar automatizaciones ni afectar 4004. Esta edición en rama candidata no acredita despliegue ni modifica main.
+
+
 <a id="toro-brain-ultra-20261222"></a>
 ## Dirección aprobada — BRAIN ULTRA · 22/12/2026 CR
 
@@ -9871,3 +9899,9 @@ Reutilizar Editor y Consulta HTML preparados con 109 referencias visuales, sin r
 - Resultado documental de importes visibles: 29/29 para la cola acotada; factura histórica adicional excluida del denominador. No equivale a cierre económico, documentación íntegra custodiada, aceptación de todos los documentos o cobertura global. Mantener el diagnóstico general sin cambiar denominadores. Persistir fuentes y campos solo por escritor acreditado, revisión de colisión, idempotencia, CAS, recibo/readback y separación de titular y moneda. Próxima reentrada por nueva capacidad de edición del expediente privado, escritor/consumidor, originales completos/autoridad fiscal o evidencia independiente de liquidaciones/People/socios. Conservar los controles de compras de Dirección y la rutina existente; no repetir búsqueda del buzón ni del PDF ya localizado.
 - US$0 incremental contratado; sin efectos financieros, pagos, declaraciones, reconocimientos, permisos, Guard, borrado, merge, despliegue ni comunicaciones externas.
 <!-- /FIONA-R35-20261220 -->
+
+
+<!-- TORO-R05-CONSOLIDATION-20261222 -->
+## Dirección aprobada de consolidación R05 — 22/12/2026
+
+Conservar las 54 capacidades, 22 subsistemas y seis especialistas. Consolidar implementaciones y consumidores existentes, sin nuevos registros, motores ni planes paralelos. Prioridad P0: Brain compartido, identidad autenticada, 9777 y ejecución con recibos; P1: rentabilidad y operación; después experiencia del Portal. Objetivo de simplificación medido contra línea base: mínimo 15%, aspiracional 25%, sin pérdida funcional. Las agrupaciones R05 son responsabilidades compartidas, no nuevos subsistemas. Mantener US$0, pausa Kross y automatizaciones, proteger 4004; cambios reversibles en ramas candidatas, sin despliegues. El commit 29f2407afda9493acd2e6fb06082ced8245dee83 es candidato de enrutamiento, no aceptación productiva. Memoria autenticada, pruebas y convergencia R09 siguen pendientes hasta evidencia.

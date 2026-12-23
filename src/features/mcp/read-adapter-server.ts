@@ -214,6 +214,9 @@ async function readCanonicalLedger(
   const source = tool === "get_pending_decisions"
     ? "operations.executive_decisions" : "public.toro_execution_receipts";
   const unavailable = (code?: string) => {
+    if (code === "TORO_READ_BUDGET") {
+      return errorResponse(tool, request, "rate_limited", "The shared TORO read budget is exhausted.", false);
+    }
     if (code === "42501" || code === "PGRST106" || code === "PGRST202" || code === "PGRST205") {
       return errorResponse(tool, request, "capability_unavailable",
         "The canonical ledger is unavailable to this authenticated read client. Scoped data-plane access must be verified.", false);

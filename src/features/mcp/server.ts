@@ -1,5 +1,7 @@
 import "server-only";
 
+import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
 import type { McpServerOptions } from "@modelcontextprotocol/server";
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import { z } from "zod";
@@ -14,7 +16,24 @@ import {
   boundToroMcpRequest,
   TORO_MCP_MAX_TOOL_INPUT_ELEMENTS,
 } from "@/features/mcp/request-limits";
-import type { ToroMcpCoreToolName } from "@/lib/toro-mcp-contracts";
+import { TORO_MCP_CONTRACT_VERSION, type ToroMcpCoreToolName } from "@/lib/toro-mcp-contracts";
+import type { BearerReadBudget } from "@/lib/supabase/bearer";
+
+const MAX_NATIVE_READS_PER_REQUEST = 30;
+type RequestReadBudget = BearerReadBudget & { exhausted: () => boolean };
+const requestReadBudget = new AsyncLocalStorage<RequestReadBudget>();
+
+function limitResult(tool: ToroMcpCoreToolName, args: Record<string, unknown>, missing = false) {
+  return toolResult(tool, {
+    contractVersion: TORO_MCP_CONTRACT_VERSION, tool, generatedAt: new Date().toISOString(),
+    correlationId: typeof args.correlationId === "string" ? args.correlationId : randomUUID(),
+    partial: true, sources: [], error: {
+      code: missing ? "runtime_unconfigured" : "rate_limited",
+      message: missing ? "TORO request budget is unavailable." : "The shared TORO read budget is exhausted.",
+      retryable: false,
+    },
+  });
+}
 
 const scopeRef = z.string().min(1).max(240).optional();
 const correlationId = z.string().min(1).max(240).optional();
@@ -80,12 +99,19 @@ async function executeTool(
     };
   }
 
+  const budget = requestReadBudget.getStore();
+  if (!budget) return limitResult(tool, args, true);
+  if (budget.exhausted()) return limitResult(tool, args);
   const runtime = await resolveToroMcpBearerRuntime(
     bearerToken,
     typeof args.scopeRef === "string" ? args.scopeRef : undefined,
+    budget,
   );
+  if (budget.exhausted()) return limitResult(tool, args);
   const response = await runToroMcpReadTool(tool, args, runtime);
-  return toolResult(tool, response);
+  // A partially loaded projection must not look like complete evidence when
+  // one of its native reads was refused by the request-local budget.
+  return budget.exhausted() ? limitResult(tool, args) : toolResult(tool, response);
 }
 
 // mcp-handler forwards these options to McpServer, although its 2.1.1 type
@@ -213,14 +239,41 @@ const handler = createMcpHandler((server) => {
   );
 }, serverOptions);
 
-export const toroMcpAuthHandler = withMcpAuth(
+const authenticatedHandler = withMcpAuth(
   async (request) => {
     const bounded = await boundToroMcpRequest(request);
     return bounded instanceof Response ? bounded : handler(bounded);
   },
-  verifyToroMcpBearerToken,
+  (request, token) => {
+    const budget = requestReadBudget.getStore();
+    return budget ? verifyToroMcpBearerToken(request, token, budget) : undefined;
+  },
   {
     required: true,
     resourceMetadataPath: "/.well-known/oauth-protected-resource",
   },
 );
+
+/** One budget starts before OAuth verification and spans every tool in this
+ * HTTP request. The input cannot choose its limit or borrow another request's
+ * allowance. The same abort signal governs all actual Supabase fetches. */
+export function createToroMcpAuthHandler(maxReads = MAX_NATIVE_READS_PER_REQUEST) {
+  if (!Number.isSafeInteger(maxReads) || maxReads < 1 || maxReads > MAX_NATIVE_READS_PER_REQUEST) {
+    throw new Error("Invalid TORO native read budget.");
+  }
+  return (request: Request) => {
+    let used = 0;
+    let exhausted = false;
+    const budget: RequestReadBudget = {
+      signal: request.signal,
+      charge: () => {
+        if (used >= maxReads) { exhausted = true; throw new Error("TORO read budget exhausted."); }
+        used++;
+      },
+      exhausted: () => exhausted,
+    };
+    return requestReadBudget.run(budget, () => authenticatedHandler(request));
+  };
+}
+
+export const toroMcpAuthHandler = createToroMcpAuthHandler();

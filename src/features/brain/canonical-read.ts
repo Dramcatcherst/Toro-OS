@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAIN_READ_BOUNDS } from "./read-bounds";
 import { internalCapabilityEnabled } from "@/lib/server/public-demo";
 
 import { createHash } from "node:crypto";
@@ -257,7 +258,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         .select("id,name,status")
         .eq("id", context.orgId)
         .is("deleted_at", null)
-        .limit(1),
+        .limit(BRAIN_READ_BOUNDS.organization.limit),
       supabase
         .schema("operations")
         .from("projects")
@@ -267,7 +268,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         .eq("org_id", context.orgId)
         .eq("active", true)
         .order("updated_at", { ascending: false })
-        .limit(25),
+        .limit(BRAIN_READ_BOUNDS.projects.limit),
       supabase
         .schema("integrations")
         .from("source_authority_rules")
@@ -276,7 +277,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         )
         .eq("org_id", context.orgId)
         .order("domain", { ascending: true })
-        .limit(25),
+        .limit(BRAIN_READ_BOUNDS.sourceAuthority.limit),
       supabase
         .schema("integrations")
         .from("domain_governance")
@@ -285,7 +286,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         )
         .eq("org_id", context.orgId)
         .order("domain", { ascending: true })
-        .limit(25),
+        .limit(BRAIN_READ_BOUNDS.domainGovernance.limit),
       supabase
         .schema("integrations")
         .from("kross_snapshot_health")
@@ -294,7 +295,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         )
         .eq("org_id", context.orgId)
         .order("observed_at", { ascending: false })
-        .limit(25),
+        .limit(BRAIN_READ_BOUNDS.krossHealth.limit),
     ]);
 
   for (const result of [

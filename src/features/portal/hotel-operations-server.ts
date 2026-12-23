@@ -35,6 +35,11 @@ export async function checkWebsiteBookingStatus(): Promise<WebsiteBookingStatus>
   return { checkedAt, verified: false };
 }
 
+function combineHotelOperations(tasks: HotelOperationsView["tasks"], kross: HotelOperationsView["kross"], readAt: string): HotelOperationsView {
+  const available = Number(tasks.state === "ready") + Number(kross.state === "ready");
+  return { state: available === 2 ? "ready" : available === 1 ? "partial" : "unavailable", readAt, tasks, kross };
+}
+
 const taskFields = "id,org_id,property_id,task_name,status,priority,area,owner_name,assignee_name,due_date,source_system,updated_at,needs_revalidation";
 const healthFields = "id,org_id,property_id,source_name,snapshot_kind,source_as_of,observed_at,live_required,freshness_status,safe_for_current_state";
 
@@ -53,9 +58,7 @@ export async function loadHotelOperationsWithClient(context: ToroResolvedContext
       if (!bundle.hotelOperations) return emptyHotelOperations("unavailable", "transport_unavailable");
       const tasks = projectHotelTasks(bundle.hotelOperations.tasks.rows);
       const kross = projectHotelKrossHealth(bundle.hotelOperations.krossHealth.rows, bundle.generatedAt);
-      const available = Number(tasks.state === "ready") + Number(kross.state === "ready");
-      return { state: available === 2 ? "ready" : available === 1 ? "partial" : "unavailable",
-        readAt: bundle.generatedAt, tasks, kross };
+      return combineHotelOperations(tasks, kross, bundle.generatedAt);
     } catch { return emptyHotelOperations("unavailable"); }
   }
   const scope = HOTEL_OPERATIONS_SCOPE;
@@ -82,8 +85,7 @@ export async function loadHotelOperationsWithClient(context: ToroResolvedContext
   }
   const tasks = tasksRead.error ? emptyHotelOperations("unavailable").tasks : projectHotelTasks(tasksRead.data);
   const kross = healthRead.error ? emptyHotelOperations("unavailable").kross : projectHotelKrossHealth(healthRead.data, readAt);
-  const available = Number(tasks.state === "ready") + Number(kross.state === "ready");
-  return { state: available === 2 ? "ready" : available === 1 ? "partial" : "unavailable", readAt, tasks, kross };
+  return combineHotelOperations(tasks, kross, readAt);
 }
 
 export async function loadHotelOperations(context: ToroResolvedContext): Promise<HotelOperationsView> {

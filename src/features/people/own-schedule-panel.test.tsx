@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { OwnSchedulePanel } from "./own-schedule-panel";
+import { OwnSchedulePanel, OwnScheduleQuery } from "./own-schedule-panel";
 import type { OwnScheduleView } from "./own-schedule";
 
 const ready: Extract<OwnScheduleView, { state: "ready" }> = {
@@ -44,4 +44,16 @@ it.each(["disabled", "denied", "invalid_period", "unavailable"] as const)("shows
   expect(html).toContain('role="status"'); expect(html).toContain("medio vigente del hotel");
   expect(html).not.toContain("08:00"); expect(html).not.toContain("Fuente y fecha de consulta");
   expect(html).not.toContain("PRIVATE-SHIFT-ID");
+});
+
+it("renders the private query without preloaded shift details or employee identifiers", () => {
+  const html = renderToStaticMarkup(<OwnScheduleQuery />);
+  expect(html).toContain("Consultar mi horario");
+  expect(html).toContain("Desde");
+  expect(html).toContain("Hasta");
+  expect(html.match(/type="date"/g)).toHaveLength(2);
+  expect(html).toContain("disabled");
+  expect(html).not.toContain("PRIVATE-SHIFT-ID");
+  expect(html).not.toContain("employeeId");
+  expect(html).not.toContain("08:00");
 });

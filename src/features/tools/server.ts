@@ -55,32 +55,29 @@ export async function loadHotelDirectory({ includeApprovedNavigation = false, in
       return view;
     };
 
+    let fallback = false;
+    let fullError: { code?: string } | null | undefined;
     if (includeCompleteCatalogue && canReadCompleteHotelDirectory(context)) {
       const full = await read("dreamcatcher_tool_catalog_v1");
       const catalogueItems = full.error ? [] : projectCompleteCatalogueRows(context, full.data);
-      const operational = full.error ? [] : projectToolRows(context, full.data);
       if (catalogueItems.length === 244) {
+        const operational = projectToolRows(context, full.data);
         return await finish({ state: "ready", links: [...operational, ...navigation],
           catalogueItems: [...catalogueItems, ...catalogueItemsFromLinks(navigation)],
           catalogueMode: "complete", account, ...navigationState }, true);
       }
-      const reviewed = await read("dreamcatcher_tool_links_v1");
-      if (reviewed.error) return await finish({ state: "unavailable", links: navigation,
-        catalogueItems: catalogueItemsFromLinks(navigation), catalogueMode: "fallback", account,
-        ...navigationState, ...connectionPending(reviewed.error ?? full.error) });
-      const links = projectToolRows(context, reviewed.data);
-      const fallbackLinks = [...links, ...navigation];
-      return await finish({ state: links.length ? "ready" : "unavailable", links: fallbackLinks,
-        catalogueItems: catalogueItemsFromLinks(fallbackLinks), catalogueMode: "fallback", account, ...navigationState });
+      fallback = true;
+      fullError = full.error;
     }
 
     const { data, error } = await read("dreamcatcher_tool_links_v1");
-    if (error) return await finish({ state: "unavailable", links: navigation, catalogueItems: catalogueItemsFromLinks(navigation),
-      catalogueMode: "fallback", account, ...navigationState, ...connectionPending(error) });
+    if (error) return await finish({ state: "unavailable", links: navigation,
+      catalogueItems: catalogueItemsFromLinks(navigation), catalogueMode: "fallback", account,
+      ...navigationState, ...connectionPending(error ?? fullError) });
     const links = projectToolRows(context, data);
     const reviewedLinks = [...links, ...navigation];
     return await finish({ state: links.length ? "ready" : "unavailable", links: reviewedLinks,
-      catalogueItems: catalogueItemsFromLinks(reviewedLinks), catalogueMode: "reviewed", account, ...navigationState });
+      catalogueItems: catalogueItemsFromLinks(reviewedLinks), catalogueMode: fallback ? "fallback" : "reviewed", account, ...navigationState });
   } catch {
     // Failure to verify the session is different from a directory source outage.
     return unavailable();

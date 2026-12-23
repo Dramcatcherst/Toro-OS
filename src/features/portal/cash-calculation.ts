@@ -130,32 +130,56 @@ export function calculateCashExpression(left: string, operation: CalculatorOpera
   if (!pattern.test(left.trim()) || !pattern.test(right.trim())) {
     return { value: null, error: "Usa números de hasta 9 dígitos y 6 decimales, sin separadores de miles." };
   }
-  const a = Number(left.trim().replace(",", "."));
-  const b = Number(right.trim().replace(",", "."));
-  if (operation === "/" && b === 0) return { value: null, error: "No se puede dividir entre cero." };
-  let value: number;
+  // Exact decimal arithmetic until the final display conversion.
+  const scale = BigInt(1000000);
+  const outputScale = BigInt(100000000);
+  const parse = (raw: string): bigint => {
+    const normalized = raw.trim().replace(",", ".");
+    const negative = normalized.startsWith("-");
+    const [whole, fraction = ""] = normalized.replace(/^-/, "").split(".");
+    const units = BigInt(whole) * scale + BigInt(fraction.padEnd(6, "0"));
+    return negative ? -units : units;
+  };
+  const a = parse(left);
+  const b = parse(right);
+  const zero = BigInt(0);
+  if (operation === "/" && b === zero) return { value: null, error: "No se puede dividir entre cero." };
+  let numerator: bigint;
+  let denominator: bigint;
   switch (operation) {
-    case "+": value = a + b; break;
-    case "-": value = a - b; break;
-    case "*": value = a * b; break;
-    case "/": value = a / b; break;
+    case "+": numerator = a + b; denominator = scale; break;
+    case "-": numerator = a - b; denominator = scale; break;
+    case "*": numerator = a * b; denominator = scale * scale; break;
+    case "/": numerator = a; denominator = b; break;
     default: return { value: null, error: "Operación no disponible." };
   }
-  if (!Number.isFinite(value) || Math.abs(value) > 1_000_000_000_000) {
+  const negative = (numerator < zero) !== (denominator < zero);
+  const magnitude = numerator < zero ? -numerator : numerator;
+  const divisor = denominator < zero ? -denominator : denominator;
+  if (magnitude > BigInt(1000000000000) * divisor) {
     return { value: null, error: "El resultado excede el límite de esta calculadora." };
   }
-  // Display calculator results to 8 decimals; cash totals above remain exact integers.
-  return { value: Number(value.toFixed(8)), error: null };
+  const scaled = magnitude * outputScale;
+  const rounded = (scaled + divisor / BigInt(2)) / divisor;
+  // A number cannot represent every eight-decimal result at large magnitudes.
+  // Reject lossy conversions rather than silently changing the displayed decimal.
+  const digits = rounded.toString().padStart(9, "0");
+  const exact = (negative && rounded !== zero ? "-" : "") + digits.slice(0, -8) + "." + digits.slice(-8);
+  const value = Number(exact);
+  if (value.toFixed(8) !== exact) {
+    return { value: null, error: "El resultado excede la precisión disponible de esta calculadora." };
+  }
+  return { value, error: null };
 }
 
 /** Manual scenario, one currency and period; never a ledger balance. */
-export function calculateProfitability(revenue: string, fixed: string, variable: string) {
-  const [r, f, v] = [revenue, fixed, variable].map(parseExpectedMinor);
+export function calculateProfitability(input: { revenue: string; fixed: string; variable: string }) {
+  const [r, f, v] = [input.revenue, input.fixed, input.variable].map(parseExpectedMinor);
   if (r.value === null || f.value === null || v.value === null || r.error || f.error || v.error) return null;
-  const costsMinor = f.value + v.value;
-  const profitMinor = r.value - costsMinor;
+  const costMinor = f.value + v.value;
+  const profitMinor = r.value - costMinor;
   const contribution = r.value - v.value;
-  return { revenueMinor: r.value, costsMinor, profitMinor,
+  return { revenueMinor: r.value, costMinor, profitMinor,
     marginPercent: r.value > 0 ? profitMinor / r.value * 100 : null,
     breakEvenMinor: r.value > 0 && contribution > 0 ? safeBreakEvenMinor(f.value, r.value, contribution) : null };
 }

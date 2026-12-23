@@ -146,7 +146,8 @@ function snapshot(input) {
   validateBreakdown(paid, values.pagadas, values);
   atMost(knownSum(Object.values(paid ?? {})), values.reservas_con_cargo_opcional, 'pagadas_por_canal supera reservas con cargo');
   for (const label of new Set([...Object.keys(charged ?? {}), ...Object.keys(paid ?? {})])) {
-    const net = Object.hasOwn(channels, label) ? values[channels[label] + '_netas'] : null;
+    const prefix = channelValue(channels, label);
+    const net = prefix ? values[prefix + '_netas'] : null;
     atMost(channelValue(charged, label), net, label + ': reservas con cargo supera netas');
     atMost(channelValue(paid, label), net, label + ': reservas pagadas supera netas');
     atMost(channelValue(paid, label), channelValue(charged, label), label + ': pagadas supera reservas con cargo');

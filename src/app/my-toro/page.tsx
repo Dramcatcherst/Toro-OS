@@ -1,7 +1,5 @@
 import { canReadHotelOperations } from "@/features/portal/hotel-operations";
 import { resolvePortalNavigation } from "@/features/portal/model";
-import { OwnScheduleClient } from "@/features/people/own-schedule-client";
-import { ownScheduleScope } from "@/features/people/own-schedule";
 import { PrivateViewGuard } from "@/features/auth/private-view-guard";
 import Link from "next/link";
 import { PortalSignOut } from "@/features/auth/portal-sign-out";
@@ -31,6 +29,8 @@ import { loadHotelDirectory } from "@/features/tools/server";
 import styles from "./my-toro.module.css";
 import { PortalToolLinks } from "@/features/tools/portal-tool-links";
 import { isPortalDeployment } from "@/lib/server/public-demo";
+import { ownScheduleScope } from "@/features/people/own-schedule";
+import { OwnScheduleQuery } from "@/features/people/own-schedule-panel";
 
 const profileLabels: Record<string, string> = {
   owner_executive: "Dirección",
@@ -202,7 +202,7 @@ async function MyToroContent({
         </nav>
         <div className={styles.layout}>
           <div className={styles.primary}>
-        {isPortalDeployment() && ownScheduleScope(view.context) ? <section id="mi-horario" aria-label="Mi horario" className="scroll-mt-4"><OwnScheduleClient key={JSON.stringify([view.context.userId, view.context.orgId, view.context.membership?.employeeId])} /></section> : null}
+        {isPortalDeployment() && ownScheduleScope(view.context) ? <section id="mi-horario" aria-label="Mi horario" className="scroll-mt-4"><OwnScheduleQuery key={JSON.stringify(ownScheduleScope(view.context))} /></section> : null}
         {available.length || alternatives.length || submenuParents.length ? <section aria-labelledby="available-heading" className={styles.panel + " " + styles.paperPanel}>
           <h2 id="available-heading" tabIndex={-1} className="text-lg font-bold">Buscar y consultas</h2>
           <div className={styles.menu}>

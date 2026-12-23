@@ -1,42 +1,43 @@
 import { NextResponse } from "next/server";
-import { publicDemoResponse } from "@/lib/server/public-demo";
 import { resolveToroContext } from "@/features/context/resolver";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { ownScheduleScope, validOwnSchedulePeriod } from "@/features/people/own-schedule";
 import { loadOwnScheduleWithClient } from "@/features/people/own-schedule-server";
+import { ownScheduleScope, validOwnSchedulePeriod } from "@/features/people/own-schedule";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { isPublicDemo } from "@/lib/server/public-demo";
 
 export const dynamic = "force-dynamic";
-const reply = (body: object, status: number) => NextResponse.json(body, {
-  status, headers: { "Cache-Control": "private, no-store" },
-});
+
+function respond(body: object, status: number) {
+  return NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store, max-age=0" } });
+}
 
 export async function GET(request: Request) {
-  const demo = publicDemoResponse();
-  if (demo) return demo;
   try {
+    if (isPublicDemo()) return respond({ state: "disabled" }, 403);
     const context = await resolveToroContext({ mode: "organization" });
-    if (!context) return reply({ state: "denied" }, 401);
-    if (context.requiresContextChoice) return reply({ state: "context_choice_required" }, 409);
+    if (!context) return respond({ state: "denied" }, 401);
+    if (context.requiresContextChoice) return respond({ state: "context_choice_required" }, 409);
     const scope = ownScheduleScope(context);
-    if (!scope) return reply({ state: "denied" }, 403);
+    if (!scope) return respond({ state: "denied" }, 403);
     const params = new URL(request.url).searchParams;
     if ([...params.keys()].some(key => key !== "from" && key !== "to") ||
-        params.getAll("from").length !== 1 || params.getAll("to").length !== 1)
-      return reply({ state: "invalid_period" }, 400);
+        params.getAll("from").length !== 1 || params.getAll("to").length !== 1) {
+      return respond({ state: "invalid_period" }, 400);
+    }
+    const dates = { from: params.get("from")!, to: params.get("to")! };
+    if (!validOwnSchedulePeriod({ ...dates, timeZone: "UTC" })) return respond({ state: "invalid_period" }, 400);
     const client = await createServerSupabaseClient();
-    // Use only property metadata visible to the authenticated caller.
-    // Multiple properties are ambiguous until employee/property binding is available.
     const { data, error } = await client.from("properties").select("timezone")
       .eq("org_id", scope.orgId).limit(2);
     if (error || !Array.isArray(data) || data.length !== 1 ||
-        typeof data[0]?.timezone !== "string")
-      return reply({ state: "unavailable" }, 503);
-    const period = { from: params.get("from")!, to: params.get("to")!, timeZone: data[0].timezone };
-    if (!validOwnSchedulePeriod(period)) return reply({ state: "invalid_period" }, 400);
-    const view = await loadOwnScheduleWithClient(context, client, period);
-    return reply(view, view.state === "ready" ? 200 : view.state === "denied" ? 403 :
-      view.state === "invalid_period" ? 400 : 503);
+        typeof data[0]?.timezone !== "string") return respond({ state: "unavailable" }, 503);
+    const period = { ...dates, timeZone: data[0].timezone };
+    if (!validOwnSchedulePeriod(period)) return respond({ state: "unavailable" }, 503);
+    const result = await loadOwnScheduleWithClient(context, client, period);
+    const status = result.state === "ready" ? 200 : result.state === "invalid_period" ? 400 :
+      result.state === "denied" || result.state === "disabled" ? 403 : 503;
+    return respond(result, status);
   } catch {
-    return reply({ state: "unavailable" }, 503);
+    return respond({ state: "unavailable" }, 503);
   }
 }
