@@ -1,4 +1,5 @@
 import "server-only";
+import { safeCurrentKrossHealth } from "../kross/acceptance";
 import { internalCapabilityEnabled } from "@/lib/server/public-demo";
 
 import { createHash } from "node:crypto";
@@ -159,30 +160,6 @@ function assertOrganizationContext(
   ) {
     throw new Error("Canonical Brain read requires an active organization context.");
   }
-}
-
-/** A current-state grant requires explicit admission and bounded, coherent source evidence.
- * Older narrow-RPC payloads omit admission/TTL; they remain informational only. */
-function safeCurrentKrossHealth(row: KrossHealthRow, generatedAt: string): boolean {
-  if (row.live_required !== true || row.use_as_current_state !== true ||
-      row.safe_for_current_state !== true || row.freshness_status !== "fresh" ||
-      typeof row.snapshot_kind !== "string" ||
-      /forecast|historical|staging|deferred/i.test(row.snapshot_kind)) return false;
-  const interval = typeof row.max_expected_age === "string" &&
-    /^(\d{1,3}):([0-5]\d):([0-5]\d)(?:\.(\d{1,3}))?$/.exec(row.max_expected_age);
-  if (!interval) return false;
-  const ttl = Math.min(6 * 3600000, Number(interval[1]) * 3600000 +
-    Number(interval[2]) * 60000 + Number(interval[3]) * 1000 +
-    Number((interval[4] ?? "").padEnd(3, "0")));
-  const stamp = (value: string | null) => {
-    const parts = typeof value === "string" && /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.exec(value);
-    if (!parts) return NaN;
-    const day = Date.parse(parts[1] + "T00:00:00Z");
-    return Number.isFinite(day) && new Date(day).toISOString().slice(0,10) === parts[1] ? Date.parse(value!) : NaN;
-  };
-  const source = stamp(row.source_as_of), observed = stamp(row.observed_at), now = stamp(generatedAt);
-  return ttl > 0 && [source, observed, now].every(Number.isFinite) &&
-    source <= observed && observed <= now && now - source <= ttl;
 }
 
 export function projectCanonicalBrainReadSlice(input: {
