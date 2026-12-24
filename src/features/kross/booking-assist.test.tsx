@@ -57,3 +57,15 @@ describe("KrossBookingAssist", () => {
     expect(html).not.toContain('href="https://dreamcatcherhotel.kross.travel/');
   });
 });
+
+it("renders two manual alternatives without inventing prices or confirmed revenue", () => {
+  const html = renderToStaticMarkup(<KrossBookingAssist initial={initial} />);
+  expect(html).toContain('aria-label="Comparar cotizaciones"');
+  expect(html).toContain("Propuesta 1");
+  expect(html).toContain("Propuesta 2");
+  expect(html).toContain("Añadir propuesta");
+  expect(html).toContain("Completa fechas válidas");
+  expect(html).toContain("no se suman como ventas");
+  expect(html).toContain("No se guardan ni se envían");
+  expect(html).not.toContain("Bruto:");
+});
