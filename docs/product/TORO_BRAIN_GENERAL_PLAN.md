@@ -9916,3 +9916,9 @@ Conservar las 54 capacidades, 22 subsistemas y seis especialistas. Consolidar im
 - Orden P0: recuperar acceso dreamteam canónico y checkpoints, validar pruebas locales, integrar memoria/identidad/herramientas/9777 y Portal en rama aislada; P1: FIONA, Kross, operación y personal; P2: mercadeo, experiencia y autonomía con evidencia. Conservar originales, no repetir inventarios ni pruebas aprobadas salvo regresión por cambio. Criterio de cierre: pruebas integrales, permisos, frescura, recibos, continuidad y revisión humana antes de cualquier despliegue.
 - Restricciones vigentes: US$0 incremental, DOT sin activar, 4004 protegido, sin merge, despliegue, pagos ni comunicaciones. Supabase canónico no visible en conexión actual; no sustituir por sandbox. Este delta es candidato en GitHub, pendiente de sincronización con registro canónico cuando se recupere acceso.
 <!-- /TORO-MAX-R10-20261224 -->
+
+
+<!-- TORO-MAX-R11-20261224 -->
+### Delta R11 — aceptación económica aislada
+- Recibo 726e1d33d54d05e266b556cd5620c61eecb25f8f: 12/12 casos de rentabilidad reproducidos con Node 22.16.0, sin fallos; adaptación manual de funciones y runner, no equivalencia byte a byte ni aceptación Vitest original. Mantener 17 pruebas Control Plane y regresión original pendientes. C01/C02 con evidencia conductual candidata; no declarar integración completa. C03–C06 y acceso canónico pendientes. US$0, sin merge, despliegue, DOT ni intervención 4004.
+<!-- /TORO-MAX-R11-20261224 -->
