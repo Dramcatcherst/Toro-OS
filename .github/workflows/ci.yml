@@ -45,6 +45,23 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/toro-native-postgres-qa" --ignore-scripts --no-audit --no-fund pg@8.16.3
           TORO_SQL_TEST_PG_MODULE="file:$RUNNER_TEMP/toro-native-postgres-qa/node_modules/pg/lib/index.js" node --test tests/control-plane-postgres-concurrency.test.mjs
 
+      - name: Verify pinned R03 admission with one native PostgreSQL receipt
+        shell: bash
+        env:
+          TORO_SQL_TEST_ISOLATED_POSTGRES: "1"
+          TORO_R3_DISPOSABLE_CLUSTER: "YES"
+          TORO_SQL_TEST_PG_USER: postgres
+          TORO_SQL_TEST_PG_PASSWORD: toro-fixture-only
+          TORO_SQL_TEST_PG_PORT: "5432"
+        run: |
+          git fetch --no-tags --depth=1 origin 330cf17f6d11da1198fa609279ad41acd2cb4951 d46a54eed1d2053bad7c46376bebb1dd4d1a4ab1 c38ea78e5bd8b20538a4ec70633f4b39421a328c e48515407656c0f3456cb180543e35209803b5da
+          toro_r3_qa_dir="$(mktemp -d "$RUNNER_TEMP/toro-admission-r3.XXXXXX")"
+          cp tests/fixtures/control-plane-admission-r3/* "$toro_r3_qa_dir/"
+          node "$toro_r3_qa_dir/preparar.mjs" "$GITHUB_WORKSPACE"
+          node "$toro_r3_qa_dir/montar-qa.mjs"
+          TORO_SQL_TEST_PG_MODULE="file:$RUNNER_TEMP/toro-native-postgres-qa/node_modules/pg/lib/index.js" node --test --test-reporter=tap --test-name-pattern="^TORO R3 synthetic admission and one PostgreSQL receipt$" "$toro_r3_qa_dir/candidato/tests/control-plane-r3.qa.mjs" | tee "$toro_r3_qa_dir/native.tap"
+          node "$toro_r3_qa_dir/assert-native-pass.mjs" "$toro_r3_qa_dir/native.tap"
+
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15

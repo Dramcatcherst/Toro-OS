@@ -46,7 +46,7 @@ export type ToolSessionPlanInput = Scope & {
 type AgendaItem = Pick<ToolSessionCandidate, "taskRef" | "runRef" | "actionRef" | "createdAtMs" | "deadlineAtMs" | "calls" | "durationMs">;
 type Group = { context: SessionContext; items: AgendaItem[] };
 type Reason = "invalid" | "duplicate_run" | "already_verified" | "uncertain" | "blocked" |
-  "dependency" | "not_read_only" | "preflight_missing" | "allocation_mismatch" | "capacity";
+  "dependency" | "not_read_only" | "preflight_missing" | "preflight_expiring" | "allocation_mismatch" | "capacity";
 export type ToolSessionPlanResult = {
   status: "planned" | "invalid_input";
   coverage: Coverage | null;
@@ -91,7 +91,7 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
 
   result.status = "planned";
   result.coverage = {kind:input.coverage.kind,scanned:input.coverage.scanned};
-  const admittedActions = new Map<string, Set<string>>();
+  const admittedActions = new Map<string, { actions: Set<string>; expiresAtMs: number }>();
   for (const row of input.attestations) {
     if (!row || !scoped(row,input) || row.allocationRef !== input.allocationRef || !validContext(row) ||
         !positive(row.expiresAtMs) || row.expiresAtMs <= input.asOfMs ||
@@ -99,7 +99,11 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
     const k = key(row);
     // Conflicting observations of the same preflight cannot widen action scope.
     const prev = admittedActions.get(k);
-    admittedActions.set(k, new Set(row.actions.filter((action: string) => !prev || prev.has(action))));
+    admittedActions.set(k, {
+      actions: new Set(row.actions.filter((action: string) => !prev || prev.actions.has(action))),
+      // A longer overlapping observation cannot extend a shorter valid authorization.
+      expiresAtMs: prev ? Math.min(prev.expiresAtMs, row.expiresAtMs) : row.expiresAtMs,
+    });
   }
 
   const scopedRows: ToolSessionCandidate[] = input.candidates.filter((row: ToolSessionCandidate) => {
@@ -128,7 +132,7 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
       reject(row,"not_read_only"); continue;
     }
     if (row.allocationRef !== input.allocationRef) { reject(row,"allocation_mismatch"); continue; }
-    if (!admittedActions.get(key(row))?.has(row.actionRef)) { reject(row,"preflight_missing"); continue; }
+    if (!admittedActions.get(key(row))?.actions.has(row.actionRef)) { reject(row,"preflight_missing"); continue; }
     ready.push(row);
   }
   // The authorized session window includes its reserved verification time.
@@ -153,6 +157,15 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
       continue;
     }
     const k = key(row);
+    const preflight = admittedActions.get(k);
+    // Sequential agenda estimates are not execution permission. Exclude an action
+    // that cannot finish inside the observed preflight window, without consuming
+    // capacity or blocking independent work. The runtime must revalidate at use.
+    const estimatedEnd = BigInt(input.asOfMs) + BigInt(result.estimated.durationMs) + BigInt(row.durationMs);
+    if (!preflight || estimatedEnd > BigInt(preflight.expiresAtMs)) {
+      reject(row,"preflight_expiring");
+      continue;
+    }
     const group: Group = groups.get(k) ?? {context:ctx(row),items:[]};
     group.items.push({
       taskRef:row.taskRef,runRef:row.runRef,actionRef:row.actionRef,createdAtMs:row.createdAtMs,
