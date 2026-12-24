@@ -89,7 +89,7 @@ export function eligibleOwnScheduleEmployee(value: unknown, scope: OwnScheduleSc
   return true;
 }
 
-function timestamp(value: unknown): value is string {
+export function validOwnScheduleTimestamp(value: unknown): value is string {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,6})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(value) &&
     calendarDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value));
 }
@@ -108,11 +108,17 @@ function timeSeconds(value: string): number {
   return hours * 3600 + minutes * 60 + seconds;
 }
 
+/** Shared projection boundary; null planned times remain unknown, not zero. */
+export function validOwnScheduleShiftTimes(start: unknown, end: unknown): boolean {
+  if ((start !== null && !time(start)) || (end !== null && !time(end))) return false;
+  return typeof start !== "string" || typeof end !== "string" || timeSeconds(end) > timeSeconds(start);
+}
+
 /** Projects only this bounded self query. A malformed/cross-scope row invalidates the result. */
 export function projectOwnSchedule(
   value: unknown, scope: OwnScheduleScope, period: OwnSchedulePeriod, readAt: string,
 ): OwnScheduleView {
-  if (!validOwnSchedulePeriod(period) || !timestamp(readAt) || !Array.isArray(value) ||
+  if (!validOwnSchedulePeriod(period) || !validOwnScheduleTimestamp(readAt) || !Array.isArray(value) ||
       value.length > OWN_SCHEDULE_ROW_LIMIT + 1) return { state: "unavailable" };
   const ids = new Set<string>();
   const shifts: OwnScheduleShift[] = [];
@@ -122,13 +128,11 @@ export function projectOwnSchedule(
         row.employee_id !== scope.employeeId || row.deleted_at !== null || row.status !== "active" ||
         !calendarDate(row.shift_date) || row.shift_date < period.from || row.shift_date > period.to ||
         (row.assignment_status !== "published" && row.assignment_status !== "confirmed") ||
-        (row.starts_at !== null && !time(row.starts_at)) || (row.ends_at !== null && !time(row.ends_at)) ||
+        !validOwnScheduleShiftTimes(row.starts_at, row.ends_at) ||
         (row.break_minutes !== null && (typeof row.break_minutes !== "number" || !Number.isInteger(row.break_minutes) ||
           row.break_minutes < 0 || row.break_minutes > 480)) ||
-        !timestamp(row.published_at) ||
-        (row.confirmed_at !== null && !timestamp(row.confirmed_at)) || !timestamp(row.updated_at)) return { state: "unavailable" };
-    if (typeof row.starts_at === "string" && typeof row.ends_at === "string" &&
-        timeSeconds(row.ends_at) <= timeSeconds(row.starts_at)) return { state: "unavailable" };
+        !validOwnScheduleTimestamp(row.published_at) ||
+        (row.confirmed_at !== null && !validOwnScheduleTimestamp(row.confirmed_at)) || !validOwnScheduleTimestamp(row.updated_at)) return { state: "unavailable" };
     ids.add(row.id);
     shifts.push({
       id: row.id, date: row.shift_date, startsAt: row.starts_at as string | null, endsAt: row.ends_at as string | null,
