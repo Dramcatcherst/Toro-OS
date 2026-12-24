@@ -92,3 +92,69 @@ test("receipt failure rolls back the entire state change",async()=>{
  await db.exec("create function public.synthetic_reject_receipt() returns trigger language plpgsql as $$ begin raise exception 'synthetic_receipt_failure'; end; $$; create trigger synthetic_reject_receipt before insert on public.toro_execution_receipts for each row execute function public.synthetic_reject_receipt()");
  try{await assert.rejects(()=>call(args(id)));assert.deepEqual(await get(id),before);assert.equal((await receipts(id)).length,0);}finally{await db.exec("drop trigger synthetic_reject_receipt on public.toro_execution_receipts; drop function public.synthetic_reject_receipt()");}
 });
+
+// Same primitive, two distinct interruption shapes. The fixture remains synthetic.
+for (const scenario of [
+ {name:"exhausted medium-risk running L2",risk:"Medium",status:"running"},
+ {name:"exhausted low-risk claimed L2",risk:"Low",status:"claimed"},
+]) test("quarantines "+scenario.name+" without authorizing another attempt",async()=>{
+ // Synthetic analogue of an interrupted communications reconciliation; no real
+ // business identifiers, provider access, sends, or production state.
+ const id=await seed({authority:"L2",risk:scenario.risk,status:scenario.status});
+ await db.query("update public.toro_execution_runs set max_attempts=1,updated_at=$2 where id=$1",[id,updated]);
+ const before=await get(id);
+ const taskBefore=(await db.query("select status from operations.tasks where id=$1",[task])).rows;
+ assert.equal(before.status,scenario.status);
+ assert.equal(before.execution_authority_level,"L2");
+ assert.equal(before.business_risk,scenario.risk);
+ assert.equal(before.attempt_count,1);
+ assert.equal(before.max_attempts,1);
+ assert.equal((await receipts(id)).length,0);
+ const a=args(id);a[5]=scenario.status;
+ const wrongStatus=[...a];wrongStatus[5]=scenario.status==="claimed"?"running":"claimed";
+ await assertNoChange(id,wrongStatus);
+ const stale=[...a];stale[4]=2;
+ await assertNoChange(id,stale);
+ const wrongOrg=[...a];wrongOrg[0]=otherOrg;
+ await assertNoChange(id,wrongOrg);
+ let result,replayed;
+ await db.exec("set role service_role");
+ try {result=await call(a);replayed=await call(a);}
+ finally {await db.exec("reset role");}
+ assert.equal(result.status,"blocked");
+ assert.equal(result.verificationStatus,"partial");
+ assert.equal(result.replayed,false);
+ assert.equal(result.fencingToken,2);
+ assert.equal(replayed.replayed,true);
+ assert.equal(replayed.receiptId,result.receiptId);
+ const after=await get(id),rs=await receipts(id);
+ assert.equal(after.status,"blocked");
+ assert.equal(after.verification_status,"partial");
+ assert.equal(after.attempt_count,before.attempt_count);
+ assert.equal(after.max_attempts,before.max_attempts);
+ assert.equal(after.lease_owner,null);
+ assert.equal(after.lease_expires_at,null);
+ assert.equal(Number(after.fencing_token),2);
+ assert.equal(rs.length,1);
+ assert.equal(rs[0].id,result.receiptId);
+ assert.equal(rs[0].receipt_type,"failure");
+ assert.equal(rs[0].status,"blocked");
+ assert.equal(rs[0].verification_status,"partial");
+ assert.equal(rs[0].executed_state.originalActionReexecuted,false);
+ assert.equal(rs[0].executed_state.externalActions,0);
+ assert.equal(rs[0].observed_after.retryAuthorized,false);
+ assert.equal(rs[0].observed_after.originalResult,"UNVERIFIED");
+ // Exercise a legal state transition, not a transition rejected before fencing.
+ const nextStatus=scenario.status==="claimed"?"running":"verifying";
+ assert.equal((await db.query("select public.toro_transition_execution_run_v1($1,'old-worker',1,$2,$3) as ok",[id,scenario.status,nextStatus])).rows[0].ok,false);
+ if(scenario.status==="claimed"){
+   await assert.rejects(()=>db.query("select public.toro_transition_execution_run_v1($1,'old-worker',1,'claimed','verifying')",[id]),/invalid_execution_transition/);
+ }
+ assert.equal((await db.query("select public.toro_renew_execution_lease_v1($1,'old-worker',1,120) as ok",[id])).rows[0].ok,false);
+ assert.equal((await db.query("select public.toro_complete_execution_run_v1($1,'old-worker',1,'{}'::jsonb) as ok",[id])).rows[0].ok,null);
+ assert.equal((await db.query("select public.toro_resolve_failed_execution_run_v1($1,2) as result",[id])).rows[0].result,null);
+ assert.equal((await db.query("select * from public.toro_claim_execution_run_by_id_v1($1,$2,'new-worker',120)",[org,id])).rows.length,0);
+ assert.deepEqual(await get(id),after);
+ assert.equal((await receipts(id)).length,1);
+ assert.deepEqual((await db.query("select status from operations.tasks where id=$1",[task])).rows,taskBefore);
+});
