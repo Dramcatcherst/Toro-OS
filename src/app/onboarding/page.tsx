@@ -60,7 +60,7 @@ export default async function OnboardingPage() {
             TORO ya reconoce tu contexto.
           </h1>
           <p className="mt-3 text-sm leading-6 text-slate-400">
-            Todavía no existe un recorrido específico para este perfil, así que no voy a forzarte a pasar por un onboarding genérico.
+            La introducción específica para tu perfil está pendiente de configuración. Puedes entrar a Mi TORO sin completar una guía genérica.
           </p>
           <Link
             href="/my-toro"
