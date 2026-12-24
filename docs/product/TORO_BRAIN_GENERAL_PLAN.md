@@ -9922,3 +9922,11 @@ Conservar las 54 capacidades, 22 subsistemas y seis especialistas. Consolidar im
 ### Delta R11 — aceptación económica aislada
 - Recibo 726e1d33d54d05e266b556cd5620c61eecb25f8f: 12/12 casos de rentabilidad reproducidos con Node 22.16.0, sin fallos; adaptación manual de funciones y runner, no equivalencia byte a byte ni aceptación Vitest original. Mantener 17 pruebas Control Plane y regresión original pendientes. C01/C02 con evidencia conductual candidata; no declarar integración completa. C03–C06 y acceso canónico pendientes. US$0, sin merge, despliegue, DOT ni intervención 4004.
 <!-- /TORO-MAX-R11-20261224 -->
+
+
+<!-- TORO-MAX-R13-20261224 -->
+### Relevo de ejecución R12–R13
+- Sin nuevos resultados de pruebas ni cambios funcionales R12–R13. Conservar recibos anteriores con su alcance: 10 pruebas aisladas reportadas y 12 reproducciones económicas adaptadas; no aceptación integral. No repetir diagnósticos.
+- Reentrada P0: materializar originales del planificador y sus 17 pruebas, verificar blobs, ejecutar runner original si disponible; después integrar C03 interfaz/privacidad, C04 adaptadores autenticados, C05 historial canónico y C06 selección semántica con autorización independiente por consulta. En paralelo avanzar unidades independientes sin duplicar motores. Mantener regresiones económicas originales pendientes.
+- Checkpoint anterior ed4ac6fb2366272c24fc15fea089d89d3de0436c. Cada lote debe producir código o evidencia de ejecución, recibo y readback; si no hay capacidad, detener reintentos idénticos. US$0, DOT pausado, 4004 protegido, sin merge ni despliegue. Sincronización Supabase canónica pendiente de acceso.
+<!-- /TORO-MAX-R13-20261224 -->
