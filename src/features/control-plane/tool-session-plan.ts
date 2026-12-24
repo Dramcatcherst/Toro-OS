@@ -91,7 +91,7 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
 
   result.status = "planned";
   result.coverage = {kind:input.coverage.kind,scanned:input.coverage.scanned};
-  const admittedActions = new Map<string, Set<string>>();
+  const admittedActions = new Map<string, { actions: Set<string>; expiresAtMs: number }>();
   for (const row of input.attestations) {
     if (!row || !scoped(row,input) || row.allocationRef !== input.allocationRef || !validContext(row) ||
         !positive(row.expiresAtMs) || row.expiresAtMs <= input.asOfMs ||
@@ -99,7 +99,10 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
     const k = key(row);
     // Conflicting observations of the same preflight cannot widen action scope.
     const prev = admittedActions.get(k);
-    admittedActions.set(k, new Set(row.actions.filter((action: string) => !prev || prev.has(action))));
+    admittedActions.set(k, {
+      actions: new Set(row.actions.filter((action: string) => !prev || prev.actions.has(action))),
+      expiresAtMs: Math.min(row.expiresAtMs, prev?.expiresAtMs ?? row.expiresAtMs),
+    });
   }
 
   const scopedRows: ToolSessionCandidate[] = input.candidates.filter((row: ToolSessionCandidate) => {
@@ -128,7 +131,7 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
       reject(row,"not_read_only"); continue;
     }
     if (row.allocationRef !== input.allocationRef) { reject(row,"allocation_mismatch"); continue; }
-    if (!admittedActions.get(key(row))?.has(row.actionRef)) { reject(row,"preflight_missing"); continue; }
+    if (!admittedActions.get(key(row))?.actions.has(row.actionRef)) { reject(row,"preflight_missing"); continue; }
     ready.push(row);
   }
   // The authorized session window includes its reserved verification time.
@@ -153,6 +156,13 @@ export function buildToolSessionPlan(input: ToolSessionPlanInput): ToolSessionPl
       continue;
     }
     const k = key(row);
+    // A planned read must fit within the shortest verified authorization window.
+    // The runtime still revalidates permissions and expiry before every effect.
+    const expiresAtMs = admittedActions.get(k)!.expiresAtMs;
+    if (BigInt(input.asOfMs) + BigInt(result.estimated.durationMs) + BigInt(row.durationMs) > BigInt(expiresAtMs)) {
+      reject(row,"preflight_missing");
+      continue;
+    }
     const group: Group = groups.get(k) ?? {context:ctx(row),items:[]};
     group.items.push({
       taskRef:row.taskRef,runRef:row.runRef,actionRef:row.actionRef,createdAtMs:row.createdAtMs,
