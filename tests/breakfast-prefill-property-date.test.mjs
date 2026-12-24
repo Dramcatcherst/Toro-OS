@@ -203,3 +203,28 @@ test("a repeated status migration rejects a changed definition instead of overwr
   await database.exec("ROLLBACK");
   assert.deepEqual(await signature(), protectedSignature);
 });
+
+test("Kross rate inclusion stays true, false or unknown; prefill does not assert service", async () => {
+  await add("included");
+  await add("extra");
+  await add("unknown");
+  await database.exec(`UPDATE operations.reservations SET guests_count=3,adults=2,children=1,breakfast_included=true WHERE external_reservation_id='included';
+    UPDATE operations.reservations SET guests_count=2,adults=2,children=0,breakfast_included=false WHERE external_reservation_id='extra';
+    UPDATE operations.reservations SET guests_count=NULL,adults=NULL,children=NULL,breakfast_included=NULL WHERE external_reservation_id='unknown';`);
+  const query = `SELECT kross_reference, guests, adults, children, breakfast_included, prefill_state
+    FROM operations.breakfast_prefill_candidates ORDER BY kross_reference`;
+  const expected = [
+    {kross_reference:"extra",guests:2,adults:2,children:0,breakfast_included:false,prefill_state:"READY_FOR_PREFILL"},
+    {kross_reference:"included",guests:3,adults:2,children:1,breakfast_included:true,prefill_state:"READY_FOR_PREFILL"},
+    {kross_reference:"unknown",guests:null,adults:null,children:null,breakfast_included:null,prefill_state:"READY_FOR_PREFILL"}
+  ];
+  assert.deepEqual((await database.query(query)).rows,expected);
+  assert.deepEqual((await database.query(query)).rows,expected);
+  const shape = (await database.query(`SELECT column_name FROM information_schema.columns
+    WHERE table_schema='operations' AND table_name='breakfast_prefill_candidates'`)).rows.map(r=>r.column_name);
+  for (const field of ["served","served_count","selection","charge_status","service_confirmed","kitchen_confirmed","paid","cost"]) {
+    assert.ok(!shape.includes(field), "Prefill must not assert downstream service, charge or payment: "+field);
+  }
+  await assert.rejects(database.exec("INSERT INTO operations.breakfast_prefill_candidates(kross_reference,service_date) VALUES ('fabricated',current_date)"), /cannot insert into view/i);
+  assert.deepEqual((await database.query(query)).rows,expected);
+});
