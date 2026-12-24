@@ -4,33 +4,44 @@ import { FormEvent, useMemo, useState } from "react";
 import { ArrowLeft, ArrowUpRight, CalendarDays, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import type { BookingAssistPrefill } from "./booking-assist-prefill";
-import { buildOfficialKrossSearchUrl } from "./public-search-link";
+import { buildOfficialKrossSearchUrl, isKrossChildCount } from "./public-search-link";
+import { preparePublicBookingHandoff } from "./quote-handoff";
 import styles from "./booking-assist.module.css";
 
 export function KrossBookingAssist({
   initial,
+  localToday,
 }: {
   initial: BookingAssistPrefill;
+  localToday: string;
 }) {
   const [from, setFrom] = useState(initial.from);
   const [to, setTo] = useState(initial.to);
   const [adults, setAdults] = useState(initial.adults);
   const [children, setChildren] = useState(initial.children);
+  const [ages, setAges] = useState<string[]>([]);
   const [currency, setCurrency] = useState<"USD" | "CRC">(initial.currency);
+  const [lang, setLang] = useState<"es" | "en">(initial.lang ?? "es");
   const [submitted, setSubmitted] = useState(false);
 
-  const result = useMemo(
-    () =>
-      buildOfficialKrossSearchUrl({
-        from,
-        to,
-        adults,
-        children,
-        currency,
-        lang: "es",
-      }),
-    [from, to, adults, children, currency],
-  );
+  const result = useMemo(() => {
+    const count = isKrossChildCount(children) ? children : 0;
+    const values = Array.from({ length: count }, (_, index) => ages[index] ?? "");
+    const childAges = values.every(value => /^\d{1,2}$/.test(value))
+      ? values.map(Number) : undefined;
+    const facts = { from, to, adults, children, childAges, currency, lang };
+    const handoff = preparePublicBookingHandoff({ ...facts, rooms: 1 }, localToday);
+    if (handoff.state === "ready") return { url: handoff.url, issues: [] };
+    const validation = buildOfficialKrossSearchUrl(facts);
+    return {
+      url: null,
+      issues: validation.issues.length ? validation.issues : [
+        handoff.state === "needs_input"
+          ? "La fecha de llegada debe ser hoy o posterior."
+          : "Consulta esta búsqueda con Recepción.",
+      ],
+    };
+  }, [from, to, adults, children, ages, currency, lang, localToday]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -114,10 +125,38 @@ export function KrossBookingAssist({
                 min={0}
                 max={6}
                 value={children}
-                onChange={(event) => setChildren(Number(event.target.value))}
+                onChange={(event) => {
+                  const count = Number(event.target.value);
+                  setChildren(count);
+                  if (isKrossChildCount(count)) setAges(previous => previous.slice(0, count));
+                }}
                 className={styles.field}
               />
             </label>
+
+            {isKrossChildCount(children) && Array.from({ length: children }, (_, index) => (
+              <label key={index} className={styles.label}>
+                <span className={styles.labelCaption}>Edad del menor {index + 1}</span>
+                <select
+                  value={ages[index] ?? ""}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setAges(previous => {
+                      const next = [...previous];
+                      next[index] = value;
+                      return next;
+                    });
+                  }}
+                  className={styles.field}
+                  required
+                >
+                  <option value="">Selecciona la edad</option>
+                  {Array.from({ length: 18 }, (_, age) => (
+                    <option key={age} value={String(age)}>{age} años</option>
+                  ))}
+                </select>
+              </label>
+            ))}
 
             <label className={styles.label + " " + styles.fullRow}>
               <span className={styles.labelCaption}>Moneda</span>
@@ -128,6 +167,18 @@ export function KrossBookingAssist({
               >
                 <option value="USD">USD</option>
                 <option value="CRC">CRC</option>
+              </select>
+            </label>
+
+            <label className={styles.label}>
+              <span className={styles.labelCaption}>Idioma del motor</span>
+              <select
+                value={lang}
+                onChange={event => setLang(event.target.value as "es" | "en")}
+                className={styles.field}
+              >
+                <option value="es">Español</option>
+                <option value="en">English</option>
               </select>
             </label>
 

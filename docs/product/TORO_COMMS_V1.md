@@ -688,3 +688,67 @@ Medidas: mensajes observables vs capturados/archivados (denominador y ventana de
 - Supabase oficial: https://supabase.com/docs/guides/platform/backups — el backup de base de datos no incluye los binarios guardados mediante Storage API; configuración/retención real del proyecto todavía no comprobadas.
 - OpenClaw oficial: https://docs.openclaw.ai/channels/whatsapp — leído para cuentas, WhatsApp Web/Baileys, políticas, history y efectos de lectura/reconnect. Versión instalada y capacidad local sin verificar.
 - Meta oficial: https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users — recuperación fallida; elegibilidad y límites requieren documentación vigente/soporte autorizado antes de elegir esa ruta.
+
+## 20. Meta Business Agent y canales nativos
+
+### 20.1. Responsabilidad y alcance
+
+TORO Comms conserva la autoridad de ingesta, identidad y continuidad del hilo. TERE prepara las respuestas de atención al huésped con contexto autorizado. Meta Business Agent puede servir como superficie externa de atención y configuración. Su configuración en Meta no acredita por sí sola una conexión de ejecución con TORO.
+
+El adaptador `src/features/comms/meta-inbox.ts` prepara eventos nativos de WhatsApp, Messenger e Instagram en modo de observación. Comprueba la firma sobre los bytes originales, exige cuentas y activos registrados por el servidor, seudonimiza el remitente con el HMAC existente y produce una clave estable por mensaje. Procesa texto y respuestas de botones o listas de WhatsApp. Los eventos no admitidos se contabilizan como omitidos. El adaptador no registra cuerpos, identificadores de origen ni secretos. El texto resultante sigue siendo privado y los consumidores deben protegerlo.
+
+La función no instala un webhook, no guarda eventos, no concede identidad y no envía mensajes. La API nativa de eventos y la disponibilidad o exportación de conversaciones del Business Agent requieren verificación independiente por canal. No se presume que un evento nativo represente una respuesta del agente.
+
+### 20.2. Integración y activación
+
+| Superficie | Responsabilidad |
+| --- | --- |
+| Comms | Reusar registro de cuentas, identidad, deduplicación durable, recibos y continuidad del hilo. Un único escritor por cuenta y acción. |
+| TERE | Resolver preguntas y derivaciones con evidencia vigente de reservas, tarifas, disponibilidad y políticas. Probar los escenarios del contrato de aceptación existente. |
+| Portal | Proyectar el estado autorizado de Comms, la fuente, hora, responsable y siguiente paso. Evitar una segunda bandeja o memoria. |
+| Control Plane | Gestionar reintentos, exclusión y observabilidad mediante el mecanismo existente. Separar ingestión, decisión y envío. |
+| Meta Business Suite | Mantener la configuración de prueba limitada al equipo hasta acreditar el flujo y sus costos. La activación pública requiere revisión de las condiciones de canal y autorización. |
+
+Antes de conectar una ruta pública, verificar permisos y titularidad de cada activo, suscripción y secreto en el servidor, límites de cuerpo en el transporte, validación del desafío de suscripción, escritura durable con exclusión y deduplicación, readback y tratamiento de eventos omitidos. No confirmar recepción antes de guardar o registrar la excepción conforme al contrato del escritor. Verificar la vinculación del remitente, las reglas de consentimiento y el único responsable de responder. No habilitar respuestas simultáneas de Meta, TERE u otro proveedor para una misma conversación.
+
+Medir antes y después la cobertura de eventos, los duplicados, la latencia hasta la atención, las derivaciones y el costo por conversación. Probar mensajes sintéticos, firmas inválidas, activos ajenos, reintentos, mensajes no soportados y casos sensibles. Mantener desactivado cualquier envío automático mientras falten las pruebas o el control de gasto. Si falla, desconectar la ruta nueva y conservar la evidencia y la atención existente. La reversión de código se realiza revirtiendo el cambio del adaptador, sus pruebas y su referencia de ejecución.
+
+### 20.3. Evidencia y límites
+
+La prueba unitaria valida la transformación local con datos sintéticos. No acredita suscripciones, escritor, identidad real, sincronización con Meta Business Agent ni entrega. El estado de producción permanece sin verificar hasta disponer de un recibo independiente y lectura posterior. No añadir un programador ni un repositorio de conversaciones independiente.
+
+Documentación de referencia sobre firmas de notificaciones de Meta
+https://developers.facebook.com/docs/graph-api/webhooks/getting-started
+
+### 20.4. Reservas y conectores de Meta
+
+El enlace público del motor es una ruta de derivación para nuevas reservas. La búsqueda oficial recibe fechas y ocupación de una habitación. El enlace no acredita disponibilidad ni precio y no crea una reserva. El componente de asistencia reutiliza `preparePublicBookingHandoff` y valida la fecha local de la propiedad. Cuando faltan datos solicita solo los pendientes. Las búsquedas de varias habitaciones o fuera de los límites del enlace se derivan a Recepción. No incluir nombres, teléfonos, pagos ni referencias de reserva en la URL. Si hay menores, solicitar una edad entera de 0 a 17 años por cada uno y conservarlas en `guests_rooms`, siguiendo el formato del sitio del hotel. El patrón no acredita que el proveedor acepte o aplique esos valores en todos los casos. El idioma del motor se conserva en la asistencia y puede elegirse antes de abrir el enlace.
+
+Meta documenta conectores personalizados HTTP/MCP y herramientas por operación. Una integración de disponibilidad en vivo requiere una fuente autorizada de tarifas e inventario, un endpoint seguro verificable, autenticación del servidor y límites de uso. Un enlace del motor no sustituye esa fuente. No publicar un endpoint ni habilitar conectores de escritura, cobros o cambios de reservas sin los controles y la autorización correspondientes.
+
+La configuración de Meta observada ofrece conectores de CRM y calendarios, hojas de cálculo y un origen de Google Drive para archivos seleccionados. Calendarios, hojas y CRM no acreditan inventario del hotel. Evitar duplicar datos y accesos cuando el motor y TORO ya cubren la función. Los archivos públicos seleccionados pueden servir como conocimiento auxiliar si hay una necesidad concreta y se autorizan sus permisos.
+
+Para una futura conexión de lectura, preparar una herramienta de búsqueda por fechas y ocupación que devuelva solo opciones públicas, hora de consulta, moneda, precio y condiciones verificadas. Separar una consulta sin resultados de un fallo de fuente. Verificar aislamiento de propiedad, expiración, límites, respuesta ante caída y pruebas sintéticas antes de registrar la herramienta en Meta. La consulta de reservas existentes exige verificación independiente de identidad y alcance. Las mutaciones quedan fuera de esta primera etapa.
+
+Referencias
+- https://developers.facebook.com/documentation/meta-business-agent/reference/configure/connectors
+- https://developers.facebook.com/documentation/meta-business-agent/reference/configure/connector-tools
+- https://www.krossbooking.com/es/caracteristicas/booking-engine
+
+### 20.5. Puente HTTP preparado para Meta
+
+El borrador incorpora `POST /api/connectors/meta/booking-search`. Reutiliza la misma función de asistencia y solo devuelve un enlace público de búsqueda o los datos faltantes y la derivación a Recepción. Nunca consulta inventario ni crea reservas, envía mensajes o cobra. La respuesta `availability: not_checked` debe comunicarse como disponibilidad pendiente de confirmar en el motor.
+
+El puente permanece cerrado por defecto. Solo admite el entorno interno con `TORO_META_BOOKING_LINK_ENABLED=true` y una clave de servidor `TORO_META_BOOKING_LINK_KEY` de 32 a 128 caracteres alfanuméricos, guion o guion bajo. Generar una clave aleatoria en el gestor autorizado y guardarla también en la configuración segura del conector como cabecera `x-toro-meta-key`. Nunca incluirla en el repositorio o la conversación. El portal público, el modo demo y el entorno MCP no habilitan esta capacidad. El cuerpo JSON se limita a 4 KiB y cinco segundos. Las respuestas no se almacenan en caché.
+
+Configuración propuesta en Meta, pendiente de despliegue y verificación de acceso HTTPS al entorno autorizado
+
+| Campo | Valor |
+| --- | --- |
+| Conector | `toro_booking_search`, protocolo HTTP, autenticación API_KEY por cabecera |
+| Dirección base | Origen HTTPS verificado del entorno interno habilitado |
+| Herramienta | `prepare_booking_search`, método POST, ruta `/api/connectors/meta/booking-search` |
+| Cuerpo | JSON con `from` y `to` como fechas YYYY-MM-DD, `adults`, `children` y `rooms` como enteros, `childAges` como lista de edades y `lang` como es o en |
+| Autenticación del huésped | No requerida para esta búsqueda pública sin datos personales |
+
+Solicitar edades si hay menores. Usar el enlace solo con estado `ready`, solicitar los campos de `needs_input` y derivar `reception` a Recepción. Los errores de autenticación o servicio requieren una alternativa humana. No afirmar precio ni disponibilidad. Antes de habilitar, verificar aislamiento, protección de la clave, límites de tráfico en la entrada y comportamiento con una prueba controlada. La activación del conector y su registro en Meta siguen pendientes.

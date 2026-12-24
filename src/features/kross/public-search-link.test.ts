@@ -66,4 +66,14 @@ describe("buildOfficialKrossSearchUrl", () => {
       ]),
     );
   });
+
+  it("requires valid ages for every child and preserves them in the URL", () => {
+    const input = { from: "2027-01-12", to: "2027-01-14", adults: 2, children: 2 };
+    expect(buildOfficialKrossSearchUrl(input).url).toBeNull();
+    expect(buildOfficialKrossSearchUrl({ ...input, childAges: [3, 18] }).url).toBeNull();
+    expect(buildOfficialKrossSearchUrl({ ...input, childAges: [3, 4, 5] }).url).toBeNull();
+    const result = buildOfficialKrossSearchUrl({ ...input, childAges: [0, 12] });
+    expect(new URL(result.url!).searchParams.get("guests_rooms")).toBe("2,2,0,12;");
+    expect(buildOfficialKrossSearchUrl({ ...input, childAges: new Array(2) }).url).toBeNull();
+  });
 });
