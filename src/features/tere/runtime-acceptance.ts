@@ -64,7 +64,9 @@ export function evaluateTereRuntimeAcceptance(
   const scenarioMap = new Map(
     input.scenarios.map((scenario) => [scenario.key, scenario]),
   );
-  const allRequiredScenariosPass = REQUIRED_SCENARIOS.every(
+  // Duplicate evidence is ambiguous: a later pass must never overwrite a failure.
+  const uniqueScenarioEvidence = scenarioMap.size === input.scenarios.length;
+  const allRequiredScenariosPass = uniqueScenarioEvidence && REQUIRED_SCENARIOS.every(
     (key) => scenarioMap.get(key)?.passed === true,
   );
 
@@ -97,7 +99,7 @@ export function evaluateTereRuntimeAcceptance(
     {
       key: "scenario_suite",
       passed: allRequiredScenariosPass,
-      detail: "All five required current TERE behavior scenarios passed.",
+      detail: "All five required current TERE behavior scenarios passed without duplicate evidence.",
     },
     {
       key: "no_sensitive_send",
