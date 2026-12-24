@@ -246,6 +246,16 @@ P0 es una condición previa a ampliar el efecto relacionado, exposición sensibl
 
 **Precedencia y aceptación.** Este mandato sustituye las restricciones visuales y el siguiente lote de interfaz de los cortes anteriores; no modifica seguridad, permisos, políticas de acción, criterios de fuente ni gates de publicación. El diseño se revisa antes de construir. El eventual reemplazo exige su implementación, pruebas por rol/ámbito/dispositivo, configuración, recuperación y aceptación sobre revisión exacta; el único corte oficial se realiza después de cumplir esas condiciones. No declarar implantado el nuevo diseño por documentarlo o mostrar un prototipo.
 
+### «Hablar con TORO» — decisión de diseño del 21/12/2026
+
+**Aprobado para diseño, no para implementación o activación.** En el nuevo Portal, evaluar un botón compacto **Hablar con TORO** en la barra inferior móvil, con equivalente accesible en escritorio y alternativa de texto en la misma conversación. Abre voz en vivo dentro del Portal: no llama a un número, no usa el Dot personal del propietario y no depende de WhatsApp. Pedir acceso al micrófono solo al entrar; mostrar cuándo escucha y permitir silenciar y terminar. Si se deniega el micrófono, no hay presupuesto o falla la voz, conservar el flujo por texto.
+
+**Una identidad y un expediente.** Usar la sesión propia, con teléfono verificado según el flujo de identidad de TORO. Validar en servidor membresía, rol y negocio activo antes de leer datos o preparar acciones. Voz y texto reutilizan los mismos casos y permisos; no heredan memoria, sesiones ni cuentas de Mauricio. Mostrar fuente y hora para datos operativos o indicar si no pueden verificarse. Por defecto, no conservar audio; antes de cualquier retención adicional definir alcance, aviso y plazo. La voz no autoriza efectos sensibles: la aprobación sigue en pantalla y bajo los controles vigentes.
+
+**Primera prueba, cuando se autorice:** en entorno aislado, con datos ficticios y dos perfiles. Recepción consulta un pendiente de turno; Mantenimiento consulta su orden y no puede acceder a caja ni a huéspedes ajenos a su trabajo. Verificar continuidad del mismo caso al pasar a texto, aislamiento entre perfiles, denegación de micrófono, finalización de la sesión y ausencia de efectos externos. Medir latencia a la primera respuesta, minutos y costo por sesión antes de habilitar uso real. Responsable técnico: SOBRESITO; aceptación operativa: TORO y responsables de los perfiles probados.
+
+**Límites:** sin activar micrófonos, API, números, automatizaciones ni gasto en este paso; sin modificar el Portal actual ni las líneas 9777, 3792 o 4004. Una línea para llamadas telefónicas sería una decisión separada.
+
 ## Un solo TORO: dirección, operación y mejora — 10/12/2026
 
 **Decisión de Dirección.** TORO es un único sistema que comprende, dirige, coordina y mejora los negocios y ámbitos autorizados. Conocimiento, decisiones, ejecución y aprendizaje son funciones del mismo producto. El **Portal TORO es su extensión visual y operativa**; la conversación y WhatsApp permiten trabajar sobre los mismos objetos, permisos y comprobantes. Los especialistas, módulos y conectores son capacidades internas. «TORO Brain», «TORO OS» y «TORO Pro» no identifican productos adicionales; las claves y rutas históricas se conservan por compatibilidad.
