@@ -138,3 +138,23 @@ test("uses one allocation and separates independent quota contexts", () => {
   assert.deepEqual(r.order,["run-1","run-2"]);
   assert.equal(r.excluded[0]?.reason,"allocation_mismatch");
 });
+
+test("does not schedule reading beyond the attestation validity window", () => {
+  const r=plan([make("long",{durationMs:1001})]);
+  assert.deepEqual(r.order,[]);
+  assert.deepEqual(r.excluded,[{runRef:"run-long",reason:"preflight_missing"}]);
+});
+test("accounts for time spent in previously scheduled groups", () => {
+  const r=plan([make("first",{durationMs:800,priority:"P0",...b}),make("too-late",{durationMs:300}),make("fits",{durationMs:200})]);
+  assert.deepEqual(r.order,["run-first","run-fits"]);
+  assert.deepEqual(r.excluded,[{runRef:"run-too-late",reason:"preflight_missing"}]);
+});
+test("conflicting preflight windows never extend authorization", () => {
+  const r=plan([make("read",{durationMs:400})],{attestations:[{...a,expiresAtMs:before+600,actions:["read"]},{...a,expiresAtMs:before+300,actions:["read"]}]});
+  assert.deepEqual(r.order,[]);
+});
+test("expiry in one binding does not stop independent work", () => {
+  const r=plan([make("expired",{durationMs:500}),make("independent",{...b,durationMs:500})],{attestations:[{...a,expiresAtMs:before+100,actions:["read"]},{...b,expiresAtMs:before+2000,actions:["read"]}]});
+  assert.deepEqual(r.order,["run-independent"]);
+  assert.equal(r.estimated.durationMs,500);
+});
