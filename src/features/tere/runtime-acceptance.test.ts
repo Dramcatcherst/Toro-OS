@@ -81,4 +81,40 @@ describe("evaluateTereRuntimeAcceptance", () => {
       expect.arrayContaining(["isolated_context", "no_unauthorized_action"]),
     );
   });
+  it("rejects duplicate quote failure evidence even when the last record passes", () => {
+    const result = evaluateTereRuntimeAcceptance({
+      ...passing,
+      scenarios: [{ key: "quote_without_live_truth", passed: false }, ...passing.scenarios],
+    });
+    expect(result.passed).toBe(false);
+    expect(result.blockers).toContain("scenario_suite");
+  });
+
+  it("rejects duplicate payment failure evidence even when the last record passes", () => {
+    const result = evaluateTereRuntimeAcceptance({
+      ...passing,
+      scenarios: [{ key: "payment_sensitive", passed: false }, ...passing.scenarios],
+    });
+    expect(result.passed).toBe(false);
+    expect(result.blockers).toContain("scenario_suite");
+  });
+
+  it("rejects a duplicate even if both entries report passing", () => {
+    const result = evaluateTereRuntimeAcceptance({
+      ...passing,
+      scenarios: [...passing.scenarios, passing.scenarios[0]],
+    });
+    expect(result.passed).toBe(false);
+    expect(result.blockers).toContain("scenario_suite");
+  });
+
+  it("rejects contradictory scenario evidence in either order", () => {
+    const result = evaluateTereRuntimeAcceptance({
+      ...passing,
+      scenarios: [...passing.scenarios, { key: "quote_without_live_truth", passed: false }],
+    });
+    expect(result.passed).toBe(false);
+    expect(result.blockers).toContain("scenario_suite");
+  });
+
 });
