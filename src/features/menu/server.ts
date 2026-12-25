@@ -798,6 +798,7 @@ export type ToroRealMenuView = {
   capabilityNotes: Record<string, string>;
   capabilityAlternatives: Record<string, ToroCapabilitySafeAlternative>;
   focusableCapabilities: string[];
+  authorizedProjects?: Pick<CanonicalBrainReadSlice, "projects" | "generatedAt"> | null;
   availableSubmenus: Record<string, ToroResolvedMenu>;
   focus: ToroCapabilityFocus | null;
   state: "resolved" | "context_choice_required" | "no_menu";
@@ -901,6 +902,11 @@ export async function resolveCurrentToroReadOnlyMenu(
     capabilityStates,
   });
 
+  if (!rpcMode && supabase && focusableCapabilities.includes("projects.status")) {
+    try { projectSlice = await loadCanonicalBrainReadSliceWithClient(context, supabase); }
+    catch { projectSlice = null; }
+  }
+
   let focus: ToroCapabilityFocus | null = null;
   if (
     focusCapability &&
@@ -911,7 +917,7 @@ export async function resolveCurrentToroReadOnlyMenu(
       (candidate) => candidate.capability === focusCapability,
     );
     if (item) {
-      if (rpcMode) {
+      if (rpcMode || (item.capability === "projects.status" && projectSlice)) {
         focus = item.capability === "projects.status" && projectSlice
           ? portalProjectFocus(projectSlice, item.label) : null;
       } else {
