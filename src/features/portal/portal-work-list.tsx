@@ -7,6 +7,8 @@ import type { PortalCase, PortalWorkProjection } from "./portal-case";
 import { PortalCaseRow } from "./portal-case-workspace";
 import { emptyWorkFilters, selectPortalWorkPage, isOpenWork, workDueState, workLabel, workStateKey, type PortalWorkFilters } from "./portal-work-state";
 import styles from "./portal-work.module.css";
+import { portalAgents } from "./portal-navigation-state";
+import { portalCaseAgent } from "./portal-case";
 
 function costaRicaDay() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Costa_Rica", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -29,13 +31,15 @@ function WorkCoverage({ work, visible }: { work: PortalWorkProjection; visible: 
 /** One list for authorized tasks and attention objects; their identities remain distinct. */
 export function PortalWorkList({ work }: { work: PortalWorkProjection }) {
   const [filters, setFilters] = useState<PortalWorkFilters>(emptyWorkFilters);
+  const [agent, setAgent] = useState("");
   const id = useId();
   const list = useRef<HTMLOListElement>(null);
   const owner = filters.owner ?? "";
   const owners = [...new Set(work.items.flatMap(item => item.owner ? [item.owner] : []))].sort((a, b) => a.localeCompare(b, "es"));
-  const page = selectPortalWorkPage(work.items, { ...filters, referenceDate: costaRicaDay() });
+  const scopedItems = agent ? work.items.filter(item => (portalCaseAgent(item) ?? "review") === agent) : work.items;
+  const page = selectPortalWorkPage(scopedItems, { ...filters, referenceDate: costaRicaDay() });
   const readable = work.sources.some(source => source.state === "ready");
-  const hasFilter = Boolean(filters.query || filters.state || filters.kind || filters.unassigned || owner || filters.urgentOnly || filters.openOnly || filters.due);
+  const hasFilter = Boolean(agent || filters.query || filters.state || filters.kind || filters.unassigned || owner || filters.urgentOnly || filters.openOnly || filters.due);
   const states = [...new Map(work.items.map(item => [workStateKey(item.workState), workLabel(item.workState)]))];
   function filter(next: Partial<Omit<PortalWorkFilters, "page">>) { setFilters(current => ({ ...current, ...next, page: 1 })); }
   function changePage(next: number) {
@@ -47,7 +51,8 @@ export function PortalWorkList({ work }: { work: PortalWorkProjection }) {
       <label className={styles.query} htmlFor={`${id}-query`}>Buscar asunto, habitación, documento o responsable
         <input id={`${id}-query`} type="search" maxLength={200} value={filters.query} onChange={event => filter({ query: event.target.value })} />
       </label>
-      <button type="button" className={styles.resetFilter} disabled={!hasFilter} aria-label="Limpiar filtros" title="Limpiar filtros" onClick={() => setFilters(emptyWorkFilters)}><RotateCcw size={18} aria-hidden="true" /></button>
+      <button type="button" className={styles.resetFilter} disabled={!hasFilter} aria-label="Limpiar filtros" title="Limpiar filtros" onClick={() => { setAgent(""); setFilters(emptyWorkFilters); }}><RotateCcw size={18} aria-hidden="true" /></button>
+      <label htmlFor={`${id}-agent`}>Agente<select id={`${id}-agent`} value={agent} onChange={event => { setAgent(event.target.value); filter({}); }}><option value="">Todos</option>{portalAgents.map(a => <option key={a.name} value={a.name}>{a.name}</option>)}<option value="review">Por clasificar</option></select></label>
       <label htmlFor={`${id}-state`}>Estado del trabajo<select id={`${id}-state`} value={filters.state} onChange={event => filter({ state: event.target.value })}>
         <option value="">Todos</option>{states.map(([state, label]) => <option key={state} value={state}>{label}</option>)}
       </select></label>
