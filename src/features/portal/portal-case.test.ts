@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { OwnerAttentionItem, OwnerAttentionProjection } from "@/features/attention/owner-attention";
 import { emptyHotelOperations, type HotelOperationsView, type HotelTask } from "./hotel-operations";
-import { hotelTaskCoverage, portalCaseFromAttention, portalCaseFromTask, portalWorkProjection } from "./portal-case";
+import { portalCaseAgent, hotelTaskCoverage, portalCaseFromAttention, portalCaseFromTask, portalWorkProjection } from "./portal-case";
 
 const readAt = "2026-12-11T03:00:00.000Z";
 const task = (overrides: Partial<HotelTask> = {}): HotelTask => ({
@@ -162,4 +162,19 @@ it("does not mutate the source objects, group order or evidence during projectio
   const before = JSON.stringify({ taskView, data });
   portalWorkProjection({ operations: taskView, attention: { state: "ready", projection: data } });
   expect(JSON.stringify({ taskView, data })).toBe(before);
+});
+
+it("retains the explicit agent when a human owner is assigned", () => {
+  const item = portalCaseFromAttention(attention({ humanOwner: "Responsable sintético", ownerAgent: "FIONA" }), readAt);
+  expect(item.owner).toBe("Responsable sintético");
+  expect(portalCaseAgent(item)).toBe("FIONA");
+});
+it.each([
+  [{area:"RICO",owner:"FIONA"},null],
+  [{area:" tere ",owner:null},"Tere"],
+  [{area:"Mantenimiento",owner:"Responsable sintético"},null],
+  [{area:null,owner:"SKY"},"SKY"],
+  [{area:"TORO",owner:"TORO",ownerAgent:"TORO"},"TORO"],
+] as const)("routes explicit labels and preserves ambiguity: %j", (item, expected) => {
+  expect(portalCaseAgent(item)).toBe(expected);
 });
