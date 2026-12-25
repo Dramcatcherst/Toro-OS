@@ -3,7 +3,7 @@ import { isMcpDeployment, isPortalDeployment, isPublicDemo } from "@/lib/server/
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
 import { isPortalPagePath } from "@/features/auth/portal-paths";
 
-const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
+const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention", "/api/people/own-schedule"]);
 const portalContextSelectionApi = "/api/brain/context/selection";
 const portalAliases = new Set([
   "toro-pr11-preview.vercel.app",
