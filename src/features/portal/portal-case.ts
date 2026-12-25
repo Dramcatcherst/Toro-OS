@@ -182,3 +182,10 @@ export function portalWorkProjection({ operations, attention }: PortalWorkInput)
 
   return { items, sources };
 }
+
+/** Explicit agent labels only; unknown or conflicting assignments stay visible for review. */
+export function portalCaseAgent(item: Pick<PortalCase, "area" | "owner">): string | null {
+  const names = ["TORO", "Tere", "RICO", "FIONA", "SKY", "SOBRESITO"];
+  const matches = new Set([item.area, item.owner].flatMap(value => names.filter(name => name.toLowerCase() === value?.trim().toLowerCase())));
+  return matches.size === 1 ? [...matches][0] : null;
+}
