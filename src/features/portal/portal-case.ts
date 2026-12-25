@@ -1,3 +1,4 @@
+import { portalAgents } from "./portal-navigation-state";
 import type {
   OwnerAttentionItem, OwnerAttentionKind, OwnerAttentionProjection, OwnerAttentionSource,
 } from "@/features/attention/owner-attention";
@@ -39,6 +40,7 @@ export type PortalCase = {
   priority: string;
   owner: string | null;
   area: string | null;
+  ownerAgent?: string | null;
   dueDate: string | null;
   confidence: DataConfidence;
   confidenceNote: string;
@@ -104,7 +106,7 @@ export function portalCaseFromAttention(item: OwnerAttentionItem, readAt: string
   return {
     ref: `attention:${item.dedupeRef}`, kind: "attention", canonicalRef: item.dedupeRef,
     title: item.title, workState: item.state, priority: item.priority,
-    owner: item.humanOwner ?? item.ownerAgent, area: null, dueDate: item.dueDate,
+    owner: item.humanOwner ?? item.ownerAgent, ownerAgent: item.ownerAgent, area: null, dueDate: item.dueDate,
     confidence: "unknown", confidenceNote: "Falta la fecha de actualización. La información puede haber cambiado.",
     // The authorized attention contract has deadlines, but no source update date.
     sourceSystem: item.sourceSystem, sourceUpdatedAt: null, readAt,
@@ -184,8 +186,8 @@ export function portalWorkProjection({ operations, attention }: PortalWorkInput)
 }
 
 /** Explicit agent labels only; unknown or conflicting assignments stay visible for review. */
-export function portalCaseAgent(item: Pick<PortalCase, "area" | "owner">): string | null {
-  const names = ["TORO", "Tere", "RICO", "FIONA", "SKY", "SOBRESITO"];
-  const matches = new Set([item.area, item.owner].flatMap(value => names.filter(name => name.toLowerCase() === value?.trim().toLowerCase())));
+export function portalCaseAgent(item: Pick<PortalCase, "area" | "owner" | "ownerAgent">): string | null {
+  const names = portalAgents.map(agent => agent.name);
+  const matches = new Set([item.area, item.owner, item.ownerAgent].flatMap(value => names.filter(name => name.toLowerCase() === value?.trim().toLowerCase())));
   return matches.size === 1 ? [...matches][0] : null;
 }
