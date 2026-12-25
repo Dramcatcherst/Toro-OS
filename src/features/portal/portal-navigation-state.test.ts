@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { portalAvailableViews, portalViewHref, resolvePortalView, portalSectionForView, portalSectionDestination, type PortalView } from "./portal-navigation-state";
+import { portalVisibleAgents, portalAvailableViews, portalViewHref, resolvePortalView, portalSectionForView, portalSectionDestination, type PortalView } from "./portal-navigation-state";
 
 const hotel = portalAvailableViews(true);
 const restricted = portalAvailableViews(false);
@@ -63,4 +63,15 @@ describe("portalViewHref", () => {
 it("preserves report search parameters when staying in reports", () => {
   const current = new URL("https://toro.invalid/portal?view=reports&knowledgeQuery=policy");
   expect(portalViewHref(current, "reports")).toBe("/portal?view=reports&knowledgeQuery=policy");
+});
+
+it("shows six unique agents for authorized management views", () => {
+  const agents = portalVisibleAgents(hotel, "management");
+  expect(agents.map(a => a.name)).toEqual(["TORO", "Tere", "RICO", "FIONA", "SKY", "SOBRESITO"]);
+  expect(new Set(agents.map(a => a.view)).size).toBe(6);
+});
+it("does not grant restricted agent destinations or management shortcuts to contributors", () => {
+  expect(portalVisibleAgents(new Set<PortalView>(["money"]), "management").map(a => a.name)).toEqual(["FIONA"]);
+  expect(portalVisibleAgents(hotel, "contributor")).toEqual([]);
+  expect(portalVisibleAgents(new Set<PortalView>(), "management")).toEqual([]);
 });
