@@ -67,7 +67,7 @@ it("preserves report search parameters when staying in reports", () => {
 
 it("shows six unique agents for authorized management views", () => {
   const agents = portalVisibleAgents(hotel, "management");
-  expect(agents.map(a => a.name)).toEqual(["TORO", "Tere", "RICO", "FIONA", "SKY", "SOBRESITO"]);
+  expect(agents.map(a => a.name)).toEqual(["TORO", "TERE", "RICO", "FIONA", "SKY", "SOBRESITO"]);
   expect(new Set(agents.map(a => a.view)).size).toBe(6);
 });
 it("does not grant restricted agent destinations or management shortcuts to contributors", () => {
