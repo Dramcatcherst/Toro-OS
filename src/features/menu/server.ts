@@ -946,6 +946,7 @@ export async function resolveCurrentToroReadOnlyMenu(
     capabilityNotes,
     capabilityAlternatives,
     focusableCapabilities,
+    authorizedProjects: focusableCapabilities.includes("projects.status") && projectSlice ? { projects: projectSlice.projects, generatedAt: projectSlice.generatedAt } : null,
     availableSubmenus,
     focus,
     state: menu ? "resolved" : "no_menu",
