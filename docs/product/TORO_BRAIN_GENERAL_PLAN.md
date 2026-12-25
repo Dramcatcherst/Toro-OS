@@ -1,5 +1,16 @@
 # TORO — Plan General
 
+<!-- TORO-SYSTEMS-R09-20261225 -->
+## Continuidad técnica — Systems R01–R09
+
+- Rama candidata de integración: `toro-premium-r04-schedule-perimeter`, base Premium `afba90b1`. No promoción a producción.
+- R04: acceso de lectura a horarios mediante perímetro existente; preview READY y respuesta 401 sin sesión, ruta no autorizada 404. Commits `265094b5`, `8f4b4775`.
+- R05–R06: navegación por seis agentes sobre vistas autorizadas, catálogo central y pruebas añadidas. Commits `2c864c22`, `f3e7f35c`, `3e373edd`, `88f9e5f1`.
+- R07–R08: filtro de trabajo sobre referencias existentes, conservación de agente y responsable humano, conflictos pendientes de clasificación. Commits `267282c3`, `42b6eb6b`, `29ba0ab1`, `ec8c3394`. Seis casos aislados de clasificación aprobados; suite integrada y sesión autenticada pendientes. Preview del último commit READY.
+- R09: panel de Plan todavía ofrece enlaces, no lectura acreditada de proyectos. Reutilizar lector autorizado existente antes de mostrar avances. Pendientes: proyectos por agente, asistencia personal, deltas Brain, pruebas integradas y verificación de permisos. No duplicar registros ni escritores.
+- Esta nota registra evidencia técnica de la rama candidata, no certifica operación autenticada ni altera las autorizaciones vigentes.
+
+
 <!-- TORO-ONE-CONSOLIDATION-INDEX-20261222 -->
 ## Índice ejecutivo de precedencia y ejecución
 
