@@ -14,7 +14,7 @@ import { PortalKrossWidget } from "./portal-kross-widget";
 import { portalQuickSearch } from "./portal-quick-search";
 import { formatAttentionAmountWithBasis, formatAttentionCut } from "@/features/attention/owner-attention-presentation";
 import { PortalShell } from "./portal-shell";
-import { portalAvailableViews, portalSectionDestination, portalSectionForView, portalViewHref, resolvePortalView, type PortalView, type PortalNavigationPresentation, type PortalSection } from "./portal-navigation-state";
+import { portalVisibleAgents, portalAvailableViews, portalSectionDestination, portalSectionForView, portalViewHref, resolvePortalView, type PortalView, type PortalNavigationPresentation, type PortalSection } from "./portal-navigation-state";
 import styles from "./portal.module.css";
 import { PortalPeoplePanel } from "./portal-people-panel";
 import { PortalManagementPanel, PortalCapabilityList, PortalSourceLinks } from "./portal-management-panel";
@@ -164,17 +164,10 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   return <PortalShell section={section} scopeLabel={scopeLabel} allowedSections={sections} experience={experience} onNavigate={openSection}>
     <div className={styles.workspaceToolbar}><h1>{visibleTabs.find(item => item.key === tab)?.label}</h1><Link href="/my-toro" prefetch={false} className={styles.searchEntry}><Search size={18} aria-hidden="true" /><span>Consultar TORO</span><ArrowRight size={17} aria-hidden="true" /></Link></div>
     {!contributor ? <nav aria-label="Agentes TORO" className="grid grid-cols-2 gap-2 py-3 sm:grid-cols-3 lg:grid-cols-6">
-      {([
-        { name: "TORO", view: "reports", label: "Dirección y estrategia", Icon: ChartNoAxesCombined },
-        { name: "Tere", view: "communication", label: "Clientes y comunicación", Icon: Megaphone },
-        { name: "RICO", view: "operations", label: "Operación del hotel", Icon: BedDouble },
-        { name: "FIONA", view: "money", label: "Finanzas", Icon: Wallet },
-        { name: "SKY", view: "tools", label: "Negocio y crecimiento", Icon: Star },
-        { name: "SOBRESITO", view: "modules", label: "Sistemas e integraciones", Icon: LayoutGrid },
-      ] as const).filter(agent => allowedViews.has(agent.view)).map(agent => <button key={agent.name} type="button"
+      {portalVisibleAgents(allowedViews, experience).map(agent => <button key={agent.name} type="button"
         aria-pressed={tab === agent.view} onClick={() => openTab(agent.view)}
         className="flex min-h-20 flex-col items-start gap-1 rounded-xl border border-slate-500/40 p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 aria-pressed:border-cyan-400">
-        <agent.Icon size={20} aria-hidden="true" /><strong>{agent.name}</strong><span className="text-xs">{agent.label}</span>
+        {(() => { const Icon = tabs.find(item => item.key === agent.view)?.Icon ?? LayoutGrid; return <Icon size={20} aria-hidden="true" />; })()}<strong>{agent.name}</strong><span className="text-xs">{agent.label}</span>
       </button>)}
     </nav> : null}
     <section className="flex flex-col gap-2 py-2" aria-label="Buscar accesos autorizados">
