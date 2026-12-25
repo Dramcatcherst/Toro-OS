@@ -77,3 +77,16 @@ export function portalViewHref(current: URL, view: PortalView): string {
   }
   return `/portal?${params}${current.hash}`;
 }
+
+/** Agent shortcuts are presentation only; existing view permissions remain authoritative. */
+export const portalAgents = [
+  { name: "TORO", view: "reports", label: "Dirección y estrategia" },
+  { name: "Tere", view: "communication", label: "Clientes y comunicación" },
+  { name: "RICO", view: "operations", label: "Operación del hotel" },
+  { name: "FIONA", view: "money", label: "Finanzas" },
+  { name: "SKY", view: "tools", label: "Negocio y crecimiento" },
+  { name: "SOBRESITO", view: "modules", label: "Sistemas e integraciones" },
+] as const satisfies readonly { name: string; view: PortalView; label: string }[];
+export function portalVisibleAgents(allowed: ReadonlySet<PortalView>, experience: PortalExperience) {
+  return experience === "management" ? portalAgents.filter(agent => allowed.has(agent.view)) : [];
+}
