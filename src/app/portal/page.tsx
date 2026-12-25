@@ -27,6 +27,8 @@ import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
 import { portalWorkProjection } from "@/features/portal/portal-case";
 import { canRequestKnowledge, knowledgeRequestSchema, type KnowledgeRequest, type KnowledgeView } from "@/features/knowledge/contract";
 import { loadKnowledge } from "@/features/knowledge/server";
+import { loadCanonicalBrainReadSlice } from "@/features/brain/canonical-read";
+import { portalAgents } from "@/features/portal/portal-navigation-state";
 import { KnowledgePanel } from "@/features/knowledge/knowledge-panel";
 
 export const dynamic = "force-dynamic";
@@ -86,10 +88,12 @@ async function PortalContent(query: PortalQuery) {
     try { return { state: "ready", projection: await loadOwnerAttentionProjection(view!.context) }; }
     catch { return { state: "unavailable", projection: null }; }
   }
-  const [directory, attention, operations, knowledge] = await Promise.all([
+  const projectsAllowed = management && navigation.views.includes("reports") && view.focusableCapabilities.includes("projects.status");
+  const [directory, attention, operations, knowledge, projects] = await Promise.all([
     hotelAllowed ? loadHotelDirectory({includeApprovedNavigation:true,includeCompleteCatalogue:true,expectedContext:view.context}) : Promise.resolve(null),
     readAttention(), operationsAllowed ? loadHotelOperations(view.context) : Promise.resolve(null),
     knowledgeAllowed && initialView === "reports" ? (knowledgeInput.success ? loadKnowledge(view.context,knowledgeRequest) : Promise.resolve({state:"invalid_request"} as KnowledgeView)) : Promise.resolve(null),
+    projectsAllowed ? loadCanonicalBrainReadSlice(view.context).catch(() => null) : Promise.resolve(null),
   ]);
   const directoryAuthorized = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true);
   const operationalLinks = directoryAuthorized ? directory.links : [];
@@ -106,7 +110,7 @@ async function PortalContent(query: PortalQuery) {
         initialView={initialView} navigation={navigation} scopeLabel={scopeLabel}
         taskIntakeAllowed={operationsAllowed && canCreateToroInternalWork(view.context) && internalCapabilityEnabled("TORO_INTERNAL_WORK_WRITE_ENABLED")}
         planLink={hotelAllowed && navigation.views.includes("reports") ? {label:"Abrir Plan General",href:"https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"} : undefined}
-        knowledgePanel={knowledgeAllowed ? <KnowledgePanel view={knowledge} request={knowledgeRequest} /> : undefined}
+        knowledgePanel={<>{projectsAllowed ? <section aria-label="Proyectos registrados por agente"><h2>Proyectos registrados</h2>{projects ? <><p>Cobertura parcial: {projects.projects.length} proyectos consultados. Total desconocido. Consulta: {projects.generatedAt}.</p>{[...portalAgents.map(a => a.name), "Por clasificar"].map(name => { const rows = projects.projects.filter(p => (portalAgents.find(a => a.name.toLowerCase() === p.businessArea?.trim().toLowerCase())?.name ?? "Por clasificar") === name); return <details key={name}><summary>{name} · {rows.length}</summary><ul>{rows.map(p => <li key={p.ref}><strong>{p.label}</strong> · {p.status ?? "Estado desconocido"} · {p.priority ?? "Prioridad desconocida"} · {p.needsRevalidation ? "Requiere revalidación" : "Estado registrado"} · {p.updatedAt}</li>)}</ul></details>; })}</> : <p role="status">No pudimos consultar los proyectos autorizados.</p>}</section> : null}{knowledgeAllowed ? <KnowledgePanel view={knowledge} request={knowledgeRequest} /> : null}</>}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} includeTasks={false} /> : null}
         work={work.sources.length ? work : undefined} hotelResourcesOpen={Boolean(bookingStatus)} attention={null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>
