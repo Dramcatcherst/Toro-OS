@@ -27,7 +27,6 @@ import { HotelOperationsPanel } from "@/features/portal/hotel-operations-panel";
 import { portalWorkProjection } from "@/features/portal/portal-case";
 import { canRequestKnowledge, knowledgeRequestSchema, type KnowledgeRequest, type KnowledgeView } from "@/features/knowledge/contract";
 import { loadKnowledge } from "@/features/knowledge/server";
-import { loadCanonicalBrainReadSlice } from "@/features/brain/canonical-read";
 import { portalAgents } from "@/features/portal/portal-navigation-state";
 import { KnowledgePanel } from "@/features/knowledge/knowledge-panel";
 
@@ -89,12 +88,12 @@ async function PortalContent(query: PortalQuery) {
     catch { return { state: "unavailable", projection: null }; }
   }
   const projectsAllowed = management && navigation.views.includes("reports") && view.focusableCapabilities.includes("projects.status");
-  const [directory, attention, operations, knowledge, projects] = await Promise.all([
+  const [directory, attention, operations, knowledge] = await Promise.all([
     hotelAllowed ? loadHotelDirectory({includeApprovedNavigation:true,includeCompleteCatalogue:true,expectedContext:view.context}) : Promise.resolve(null),
     readAttention(), operationsAllowed ? loadHotelOperations(view.context) : Promise.resolve(null),
     knowledgeAllowed && initialView === "reports" ? (knowledgeInput.success ? loadKnowledge(view.context,knowledgeRequest) : Promise.resolve({state:"invalid_request"} as KnowledgeView)) : Promise.resolve(null),
-    projectsAllowed ? loadCanonicalBrainReadSlice(view.context).catch(() => null) : Promise.resolve(null),
   ]);
+  const projects = projectsAllowed && "authorizedProjects" in view ? view.authorizedProjects : null;
   const directoryAuthorized = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true);
   const operationalLinks = directoryAuthorized ? directory.links : [];
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
