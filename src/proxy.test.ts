@@ -30,7 +30,7 @@ it("keeps the official host and protected previews separate and identifies the s
 });
 
 const closed = ["/api/approvals", "/api/connectors/airtable?tableId=fake", "/api/connectors/vercel",
-  "/api/brain/context", "/api/brain/context/selection", "/api/brain/internal-work", "/api/brain/owner-attention",
+  "/api/people/own-schedule", "/api/brain/context", "/api/brain/context/selection", "/api/brain/internal-work", "/api/brain/owner-attention",
   "/api/connector-health", "/api/agent/prepare", "/api/modules", "/api/policy/evaluate",
   "/api/connectors/dropbox", "/api/connectors/github-codex", "/login", "/modules",
   "/modules/toro", "/my-toro", "/onboarding", "/booking-assist", "/dreamcatcher",
@@ -152,7 +152,7 @@ describe("published Portal perimeter", () => {
     vi.stubEnv("TORO_INTERNAL_WORK_WRITE_ENABLED", "true");
   });
 
-  it.each(["/login", "/portal", "/my-toro", "/my-toro/herramientas", "/brain", "/booking-assist", "/api/brain/context", "/api/brain/owner-attention", "/brand/tools/kross.png", "/brand/tools/wespeak.ico", "/brand/tools/dreamteam.svg", "/brand/tools/google.svg", "/brand/tools/dropbox.svg", "/apple-icon.png", "/favicon.ico", "/icon.png", "/manifest.webmanifest", "/opengraph-image", "/robots.txt", "/twitter-image", "/_next/static/chunks/app.js"])("delegates only safe reads to %s and leaves auth to its guarded reader", path => {
+  it.each(["/login", "/portal", "/my-toro", "/my-toro/herramientas", "/brain", "/booking-assist", "/api/brain/context", "/api/brain/owner-attention", "/api/people/own-schedule", "/brand/tools/kross.png", "/brand/tools/wespeak.ico", "/brand/tools/dreamteam.svg", "/brand/tools/google.svg", "/brand/tools/dropbox.svg", "/apple-icon.png", "/favicon.ico", "/icon.png", "/manifest.webmanifest", "/opengraph-image", "/robots.txt", "/twitter-image", "/_next/static/chunks/app.js"])("delegates only safe reads to %s and leaves auth to its guarded reader", path => {
     for (const method of ["GET", "HEAD"]) {
       for (const cookie of ["", "session=synthetic-expired; TORO_DEPLOYMENT_MODE=internal"]) {
         const request = new NextRequest(`https://toro.invalid${path}`, { method, headers: { cookie } });
@@ -165,7 +165,7 @@ describe("published Portal perimeter", () => {
     }
   });
 
-  const denied = ["/api/approvals", "/api/connectors/airtable?tableId=private", "/api/connectors/vercel", "/api/connector-health", "/api/modules", "/api/agent/prepare", "/api/policy/evaluate", "/api/connectors/github-codex", "/api/connectors/dropbox", "/api/brain/internal-work", "/api/system/runtime-health", "/api/system/worker-canary", "/api/mcp", "/api/brain/context/extra", "/api/brain/new-reader", "/modules", "/modules/event-ops", "/onboarding", "/dreamcatcher", "/experience-lab", "/my-toro/private", "/private.pdf", "/.env", "/.git/config", "/_next/static/.env", "/_next/data/fake/portal.json", "/_next/image?url=https://private.invalid/", "/brand/tools/provenance.json", "/%70ortal", "/api%2fbrain/context", "/_next/static/%2e%2e/api/approvals"];
+  const denied = ["/api/approvals", "/api/connectors/airtable?tableId=private", "/api/connectors/vercel", "/api/connector-health", "/api/modules", "/api/agent/prepare", "/api/policy/evaluate", "/api/connectors/github-codex", "/api/connectors/dropbox", "/api/brain/internal-work", "/api/system/runtime-health", "/api/system/worker-canary", "/api/mcp", "/api/people/own-schedule/extra", "/api%2fpeople/own-schedule", "/api/brain/context/extra", "/api/brain/new-reader", "/modules", "/modules/event-ops", "/onboarding", "/dreamcatcher", "/experience-lab", "/my-toro/private", "/private.pdf", "/.env", "/.git/config", "/_next/static/.env", "/_next/data/fake/portal.json", "/_next/image?url=https://private.invalid/", "/brand/tools/provenance.json", "/%70ortal", "/api%2fbrain/context", "/_next/static/%2e%2e/api/approvals"];
   it.each(denied)("rejects %s even with a session-looking cookie and inherited write flags", async path => {
     for (const method of ["GET", "HEAD", "POST"]) {
       const request = new NextRequest(`https://toro.invalid${path}`, { method, headers: { cookie: "session=synthetic; TORO_DEPLOYMENT_MODE=internal", "x-middleware-subrequest": "proxy:proxy:proxy" } });
@@ -177,7 +177,7 @@ describe("published Portal perimeter", () => {
     }
   });
 
-  it.each(["/login", "/portal", "/my-toro", "/brain", "/api/brain/context", "/api/brain/owner-attention", "/_next/static/chunks/app.js"])("rejects writes and Server Action dispatch to %s", path => {
+  it.each(["/login", "/portal", "/my-toro", "/brain", "/api/brain/context", "/api/brain/owner-attention", "/api/people/own-schedule", "/_next/static/chunks/app.js"])("rejects writes and Server Action dispatch to %s", path => {
     for (const method of ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]) {
       expect(proxy(new NextRequest(`https://toro.invalid${path}`, { method })).status).toBe(404);
     }
