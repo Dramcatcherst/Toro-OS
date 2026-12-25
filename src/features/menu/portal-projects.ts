@@ -1,7 +1,7 @@
-import type { CanonicalBrainReadSlice } from "@/features/brain/canonical-read";
+import type { CanonicalProjectSlice } from "@/features/brain/canonical-read";
 
 /** Project evidence already authorized by the canonical reader; no original-document resolver. */
-export function portalProjectFocus(slice: CanonicalBrainReadSlice, label: string) {
+export function portalProjectFocus(slice: CanonicalProjectSlice, label: string) {
   return {
     capability: "projects.status",
     label,

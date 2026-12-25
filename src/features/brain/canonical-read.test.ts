@@ -14,6 +14,7 @@ import type { ToroResolvedContext } from "@/features/context/types";
 
 import {
   loadCanonicalBrainReadSlice,
+  loadCanonicalProjectSliceWithClient,
   projectCanonicalBrainReadSlice,
 } from "./canonical-read";
 
@@ -315,5 +316,36 @@ describe("loadCanonicalBrainReadSlice isolation", () => {
       field: "id",
       value: ORG_ID,
     });
+  });
+});
+
+
+describe("project-only canonical read", () => {
+  beforeEach(() => {
+    vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "true");
+    vi.stubEnv("TORO_PORTAL_READ_TRANSPORT", "direct");
+  });
+  it("reuses the scoped project query without reading unrelated integrations", async () => {
+    const { client, eqCalls } = buildScopedClient();
+    const view = await loadCanonicalProjectSliceWithClient(buildOrganizationContext(), client as never);
+    expect(view.projects).toEqual([]);
+    expect(client.schema.mock.calls).toEqual([["operations"]]);
+    expect(eqCalls).toContainEqual({ path: "operations.projects", field: "org_id", value: ORG_ID });
+    expect(eqCalls).toContainEqual({ path: "operations.projects", field: "active", value: true });
+    expect(eqCalls).toContainEqual({ path: "public.organizations", field: "id", value: ORG_ID });
+  });
+  it("rejects foreign membership before querying", async () => {
+    const { client } = buildScopedClient();
+    const context = buildOrganizationContext();
+    context.membership!.orgId = OTHER_ORG_ID;
+    await expect(loadCanonicalProjectSliceWithClient(context, client as never)).rejects.toThrow("active organization context");
+    expect(client.schema).not.toHaveBeenCalled();
+    expect(client.from).not.toHaveBeenCalled();
+  });
+  it("keeps the canonical feature gate", async () => {
+    vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED", "false");
+    const { client } = buildScopedClient();
+    await expect(loadCanonicalProjectSliceWithClient(buildOrganizationContext(), client as never)).rejects.toThrow("disabled");
+    expect(client.schema).not.toHaveBeenCalled();
   });
 });

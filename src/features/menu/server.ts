@@ -6,7 +6,7 @@ import { resolveToroContext } from "@/features/context/resolver";
 import type { ToroResolvedContext } from "@/features/context/types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { portalReadRpcSelected } from "@/lib/server/portal-read-rpc";
-import { loadCanonicalBrainReadSliceWithClient, type CanonicalBrainReadSlice } from "@/features/brain/canonical-read";
+import { loadCanonicalProjectSliceWithClient, type CanonicalProjectSlice } from "@/features/brain/canonical-read";
 import { portalProjectFocus } from "./portal-projects";
 
 import { prioritizeToroMenuByAvailability, resolveToroMenu } from "./resolver";
@@ -798,7 +798,7 @@ export type ToroRealMenuView = {
   capabilityNotes: Record<string, string>;
   capabilityAlternatives: Record<string, ToroCapabilitySafeAlternative>;
   focusableCapabilities: string[];
-  authorizedProjects?: Pick<CanonicalBrainReadSlice, "projects" | "generatedAt"> | null;
+  authorizedProjects?: CanonicalProjectSlice | null;
   availableSubmenus: Record<string, ToroResolvedMenu>;
   focus: ToroCapabilityFocus | null;
   state: "resolved" | "context_choice_required" | "no_menu";
@@ -849,19 +849,19 @@ export async function resolveCurrentToroReadOnlyMenu(
 
   let supabase: SupabaseServerClient | null = null;
   let rpcMode = false;
-  let projectSlice: CanonicalBrainReadSlice | null = null;
+  let projectSlice: CanonicalProjectSlice | null = null;
   try {
     rpcMode = portalReadRpcSelected();
     supabase = await createServerSupabaseClient();
-    if (rpcMode) {
-      projectSlice = await loadCanonicalBrainReadSliceWithClient(context, supabase);
+    if (rpcMode && "projects.status" in baseline) {
+      projectSlice = await loadCanonicalProjectSliceWithClient(context, supabase);
       // The approved RPC contains projects, not tasks, cash or live reservations.
       // Historical/partial rows are inspectable without claiming current readiness.
       if ("projects.status" in baseline && projectSlice.projects.length > 0) {
         capabilityStates = { ...baseline, "projects.status": "READ_ONLY" };
         sourceReadiness = { readyReads: ["Proyectos · lectura parcial"], blockedReads: ["Otras fuentes de esta vista"] };
       }
-    } else {
+    } else if (!rpcMode) {
     const [snapshot, summary] = await Promise.all([
       loadMenuSourceSnapshot(context, supabase),
       loadProfileSummary(context, discoveryMenu?.profileId, supabase),
@@ -903,7 +903,7 @@ export async function resolveCurrentToroReadOnlyMenu(
   });
 
   if (!rpcMode && supabase && focusableCapabilities.includes("projects.status")) {
-    try { projectSlice = await loadCanonicalBrainReadSliceWithClient(context, supabase); }
+    try { projectSlice = await loadCanonicalProjectSliceWithClient(context, supabase); }
     catch { projectSlice = null; }
   }
 
@@ -937,7 +937,7 @@ export async function resolveCurrentToroReadOnlyMenu(
       capabilityNote(item.capability, item.state),
     ]),
   );
-  if (rpcMode && capabilityStates["projects.status"] === "READ_ONLY") {
+  if (projectSlice && capabilityStates["projects.status"] === "READ_ONLY") {
     capabilityNotes["projects.status"] = "Proyectos del lote autorizado; cobertura parcial y vigencia por registro.";
   }
   const capabilityAlternatives = buildSafeAlternatives(menu);

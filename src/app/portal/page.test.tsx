@@ -10,7 +10,7 @@ vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations, checkWebsiteBookingStatus: mocks.bookingStatus }));
-vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment }));
+vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment, internalCapabilityEnabled: () => false }));
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: mocks.searchParams }));
 vi.mock("@/features/knowledge/server", () => ({ loadKnowledge: mocks.knowledge }));
@@ -489,4 +489,25 @@ it("does not read knowledge for contributor profiles or ambiguous query paramete
   data.context.membership!.positionCode="RECEPTION";
   const page=await PortalPage({searchParams:Promise.resolve({view:"reports",knowledgeQuery:"relevo"})});
   expect(mocks.knowledge).not.toHaveBeenCalled();expect(workspaceProps(page)!.knowledgePanel).toBeUndefined();
+});
+
+
+it("shows authorized project coverage but never serializes it for a contributor", async () => {
+  const data = view();
+  data.focusableCapabilities = ["projects.status"];
+  data.authorizedProjects = { generatedAt: "2026-12-25T10:00:00Z", projects: [{
+    ref: "project:synthetic", label: "Synthetic authorized project", status: "BLOCKED", priority: "P1",
+    businessArea: "TERE", moduleKey: null, completionPct: null, needsRevalidation: true,
+    sourceSystem: null, updatedAt: "2026-12-24T10:00:00Z",
+  }] };
+  mocks.menu.mockResolvedValue(data);
+  const management = await PortalPage({searchParams: Promise.resolve({view:"reports"})});
+  const html = renderToStaticMarkup(management);
+  expect(html).toContain("Synthetic authorized project");
+  expect(html).toContain("Total desconocido");
+  expect(html).toContain("TERE · 1");
+  data.context.membership!.positionCode = "RECEPTION";
+  const contributor = await PortalPage({searchParams: Promise.resolve({view:"reports"})});
+  expect(workspaceProps(contributor)!.knowledgePanel).toBeUndefined();
+  expect(renderToStaticMarkup(contributor)).not.toContain("Synthetic authorized project");
 });

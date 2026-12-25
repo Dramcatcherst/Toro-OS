@@ -3,7 +3,7 @@ import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import type { CanonicalBrainReadSlice } from "@/features/brain/canonical-read";
 const mocks = vi.hoisted(() => ({ context: vi.fn(), read: vi.fn(), client: vi.fn() }));
 vi.mock("@/features/context/resolver", () => ({ resolveToroContext: mocks.context }));
-vi.mock("@/features/brain/canonical-read", () => ({ loadCanonicalBrainReadSliceWithClient: mocks.read }));
+vi.mock("@/features/brain/canonical-read", () => ({ loadCanonicalProjectSliceWithClient: mocks.read }));
 vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: mocks.client }));
 import { resolveCurrentToroReadOnlyMenu } from "./server";
 import { portalProjectFocus } from "./portal-projects";
@@ -55,4 +55,40 @@ it("only serializes the evidence fields already approved for the project view", 
   expect(JSON.stringify(result)).not.toContain("project:qa");
   expect(result.items[0].evidence.reportedSource).toBe("No informada");
   expect(result.coverage).toContain("tope 25");
+});
+
+
+it("returns the same authorized RPC slice to the menu and focus", async () => {
+  const data = slice();
+  mocks.read.mockResolvedValue(data);
+  const view = await resolveCurrentToroReadOnlyMenu("projects.status");
+  expect(view?.authorizedProjects).toEqual({ projects: data.projects, generatedAt: data.generatedAt });
+  expect(mocks.read).toHaveBeenCalledTimes(1);
+});
+
+it("does not call the project reader for a profile without project capability", async () => {
+  const context = authorizedContext();
+  context.membership!.roles = ["EMPLEADO"];
+  context.membership!.positionCode = "RECEPTION";
+  context.membership!.positionName = "Recepción";
+  mocks.context.mockResolvedValue(context);
+  const view = await resolveCurrentToroReadOnlyMenu("projects.status");
+  expect(view?.authorizedProjects).toBeNull();
+  expect(mocks.read).not.toHaveBeenCalled();
+});
+
+it("reuses the canonical project slice in direct mode after the source probe", async () => {
+  vi.stubEnv("TORO_PORTAL_READ_TRANSPORT", "direct");
+  const data = slice();
+  mocks.read.mockResolvedValue(data);
+  const query = {
+    select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(), limit: vi.fn().mockResolvedValue({ data: [{ updated_at: new Date().toISOString() }], error: null }),
+    then: (resolve: (response: unknown) => unknown) => Promise.resolve({ count: 1, error: null }).then(resolve),
+  };
+  mocks.client.mockResolvedValue({ schema: () => ({ from: () => query }) });
+  const view = await resolveCurrentToroReadOnlyMenu("projects.status");
+  expect(view?.authorizedProjects).toEqual({ projects: data.projects, generatedAt: data.generatedAt });
+  expect(view?.focus?.items[0].title).toBe(data.projects[0].label);
+  expect(mocks.read).toHaveBeenCalledTimes(1);
 });

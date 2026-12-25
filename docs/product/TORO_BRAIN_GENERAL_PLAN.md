@@ -8,6 +8,8 @@
 - R05–R06: navegación por seis agentes sobre vistas autorizadas, catálogo central y pruebas añadidas. Commits `2c864c22`, `f3e7f35c`, `3e373edd`, `88f9e5f1`.
 - R07–R08: filtro de trabajo sobre referencias existentes, conservación de agente y responsable humano, conflictos pendientes de clasificación. Commits `267282c3`, `42b6eb6b`, `29ba0ab1`, `ec8c3394`. Seis casos aislados de clasificación aprobados; suite integrada y sesión autenticada pendientes. Preview del último commit READY.
 - R09: panel de Plan todavía ofrece enlaces, no lectura acreditada de proyectos. Reutilizar lector autorizado existente antes de mostrar avances. Pendientes: proyectos por agente, asistencia personal, deltas Brain, pruebas integradas y verificación de permisos. No duplicar registros ni escritores.
+- R10–R12 (checkpoint `165a5ac3873824f92b2d0561e5ed5f0d3006f67d`): Vercel preview READY `dpl_xhpb1r4T47GAdkFmCVs7yM8L8Jwc`, protección SSO del proyecto confirmada, petición anónima a `/portal` HTTP 302. TypeScript local sin errores. Se conserva el lote autorizado y la cobertura parcial, no aceptación autenticada.
+- Continuación técnica 25/12/2026: el lector directo de proyectos reutiliza la consulta/proyección canónica de Brain y verifica organización sin depender de tres fuentes ajenas; el transporte RPC conserva el lector validado y el menú evita llamarlo para perfiles sin capacidad. Proyección de proyectos no entregada a perfiles contribuyentes; corregido contrato de panel no autorizado y mock de pruebas. Suite dirigida Portal/Menú/Brain/RPC/People: 550/550 pruebas locales, 33 archivos; TypeScript y ESLint de archivos modificados aprobados. No se alteraron permisos, RLS, datos, producción ni automatizaciones. La cobertura continúa limitada a 25 registros; falta paginación autorizada, asistencia, integración Brain restante y aceptación autenticada/móvil.
 - Esta nota registra evidencia técnica de la rama candidata, no certifica operación autenticada ni altera las autorizaciones vigentes.
 
 
@@ -9916,3 +9918,12 @@ Reutilizar Editor y Consulta HTML preparados con 109 referencias visuales, sin r
 ## Dirección aprobada de consolidación R05 — 22/12/2026
 
 Conservar las 54 capacidades, 22 subsistemas y seis especialistas. Consolidar implementaciones y consumidores existentes, sin nuevos registros, motores ni planes paralelos. Prioridad P0: Brain compartido, identidad autenticada, 9777 y ejecución con recibos; P1: rentabilidad y operación; después experiencia del Portal. Objetivo de simplificación medido contra línea base: mínimo 15%, aspiracional 25%, sin pérdida funcional. Las agrupaciones R05 son responsabilidades compartidas, no nuevos subsistemas. Mantener US$0, pausa Kross y automatizaciones, proteger 4004; cambios reversibles en ramas candidatas, sin despliegues. El commit 29f2407afda9493acd2e6fb06082ced8245dee83 es candidato de enrutamiento, no aceptación productiva. Memoria autenticada, pruebas y convergencia R09 siguen pendientes hasta evidencia.
+
+
+### FIONA — reentrada por disponibilidad de cuota (2026-12-23)
+
+- P0 · APLAZADO POR CUOTA. Reanudar el expediente privado canónico desde su último checkpoint verificado, sin reiniciar ni duplicar auditorías.
+- Herramientas previstas: Alegra, Supabase, Superpowers y Dropbox, sujetas a disponibilidad y autorización efectiva. Recuperar originales y recibos privados, conciliar deltas y completar checklists A–E; mantener actualizado el handoff Codex/PUMBA.
+- Reentrada: cuota disponible comprobada, identidad y alcance vigentes, exclusión, escritor específico autorizado, idempotencia, CAS, recibo y readback. Sin reintentos ante cuota agotada. US$0 incremental; sin pagos, asientos, declaraciones, cambios de permisos, merge ni despliegues.
+- Responsable: FIONA. Prioridad fiscalidad, conciliaciones, People, socios, patrimonio y obligaciones. Mantener bloqueos externos explícitos y preservar cursores privados. No publicar datos personales ni financieros privados en GitHub.
+- Esta anotación no activa automatizaciones ni concede permisos.

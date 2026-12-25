@@ -160,6 +160,60 @@ function assertOrganizationContext(
   }
 }
 
+export type CanonicalProjectSlice = Pick<CanonicalBrainReadSlice, "projects" | "generatedAt">;
+
+function projectCanonicalProjects(projects: ProjectRow[]): CanonicalProjectSummary[] {
+  return projects.map((row) => ({
+    ref: stableProjectionRef("project", row.id),
+    label: row.project_name,
+    status: row.status,
+    priority: row.priority,
+    businessArea: row.business_area,
+    moduleKey: row.canonical_module_key,
+    completionPct: nullableNumber(row.completion_pct),
+    needsRevalidation: row.needs_revalidation,
+    sourceSystem: row.source_system,
+    updatedAt: row.updated_at,
+  }));
+}
+
+function readCanonicalOrganizationRow(supabase: SupabaseClient, orgId: string) {
+  return supabase.from("organizations").select("id,name,status")
+    .eq("id", orgId).is("deleted_at", null).limit(BRAIN_READ_BOUNDS.organization.limit);
+}
+
+function readCanonicalProjectRows(supabase: SupabaseClient, orgId: string) {
+  return supabase.schema("operations").from("projects")
+    .select("id,project_name,priority,status,business_area,canonical_module_key,completion_pct,needs_revalidation,source_system,updated_at")
+    .eq("org_id", orgId).eq("active", true)
+    .order("updated_at", { ascending: false }).order("id", { ascending: true })
+    .limit(BRAIN_READ_BOUNDS.projects.limit);
+}
+
+/** Portal project-only read uses the same scoped query and projection as Brain. */
+export async function loadCanonicalProjectSliceWithClient(
+  context: ToroResolvedContext, supabase: SupabaseClient,
+): Promise<CanonicalProjectSlice> {
+  if (!internalCapabilityEnabled("TORO_BRAIN_CANONICAL_READ_ENABLED")) {
+    throw new Error("Canonical Brain read is disabled.");
+  }
+  assertOrganizationContext(context);
+  if (portalReadRpcSelected()) {
+    const slice = await loadCanonicalBrainReadSliceWithClient(context, supabase);
+    return { projects: slice.projects, generatedAt: slice.generatedAt };
+  }
+  const [organization, result] = await Promise.all([
+    readCanonicalOrganizationRow(supabase, context.orgId),
+    readCanonicalProjectRows(supabase, context.orgId),
+  ]);
+  if (organization.error || !Array.isArray(organization.data) ||
+      organization.data.length !== 1 || organization.data[0].id !== context.orgId) {
+    throw new Error("Canonical Brain organization source unavailable.");
+  }
+  if (result.error || !Array.isArray(result.data)) throw new Error("Canonical Brain project source unavailable.");
+  return { projects: projectCanonicalProjects(result.data as ProjectRow[]), generatedAt: new Date().toISOString() };
+}
+
 export function projectCanonicalBrainReadSlice(input: {
   orgId: string;
   organization: OrganizationRow;
@@ -178,18 +232,7 @@ export function projectCanonicalBrainReadSlice(input: {
       label: input.organization.name,
       status: input.organization.status,
     },
-    projects: input.projects.map((row) => ({
-      ref: stableProjectionRef("project", row.id),
-      label: row.project_name,
-      status: row.status,
-      priority: row.priority,
-      businessArea: row.business_area,
-      moduleKey: row.canonical_module_key,
-      completionPct: nullableNumber(row.completion_pct),
-      needsRevalidation: row.needs_revalidation,
-      sourceSystem: row.source_system,
-      updatedAt: row.updated_at,
-    })),
+    projects: projectCanonicalProjects(input.projects),
     sourceAuthority: input.sourceAuthority.map((row) => ({
       ref: stableProjectionRef("authority", row.id),
       domain: row.domain,
@@ -253,22 +296,8 @@ export async function loadCanonicalBrainReadSliceWithClient(
     governanceResult,
     krossResult,
   ] = await Promise.all([
-      supabase
-        .from("organizations")
-        .select("id,name,status")
-        .eq("id", context.orgId)
-        .is("deleted_at", null)
-        .limit(BRAIN_READ_BOUNDS.organization.limit),
-      supabase
-        .schema("operations")
-        .from("projects")
-        .select(
-          "id,project_name,priority,status,business_area,canonical_module_key,completion_pct,needs_revalidation,source_system,updated_at",
-        )
-        .eq("org_id", context.orgId)
-        .eq("active", true)
-        .order("updated_at", { ascending: false })
-        .limit(BRAIN_READ_BOUNDS.projects.limit),
+      readCanonicalOrganizationRow(supabase, context.orgId),
+      readCanonicalProjectRows(supabase, context.orgId),
       supabase
         .schema("integrations")
         .from("source_authority_rules")
