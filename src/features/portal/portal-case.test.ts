@@ -171,7 +171,7 @@ it("retains the explicit agent when a human owner is assigned", () => {
 });
 it.each([
   [{area:"RICO",owner:"FIONA"},null],
-  [{area:" tere ",owner:null},"Tere"],
+  [{area:" tere ",owner:null},"TERE"],
   [{area:"Mantenimiento",owner:"Responsable sintético"},null],
   [{area:null,owner:"SKY"},"SKY"],
   [{area:"TORO",owner:"TORO",ownerAgent:"TORO"},"TORO"],
