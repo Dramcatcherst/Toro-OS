@@ -1,5 +1,20 @@
 # TORO — Plan General
 
+<!-- TORO-CANONICAL-WRITER-RECOVERY-20261225 -->
+## Dirección vigente — escritor canónico y autonomía rutinaria · 25/12/2026
+
+Esta decisión transversal aprobada prevalece sobre instrucciones anteriores incompatibles que exijan autorización individual para acciones internas rutinarias ya delimitadas. Conserva los controles técnicos, el historial, las 54 capacidades y los proyectos existentes. No es una habilitación de producción.
+
+- ONE TORO: siete identidades oficiales — TORO (dirección y capacidad transversal), TERE, RICO, FIONA, SKY, SOBRESITO y LAIKA. Los seis especialistas comparten el mismo núcleo y el mismo registro de autoridad; no hay nuevos agentes, decisores independientes, escritores ni colas. TORO coordina y puede ejercer las capacidades autorizadas de cada especialidad sin elevar permisos.
+- P0 / FINISH FIRST: recuperar y reparar el escritor canónico existente de Brain, junto a su ejecutor interno, el productor de admisión y los handlers de dominio. SOBRESITO conduce la integración en el carril U2 y las PR existentes de worker/admisión; TORO coordina y el dominio correspondiente acepta. Codex es un ejecutor, no una nueva autoridad. Reutilizar el candidato y resultados de pruebas existentes; evitar repetir auditorías sin evidencia nueva.
+- L2 rutinaria: permitir efectos internos reversibles, verificados y explícitamente acotados por acción, identidad autenticada, entidad, ámbito, riesgo y sistema de destino. Consumir una autorización vigente de servidor; no pedir aprobación individual adicional para el mismo alcance. Mantener la segregación por titular y confirmar casos ambiguos o de impacto material. No conceder acceso administrativo general, elevar roles, usar SQL privilegiado en sustitución del escritor ni aceptar identidad/autoridad declarada por el cliente.
+- Admisión y ejecución: un escritor por efecto, deduplicación por identidad nativa de fuente y efecto, reserva exacta de trabajo, lease/fencing vigente, concurrencia/CAS, control de revocación, transacción donde aplique, readback de destino y recibo. Un resultado incierto se reconcilia antes del reintento; un efecto ya verificado no se repite. El carril L0/L1 de lectura permanece separado de L2; no transformar un handler de lectura ni una prueba simulada en autorización de escritura.
+- Piloto de correo: recuperar conexión efectiva al handler existente, probar aislamiento, revocación, concurrencia y replay en entorno autorizado; luego admitir un lote acotado de cinco mensajes reales, comprobar identidad, persistencia, etiquetas existentes, deduplicación, readback y recibo. Solo tras aceptación, continuar deltas pendientes con doble checkpoint histórico/incremental y reutilizar expedientes/etiquetas. No avanzar cursor ante efecto incierto. Aplicar el patrón al resto de dominios, cada uno con autoridad propia.
+- Seguridad: ninguna autorización de envío, pago, asiento definitivo, borrado, ampliación de permisos, activación de automatizaciones pausadas, despliegue o cambio al canal crítico de recepción se deriva de esta decisión. US$0 incremental. Mantener evidencia privada en su custodio, no publicar IDs de correo, datos de huéspedes, credenciales ni cifras privadas.
+- Estado de aceptación: corrección candidata y pruebas aisladas disponibles; sesión efectiva, handler de escritura L2, piloto real y autonomía efectiva siguen pendientes hasta recibos verificables. Registrar en los expedientes existentes, no crear otro Plan. Priorizar cierre de esta dependencia transversal y continuar únicamente deltas independientes elegibles.
+
+<!-- /TORO-CANONICAL-WRITER-RECOVERY-20261225 -->
+
 **Status:** CURRENT MASTER PLAN
 **Fecha del corte base:** 2026-10-24
 **Revisión de dirección:** 2026-12-11 · fundación única primero; reconstrucción de experiencias sobre capacidades verificadas
