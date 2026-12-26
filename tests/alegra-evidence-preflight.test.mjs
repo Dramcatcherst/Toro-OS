@@ -116,6 +116,14 @@ test('explicit approved namespaced mapping returns correct target id',()=>{
     taxNativeId:'SYNTHETIC-TAX-ID', taxVerified:true, version:1,
   };
   assert.equal(resolveServiceMapping(source,[approved]).targetId,'2');
+  // Numeric prices must preserve cents. Exact decimal text is independent of IEEE-754.
+  const boundary = 2 ** 46;
+  const resolve = patch => resolveServiceMapping(source,[{...approved,...patch}]);
+  assert.equal(resolve({price:boundary - 1}).price,boundary - 1);
+  assert.equal(resolve({price:String(boundary) + '.01'}).price,String(boundary) + '.01');
+  assert.throws(()=>resolve({price:boundary}),/SERVICE_MAPPING_NOT_APPROVED/);
+  assert.equal(resolve({version:Number.MAX_SAFE_INTEGER}).version,Number.MAX_SAFE_INTEGER);
+  assert.throws(()=>resolve({version:Number.MAX_SAFE_INTEGER + 1}),/SERVICE_MAPPING_NOT_APPROVED/);
 });
 test('unreconciled observations are staged, not active accounting data',()=>assert.equal(normalize(invoice(),context).status,'staging'));
 

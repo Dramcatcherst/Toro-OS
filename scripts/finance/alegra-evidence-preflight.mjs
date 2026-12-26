@@ -14,12 +14,15 @@ function sourceIdentifier(value) {
   if (value != null && typeof value !== 'string' && !Number.isSafeInteger(value)) fail('INVALID_SOURCE_ID');
   return text(value);
 }
-function money(value) {
-  if ((typeof value !== 'string' && typeof value !== 'number') || (typeof value === 'number' && !Number.isFinite(value))) fail('INVALID_MONEY');
+function preservesCentPrecision(value) {
   // At |value| >= 2^46, adjacent IEEE-754 doubles are at least 1/64
   // (0.015625) apart, so a numeric source may already have lost a cent.
   // This technical bound does not round money; larger exact values need strings.
-  if (typeof value === 'number' && Math.abs(value) >= 2 ** 46) fail('INVALID_MONEY');
+  return typeof value !== 'number' || Math.abs(value) < 2 ** 46;
+}
+function money(value) {
+  if ((typeof value !== 'string' && typeof value !== 'number') || (typeof value === 'number' && !Number.isFinite(value))) fail('INVALID_MONEY');
+  if (!preservesCentPrecision(value)) fail('INVALID_MONEY');
   const raw = String(value).trim();
   if (!/^-?\d+(?:\.\d{1,2})?$/.test(raw)) fail('INVALID_MONEY');
   const negative = raw.startsWith('-');
@@ -224,11 +227,11 @@ export function resolveServiceMapping(source, mappings) {
       !text(selected.cabysCode) || selected.cabysVerified !== true ||
       selected.accountingAccountVerified !== true || selected.fiscalApproved !== true || selected.priceApproved !== true ||
       !validDate(selected.priceApprovedAt) || selected.priceApprovedAt > source.effectiveDate ||
-      !text(selected.priceEvidenceRef) || !['CRC','USD'].includes(selected.priceCurrency) ||
+      !preservesCentPrecision(selected.price) || !text(selected.priceEvidenceRef) || !['CRC','USD'].includes(selected.priceCurrency) ||
       !/^\d+(?:\.\d{1,2})?$/.test(price) ||
       (source.chargeClass === 'extra' && !/[1-9]/.test(price)) ||
       (!text(selected.taxNativeId) && !(selected.taxTreatment === 'exempt' && selected.taxExemptionVerified === true)) ||
       (text(selected.taxNativeId) && selected.taxVerified !== true) ||
-      !Number.isInteger(selected.version) || selected.version < 1) fail('SERVICE_MAPPING_NOT_APPROVED');
+      !Number.isSafeInteger(selected.version) || selected.version < 1) fail('SERVICE_MAPPING_NOT_APPROVED');
   return {...selected};
 }
