@@ -260,6 +260,12 @@ describe("prepared exact-target canonical Alegra reader", () => {
     f.decision.processed_at = "2026-10-24T08:15:00.000001+02:00"; f.decision.updated_at = f.decision.processed_at;
     expect((await createCanonicalAlegraReader(f.options).load())?.approval.decisionRevision).toBe("2026-10-24T06:15:00.000001Z");
   });
+  it("keeps the original clock for duplicate coverage within a millisecond", async () => {
+    const f = fixture();
+    f.options.now = () => "2026-10-24T06:20:00.000002Z";
+    f.envelope.dedupe.sourceStates[1].checkedAt = "2026-10-24T06:20:00.000001Z";
+    expect((await createCanonicalAlegraReader(f.options).load())?.duplicateDecision.clear).toBe(true);
+  });
   it.each(["before-approval", "before-expiry"])('uses exact microsecond bounds at %s', async boundary => {
     const f = fixture(), approvedAt = "2026-10-24T06:15:00.000002Z", expiresAt = "2026-10-24T06:30:00.000002Z";
     Object.assign(f.approvalReceipt.desired_state, { approvedAt, expiresAt, decisionRevision: approvedAt });

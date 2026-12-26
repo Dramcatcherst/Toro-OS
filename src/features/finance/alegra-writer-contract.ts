@@ -358,6 +358,15 @@ export function parseAlegraTimestamp(value: unknown): number {
   return Date.parse(value);
 }
 
+// Date.parse retains only milliseconds. Preserve the remaining ISO fraction
+// for authority and freshness comparisons without rounding the epoch.
+export function alegraTimestampNanos(value: unknown): bigint | null {
+  const millis = parseAlegraTimestamp(value);
+  if (typeof value !== "string" || !Number.isFinite(millis)) return null;
+  const fraction = /\.(\d+)/.exec(value)?.[1] ?? "";
+  return BigInt(millis) * BigInt(1_000_000) + BigInt(fraction.padEnd(9, "0").slice(3));
+}
+
 export function validateAlegraWriteApproval(
   intent: AlegraWriteIntent,
   approval: AlegraWriteApproval | null | undefined,
@@ -379,10 +388,10 @@ export function validateAlegraWriteApproval(
     return { ok: false, reason: "APPROVAL_NOT_ACTIVE" };
   }
 
-  const checkedAt = parseAlegraTimestamp(now);
-  const approvedAt = parseAlegraTimestamp(approval.approvedAt);
-  const expiresAt = parseAlegraTimestamp(approval.expiresAt);
-  const decisionRevision = parseAlegraTimestamp(approval.decisionRevision);
+  const checkedAt = alegraTimestampNanos(now);
+  const approvedAt = alegraTimestampNanos(approval.approvedAt);
+  const expiresAt = alegraTimestampNanos(approval.expiresAt);
+  const decisionRevision = alegraTimestampNanos(approval.decisionRevision);
 
   if (
     !approval.approvalId.trim() ||
@@ -390,10 +399,10 @@ export function validateAlegraWriteApproval(
     !approval.actorId.trim() ||
     !approval.decisionId.trim() ||
     !approval.decisionRevision.trim() ||
-    !Number.isFinite(checkedAt) ||
-    !Number.isFinite(approvedAt) ||
-    !Number.isFinite(expiresAt) ||
-    !Number.isFinite(decisionRevision) ||
+    checkedAt === null ||
+    approvedAt === null ||
+    expiresAt === null ||
+    decisionRevision === null ||
     expiresAt <= approvedAt ||
     decisionRevision !== approvedAt
   ) {
@@ -408,7 +417,7 @@ export function validateAlegraWriteApproval(
     return { ok: false, reason: "APPROVAL_EXPIRED" };
   }
 
-  if (expiresAt - approvedAt !== ALEGRA_L3_APPROVAL_TTL_MS) {
+  if (expiresAt - approvedAt !== BigInt(ALEGRA_L3_APPROVAL_TTL_MS) * BigInt(1_000_000)) {
     return { ok: false, reason: "APPROVAL_TTL_INVALID" };
   }
 

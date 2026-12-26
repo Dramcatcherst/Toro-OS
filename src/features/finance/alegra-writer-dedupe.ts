@@ -1,4 +1,4 @@
-import { isAlegraWriteBusinessKey, type AlegraWriteIntent } from "./alegra-writer-contract";
+import { alegraTimestampNanos, isAlegraWriteBusinessKey, type AlegraWriteIntent } from "./alegra-writer-contract";
 
 export type AlegraDuplicateCandidate = {
   source: "toro" | "alegra" | "receipt";
@@ -48,16 +48,6 @@ function sameAmount(left?: string | null, right?: string | null): boolean {
   };
   const value = decimal(left);
   return value !== null && value === decimal(right);
-}
-
-function timestamp(value?: string | null): number {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(value)) return Number.NaN;
-  // Date.parse rolls e.g. February 31 into March. Validate the local calendar
-  // separately, before interpreting the explicitly supplied timezone offset.
-  const day = value.slice(0, 10);
-  const calendar = new Date(`${day}T00:00:00.000Z`);
-  if (!Number.isFinite(calendar.valueOf()) || calendar.toISOString().slice(0, 10) !== day) return Number.NaN;
-  return Date.parse(value);
 }
 
 function exactIdentityMatch(intent: AlegraWriteIntent, candidate: AlegraDuplicateCandidate): boolean {
@@ -120,13 +110,13 @@ export function evaluateAlegraDuplicatePreflight(input: {
 
   const reasons: string[] = [];
   const requiredSources = new Set(["toro", "alegra", "receipt"]);
-  const now = timestamp(input.now);
-  const validWindow = Number.isFinite(now) && Number.isSafeInteger(input.maxAgeMs) && input.maxAgeMs > 0;
+  const now = alegraTimestampNanos(input.now);
+  const validWindow = Number.isSafeInteger(input.maxAgeMs) && input.maxAgeMs > 0;
   const insufficientCoverage = [...requiredSources].some((source) => {
     const observations = input.sourceStates.filter(state => state.source === source);
-    if (!validWindow || observations.length !== 1 || observations[0].coverage !== "complete") return true;
-    const checkedAt = timestamp(observations[0].checkedAt);
-    return !Number.isFinite(checkedAt) || checkedAt > now || now - checkedAt > input.maxAgeMs;
+    if (now === null || !validWindow || observations.length !== 1 || observations[0].coverage !== "complete") return true;
+    const checkedAt = alegraTimestampNanos(observations[0].checkedAt);
+    return checkedAt === null || checkedAt > now || now - checkedAt > BigInt(input.maxAgeMs) * BigInt(1_000_000);
   });
 
   if (exactMatches.length > 0) {
