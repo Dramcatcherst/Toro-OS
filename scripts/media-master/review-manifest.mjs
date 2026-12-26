@@ -23,10 +23,13 @@ const positive = (n) => Number.isSafeInteger(n) && n > 0;
 const exact = (rows) => rows.filter((r) => r.content_hash && positive(r.byte_size));
 const passed = (row) => row.consumer_check_status === "verified_clear";
 const dateValue = (value) => {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}(?:T[^\s]+)?$/.test(value)) return null;
-  const valueMs = Date.parse(value);
-  return Number.isFinite(valueMs) && new Date(valueMs).toISOString().slice(0, 10) === value.slice(0, 10)
-    ? valueMs : null;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d))?$/i.test(value)) return null;
+  // Validate the calendar day before converting an offset timestamp to UTC.
+  const day = value.slice(0, 10);
+  const midnight = Date.parse(day);
+  if (!Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== day) return null;
+  const instant = Date.parse(value);
+  return Number.isFinite(instant) ? instant : null;
 };
 
 function fail(message) {
@@ -49,10 +52,14 @@ function normalize(row, scope, index) {
   if (!row || typeof row !== "object" || row.org_id !== scope.org_id
     || row.property_id !== scope.property_id || !providers.has(row.provider)
     || !token(row.account_ref) || !token(row.provider_file_id)) fail(`Invalid source or scope at row ${index + 1}`);
-  const expected = inferredKind(row.mime_type, row.filename);
+  const mimeKind = inferredKind(row.mime_type, undefined);
+  const extensionKind = inferredKind(undefined, row.filename);
+  const expected = mimeKind !== "other" ? mimeKind : extensionKind;
+  const sourceKindConflict = mimeKind !== "other" && extensionKind !== "other" && mimeKind !== extensionKind;
   const manifestFamily = typeof row.asset_type === "string" ? row.asset_type.trim().toLowerCase().split(/[_/]/, 1)[0] : null;
   const declared = kinds.has(manifestFamily) ? manifestFamily : null;
-  const holds = Array.isArray(row.holds) ? row.holds : [];
+  if (row.holds !== undefined && !Array.isArray(row.holds)) fail(`Invalid protection reasons at row ${index + 1}`);
+  const holds = row.holds ?? [];
   if (holds.some((h) => !holdReasons.has(h))) fail(`Unknown protection reason at row ${index + 1}`);
   const algorithm = Object.hasOwn(hashes, row.hash_algorithm) ? row.hash_algorithm : null;
   const digest = typeof row.content_hash === "string" ? row.content_hash.toLowerCase() : "";
@@ -60,7 +67,7 @@ function normalize(row, scope, index) {
   const checked = dateValue(row.consumers_verified_at);
   return {
     provider: row.provider, account_ref: row.account_ref, provider_file_id: row.provider_file_id,
-    kind: declared || expected, declaredKindConflict: !!declared && expected !== "other" && declared !== expected,
+    kind: declared || expected, declaredKindConflict: sourceKindConflict || (!!declared && expected !== "other" && declared !== expected),
     byte_size: positive(row.byte_size) ? row.byte_size : null,
     hash_algorithm: algorithm,
     content_hash: row.hash_verified === true && algorithm && hashes[algorithm].test(digest) ? digest : null,
@@ -125,6 +132,11 @@ export function reviewManifest(manifest, now = new Date()) {
   const storageGroup = (r) => JSON.stringify([r.provider, r.account_ref]);
   const hashGroup = (r) => JSON.stringify([storageGroup(r), r.hash_algorithm, r.content_hash, r.byte_size, r.kind]);
   const exactGroups = groupBy(exact(rows), hashGroup);
+  const keepers = new Map();
+  for (const group of exactGroups.values()) {
+    if (group.length > 1) keepers.set(group, group.find((r) => r.canonical && r.archived_copy_verified
+      && live(r.verified) && !r.field_conflict && !r.declaredKindConflict && !r.unreadable));
+  }
   const similarity = groupBy(rows.filter((r) => r.similarity_group),
     (r) => JSON.stringify([storageGroup(r), r.similarity_group, r.kind]));
   const assessments = rows.map((row) => {
@@ -139,8 +151,7 @@ export function reviewManifest(manifest, now = new Date()) {
       notes.push(...row.altMissing.map((lang) => `missing_alt_${lang}`));
     }
     const members = row.content_hash ? exactGroups.get(hashGroup(row)) || [] : [];
-    const keeper = members.find((r) => r !== row && r.canonical && r.archived_copy_verified
-      && live(r.verified) && !r.field_conflict && !r.declaredKindConflict && !r.unreadable);
+    const keeper = keepers.get(members);
     const hasSimilarity = row.similarity_group &&
       similarity.get(JSON.stringify([storageGroup(row), row.similarity_group, row.kind]))?.length > 1;
     let status = "catalog";

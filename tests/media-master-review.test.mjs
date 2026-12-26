@@ -235,3 +235,55 @@ test("the CLI emits a normal report and refuses overscoped or malformed input", 
   assert.match(failure.stderr, /Invalid JSON manifest/);
   assert.doesNotMatch(failure.stderr, /private_note/);
 });
+
+test("malformed holds cannot silently become an unprotected copy", () => {
+  for (const holds of ["legal", { legal: true }, true, 1, null]) {
+    assert.throws(() => review(original(), fixture("copy", { holds })), /protection/i);
+  }
+  assert.equal(item(review(original(), fixture("copy", { holds: [] })), "copy").status, "review_exact_copy");
+  assert.equal(item(review(original(), fixture("copy", { holds: undefined })), "copy").status, "review_exact_copy");
+});
+
+test("MIME and extension disagreement cannot produce cleanup recommendations", () => {
+  const r = review(original(), fixture("copy", {mime_type: "application/pdf", filename: "fixture.jpg"}));
+  assert.equal(item(r, "copy").status, "verify");
+  assert.equal(item(r, "copy").potentialLogicalBytes, 0);
+});
+
+test("conflicting type metadata cannot supply a retained original", () => {
+  const r = review(original({mime_type: "application/pdf", filename: "fixture.jpg"}), fixture("copy"));
+  assert.equal(item(r, "original").status, "protect");
+  assert.equal(item(r, "copy").potentialLogicalBytes, 0);
+});
+
+test("unknown generic MIME may fall back to a recognized extension", () => {
+  const r = review(original(), fixture("copy", {mime_type: "application/octet-stream"}));
+  assert.equal(item(r, "copy").status, "review_exact_copy");
+});
+
+test("maximum batch retains the last valid original and preserves all holds", () => {
+  const copies = Array.from({length: 1998}, (_, i) => fixture("c" + i, i % 2 ? {} : { holds: ["evidence"] }));
+  const result = review(...copies, original({provider_file_id: "stale", last_verified_at: "2025-01-01"}), original());
+  assert.equal(result.totals.protect, 1001);
+  assert.equal(result.totals.review_exact_copy, 999);
+  assert.equal(result.byAccount[0].potentialLogicalBytes, "99900");
+  assert.ok(result.items.filter(x => x.status === "review_exact_copy").every(x => x.retainedFileId === "original"));
+  assert.throws(() => review(...copies, original(), fixture("a"), fixture("b")), /manifest size/);
+});
+
+test("Costa Rica evening and UTC represent the same verification", () => {
+  for (const t of ["2026-12-19T22:30:00-06:00","2026-12-20T04:30:00Z"]) {
+    const r = review(original(),fixture("copy",{last_verified_at:t}));
+    assert.equal(item(r,"copy").status,"review_exact_copy");
+  }
+});
+test("verification must be a real calendar date and unambiguous instant", () => {
+  for (const t of ["2026-12-19T04:00:00","2026-11-31T00:00:00Z","2026-12-20T07:00:00-06:00","2026-12-19T24:00:00Z"]) {
+    assert.equal(item(review(original(),fixture("copy",{consumers_verified_at:t})),"copy").status,"verify");
+  }
+});
+test("thirty day boundary is inclusive by instant", () => {
+  for (const [t,ok] of [["2026-11-20T06:00:00-06:00",true],["2026-11-20T05:59:59.999-06:00",false]]) {
+    assert.equal(item(review(original({last_verified_at:t}),fixture("copy")),"copy").potentialLogicalBytes,ok?100:0);
+  }
+});
