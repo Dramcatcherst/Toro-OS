@@ -14,6 +14,17 @@ Durante 15 días, distribuir esfuerzo por resultados. Seguridad, huéspedes en c
 
 Ejecutar lotes independientes en paralelo. Reutilizar el último corte, validar el conjunto antes de activar, comparar resultados y conservar reversión. Mantener las restricciones de coste y acceso. Registrar evidencia y bloqueos en los proyectos existentes.
 
+### MULTIFRENTE MAX · R04 · Método de ejecución aprobado el 26/12/2026
+
+TORO coordina a TERE, RICO, FIONA, SKY, LAIKA y SOBRESITO dentro de los proyectos existentes. Se mantienen las prioridades de Dirección y los controles de cada ámbito.
+
+- Al iniciar cada pasada, recuperar el último recibo y los cambios posteriores. Identificar trabajos concurrentes, reservar un único responsable de escritura por objeto y excluir los cambios en curso de otros frentes.
+- Cerrar primero los pendientes de mayor impacto. Ejecutar hasta seis frentes independientes en paralelo según capacidad. Procesar todo el lote elegible sin cuotas artificiales. Usar Codex, código y consultas por lotes cuando reduzcan trabajo y permitan verificar el resultado.
+- Ante un bloqueo, resolver primero la causa compartida. Registrar la evidencia que falta y continuar de inmediato con el siguiente lote independiente. Repetir comprobaciones solo ante cambios relevantes o cuando la vigencia sea indispensable.
+- Agrupar pruebas compatibles, conservar controles críticos antes de cada efecto y verificar después en destino. Mantener reversión, privacidad y trazabilidad. No ampliar permisos, desplegar producción, reactivar automatizaciones, generar gastos adicionales ni enviar comunicaciones externas por este método.
+- Cerrar cada pasada en el expediente existente con fuente, corte, procesados sobre elegibles, cierres verificados, excepciones, responsable y próxima acción. Separar ahorro realizado de potencial, prueba aislada de integración y preparación de ejecución física. Medir reducción de trabajo sobre una base comparable.
+- R04 prioriza desbloqueos, R05 cierre económico, R06 operación, R07 simplificación y R08 aceptación transversal. Adelantar cualquier cierre autorizado cuando sus dependencias estén satisfechas.
+
 <!-- TORO-ONE-CONSOLIDATION-INDEX-20261222 -->
 ## Índice ejecutivo de precedencia y ejecución
 
