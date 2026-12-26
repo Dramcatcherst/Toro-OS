@@ -7,6 +7,7 @@ import {
   type BrainVerificationState,
 } from "@/lib/brain-contracts";
 import type { OperationalStatus, RiskLevel } from "@/lib/toro-types";
+import { BRAIN_READ_BOUNDS } from "./read-bounds";
 
 import type {
   CanonicalBrainReadSlice,
@@ -22,11 +23,11 @@ export type CanonicalBrainProjectionOptions = {
 
 // These are the existing canonical-read.ts query bounds, not business totals.
 export const CANONICAL_BRAIN_SEARCH_READ_LIMITS = [
-  { source: "public.organizations", limit: 1 },
-  { source: "operations.projects", limit: 25 },
-  { source: "integrations.source_authority_rules", limit: 25 },
-  { source: "integrations.domain_governance", limit: 25 },
-  { source: "integrations.kross_snapshot_health", limit: 25 },
+  BRAIN_READ_BOUNDS.organization,
+  BRAIN_READ_BOUNDS.projects,
+  BRAIN_READ_BOUNDS.sourceAuthority,
+  BRAIN_READ_BOUNDS.domainGovernance,
+  BRAIN_READ_BOUNDS.krossHealth,
 ] as const;
 
 const PROJECT_LIMIT = 5;
@@ -277,10 +278,10 @@ export function buildCanonicalBrainProjection(
 ): BrainProjection {
   const search = options.purpose === "search";
   // Search uses the bounded authorized read, before visual highlights are cut.
-  const projects = slice.projects.slice(0, search ? 25 : PROJECT_LIMIT);
-  const kross = slice.krossHealth.slice(0, search ? 25 : KROSS_LIMIT);
-  const authority = slice.sourceAuthority.slice(0, search ? 25 : AUTHORITY_LIMIT);
-  const governance = slice.domainGovernance.slice(0, search ? 25 : GOVERNANCE_LIMIT);
+  const projects = slice.projects.slice(0, search ? BRAIN_READ_BOUNDS.projects.limit : PROJECT_LIMIT);
+  const kross = slice.krossHealth.slice(0, search ? BRAIN_READ_BOUNDS.krossHealth.limit : KROSS_LIMIT);
+  const authority = slice.sourceAuthority.slice(0, search ? BRAIN_READ_BOUNDS.sourceAuthority.limit : AUTHORITY_LIMIT);
+  const governance = slice.domainGovernance.slice(0, search ? BRAIN_READ_BOUNDS.domainGovernance.limit : GOVERNANCE_LIMIT);
 
   const root: BrainNode = {
     id: slice.organization.ref,

@@ -12,14 +12,15 @@ import type { ContextSelectionAcknowledgement } from "@/features/auth/context-se
 import { parsePortalReturnView, portalContextChoiceHref, portalReturnHref } from "@/features/auth/safe-next";
 import { portalAvailableViews, resolvePortalView, type PortalView } from "@/features/portal/portal-navigation-state";
 import { canReadHotelDirectory } from "@/features/tools/directory";
+import { isPortalV18NavigationPath, isPortalPagePath } from "@/features/auth/portal-paths";
 import { isPortalDeployment } from "@/lib/server/public-demo";
 
 const MAXIMUM_BODY_BYTES = 512;
 const FORM_MEDIA_TYPE = "application/x-www-form-urlencoded";
 
 type ContextSelectionInput =
-  | { intent: "clear"; returnView: PortalView | null }
-  | { intent: "select"; organizationId: string; returnView: PortalView | null };
+  | { intent: "clear"; returnView: PortalView | null; returnV18: string | null }
+  | { intent: "select"; organizationId: string; returnView: PortalView | null; returnV18: string | null };
 
 function privateResponse(response: NextResponse) {
   response.headers.set("Cache-Control", "private, no-store, max-age=0");
@@ -105,7 +106,7 @@ async function limitedText(request: Request, signal: AbortSignal) {
 function parseInput(body: string): ContextSelectionInput | null {
   const values = new URLSearchParams(body);
   const keys = [...values.keys()];
-  if (keys.some((key) => key !== "intent" && key !== "organizationId" && key !== "returnView")) return null;
+  if (keys.some((key) => key !== "intent" && key !== "organizationId" && key !== "returnView" && key !== "returnV18")) return null;
 
   const intents = values.getAll("intent");
   const organizationIds = values.getAll("organizationId");
@@ -113,16 +114,20 @@ function parseInput(body: string): ContextSelectionInput | null {
   if (returnValues.length > 1) return null;
   const returnView = returnValues.length ? parsePortalReturnView(returnValues[0]) : null;
   if (returnValues.length && !returnView) return null;
-  const preferenceKeys = returnValues.length;
+  const v18Values = values.getAll("returnV18");
+  if (v18Values.length > 1 || (v18Values.length && returnValues.length)) return null;
+  const returnV18 = v18Values[0] ?? null;
+  if (returnV18 !== null && (!isPortalV18NavigationPath(returnV18) || !isPortalPagePath(returnV18))) return null;
+  const preferenceKeys = returnValues.length + v18Values.length;
   if (intents.length !== 1) return null;
 
   if (intents[0] === "clear" && organizationIds.length === 0 && keys.length === 1 + preferenceKeys) {
-    return { intent: "clear", returnView };
+    return { intent: "clear", returnView, returnV18 };
   }
   if (intents[0] !== "select" || organizationIds.length !== 1 || keys.length !== 2 + preferenceKeys) return null;
 
   const organizationId = parseToroOrganizationId(organizationIds[0]);
-  return organizationId ? { intent: "select", organizationId, returnView } : null;
+  return organizationId ? { intent: "select", organizationId, returnView, returnV18 } : null;
 }
 
 export async function POST(request: Request) {
@@ -154,9 +159,9 @@ export async function POST(request: Request) {
       state: "context_selection_unavailable", destination: "/my-toro?context=invalid", status: 400,
     }, null);
   }
-  const choicePath = input.returnView ? portalContextChoiceHref(input.returnView) : "/my-toro";
+  const choicePath = input.returnV18 ?? (input.returnView ? portalContextChoiceHref(input.returnView) : "/my-toro");
   const failedChoicePath = `${choicePath}${input.returnView ? "&" : "?"}context=invalid`;
-  const loginPath = `/login?next=${input.returnView ? encodeURIComponent(choicePath) : choicePath}`;
+  const loginPath = `/login?next=${(input.returnView || input.returnV18) ? encodeURIComponent(choicePath) : choicePath}`;
 
   try {
     if (input.intent === "clear") {
@@ -192,8 +197,8 @@ export async function POST(request: Request) {
 
     return respondWithPreference(
       request,
-      { state: "selected", destination: input.returnView ? portalReturnHref(resolvePortalView({ view: input.returnView },
-        portalAvailableViews(canReadHotelDirectory(context)))) : "/my-toro" },
+      { state: "selected", destination: input.returnV18 ?? (input.returnView ? portalReturnHref(resolvePortalView({ view: input.returnView },
+        portalAvailableViews(canReadHotelDirectory(context)))) : "/my-toro") },
       serializeToroOrganizationPreference(context.userId, input.organizationId),
     );
   } catch {

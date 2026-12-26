@@ -178,3 +178,36 @@ it("rejects hotel fields after a management role is demoted during the RPC", asy
   const current = authorizedContext(); current.membership!.roles = ["AUDITOR"]; mocks.revalidate.mockResolvedValue(current);
   await expect(readPortalBrainRpc(authorizedContext(), asClient(client(hotelPayload())))).rejects.toThrow("hotel operations session changed");
 });
+
+it('optional project owner_agent stays backward compatible; known labels normalize and unknown nonempty values become review without extra I/O', async () => {
+  const data=payload();
+  data.sources.projects.rows=[
+    {...project(),owner_agent:" tere "},
+    {...project(),owner_agent:"unrecognized private label"},
+    {...project(),owner_agent:null},
+    project(),
+  ];
+  const db=client(data);const result=await loadCanonicalBrainReadSliceWithClient(authorizedContext(),asClient(db));
+  expect(result.projects.map(p=>p.ownerAgent)).toEqual(["TERE","review",null,undefined]);
+  expect(JSON.stringify(result)).not.toContain("unrecognized private label");
+  expect(db.rpc).toHaveBeenCalledOnce();expect(db.schema).not.toHaveBeenCalled();expect(db.from).not.toHaveBeenCalled();
+});
+it.each([{owner_agent:7},{owner_name:"private_sentinel"},{owner_agent:{role:"ADMIN"}}])("strict project schema rejects private or malformed extra fields %#", async extra=>{
+  const data=payload();data.sources.projects.rows=[{...project(),...extra}];
+  await expect(readPortalBrainRpc(authorizedContext(),asClient(client(data)))).rejects.toThrow("could not be verified");
+});
+
+it("rejects unsolicited organization payload on V1 and refuses V2 when feature off",async()=>{
+ const data={...hotelPayload(),organizationWork:{tasks:{limit:201,rows:[]}}};
+ const legacy=client(data);await expect(readPortalBrainRpc(authorizedContext(),asClient(legacy))).rejects.toThrow("Organization work response");
+ const v2=client(data);vi.stubEnv("TORO_PORTAL_BRAIN_ORG_TASKS_ENABLED","false");
+ await expect(readPortalBrainRpc(authorizedContext(),asClient(v2),{organizationWork:true})).rejects.toThrow("Organization work read denied");expect(v2.rpc).not.toHaveBeenCalled();
+});
+it("V2 requires property scope plus organization payload and rejects department context before RPC",async()=>{
+ vi.stubEnv("TORO_PORTAL_BRAIN_ORG_TASKS_ENABLED","true");
+ const data={...payload(),organizationWork:{tasks:{limit:201,rows:[]}}};
+ await expect(readPortalBrainRpc(authorizedContext(),asClient(client(data)),{organizationWork:true})).rejects.toThrow("missing hotel scope");
+ const role=authorizedContext();role.membership!.roles=["AUDITOR"];const db=client(data);
+ await expect(readPortalBrainRpc(role,asClient(db),{organizationWork:true})).rejects.toThrow("Organization work read denied");
+ expect(db.rpc).not.toHaveBeenCalled();
+});

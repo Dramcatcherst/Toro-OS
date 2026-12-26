@@ -199,3 +199,50 @@ describe("fresh DreamTeam login adapter", () => {
     await pending;
   });
 });
+
+describe("V18 server login retains authority", () => {
+  it.each([false,true])("enforces feature gate (enabled=%s) after successful identity", async enabled=>{
+    vi.stubEnv("TORO_PORTAL_V18_ENABLED", String(enabled));
+    const nextPath="/portal-v18/projects";
+    const response=await dreamTeamLogin(request({...credentials,nextPath}));
+    expect(await response.json()).toEqual({ok:true,nextPath:enabled?nextPath:"/my-toro"});
+  });
+  it("does not grant candidate access or issue cookies to an unverified session",async()=>{
+    vi.stubEnv("TORO_PORTAL_V18_ENABLED","true");
+    mocks.context.mockResolvedValue(null);
+    await failure(await dreamTeamLogin(request({...credentials,nextPath:"/portal-v18/mi-horario"})),403);
+  });
+});
+
+describe("TORO direct pilot (synthetic only)",()=>{
+ const pilot=(body=credentials)=>request(body,{"x-vercel-forwarded-for":"192.0.2.12"});
+ beforeEach(()=>{
+  vi.stubEnv("VERCEL_ENV","preview");
+  vi.stubEnv("TORO_LOGIN_PROVIDER","supabase");
+  vi.stubEnv("AUTH_FINGERPRINT_SECRET","synthetic-private-fingerprint-for-test");
+ });
+ function setup(allowed=true,invalid=false,force=false){
+  const rpc=vi.fn(async (name:string)=>({data:name==="check_login_rate_limit"?{allowed}:null,error:null}));
+  const sign=vi.fn(async()=>{
+   mocks.sdk.mock.calls[0][2].cookies.setAll([{name:cookie,value:"synthetic-fresh-cookie"}]);
+   return {data:{user:{id:context.userId,app_metadata:{force_password_change:force}}},error:invalid?{}:null};
+  });
+  mocks.sdk.mockReturnValue({rpc,auth:{signInWithPassword:sign}});
+  return {rpc,sign};
+ }
+ afterEach(()=>expect(mocks.fetch).not.toHaveBeenCalled());
+ it("uses the internal alias without forwarding a session",async()=>{
+  const {sign}=setup(); const res=await dreamTeamLogin(pilot());
+  expect(res.status).toBe(200);expect(sign).toHaveBeenCalledWith({email:"synthetic-user@dreamteam.internal",password:credentials.password});
+  expect(res.headers.get("set-cookie")).toContain("synthetic-fresh-cookie");
+ });
+ it("accepts canonical email",async()=>{const {sign}=setup();expect((await dreamTeamLogin(pilot({...credentials,identifier:"User@example.org"}))).status).toBe(200);expect(sign).toHaveBeenCalledWith(expect.objectContaining({email:"user@example.org"}))});
+ it("enforces throttling before auth",async()=>{const {sign}=setup(false);await failure(await dreamTeamLogin(pilot()),429);expect(sign).not.toHaveBeenCalled()});
+ it("rejects invalid attempts",async()=>{setup(true,true);await failure(await dreamTeamLogin(pilot()),401)});
+ it("blocks mandatory changes",async()=>{setup(true,false,true);await failure(await dreamTeamLogin(pilot()),403)});
+ it("rejects missing fingerprint secret",async()=>{vi.stubEnv("AUTH_FINGERPRINT_SECRET",undefined);setup();await failure(await dreamTeamLogin(pilot()),503)});
+ it("refuses production",async()=>{vi.stubEnv("VERCEL_ENV","production");setup();await failure(await dreamTeamLogin(pilot()),503)});
+ it("rejects unknown ingress",async()=>{setup();await failure(await dreamTeamLogin(request()),503)});
+ it("rejects missing roles",async()=>{setup();mocks.context.mockResolvedValue(null);await failure(await dreamTeamLogin(pilot()),403)});
+ it("rejects identity mismatch",async()=>{setup();mocks.context.mockResolvedValue({...context,userId:"different"});await failure(await dreamTeamLogin(pilot()),403)});
+});

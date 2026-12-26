@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isMcpDeployment, isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
-import { isPortalPagePath } from "@/features/auth/portal-paths";
+import { isPortalPagePath, isPortalV18Path, V18_ROUTES } from "@/features/auth/portal-paths";
 
 const portalReadApis = new Set(["/api/brain/context", "/api/brain/owner-attention"]);
 const portalContextSelectionApi = "/api/brain/context/selection";
@@ -47,11 +47,20 @@ function portalResponse(request: NextRequest) {
   // of letting a later router normalization change an allowlisted destination.
   const canonical = !/[\\%\u0000-\u0020\u007f]/.test(path) &&
     !path.split("/").some(segment => segment.startsWith("."));
+  if(canonical && path==="/api/brain/internal-work" && request.method==="POST" && !request.nextUrl.search &&
+     process.env.VERCEL_ENV==="preview" && process.env.TORO_LOGIN_PROVIDER==="supabase" && isPortalV18Path(V18_ROUTES.home) &&
+     !request.headers.has("Next-Action") && request.headers.get("origin")===request.nextUrl.origin &&
+     request.headers.get("sec-fetch-site")==="same-origin" && request.headers.get("x-toro-action")==="create-task" &&
+     request.headers.get("content-type")==="application/json")return privateResponse(NextResponse.next());
   if (canonical && (path === "/api/auth/login" || path === "/api/auth/logout" || path === portalContextSelectionApi) &&
       request.method === "POST" && !request.headers.has("Next-Action")) {
     // Only bounded authentication, local logout and context-preference handlers may accept a
     // POST. None admits operational writers or Server Actions.
     return privateResponse(NextResponse.next());
+  }
+  if (readOnly && canonical && isPortalV18Path(V18_ROUTES.home) &&
+      (path === "/" || (path === "/portal" && !request.nextUrl.search))) {
+    return privateResponse(NextResponse.redirect(new URL(V18_ROUTES.home, request.url)));
   }
   if (readOnly && canonical && path === "/") {
     return privateResponse(NextResponse.redirect(new URL("/portal", request.url)));

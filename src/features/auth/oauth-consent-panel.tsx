@@ -53,18 +53,18 @@ function ConsentMessage({ status }: { status: keyof typeof messages }) {
   </div>;
 }
 
-export function LoginAccess({ dreamTeamAccess = false, binding = null }: { dreamTeamAccess?: boolean; binding?: OAuthConsentBinding | null }) {
+export function LoginAccess({ direct=false, dreamTeamAccess = false, binding = null }: { direct?: boolean; dreamTeamAccess?: boolean; binding?: OAuthConsentBinding | null }) {
   const searchParams = useSearchParams();
   const ids = searchParams.getAll("authorization_id");
-  if (!ids.length) return <LoginForm dreamTeamAccess={dreamTeamAccess} />;
+  if (!ids.length) return <LoginForm direct={direct} dreamTeamAccess={dreamTeamAccess} />;
   const authorizationId = ids.length === 1 ? parseAuthorizationId(ids[0]) : null;
   if (!authorizationId) return <ConsentMessage status="invalid" />;
   if (!parseOAuthConsentBinding(binding)) return <ConsentMessage status="callback_unverified" />;
   return <OAuthConsentPanel key={`${authorizationId}:${binding!.clientId}:${binding!.redirectUri}:${binding!.issuer}`}
-    authorizationId={authorizationId} dreamTeamAccess={dreamTeamAccess} binding={binding} />;
+    direct={direct} authorizationId={authorizationId} dreamTeamAccess={dreamTeamAccess} binding={binding} />;
 }
 
-export function OAuthConsentPanel({ authorizationId, dreamTeamAccess, binding = null }: { authorizationId: string; dreamTeamAccess?: boolean; binding?: OAuthConsentBinding | null }) {
+export function OAuthConsentPanel({ direct=false, authorizationId, dreamTeamAccess, binding = null }: { authorizationId: string; direct?: boolean; dreamTeamAccess?: boolean; binding?: OAuthConsentBinding | null }) {
   const [state, setState] = useState<Exclude<LoadedConsent, { status: "redirect" }> | { status: "loading" | "redirecting" }>({ status: "loading" });
   const [busy, setBusy] = useState(false);
   const pending = useRef<Promise<LoadedConsent> | null>(null);
@@ -117,7 +117,7 @@ export function OAuthConsentPanel({ authorizationId, dreamTeamAccess, binding = 
   }
   if (state.status === "login") return <div className="space-y-3">
     <p className="text-sm">Entra para revisar la solicitud de conexión.</p>
-    <LoginForm dreamTeamAccess={dreamTeamAccess} authorizationId={authorizationId} />
+    <LoginForm direct={direct} dreamTeamAccess={dreamTeamAccess} authorizationId={authorizationId} />
   </div>;
   if (state.status !== "ready") return <ConsentMessage status={state.status} />;
 

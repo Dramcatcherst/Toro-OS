@@ -82,6 +82,23 @@ test("a malformed prior receipt blocks the whole allocation, even if the child d
  await db.query("insert into public.toro_execution_receipts(org_id,run_id,task_id,receipt_type,status,action_key,actor_kind,actor_ref,execution_authority_level,business_risk,correlation_id,idempotency_key,verification_status,source_receipt_kind,source_receipt_ref,desired_state,observed_after) values($1::uuid,$2::uuid,$3::uuid,'execution','prepared','toro.inference.read_only','agent','fixture','L1','Low','fixture',$2::uuid::text||':bad','pending','inference_budget_reservation_v1',$4::uuid::text,'{\"allocationRef\":\"fixture:allocation\"}','{\"reservedUsdMicros\":\"300\"}')",[org,c,task,p]);
  await deny(p,d);
 });
+test("routine advanced reservations require current evidence without weakening complex reasoning",async()=>{
+ const advanced={...model,tier:"reasoning"};
+ const p=await seed(null,{metadata:{inferenceBudgetV1:{...allocation(1800),approvedModels:[advanced]}}});
+ for(const routineEscalation of [undefined, null, {reason:"unknown",evidenceRef:"fixture:receipt",policyRevision:"v1"},
+   {reason:"economy_insufficient",evidenceRef:"",policyRevision:"v1"},
+   {reason:"material_deadline_or_risk",evidenceRef:123,policyRevision:"v1"},
+   {reason:"economy_insufficient",evidenceRef:"fixture:receipt",policyRevision:"old"}]){
+   const c=await seed(p,{metadata:{inferenceAdmissionV1:{...admission(),routineEscalation}}});await deny(p,c);
+ }
+ const c=await seed(p,{metadata:{inferenceAdmissionV1:{...admission(),routineEscalation:{reason:"economy_insufficient",evidenceRef:"fixture:receipt",policyRevision:"v1"}}}});
+ const reserved=await call(args(p,c));assert.equal(reserved.state,"reserved");
+ const evidence=(await receipts(p)).find(r=>r.id===reserved.receiptId);
+ assert.deepEqual(evidence.desired_state.routineEscalation,{reason:"economy_insufficient",evidenceRef:"fixture:receipt",policyRevision:"v1"});
+ const d=await seed(p,{metadata:{inferenceAdmissionV1:{...admission(),workKind:"complex"}}});
+ assert.equal((await call(args(p,d))).state,"reserved");
+ assert.equal((await receipts(p)).length,2);
+});
 test("service role only; no security-definer escalation or overwriting an existing function",async()=>{
  const p=(await db.query("select prosecdef,has_function_privilege('anon',oid,'execute') anon,has_function_privilege('authenticated',oid,'execute') authenticated,has_function_privilege('service_role',oid,'execute') service from pg_proc where oid=$1::regprocedure",[fn])).rows[0];
  assert.deepEqual(p,{prosecdef:false,anon:false,authenticated:false,service:true});

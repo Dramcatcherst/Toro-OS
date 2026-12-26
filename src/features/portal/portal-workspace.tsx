@@ -11,6 +11,8 @@ import type { PortalModule } from "./model";
 import { PortalCashTools } from "./portal-cash-tools";
 import { PortalResponseTools } from "./portal-response-tools";
 import { PortalKrossWidget } from "./portal-kross-widget";
+import { portalQuickSearch } from "./portal-quick-search";
+import { formatAttentionAmountWithBasis, formatAttentionCut } from "@/features/attention/owner-attention-presentation";
 import { PortalShell } from "./portal-shell";
 import { portalAvailableViews, portalSectionDestination, portalSectionForView, portalViewHref, resolvePortalView, type PortalView, type PortalNavigationPresentation, type PortalSection } from "./portal-navigation-state";
 import styles from "./portal.module.css";
@@ -46,6 +48,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     ? { view: queryValue("view"), tab: queryValue("tab") }
     : { view: initialView }, allowedViews);
   const [favorites, setFavorites] = useState(() => [...preferred.filter(key => links.some(link => link.id === key)), ...links.filter(link => !preferred.includes(link.id)).map(link => link.id)].slice(0, 9));
+  const [search, setSearch] = useState("");
   const [catalogueOpen, setCatalogueOpen] = useState(false);
   const [catalogueVisited, setCatalogueVisited] = useState(false);
   const id = useId();
@@ -62,6 +65,10 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     { key: "modules", label: "Sistemas", Icon: LayoutGrid },
   ] as const satisfies readonly { key: PortalView; label: string; Icon: typeof Home }[];
   const visibleTabs = tabs.filter(item => allowedViews.has(item.key));
+  const hasSearch = Boolean(search.trim());
+  const matchingTabs = portalQuickSearch(visibleTabs, search, item => item.label);
+  const matchingLinks = hotelAllowed ? portalQuickSearch(links, search, link => getToolPresentation(link).name + " " + getToolPresentation(link).category) : [];
+  const financialEvidence = [...new Map((work?.items ?? []).flatMap(item => item.evidence.filter(e => e.kind === "invoice" || e.kind === "obligation").map(e => [e.ref, { evidence: e, readAt: item.readAt }] as const))).values()];
   const managementViews = visibleTabs.map(item => item.key);
   const section = portalSectionForView(tab);
   const sections = [...new Set(visibleTabs.map(item => portalSectionForView(item.key)))];
@@ -70,6 +77,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   const modulesFor = (...ordinals: number[]) => modules.filter(module => ordinals.includes(module.ordinal));
   const toolsFor = (...sections: string[]) => links.filter(link => sections.includes(getToolPresentation(link).category));
   const favoritesLinks = favorites.flatMap(key => links.filter(link => link.id === key));
+  const visibleFavoriteIds = new Set(favoritesLinks.map(link => link.id));
   useEffect(() => {
     const active = controls.current.find(control => control?.getAttribute("aria-selected") === "true");
     active?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
@@ -112,6 +120,15 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
   </section>;
   return <PortalShell section={section} scopeLabel={scopeLabel} allowedSections={sections} experience={experience} onNavigate={openSection}>
     <div className={styles.workspaceToolbar}><h1>{visibleTabs.find(item => item.key === tab)?.label}</h1><Link href="/my-toro" prefetch={false} className={styles.searchEntry}><Search size={18} aria-hidden="true" /><span>Consultar TORO</span><ArrowRight size={17} aria-hidden="true" /></Link></div>
+    <section className="flex flex-col gap-2 py-2" aria-label="Buscar accesos autorizados">
+      <label className="sr-only" htmlFor={`${id}-search`}>Buscar secciones y herramientas</label>
+      <input id={`${id}-search`} type="search" value={search} maxLength={100} onChange={event => setSearch(event.target.value)} placeholder="Buscar equipo, dinero, Kross…" className="w-full rounded-lg border border-slate-500 bg-transparent px-3 py-2" />
+      {hasSearch ? <div className={styles.utilityRail}>
+        {matchingTabs.map(item => <button key={item.key} type="button" onClick={() => { setSearch(""); openTab(item.key); }}><item.Icon size={17} aria-hidden="true" />{item.label}</button>)}
+        {matchingLinks.length ? <PortalToolLinks links={matchingLinks} idPrefix="quick-search" /> : null}
+        {!matchingTabs.length && !matchingLinks.length ? <p role="status">No hay accesos autorizados que coincidan.</p> : null}
+      </div> : null}
+    </section>
     {sections.map(group => <div key={group} role="tablist" aria-label={`Vistas de ${group === "work" ? "Trabajo" : group === "manage" ? "Gestión" : "Hoy"}`} hidden={section !== group || visibleTabs.filter(item => portalSectionForView(item.key) === group).length < 2} className={styles.workspaceTabs}>{visibleTabs.map((item, index) => portalSectionForView(item.key) === group ? <button key={item.key} ref={element => { controls.current[index] = element; }} type="button" role="tab" id={`${id}-tab-${item.key}`} aria-selected={tab === item.key} aria-controls={`${id}-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1} onClick={() => openTab(item.key)} onKeyDown={event => navigateTabs(event, index)}><item.Icon size={17} aria-hidden="true" />{item.label}</button> : null)}</div>)}
     <PortalCaseWorkspace items={work?.items ?? []} activeView={tab} enabled={Boolean(work)}>
     {panel("today", <>
@@ -122,7 +139,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
             <div className={styles.panelHeading}><h2 id="portal-favorites-heading"><Star size={20} aria-hidden="true" />Favoritos</h2><button type="button" className={styles.textLink} onClick={openCatalogue}>Ver todas<ArrowRight size={15} aria-hidden="true" /></button></div>
             {favoritesLinks.length ? <PortalToolLinks links={favoritesLinks} favorites idPrefix="favorite" /> : <p className={styles.emptyNote}>Selecciona tus favoritos abajo.</p>}
             {catalogueMode === "fallback" ? <p role="status" className={styles.panelNote}>La lista completa no está disponible ahora. Mostramos solo accesos públicos revisados.</p> : null}
-            <details className={styles.subtleDisclosure}><summary>Personalizar · {favoritesLinks.length}/9</summary><p>Selecciona hasta nueve accesos para esta sesión.</p><div className={styles.favoriteOptions}>{links.map(link => <label key={link.id}><input type="checkbox" checked={favorites.includes(link.id)} disabled={!favorites.includes(link.id) && favorites.length >= 9} onChange={event => setFavorites(current => event.target.checked ? [...current, link.id].slice(0, 9) : current.filter(key => key !== link.id))} />{getToolPresentation(link).name}</label>)}</div></details>
+            <details className={styles.subtleDisclosure}><summary>Personalizar · {favoritesLinks.length}/9</summary><p>Selecciona hasta nueve accesos para esta sesión.</p><div className={styles.favoriteOptions}>{links.map(link => <label key={link.id}><input type="checkbox" checked={favorites.includes(link.id)} disabled={!visibleFavoriteIds.has(link.id) && visibleFavoriteIds.size >= 9} onChange={event => setFavorites(current => event.target.checked ? [...new Set([...current.filter(key => links.some(item => item.id === key)), link.id])].slice(0, 9) : current.filter(key => key !== link.id))} />{getToolPresentation(link).name}</label>)}</div></details>
           </section><PortalKrossWidget available={Boolean(motor)} motorUrl={motor?.url} />
         </> : null}
       </div>
@@ -130,6 +147,12 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     </>)}
     {hotelAllowed ? panel("operations", <section className={styles.panel + " " + styles.viewPanel}>{work ? <PortalWorkList work={work} /> : null}<details className={styles.subtleDisclosure} open={work ? hotelResourcesOpen : true}><summary>Reservas y recursos del hotel</summary>{hotelOperations ?? <><div className={styles.sectionHeading}><h2>Operación del hotel</h2><span>Fuentes oficiales</span></div><p className={styles.sectionNote}>Reservas, entradas, salidas, cobros y seguimiento del turno.</p></>}<PortalToolLinks links={toolsFor("Operación", "Comunicación")} wide idPrefix="operations" /><div className={styles.grid}>{modulesFor(1, 5, 9).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>La ocupación, habitaciones vacías y precios del día se confirman en Kross. Las tareas muestran su estado registrado y cobertura; no certifican ejecución física.</p></details></section>) : null}
     {panel("money", <PortalManagementPanel area="money" allowedViews={managementViews} heading="Dinero · conteo y consultas">
+      {work?.sources.some(source => source.kind === "attention") ? <section className={styles.panel} aria-label="Seguimiento financiero registrado">
+        <h2>Seguimientos financieros</h2>
+        <p className={styles.panelNote}>Documentos visibles en el lote autorizado: {financialEvidence.length}. No representan ingresos, cobros ni saldos conciliados.</p>
+        {financialEvidence.length ? <ul className="space-y-2">{financialEvidence.slice(0, 5).map(({ evidence, readAt }) => <li key={evidence.ref} className="rounded-lg border border-slate-500/30 p-3"><strong>{evidence.title}</strong><p>{formatAttentionAmountWithBasis(evidence.kind, evidence.amount, evidence.currency)}</p><p className={styles.panelNote}>Fuente: {evidence.sourceSystem} · Consulta: {formatAttentionCut(readAt ?? undefined)}</p></li>)}</ul> : <p role="status">No hay documentos financieros visibles en esta consulta; la cobertura puede ser incompleta.</p>}
+        <Link href="/my-toro#owner-attention-heading" prefetch={false} className={styles.textLink}>Abrir prioridades y documentos<ArrowRight size={15} aria-hidden="true" /></Link>
+      </section> : null}
       <PortalCashTools />
       <PortalCapabilityList modules={modulesFor(2)} />
       {hotelAllowed ? <PortalSourceLinks links={toolsFor("Dinero").concat(links.filter(link => link.id === "PORTAL-POS"))} label="Fuentes de dinero" /> : null}

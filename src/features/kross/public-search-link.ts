@@ -39,13 +39,11 @@ export function buildOfficialKrossSearchUrl(
 ): KrossSearchBuildResult {
   const issues: string[] = [];
 
-  if (!isKrossDateOnly(input.from)) issues.push("La fecha de llegada no es válida.");
-  if (!isKrossDateOnly(input.to)) issues.push("La fecha de salida no es válida.");
-  if (
-    isKrossDateOnly(input.from) &&
-    isKrossDateOnly(input.to) &&
-    input.to <= input.from
-  ) {
+  const validFrom = isKrossDateOnly(input.from);
+  const validTo = isKrossDateOnly(input.to);
+  if (!validFrom) issues.push("La fecha de llegada no es válida.");
+  if (!validTo) issues.push("La fecha de salida no es válida.");
+  if (validFrom && validTo && input.to <= input.from) {
     issues.push("La salida debe ser posterior a la llegada.");
   }
 

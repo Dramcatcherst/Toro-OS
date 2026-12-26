@@ -7,7 +7,7 @@ function edit(state: ResponseDraftState, name: string, text: string) {
 }
 function full() {
   let state = createResponseDraftState();
-  for (let count = 4; count < 20; count += 1) state = responseDraftReducer(state, { type: "new" });
+  for (let count = state.templates.length; count < 20; count += 1) state = responseDraftReducer(state, { type: "new" });
   return state;
 }
 
@@ -115,7 +115,7 @@ it("preserves bounds on edits and keeps at least one editable item", () => {
   let state = edit(createResponseDraftState(), "n".repeat(81), "t".repeat(5001));
   expect(selected(state).name).toHaveLength(80);
   expect(selected(state).text).toHaveLength(5000);
-  for (let count = 0; count < 3; count += 1) state = responseDraftReducer(state, { type: "delete" });
+  while (state.templates.length > 1) state = responseDraftReducer(state, { type: "delete" });
   expect(state.templates).toHaveLength(1);
   expect(responseDraftReducer(state, { type: "delete" })).toBe(state);
 });
@@ -123,4 +123,10 @@ it("preserves bounds on edits and keeps at least one editable item", () => {
 it("ignores an unknown selection instead of replacing a draft with defaults", () => {
   const state = edit(createResponseDraftState(), "Conservar", "Texto vigente");
   expect(responseDraftReducer(state, { type: "select", id: "not-an-item" })).toBe(state);
+});
+
+it("provides commercial follow-up and payment verification drafts without promising confirmation", () => {
+  const templates = createResponseDraftState().templates;
+  expect(templates.find(item => item.name === "Seguimiento de cotización")?.text).toContain("reconfirman");
+  expect(templates.find(item => item.name === "Verificación de pago")?.text).toContain("verificado el ingreso");
 });

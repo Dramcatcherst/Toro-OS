@@ -259,3 +259,18 @@ describe("OAuth consent login continuation", () => {
     expect(mocks.documentReplace).not.toHaveBeenCalled();
   });
 });
+
+describe("V18 public login continuation without a private browser environment flag", () => {
+  it.each(["/portal-v18/projects", "/portal-v18/mi-horario?from=2026-12-25&to=2026-12-31"])(
+    "preserves exact candidate destination %s through both client boundaries", async destination => {
+      vi.stubEnv("TORO_PORTAL_V18_ENABLED", undefined);
+      mocks.search.mockReturnValue(destination);
+      mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: destination }));
+      try {
+        await submit();
+        expect(JSON.parse(mocks.fetch.mock.calls[0][1].body).nextPath).toBe(destination);
+        expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith(destination);
+      } finally { vi.unstubAllEnvs(); }
+    },
+  );
+});

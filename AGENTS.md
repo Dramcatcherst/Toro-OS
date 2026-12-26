@@ -28,6 +28,10 @@ Before substantive work:
 If a historical document conflicts with the current constitution or context contract, the current constitution wins unless the user explicitly supersedes it.
 
 
+## Continuidad entre Cloud y PC
+
+Antes de transferir o cerrar trabajo de código, aplica el [control de continuidad](docs/runbooks/TORO_CONTINUITY_AND_STORAGE_CHECKLIST_V1.md#continuidad-del-codigo). Distingue trabajo local, copia restaurada, rama remota verificada y producción. Registra el punto de reanudación en el proyecto autorizado. Nunca declares una entrega recuperable desde GitHub por tener un commit local, un enlace de vista previa o un identificador de Library.
+
 ## Delivery governance
 
 Normal TORO work is **branch-first and PR-first**.

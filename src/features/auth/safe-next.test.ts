@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { safeNextPath } from "./safe-next";
 
@@ -45,4 +45,24 @@ describe("safeNextPath", () => {
   it("preserves existing internal-only destinations outside the published Portal", () => {
     expect(safeNextPath("/onboarding?step=profile")).toBe("/onboarding?step=profile");
   });
+});
+
+describe("V18 route selection is not permission", () => {
+  it.each(["/portal-v18", "/portal-v18/reservas", "/portal-v18/herramientas", "/portal-v18/projects", "/portal-v18/mi-horario?from=2026-12-25&to=2026-12-31"])(
+    "keeps exact browser navigation %s but enforces the server gate", path => {
+      vi.stubEnv("TORO_PORTAL_V18_ENABLED", undefined);
+      try {
+        expect(safeNextPath(path, {portalOnly:true,browserNavigation:true})).toBe(path);
+        expect(safeNextPath(path, {portalOnly:true})).toBe("/my-toro");
+        vi.stubEnv("TORO_PORTAL_V18_ENABLED", "true");
+        expect(safeNextPath(path, {portalOnly:true})).toBe(path);
+      } finally { vi.unstubAllEnvs(); }
+    }
+  );
+  it.each(["/portal-v18/private", "/portal-v18/projects/extra", "/portal-v18/%70rojects",
+    "/portal-v18%2fprojects", "/api/brain/context", "//external.invalid/portal-v18/projects"])(
+    "does not widen client route syntax: %s", path => {
+      expect(safeNextPath(path, {portalOnly:true,browserNavigation:true})).toBe("/my-toro");
+    }
+  );
 });

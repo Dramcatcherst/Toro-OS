@@ -80,3 +80,29 @@ export function nextQuoteHandoffQuestion(
 
   return null;
 }
+
+export type ManualQuoteOption = { id: string; currency: "USD" | "CRC"; nightlyMinor: number; rooms: number; discountBps: number };
+
+/** Manual estimates only; no availability, tax, booking or tariff authority. */
+export function compareManualQuotes(from: string, to: string, options: ManualQuoteOption[]) {
+  if (!isKrossDateOnly(from) || !isKrossDateOnly(to) || to <= from ||
+      !Array.isArray(options) || options.length < 1 || options.length > 5) return null;
+  const nights = (Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000;
+  if (!Number.isInteger(nights) || nights < 1 || nights > 365) return null;
+  const ids = new Set<string>();
+  const currency = options[0]?.currency;
+  if (currency !== "USD" && currency !== "CRC") return null;
+  const estimates = [];
+  for (const option of options) {
+    if (!option || typeof option.id !== "string" || !option.id.trim() || ids.has(option.id) ||
+        option.currency !== currency || !Number.isSafeInteger(option.nightlyMinor) ||
+        option.nightlyMinor < 0 || option.nightlyMinor > 99999999999 ||
+        !Number.isInteger(option.rooms) || option.rooms < 1 || option.rooms > 5 ||
+        !Number.isInteger(option.discountBps) || option.discountBps < 0 || option.discountBps > 10000) return null;
+    ids.add(option.id);
+    const grossMinor = option.nightlyMinor * option.rooms * nights;
+    const discountMinor = Number((BigInt(grossMinor) * BigInt(option.discountBps) + BigInt(5000)) / BigInt(10000));
+    estimates.push({ id: option.id, grossMinor, discountMinor, netMinor: grossMinor - discountMinor });
+  }
+  return { currency, nights, estimates, state: "manual_estimate" as const };
+}

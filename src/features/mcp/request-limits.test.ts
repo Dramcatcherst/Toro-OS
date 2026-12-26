@@ -194,7 +194,7 @@ describe("MCP request budgets before SDK parsing and validation", () => {
       id: 3,
       result: { isError: false, structuredContent: { data: { marker: "synthetic-reader-result" } } },
     });
-    expect(resolveRuntime).toHaveBeenCalledWith(authInfo.token, args.scopeRef);
+    expect(resolveRuntime).toHaveBeenCalledWith(authInfo.token, args.scopeRef, expect.objectContaining({charge:expect.any(Function),signal:expect.any(AbortSignal)}));
     expect(readTool).toHaveBeenCalledWith("search_toro", args, { synthetic: true });
   });
 

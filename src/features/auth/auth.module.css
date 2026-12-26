@@ -84,3 +84,16 @@
   .help a, .textAction { color: LinkText; }
   .card :focus-visible, .recovery :focus-visible { outline-color: Highlight; }
 }
+.page{background:linear-gradient(155deg,#e0efde,#faf8ed);color:#103e39}
+.page .card{border:0;border-radius:28px;box-shadow:0 20px 70px #16372f15;padding:clamp(20px,5vw,40px)}
+.page .card h1{font:normal 38px/1.1 Georgia,serif;letter-spacing:-1px;color:#103e39}
+.page .primaryAction{background:#10493f;color:white;border-radius:14px;min-height:52px}
+.page .input{border-radius:13px;font-size:16px;min-height:48px}
+.page{background:radial-gradient(ellipse at 60% 0,#073979,#031633 56%,#01091b);color-scheme:dark}
+.page .card{background:linear-gradient(145deg,#092754,#051731);color:white;border:1px solid #285086;border-top:3px solid #ffda7e;border-radius:22px}
+.page .card h1{color:white;font:700 27px/1.2 system-ui}
+.page .wordmark{color:#ffda7e;letter-spacing:1px}
+.page :is(.accessLabel,.lead,.loading,.help,.help a){color:#c2d8f7}
+.page .primaryAction{background:#ffda7e;color:#031530}
+.page .input{background:#03132e;color:white;border-color:#5276a2}
+.page .input::placeholder,.page .reveal{color:#aec8eb}

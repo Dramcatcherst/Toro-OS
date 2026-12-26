@@ -1,0 +1,15 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { beforeEach, expect, it, vi } from 'vitest';
+const m=vi.hoisted(()=>({projects:vi.fn()}));
+vi.mock('./server',()=>({projects:m.projects}));
+import ProjectsPanel,{ProjectsView} from './projects-panel';
+const row={id:'INTERNAL-SECRET-ID',title:'Proyecto de prueba',status:'NOW',priority:'P0',area:'Operación',progress:0,needsRevalidation:true,updatedAt:'2026-12-23T06:00:00Z'};
+const result={rows:[row],limit:25,coverage:'bounded-not-certified-complete',generatedAt:'2026-12-23T06:01:00Z'};
+beforeEach(()=>vi.resetAllMocks());
+it('renders the V18 compact project view without exposing internal ids',()=>{const html=renderToStaticMarkup(<ProjectsView result={result}/>);expect(html).toContain('Proyecto de prueba');expect(html).toContain('Ahora');expect(html).toContain('0%');expect(html).toContain('Revalidar evidencia');expect(html).toContain('Cobertura parcial');expect(html).not.toContain('INTERNAL-SECRET-ID');});
+it('distinguishes unknown progress and status from real progress',()=>{const html=renderToStaticMarkup(<ProjectsView result={{...result,rows:[{...row,progress:null,status:'not-in-contract'}]}}/>);expect(html).toContain('Sin medición');expect(html).toContain('Estado por verificar');expect(html).not.toContain('0%');});
+it('does not render out-of-range or malformed progress',()=>{for(const progress of [101,-1,'60',NaN])expect(renderToStaticMarkup(<ProjectsView result={{...result,rows:[{...row,progress}]}}/>)).toContain('Sin medición');});
+it('preserves a nonauthoritative empty result',()=>{expect(renderToStaticMarkup(<ProjectsView result={{...result,rows:[]}}/>)).toContain('No significa que no existan proyectos');});
+it('renders canonical projects only through the existing server reader',async()=>{m.projects.mockResolvedValue(result);const html=renderToStaticMarkup(await ProjectsPanel());expect(m.projects).toHaveBeenCalledOnce();expect(html).toContain('Proyecto de prueba');});
+it('handles missing access without raw errors or fake results',async()=>{m.projects.mockRejectedValue(new Error('PRIVATE_ERROR'));const html=renderToStaticMarkup(await ProjectsPanel());expect(html).toContain('Consulta no disponible');expect(html).not.toContain('PRIVATE_ERROR');expect(html).not.toContain('0 visibles');});

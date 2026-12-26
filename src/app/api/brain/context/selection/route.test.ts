@@ -287,3 +287,39 @@ it.each(["deadline","abort"])("settles a stalled form read on %s without resolvi
   expect(response.status).toBe(413);expect(mocks.resolveContext).not.toHaveBeenCalled();expect(cancel).toHaveBeenCalled();
   vi.useRealTimers();
 });
+
+describe("V18 explicit context selection", () => {
+  it("returns to the exact V18 destination after verified membership", async () => {
+    vi.stubEnv("TORO_PORTAL_V18_ENABLED", "true");
+    mocks.resolveContext.mockResolvedValue(resolvedContext());
+    const response = await POST(request(`intent=select&organizationId=${ORG_ID}&returnV18=%2Fportal-v18%2Fprojects`, {accept:"application/json"}));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({state:"selected",destination:"/portal-v18/projects"});
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.value).toBe(`${USER_ID}:${ORG_ID}`);
+  });
+  it("preserves native submission for V18 clear", async () => {
+    vi.stubEnv("TORO_PORTAL_V18_ENABLED", "true");
+    mocks.resolveContext.mockResolvedValue({userId:USER_ID,mode:"personal"});
+    const response=await POST(request("intent=clear&returnV18=%2Fportal-v18%2Fmi-horario"));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(ORIGIN+"/portal-v18/mi-horario");
+    expect(response.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
+  });
+  it.each([["false","/portal-v18/projects"],["true","/portal-v18/projects?org=bad"],["true","//outside.invalid"],["true","/api/brain/context"],["true","/portal-v18/projects/extra"],["true","/portal-v18/%70rojects"]])(
+    "rejects disabled/malformed destination %s %s",async (gate,dest)=>{
+      vi.stubEnv("TORO_PORTAL_V18_ENABLED",gate);
+      const response=await POST(request(`intent=select&organizationId=${ORG_ID}&returnV18=${encodeURIComponent(dest)}`,{accept:"application/json"}));
+      expect(response.status).toBe(400);
+      expect(mocks.resolveContext).not.toHaveBeenCalled();
+    }
+  );
+  it("rejects ambiguity and never acknowledges a foreign organization",async()=>{
+    vi.stubEnv("TORO_PORTAL_V18_ENABLED","true");
+    const body=`intent=select&organizationId=${ORG_ID}&returnV18=%2Fportal-v18%2Fprojects`;
+    const bad=await POST(request(body+"&returnView=people",{accept:"application/json"}));
+    expect(bad.status).toBe(400);expect(mocks.resolveContext).not.toHaveBeenCalled();
+    mocks.resolveContext.mockResolvedValue(resolvedContext({orgId:"foreign"}));
+    const denied=await POST(request(body,{accept:"application/json"}));
+    expect(denied.status).toBe(403);expect(denied.cookies.get(TORO_ACTIVE_ORGANIZATION_COOKIE)?.maxAge).toBe(0);
+  });
+});

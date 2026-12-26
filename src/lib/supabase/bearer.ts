@@ -11,7 +11,9 @@ export type VerifiedBearerSupabase = {
   user: User;
 };
 
-export function createBearerSupabaseClient(accessToken: string): SupabaseClient {
+export type BearerReadBudget = { signal?: AbortSignal; charge: () => void };
+
+export function createBearerSupabaseClient(accessToken: string, budget?: BearerReadBudget): SupabaseClient {
   assertBearerReadRuntime();
   const token = accessToken.trim();
   if (!token) {
@@ -27,7 +29,7 @@ export function createBearerSupabaseClient(accessToken: string): SupabaseClient 
       detectSessionInUrl: false,
     },
     global: {
-      fetch: boundedSupabaseReadFetch(),
+      fetch: boundedSupabaseReadFetch(budget?.signal, budget?.charge),
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -37,13 +39,14 @@ export function createBearerSupabaseClient(accessToken: string): SupabaseClient 
 
 export async function verifySupabaseBearerToken(
   accessToken: string,
+  budget?: BearerReadBudget,
 ): Promise<VerifiedBearerSupabase | null> {
   if (isPublicDemo()) return null;
   const token = accessToken.trim();
   if (!token) return null;
 
   try {
-    const client = createBearerSupabaseClient(token);
+    const client = createBearerSupabaseClient(token, budget);
     const {
       data: { user },
       error,

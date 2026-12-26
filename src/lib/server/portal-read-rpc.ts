@@ -1,10 +1,11 @@
+import {normalizeExplicitPortalAgent} from "@/features/portal/portal-navigation-state";
 import "server-only";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ToroResolvedContext } from "@/features/context/types";
 import { resolveToroContextWithSupabase } from "@/features/context/resolver";
 import { isPublicDemo } from "./public-demo";
-import { canReadHotelOperations, hotelOperationsRpcSchema } from "@/features/portal/hotel-operations";
+import { canReadHotelOperations, hotelOperationsRpcSchema, organizationWorkRpcSchema } from "@/features/portal/hotel-operations";
 
 const uuid = z.string().uuid();
 const text = z.string().max(4096);
@@ -23,7 +24,7 @@ const envelope = { contract: z.literal("portal-read-rpc-v1"), actorId: uuid, org
 const brainSchema = z.object({ ...envelope, sources: z.object({
   organization: rows(z.object({ id: uuid, name: text.min(1), status: text }).strict(), 1),
   projects: rows(z.object({ ...scope, id: uuid, project_name: text, priority: nullableText, status: nullableText,
-    business_area: nullableText, canonical_module_key: nullableText, completion_pct: numeric,
+    business_area: nullableText, owner_agent: nullableText.transform(normalizeExplicitPortalAgent).optional(), canonical_module_key: nullableText, completion_pct: numeric,
     needs_revalidation: z.boolean(), source_system: nullableText, updated_at: timestamp }).strict(), 25),
   sourceAuthority: rows(z.object({ ...scope, id: uuid, domain: text, official_source: text,
     human_approval_required: z.boolean(), authority_level: nullableText, rule_status: text,
@@ -34,7 +35,7 @@ const brainSchema = z.object({ ...envelope, sources: z.object({
   krossHealth: rows(z.object({ ...scope, id: uuid.nullable(), source_name: nullableText, snapshot_kind: nullableText,
     source_as_of: timestamp.nullable(), observed_at: timestamp.nullable(), live_required: z.boolean().nullable(),
     freshness_status: nullableText, safe_for_current_state: z.boolean().nullable() }).strict(), 25),
-}).strict(), hotelOperations: hotelOperationsRpcSchema.optional() }).strict();
+}).strict(), hotelOperations: hotelOperationsRpcSchema.optional(), organizationWork:organizationWorkRpcSchema.optional() }).strict();
 
 const attentionSchema = z.object({ ...envelope, sources: z.object({
   followups: rows(z.object({ ...scope, followup_key: text, subject: text, followup_state: text,
@@ -68,15 +69,16 @@ function assertContext(context: ToroResolvedContext | null, finance: boolean) {
 }
 
 async function read<T extends typeof brainSchema | typeof attentionSchema>(
-  context: ToroResolvedContext, client: SupabaseClient, schema: T, finance: boolean,
+  context: ToroResolvedContext, client: SupabaseClient, schema: T, finance: boolean, organizationWork=false,
 ): Promise<z.infer<T>> {
   if (isPublicDemo() || process.env.TORO_BRAIN_CANONICAL_READ_ENABLED !== "true" ||
     (finance && process.env.TORO_OWNER_ATTENTION_READ_ENABLED !== "true") || !portalReadRpcSelected()) {
     throw new Error("Portal RPC read is disabled.");
   }
   assertContext(context, finance);
+  if(organizationWork&&(!canReadHotelOperations(context)||process.env.TORO_PORTAL_BRAIN_ORG_TASKS_ENABLED!=="true"))throw Error("Organization work read denied.");
   const requested = { userId: context.userId, orgId: context.orgId! };
-  const name = finance ? "toro_portal_owner_attention_read_v1" : "toro_portal_brain_read_v1";
+  const name = finance ? "toro_portal_owner_attention_read_v1" : organizationWork ? "toro_portal_brain_read_v2" : "toro_portal_brain_read_v1";
   let response;
   try { response = await client.rpc(name, { p_org_id: requested.orgId, p_actor_id: requested.userId }); }
   catch { throw new Error("Portal read source unavailable."); }
@@ -86,7 +88,11 @@ async function read<T extends typeof brainSchema | typeof attentionSchema>(
   const parsed = schema.safeParse(data);
   if (!parsed.success) throw new Error("Portal read response could not be verified.");
   const value = parsed.data;
+  const organizationWorkIncluded="organizationWork" in value&&value.organizationWork!==undefined;
+  if(organizationWork!==organizationWorkIncluded)throw Error("Organization work response could not be verified.");
+  if(organizationWorkIncluded&&!canReadHotelOperations(context))throw Error("Organization work scope denied.");
   const hotelOperationsIncluded = "hotelOperations" in value && value.hotelOperations !== undefined;
+  if(organizationWork&&!hotelOperationsIncluded)throw Error("Organization work response missing hotel scope.");
   if (hotelOperationsIncluded && !canReadHotelOperations(context)) {
     throw new Error("Portal hotel operations scope could not be verified.");
   }
@@ -101,6 +107,7 @@ async function read<T extends typeof brainSchema | typeof attentionSchema>(
   catch { throw new Error("Portal read session could not be verified."); }
   assertContext(current, finance);
   assertContext(context, finance);
+  if(organizationWorkIncluded&&(!canReadHotelOperations(current)||!canReadHotelOperations(context)))throw Error("Organization work session changed.");
   if (hotelOperationsIncluded && (!canReadHotelOperations(current) || !canReadHotelOperations(context))) {
     throw new Error("Portal hotel operations session changed.");
   }
@@ -111,5 +118,5 @@ async function read<T extends typeof brainSchema | typeof attentionSchema>(
   return value as z.infer<T>;
 }
 
-export const readPortalBrainRpc = (context: ToroResolvedContext, client: SupabaseClient) => read(context, client, brainSchema, false);
+export const readPortalBrainRpc = (context: ToroResolvedContext, client: SupabaseClient, options:{organizationWork?:boolean}={}) => read(context, client, brainSchema, false,options.organizationWork===true);
 export const readPortalAttentionRpc = (context: ToroResolvedContext, client: SupabaseClient) => read(context, client, attentionSchema, true);

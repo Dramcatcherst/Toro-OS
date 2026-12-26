@@ -86,6 +86,44 @@ export function searchToroProjectionResult(
   };
 }
 
+/** Continue an exact search result without granting access or loading another source.
+ * The caller supplies the CURRENT permission-filtered projection, never an old
+ * snapshot or a browser-provided graph. Missing refs are not evidence of absence. */
+export function focusToroProjection(projection: BrainProjection, focusRef: string): BrainProjection | null {
+  const scoped = projection.nodes.filter(node => node.scopeRef === projection.context.scopeRef);
+  const matching = scoped.filter(node => node.id === focusRef);
+  // An ambiguous reference must not select whichever record happened to arrive first.
+  if (projection.synthetic || matching.length !== 1) return null;
+  const target = matching[0];
+  const unique = new Map<string, BrainNode>();
+  const duplicates = new Set<string>();
+  for (const node of scoped) {
+    if (unique.has(node.id)) duplicates.add(node.id);
+    else unique.set(node.id, node);
+  }
+  for (const id of duplicates) unique.delete(id);
+  const directlyRelated = projection.edges.filter(edge =>
+    (edge.source === focusRef || edge.target === focusRef) &&
+    unique.has(edge.source) && unique.has(edge.target));
+  const relatedIds = new Set(directlyRelated.map(edge => edge.source === focusRef ? edge.target : edge.source));
+  relatedIds.delete(focusRef);
+  const neighbors = scoped.filter(node => unique.has(node.id) && relatedIds.has(node.id))
+    .slice(0, DEFAULT_LIMIT);
+  const nodes = [target, ...neighbors];
+  const ids = new Set(nodes.map(node => node.id));
+  const systems = new Set(nodes.flatMap(node => [node.sourceSystem, node.authoritySystem]));
+  const sources = projection.sources.filter(source => systems.has(source.sourceSystem) || systems.has(source.authoritySystem));
+  return {
+    ...projection, mode: "focus", nodes,
+    edges: directlyRelated.filter(edge => ids.has(edge.source) && ids.has(edge.target)),
+    ...(projection.recentEvents === undefined ? {} : { recentEvents: projection.recentEvents
+      .filter(event => event.scopeRef === projection.context.scopeRef && event.entityRef === focusRef &&
+        ["work_org", "public_reference"].includes(event.redactionClass)).slice(0, DEFAULT_LIMIT) }),
+    sources, partial: true,
+    degradedReason: [projection.degradedReason, "Focused context covers only the bounded authorized read; other objects and total coverage remain unknown."].filter(Boolean).join(" "),
+  };
+}
+
 // Preserve the existing array API for callers that only need hits.
 export function searchToroProjection(
   projection: BrainProjection,

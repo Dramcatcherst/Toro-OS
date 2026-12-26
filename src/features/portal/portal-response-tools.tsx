@@ -6,6 +6,8 @@ import {
   RESPONSE_NAME_LIMIT, RESPONSE_TEXT_LIMIT, type ResponseDraftAction,
 } from "./response-draft-state";
 import styles from "./portal.module.css";
+import { calculateQuote } from "./quote-comparison";
+import { formatCashMoney, type CashCurrency } from "./cash-calculation";
 
 export function PortalResponseTools({ prefix }: { prefix: string }) {
   const [state, dispatch] = useReducer(responseDraftReducer, undefined, createResponseDraftState);
@@ -93,5 +95,26 @@ export function PortalResponseTools({ prefix }: { prefix: string }) {
     </div> : atCapacity ? <p className={styles.utilityNote}>Máximo de 20 plantillas en esta página.</p> : null}
     <p role="status" className={styles.utilityNote}>{copyPending ? "Copiando el texto solicitado…"
       : feedback || "El envío y la traducción se completan en la herramienta correspondiente."}</p>
+    <QuoteComparison />
   </section>;
+}
+
+const emptyQuote = { nights: "", rooms: "", rate: "", extras: "0", discount: "0" };
+function QuoteComparison() {
+  const [currency, setCurrency] = useState<CashCurrency>("USD");
+  const [quotes, setQuotes] = useState(() => [{ ...emptyQuote }, { ...emptyQuote }]);
+  const results = quotes.map(q => calculateQuote(q.nights, q.rooms, q.rate, q.extras, q.discount));
+  const fields = [["nights", "Noches"], ["rooms", "Unidades"], ["rate", "Tarifa por unidad y noche"], ["extras", "Extras totales"], ["discount", "Descuento total"]] as const;
+  return <details className={styles.cashCurrency}>
+    <summary>Comparar propuestas de alojamiento</summary>
+    <p className={styles.utilityNote}>Estimaciones manuales, no cotizaciones confirmadas. Usa la misma moneda y base de impuestos. Verifica disponibilidad, tarifas, unidades no superpuestas y condiciones en Kross antes de ofrecer.</p>
+    <label className={styles.utilityField}>Moneda<select value={currency} onChange={event => { setCurrency(event.target.value as CashCurrency); setQuotes([{ ...emptyQuote }, { ...emptyQuote }]); }}><option value="USD">USD</option><option value="CRC">CRC</option></select></label>
+    <div className={styles.cashGrid}>{quotes.map((quote, index) => <fieldset key={index} className={styles.cashCurrency}>
+      <legend>Propuesta {index === 0 ? "A" : "B"}</legend>
+      {fields.map(([key, label]) => <label key={key} className={styles.utilityField}>{label}<input inputMode={key === "nights" || key === "rooms" ? "numeric" : "decimal"} maxLength={12} value={quote[key]} onChange={event => { const value = event.target.value; setQuotes(current => current.map((q, i) => i === index ? { ...q, [key]: value } : q)); }} /></label>)}
+      <p role="status">{results[index] ? "Total estimado: " + formatCashMoney(results[index]!.totalMinor, currency) : "Completa los importes válidos y las cantidades."}</p>
+    </fieldset>)}</div>
+    {results[0] && results[1] ? <p role="status">Diferencia B − A: {formatCashMoney(results[1].totalMinor - results[0].totalMinor, currency)}. No equivale a utilidad ni a cobro confirmado.</p> : null}
+    <button type="button" className={styles.utilityButton} onClick={() => setQuotes([{ ...emptyQuote }, { ...emptyQuote }])}>Limpiar propuestas</button>
+  </details>;
 }

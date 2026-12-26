@@ -20,7 +20,7 @@ const plan = (items: ToolSessionCandidate[], changes: Partial<ToolSessionPlanInp
   buildToolSessionPlan({
     ...scope, allocationRef: "allocation-a", asOfMs: before, coverage: { kind: "bounded", scanned: items.length },
     limits: { calls: 10, durationMs: 10_000, reservedCalls: 1, reservedDurationMs: 500, maxCandidates: 30 },
-    attestations: [a,b,c].map(x => ({ ...x, expiresAtMs: before + 1000, actions: ["read"] })),
+    attestations: [a,b,c].map(x => ({ ...x, expiresAtMs: before + 10_001, actions: ["read"] })),
     candidates: items, ...changes,
   });
 
@@ -137,4 +137,29 @@ test("uses one allocation and separates independent quota contexts", () => {
   assert.equal(r.groups.length,2);
   assert.deepEqual(r.order,["run-1","run-2"]);
   assert.equal(r.excluded[0]?.reason,"allocation_mismatch");
+});
+
+test("does not queue work after its preflight expires while continuing independent work", () => {
+  const first=make("urgent",{priority:"P0",durationMs:500});
+  const short=make("short",{createdAtMs:101,durationMs:200});
+  const independent=make("independent",{...b,durationMs:200,createdAtMs:102});
+  const r=plan([first,short,independent],{attestations:[
+    {...a,expiresAtMs:before+600,actions:["read"]},
+    {...b,expiresAtMs:before+2000,actions:["read"]}
+  ]});
+  assert.deepEqual(r.order,["run-urgent","run-independent"]);
+  assert.deepEqual(r.excluded,[{runRef:"run-short",reason:"preflight_expires_before_completion"}]);
+});
+test("overlapping active preflights intersect both actions and expiry", () => {
+  const r=plan([make("long",{durationMs:300})],{attestations:[
+    {...a,expiresAtMs:before+900,actions:["read"]},
+    {...a,expiresAtMs:before+200,actions:["read"]}
+  ]});
+  assert.deepEqual(r.order,[]);
+  assert.deepEqual(r.excluded,[{runRef:"run-long",reason:"preflight_expires_before_completion"}]);
+});
+test("completion exactly at expiry is not treated as authorized", () => {
+  const r=plan([make("exact",{durationMs:200})],{attestations:[{...a,expiresAtMs:before+200,actions:["read"]}]});
+  assert.deepEqual(r.order,[]);
+  assert.equal(r.excluded[0]?.reason,"preflight_expires_before_completion");
 });

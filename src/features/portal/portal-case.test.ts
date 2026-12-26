@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { OwnerAttentionItem, OwnerAttentionProjection } from "@/features/attention/owner-attention";
 import { emptyHotelOperations, type HotelOperationsView, type HotelTask } from "./hotel-operations";
-import { hotelTaskCoverage, portalCaseFromAttention, portalCaseFromTask, portalWorkProjection } from "./portal-case";
+import { portalCaseAgent, hotelTaskCoverage, portalCaseFromAttention, portalCaseFromTask, portalWorkProjection } from "./portal-case";
 
 const readAt = "2026-12-11T03:00:00.000Z";
 const task = (overrides: Partial<HotelTask> = {}): HotelTask => ({
@@ -162,4 +162,34 @@ it("does not mutate the source objects, group order or evidence during projectio
   const before = JSON.stringify({ taskView, data });
   portalWorkProjection({ operations: taskView, attention: { state: "ready", projection: data } });
   expect(JSON.stringify({ taskView, data })).toBe(before);
+});
+
+it("retains the explicit agent when a human owner is assigned", () => {
+  const item = portalCaseFromAttention(attention({ humanOwner: "Responsable sintético", ownerAgent: "FIONA" }), readAt);
+  expect(item.owner).toBe("Responsable sintético");
+  expect(portalCaseAgent(item)).toBe("FIONA");
+});
+it.each([
+  [{area:"RICO",owner:"FIONA"},null],
+  [{area:" tere ",owner:null},"TERE"],
+  [{area:"Mantenimiento",owner:"Responsable sintético"},null],
+  [{area:null,owner:"SKY"},"SKY"],
+  [{area:"TORO",owner:"TORO",ownerAgent:"TORO"},"TORO"],
+] as const)("routes explicit labels and preserves ambiguity: %j", (item, expected) => {
+  expect(portalCaseAgent(item)).toBe(expected);
+});
+
+it('project, task and follow-up with the same raw reference remain distinct source identities',()=>{
+ const p={id:"same",title:"Proyecto sintético",status:"NOW",priority:"P1",area:"RICO",ownerAgent:"RICO",progress:0,needsRevalidation:true,updatedAt:readAt,sourceSystem:"TORO"};
+ const result=portalWorkProjection({operations:operations([task({canonicalRef:"same"})]),attention:{state:"ready",projection:projection([attention({dedupeRef:"same"})])},
+ projects:{rows:[p],limit:25,coverage:"bounded-not-certified-complete",generatedAt:readAt}});
+ expect(result.items.map(x=>x.ref)).toEqual(["task:same","attention:same","project:same"]);
+ expect(result.sources.find(x=>x.kind==="project")?.coverage).toMatchObject({visible:1,rowsRead:1,total:null});
+ const project=result.items.find(x=>x.kind==="project")!;expect(project.completionPct).toBe(0);expect(portalCaseAgent(project)).toBe("RICO");expect(project.dueDate).toBeNull();expect(project.owner).toBeNull();
+});
+it('duplicate projects invalidate only project batch, leaving task source intact',()=>{
+ const p={id:"duplicate",title:"P",status:"NOW",priority:"P1",area:"RICO",progress:0,needsRevalidation:true,updatedAt:readAt};
+ const result=portalWorkProjection({operations:operations(),attention:null,projects:{rows:[p,p],limit:25,coverage:"bounded-not-certified-complete",generatedAt:readAt}});
+ expect(result.sources.find(x=>x.kind==="project")?.state).toBe("unavailable");
+ expect(result.items.every(x=>x.kind==="task")).toBe(true);
 });

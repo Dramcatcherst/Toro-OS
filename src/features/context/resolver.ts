@@ -9,7 +9,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { deriveToroContextPolicy } from "./policy";
 import { readSelectedToroOrganizationPreference } from "./organization-selection";
 import type {
-  ResolveToroContext,
+  ToroResolvedContext,
   ToroCanonicalRole,
   ToroContextRequest,
   ToroMembershipType,
@@ -375,13 +375,16 @@ export async function resolveToroContextWithSupabase(
   };
 }
 
-export const resolveToroContext: ResolveToroContext = async (
+export const resolveToroContext = async (
   request: ToroContextRequest = {},
-) => {
+  callerClient?: SupabaseClient,
+): Promise<ToroResolvedContext | null> => {
   // MCP has no browser session, including during page prerender. Its explicit
   // bearer path uses resolveToroContextWithSupabase without this session factory.
   if (isPublicDemo() || isMcpDeployment()) return null;
-  const supabase = await createServerSupabaseClient();
+  // Trusted server components may reuse their request-bound cookie client.
+  // All existing verified identity and organization checks remain unchanged.
+  const supabase = callerClient ?? await createServerSupabaseClient();
   const mode = request.mode ?? "organization";
   const cookiePreference =
     isPortalDeployment() && mode === "organization" && request.orgId === undefined

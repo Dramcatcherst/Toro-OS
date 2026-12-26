@@ -221,3 +221,39 @@ describe("published Portal perimeter", () => {
     expect(response.headers.get("cache-control")).toBe("private, no-store, max-age=0");
   });
 });
+
+
+it.each(["","/projects","/mi-horario","/reservas","/herramientas"])("admits exact new V18 private page %s only with gate; never admits write or public path",page=>{
+  vi.stubEnv("TORO_DEPLOYMENT_MODE","portal");
+  const url="https://toro.invalid/portal-v18"+page;
+  vi.stubEnv("TORO_PORTAL_V18_ENABLED","false");
+  expect(proxy(new NextRequest(url)).status).toBe(404);
+  vi.stubEnv("TORO_PORTAL_V18_ENABLED","true");
+  expect(proxy(new NextRequest(url)).headers.get("cache-control")).toBe("private, no-store, max-age=0");
+  expect(proxy(new NextRequest(url)).headers.get("x-middleware-next")).toBe("1");
+  expect(proxy(new NextRequest(url,{method:"HEAD"})).headers.get("x-middleware-next")).toBe("1");
+  for(const method of ["POST","DELETE","PATCH","PUT"])expect(proxy(new NextRequest(url,{method})).status).toBe(404);
+  expect(proxy(new NextRequest(url,{headers:{"Next-Action":"fake"}})).status).toBe(404);
+  expect(proxy(new NextRequest(url+"/other")).status).toBe(404);
+  vi.stubEnv("TORO_DEPLOYMENT_MODE","public_demo");
+  expect(proxy(new NextRequest(url)).status).toBe(503);
+  vi.stubEnv("TORO_DEPLOYMENT_MODE","mcp");
+  expect(proxy(new NextRequest(url)).status).toBe(404);
+});
+
+it.each(["/", "/portal"])("opens V18 for %s while preserving deep links", path => {
+  vi.stubEnv("TORO_DEPLOYMENT_MODE","portal");
+  vi.stubEnv("TORO_PORTAL_V18_ENABLED","true");
+  const read=(p:string)=>proxy(new NextRequest("https://example.org"+p));
+  expect(read(path).headers.get("location")).toBe("https://example.org/portal-v18");
+  for(const p of ["/portal?tab=reports","/portal-v18","/my-toro?returnView=projects"])
+    expect(read(p).headers.get("location")).toBeNull();
+});
+it("isolates the task endpoint from production and foreign origins",()=>{
+ vi.stubEnv("TORO_DEPLOYMENT_MODE","portal");vi.stubEnv("TORO_PORTAL_V18_ENABLED","true");
+ vi.stubEnv("TORO_LOGIN_PROVIDER","supabase");vi.stubEnv("VERCEL_ENV","preview");
+ const check=(origin:string)=>proxy(new NextRequest("https://example.org/api/brain/internal-work",{method:"POST",headers:{origin,"content-type":"application/json","sec-fetch-site":"same-origin","x-toro-action":"create-task"}})).headers.get("x-middleware-next");
+ expect(check("https://example.org")).toBe("1");
+ expect(check("https://other.invalid")).toBeNull();
+ vi.stubEnv("VERCEL_ENV","production");expect(check("https://example.org")).toBeNull();
+});

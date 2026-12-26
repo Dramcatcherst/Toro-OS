@@ -1,4 +1,4 @@
-import { isPortalPagePath } from "./portal-paths";
+import { isPortalPagePath, isPortalV18NavigationPath } from "./portal-paths";
 import { portalAvailableViews, resolvePortalView, type PortalView } from "@/features/portal/portal-navigation-state";
 
 export type PortalContextChoicePath = "/my-toro" | `/my-toro?returnView=${PortalView}`;
@@ -26,7 +26,7 @@ export function portalReturnHref(view: PortalView): "/portal" | `/portal?view=${
   return view === "today" ? "/portal" : `/portal?view=${view}`;
 }
 
-export function safeNextPath(value: string | null | undefined, { portalOnly = false }: { portalOnly?: boolean } = {}) {
+export function safeNextPath(value: string | null | undefined, { portalOnly = false, browserNavigation = false }: { portalOnly?: boolean; browserNavigation?: boolean } = {}) {
   if (!value || value.length > 256 || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(value)) {
     return "/my-toro";
   }
@@ -40,7 +40,10 @@ export function safeNextPath(value: string | null | undefined, { portalOnly = fa
     // Login must remain in the proxy allowlist, but is never a post-login destination.
     if (decodedPath === "/login") return "/my-toro";
     if (/[\\\u0000-\u0020\u007f]/.test(decodedPath) || decodedPath.startsWith("//")) return "/my-toro";
-    if (portalOnly && destination.pathname !== "/" && !isPortalPagePath(destination.pathname)) return "/my-toro";
+    // Client-side navigation may retain only exact V18 syntax. Server-side login
+    // and proxy deliberately omit browserNavigation and enforce the deployment gate.
+    if (portalOnly && destination.pathname !== "/" && !isPortalPagePath(destination.pathname) &&
+        !(browserNavigation && isPortalV18NavigationPath(destination.pathname))) return "/my-toro";
     return value;
   } catch {
     return "/my-toro";

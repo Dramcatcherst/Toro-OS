@@ -11,6 +11,8 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import type { ToroResolvedContext } from "@/features/context/types";
+import { BRAIN_READ_BOUNDS } from "./read-bounds";
+import { CANONICAL_BRAIN_SEARCH_READ_LIMITS } from "./canonical-projection";
 
 import {
   loadCanonicalBrainReadSlice,
@@ -189,6 +191,7 @@ function buildOrganizationContext(
 
 function buildScopedClient() {
   const eqCalls: Array<{ path: string; field: string; value: unknown }> = [];
+  const limitCalls: Array<{ source: string; limit: number }> = [];
 
   function queryFor(
     path: string,
@@ -209,7 +212,10 @@ function buildScopedClient() {
     });
     query.is.mockReturnValue(query);
     query.order.mockReturnValue(query);
-    query.limit.mockResolvedValue({ data, error: null });
+    query.limit.mockImplementation((limit: number) => {
+      limitCalls.push({ source: path, limit });
+      return Promise.resolve({ data, error: null });
+    });
 
     return query;
   }
@@ -230,7 +236,7 @@ function buildScopedClient() {
     })),
   };
 
-  return { client, eqCalls };
+  return { client, eqCalls, limitCalls };
 }
 
 describe("loadCanonicalBrainReadSlice isolation", () => {
@@ -315,5 +321,16 @@ describe("loadCanonicalBrainReadSlice isolation", () => {
       field: "id",
       value: ORG_ID,
     });
+  });
+  it("shares the actual direct query bounds with Portal search coverage", async () => {
+    const { client, limitCalls } = buildScopedClient();
+    createServerSupabaseClientMock.mockResolvedValue(client);
+    vi.stubEnv("TORO_PORTAL_READ_TRANSPORT", "direct");
+
+    await loadCanonicalBrainReadSlice(buildOrganizationContext());
+
+    expect(limitCalls).toEqual(Object.values(BRAIN_READ_BOUNDS));
+    expect(CANONICAL_BRAIN_SEARCH_READ_LIMITS).toEqual(limitCalls);
+    expect(CANONICAL_BRAIN_SEARCH_READ_LIMITS.every((bound) => Object.values(BRAIN_READ_BOUNDS).includes(bound))).toBe(true);
   });
 });

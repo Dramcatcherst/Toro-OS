@@ -22,13 +22,15 @@ const taskRow = z.object({ ...scoped, id: z.string().uuid(), task_name: text,
   status: nullableText, priority: nullableText, area: nullableText, owner_name: nullableText,
   assignee_name: nullableText, due_date: date, source_system: nullableText,
   updated_at: timestamp, needs_revalidation: z.boolean() }).strict();
+const orgTaskRow = taskRow.extend({property_id:z.null()}).strict();
+export const organizationWorkRpcSchema=z.object({tasks:z.object({rows:z.array(orgTaskRow).max(HOTEL_TASK_READ_LIMIT+1),limit:z.literal(HOTEL_TASK_READ_LIMIT+1)}).strict()}).strict();
 const healthRow = z.object({ ...scoped, id: z.string().uuid().nullable(), source_name: nullableText,
   snapshot_kind: nullableText, source_as_of: timestamp.nullable(), observed_at: timestamp.nullable(),
   live_required: z.boolean().nullable(), freshness_status: nullableText,
   safe_for_current_state: z.boolean().nullable() }).strict();
 
 export type HotelTask = {
-  canonicalRef: string; title: string; status: string; priority: string; area: string;
+  scope?: "organization"; canonicalRef: string; title: string; status: string; priority: string; area: string;
   owner: string | null; dueDate: string | null; sourceSystem: string; updatedAt: string;
   needsRevalidation: boolean;
 };
@@ -68,7 +70,11 @@ function rank(priority: string | null) {
 
 /** Reject the whole affected source on malformed rows or mismatched scope. */
 export function projectHotelTasks(input: unknown): HotelOperationsView["tasks"] {
-  const parsed = z.array(taskRow).max(HOTEL_TASK_READ_LIMIT + 1).safeParse(input);
+  return projectTaskBatch(input,false);
+}
+export function projectOrganizationTasks(input:unknown):HotelOperationsView["tasks"] {return projectTaskBatch(input,true);}
+function projectTaskBatch(input:unknown,organization:boolean):HotelOperationsView["tasks"] {
+  const parsed = z.array(organization?orgTaskRow:taskRow).max(HOTEL_TASK_READ_LIMIT + 1).safeParse(input);
   if (!parsed.success || new Set(parsed.data.map(row => row.id)).size !== parsed.data.length) {
     return emptyHotelOperations("unavailable").tasks;
   }
@@ -78,7 +84,7 @@ export function projectHotelTasks(input: unknown): HotelOperationsView["tasks"] 
     (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || b.updated_at.localeCompare(a.updated_at) || a.id.localeCompare(b.id));
   return { state: "ready", rowsRead: batch.length, limitReached: parsed.data.length > HOTEL_TASK_READ_LIMIT,
     total: null, items: eligible.map(row => ({
-      canonicalRef: row.id, title: row.task_name, status: row.status ?? "unknown", priority: row.priority ?? "unknown",
+      ...(organization?{scope:"organization" as const}:{}),canonicalRef: row.id, title: row.task_name, status: row.status ?? "unknown", priority: row.priority ?? "unknown",
       area: row.area ?? "Área por verificar", owner: row.assignee_name ?? row.owner_name,
       dueDate: row.due_date, sourceSystem: row.source_system ?? "TORO", updatedAt: row.updated_at,
       needsRevalidation: row.needs_revalidation,

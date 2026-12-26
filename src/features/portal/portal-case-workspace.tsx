@@ -6,7 +6,7 @@ import type { PortalCase } from "./portal-case";
 import type { PortalView } from "./portal-navigation-state";
 import { PortalCasePanel, confidenceLabel } from "./portal-case-panel";
 import { formatAttentionDate } from "@/features/attention/owner-attention-presentation";
-import { workLabel } from "./portal-work-state";
+import { workLabel, resolvePortalWorkFocus } from "./portal-work-state";
 import styles from "./portal-work.module.css";
 
 const historyField = "toroCaseEntry";
@@ -26,11 +26,11 @@ function subscribe(listener: () => void) {
 export function notifyPortalCaseNavigation() { window.dispatchEvent(new Event(historyEvent)); }
 
 /** Same-document navigation only. History contains a nonce, never a case ref or data. */
-export function PortalCaseWorkspace({ items, activeView, children, enabled = true }: { items: readonly PortalCase[]; activeView: PortalView; children: ReactNode; enabled?: boolean }) {
+export function PortalCaseWorkspace({ items, activeView, children, enabled = true, showReference = true }: { items: readonly PortalCase[]; activeView: PortalView; children: ReactNode; enabled?: boolean; showReference?: boolean }) {
   const [entries, setEntries] = useState<ReadonlyMap<string, HistoryEntry>>(() => new Map());
   const key = useSyncExternalStore(subscribe, historySnapshot, () => null);
   const entry = key ? entries.get(key) : undefined;
-  const selected = entry?.view === activeView ? items.find(item => item.ref === entry.ref) : undefined;
+  const selected = entry?.view === activeView ? resolvePortalWorkFocus(items,entry.ref) : undefined;
   const selectedRef = selected?.ref ?? null;
   const heading = useRef<HTMLHeadingElement>(null);
   const pane = useRef<HTMLElement>(null);
@@ -58,7 +58,7 @@ export function PortalCaseWorkspace({ items, activeView, children, enabled = tru
   }, [selectedRef, entry, activeView, key]);
 
   function open(ref: string, opener: HTMLElement) {
-    if (!items.some(item => item.ref === ref)) return;
+    if (!resolvePortalWorkFocus(items,ref)) return;
     if (selectedRef === ref) { heading.current?.focus(); return; }
     // One detail entry per list visit; switching objects must still close in one step.
     const replaceEntry = Boolean(selectedRef && entry && key && historySnapshot() === key);
@@ -86,25 +86,25 @@ export function PortalCaseWorkspace({ items, activeView, children, enabled = tru
   return <CaseContext.Provider value={{ activeRef: selectedRef, open }}>
     <div className={styles.caseWorkspace} data-case-open={Boolean(selected)}>
       <div className={styles.caseMain}>{children}</div>
-      {selected ? <aside ref={pane} className={styles.casePane} aria-labelledby={`${id}-title`} data-case-ref={selected.ref}
+      {selected ? <aside ref={pane} className={styles.casePane} aria-labelledby={`${id}-title`} data-case-ref={showReference ? selected.ref : undefined}
         onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); close(); } }}>
         <button type="button" className={styles.returnButton} onClick={close}><ArrowLeft size={18} aria-hidden="true" />Volver a la lista</button>
         <h2 ref={heading} tabIndex={-1} id={`${id}-title`}>{selected.title}</h2>
-        <PortalCasePanel item={selected} />
+        <PortalCasePanel item={selected} showReference={showReference} />
       </aside> : null}
     </div>
   </CaseContext.Provider>;
 }
 
-export function PortalCaseRow({ item }: { item: PortalCase }) {
+export function PortalCaseRow({ item, showReference=true }: { item: PortalCase; showReference?: boolean }) {
   const context = useContext(CaseContext);
   const copy = <><span className={styles.priority} data-priority={item.priority.toLowerCase()}>{workLabel(item.priority)}</span>
     <span className={styles.rowCopy}><strong>{item.title}</strong>
-      <span className={styles.rowMeta}><span>{workLabel(item.workState)}</span><span>{item.owner ?? "Responsable por verificar"}</span><span>{formatAttentionDate(item.dueDate)}</span></span>
-      <span className={styles.rowSource}>{item.kind === "task" ? item.area ?? "Tarea" : "Seguimiento"}<span aria-hidden="true"> · </span>{confidenceLabel[item.confidence]}</span>
+      <span className={styles.rowMeta}><span>{workLabel(item.workState)}</span><span>{item.owner ?? "Responsable por verificar"}</span>{item.kind==="project"?<span>Avance: {item.completionPct===null||item.completionPct===undefined?"Sin medición":Math.round(item.completionPct)+"%"}</span>:<span>{formatAttentionDate(item.dueDate)}</span>}</span>
+      <span className={styles.rowSource}>{item.kind === "task" ? (item.scope==="organization"?"Empresa · ":"")+(item.area ?? "Tarea") : item.kind==="project"?"Proyecto":"Seguimiento"}<span aria-hidden="true"> · </span>{confidenceLabel[item.confidence]}</span>
     </span><ArrowRight size={16} aria-hidden="true" /></>;
   // Standalone existing consumers retain a native, accessible detail without another store.
-  return context ? <button type="button" className={styles.caseRow} data-case-ref={item.ref} aria-expanded={context.activeRef === item.ref}
+  return context ? <button type="button" className={styles.caseRow} data-case-ref={showReference ? item.ref : undefined} aria-expanded={context.activeRef === item.ref}
     onClick={event => context.open(item.ref, event.currentTarget)}>{copy}</button>
-    : <details className={styles.inlineCase}><summary className={styles.caseRow}>{copy}</summary><PortalCasePanel item={item} /></details>;
+    : <details className={styles.inlineCase}><summary className={styles.caseRow}>{copy}</summary><PortalCasePanel item={item} showReference={showReference}/></details>;
 }

@@ -1,0 +1,8 @@
+# TORO R142 · 26 diciembre 2026
+Vista de prueba en el proyecto toro-pr11-preview. Activar TORO_V18_PREVIEW_BUILD=true solo durante la compilación de prueba. La configuración de Next define login Supabase, lector rpc_v1 y lectura de tareas organizativas solo en Preview. El secreto de las huellas se administra en Vercel. Nunca incluir en el código. Producción permanece sin cambios de interfaz.
+El proyecto de Dirección usa el registro existente operations.tasks. La función toro_portal_task_create_v1 requiere la identidad de Dirección y los dos roles activos. Solo crear y recuperar el resultado de la misma solicitud. Para detener la entrada revocar EXECUTE a authenticated sobre public.toro_portal_task_create_v1(text,uuid). No borrar tareas ni conceder INSERT a authenticated. Prueba transaccional con identidad simulada, creación, reintento, conflicto y rechazo de identidad ajena, sin residuos.
+El catálogo de U7 y el de la aplicación contienen las mismas 54 claves. El catálogo no acredita funcionamiento. Mantener pendiente la auditoría funcional por perfil. Brain se usa para lectura y búsqueda, sin modelo conversacional en la pantalla. Validar autenticación real, organización, horarios, recepción, tareas y regreso tras cerrar sesión antes de promover.
+
+## Recuperación DIR08
+
+El servidor requiere TORO_DIRECTION_USER_ID y TORO_DIRECTION_ORG_ID de configuración privada, coincidentes con la autorización de la función SQL. Si falta uno, el servidor deniega la operación. El borrador SQL con marcadores se conserva fuera de las migraciones. Comprobar la definición existente y el alcance antes de cualquier cambio. Esta rama no aplica SQL ni habilita despliegues.

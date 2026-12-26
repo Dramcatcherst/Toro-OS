@@ -1,4 +1,6 @@
 import "server-only";
+import { BRAIN_READ_BOUNDS } from "./read-bounds";
+import {normalizeExplicitPortalAgent} from "@/features/portal/portal-navigation-state";
 import { internalCapabilityEnabled } from "@/lib/server/public-demo";
 
 import { createHash } from "node:crypto";
@@ -22,6 +24,7 @@ export type CanonicalProjectSummary = {
   status: string | null;
   priority: string | null;
   businessArea: string | null;
+  ownerAgent?: string | null;
   moduleKey: string | null;
   completionPct: number | null;
   needsRevalidation: boolean;
@@ -83,6 +86,7 @@ type ProjectRow = {
   priority: string | null;
   status: string | null;
   business_area: string | null;
+  owner_agent?: string | null;
   canonical_module_key: string | null;
   completion_pct: number | string | null;
   needs_revalidation: boolean;
@@ -183,6 +187,7 @@ export function projectCanonicalBrainReadSlice(input: {
       status: row.status,
       priority: row.priority,
       businessArea: row.business_area,
+      ...(row.owner_agent!==undefined?{ownerAgent:normalizeExplicitPortalAgent(row.owner_agent)}:{}),
       moduleKey: row.canonical_module_key,
       completionPct: nullableNumber(row.completion_pct),
       needsRevalidation: row.needs_revalidation,
@@ -223,6 +228,25 @@ export function projectCanonicalBrainReadSlice(input: {
   };
 }
 
+/** Reuse the already authenticated and validated Portal RPC envelope.
+ * No network request or new source is opened here. */
+export function projectCanonicalBrainRpcBundle(
+  context: ToroResolvedContext, bundle: Awaited<ReturnType<typeof readPortalBrainRpc>>,
+): CanonicalBrainReadSlice {
+  assertOrganizationContext(context);
+  if (bundle.orgId !== context.orgId || bundle.actorId !== context.userId ||
+      bundle.sources.organization.rows.length !== 1 ||
+      bundle.sources.organization.rows[0].id !== context.orgId) {
+    throw new Error("Canonical Brain organization source unavailable.");
+  }
+  return projectCanonicalBrainReadSlice({
+    orgId: context.orgId, generatedAt: new Date(bundle.generatedAt).toISOString(),
+    organization: bundle.sources.organization.rows[0], projects: bundle.sources.projects.rows,
+    sourceAuthority: bundle.sources.sourceAuthority.rows, domainGovernance: bundle.sources.domainGovernance.rows,
+    krossHealth: bundle.sources.krossHealth.rows,
+  });
+}
+
 export async function loadCanonicalBrainReadSliceWithClient(
   context: ToroResolvedContext,
   supabase: SupabaseClient,
@@ -234,15 +258,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
 
   if (portalReadRpcSelected()) {
     const bundle = await readPortalBrainRpc(context, supabase);
-    if (bundle.sources.organization.rows.length !== 1) {
-      throw new Error("Canonical Brain organization source unavailable.");
-    }
-    return projectCanonicalBrainReadSlice({
-      orgId: context.orgId, generatedAt: new Date(bundle.generatedAt).toISOString(),
-      organization: bundle.sources.organization.rows[0], projects: bundle.sources.projects.rows,
-      sourceAuthority: bundle.sources.sourceAuthority.rows, domainGovernance: bundle.sources.domainGovernance.rows,
-      krossHealth: bundle.sources.krossHealth.rows,
-    });
+    return projectCanonicalBrainRpcBundle(context, bundle);
   }
 
   const [
@@ -257,7 +273,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         .select("id,name,status")
         .eq("id", context.orgId)
         .is("deleted_at", null)
-        .limit(1),
+        .limit(BRAIN_READ_BOUNDS.organization.limit),
       supabase
         .schema("operations")
         .from("projects")
@@ -267,7 +283,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         .eq("org_id", context.orgId)
         .eq("active", true)
         .order("updated_at", { ascending: false })
-        .limit(25),
+        .limit(BRAIN_READ_BOUNDS.projects.limit),
       supabase
         .schema("integrations")
         .from("source_authority_rules")
@@ -276,7 +292,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         )
         .eq("org_id", context.orgId)
         .order("domain", { ascending: true })
-        .limit(25),
+        .limit(BRAIN_READ_BOUNDS.sourceAuthority.limit),
       supabase
         .schema("integrations")
         .from("domain_governance")
@@ -285,7 +301,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         )
         .eq("org_id", context.orgId)
         .order("domain", { ascending: true })
-        .limit(25),
+        .limit(BRAIN_READ_BOUNDS.domainGovernance.limit),
       supabase
         .schema("integrations")
         .from("kross_snapshot_health")
@@ -294,7 +310,7 @@ export async function loadCanonicalBrainReadSliceWithClient(
         )
         .eq("org_id", context.orgId)
         .order("observed_at", { ascending: false })
-        .limit(25),
+        .limit(BRAIN_READ_BOUNDS.krossHealth.limit),
     ]);
 
   for (const result of [

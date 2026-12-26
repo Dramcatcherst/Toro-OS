@@ -69,5 +69,38 @@ export function portalViewHref(current: URL, view: PortalView): string {
   params.set("view", view);
   params.delete("tab");
   params.delete("checkBooking");
+  // Knowledge queries belong only to Reports; avoid carrying private search text into other views.
+  if (view !== "reports") {
+    params.delete("knowledgeQuery");
+    params.delete("knowledgeProperty");
+    params.delete("knowledgeKey");
+  }
   return `/portal?${params}${current.hash}`;
+}
+
+/** Agent shortcuts are presentation only; existing view permissions remain authoritative. */
+export const portalAgents = [
+  { name: "TORO", view: "reports", label: "Dirección y estrategia" },
+  { name: "TERE", view: "communication", label: "Clientes, ventas y comunicaciones" },
+  { name: "RICO", view: "operations", label: "Operación física del hotel" },
+  { name: "FIONA", view: "money", label: "Finanzas y administración" },
+  { name: "SKY", view: "tools", label: "Experiencias, gastronomía y crecimiento" },
+  { name: "SOBRESITO", view: "modules", label: "Tecnología, datos e integraciones" },
+  { name: "LAIKA", view: "reports", label: "Legal, patrimonio y cumplimiento" },
+] as const satisfies readonly { name: string; view: PortalView; label: string }[];
+export function portalVisibleAgents(allowed: ReadonlySet<PortalView>, experience: PortalExperience) {
+  return experience === "management" ? portalAgents.filter(agent => allowed.has(agent.view)) : [];
+}
+
+export type PortalAgent = typeof portalAgents[number]["name"];
+export type PortalAgentFilter = PortalAgent | "review" | "";
+export function parsePortalAgent(value: unknown): PortalAgentFilter {
+  return value === "review" || portalAgents.some(agent => agent.name === value) ? value as PortalAgentFilter : "";
+}
+
+/** A supplied Agent field is evidence, not a free-text assignment. */
+export function normalizeExplicitPortalAgent(value:string|null): PortalAgent|"review"|null {
+  if(value===null||!value.trim())return null;
+  const normalized=parsePortalAgent(value.trim().toUpperCase());
+  return normalized||"review";
 }

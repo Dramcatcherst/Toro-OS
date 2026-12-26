@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import onboardingManifest from "../../../data/toro_onboarding_journeys_v2.json";
 
 const {
   resolveToroContextMock,
@@ -247,5 +248,33 @@ describe("resolveCurrentOnboarding", () => {
   it("returns null when identity context is unresolved", async () => {
     resolveToroContextMock.mockResolvedValue(null);
     await expect(resolveCurrentOnboarding()).resolves.toBeNull();
+  });
+
+  it("keeps a role with no configured steps pending rather than opening an already-completed guide", async () => {
+    const source = onboardingManifest.journeys.reception;
+    const original = source.steps;
+    source.steps = [];
+    try {
+      resolveToroContextMock.mockResolvedValue({
+        userId: "user-qa", displayName: "Recepción QA", mode: "organization", orgId: "org-qa",
+        membership: { orgId: "org-qa", roles: ["EMPLEADO"], status: "active", positionCode: "RECEPTION" },
+        canUseOrganizationData: true, requiresContextChoice: false,
+      });
+      const query = {
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockResolvedValue({ data: [{ name: "Hotel QA" }] }),
+      };
+      createServerSupabaseClientMock.mockResolvedValue({ from: () => query });
+      resolveCurrentToroReadOnlyMenuMock.mockResolvedValue(null);
+
+      const view = await resolveCurrentOnboarding();
+      expect(view?.state).toBe("resolved");
+      expect(view?.profileId).toBe("reception");
+      expect(view?.journey).toBeNull();
+      expect(view?.firstValueTargets).toEqual([]);
+    } finally {
+      source.steps = original;
+    }
   });
 });

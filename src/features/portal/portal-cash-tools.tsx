@@ -2,18 +2,19 @@
 
 import { useEffect, useId, useReducer, useRef, useState } from "react";
 import {
-  CASH_DENOMINATIONS, buildCashSummary, calculateCashExpression, cashDraftReducer,
-  copyCashSummary, createCashDraft, formatCashMoney, getCashCount, parseExpectedMinor, parseQuantity,
+  CASH_DENOMINATIONS, buildCashSummary, calculateCashExpression, calculateProfitability, cashDraftReducer,
+  copyCashSummary, createCashDraft, formatCashMoney, formatCashMargin, getCashCount, parseExpectedMinor, parseQuantity,
   type CalculatorOperation, type CashCurrency, type CashDraft,
 } from "./cash-calculation";
 import styles from "./portal.module.css";
+import { ExperienceQuoteFields } from "./experience-quote-fields";
 
 const resultFormat = new Intl.NumberFormat("es-CR", { maximumFractionDigits: 8 });
 type CashResetSnapshot = {
   draft: CashDraft; left: string; right: string; operation: CalculatorOperation; submitted: boolean;
 };
 
-export function PortalCashTools() {
+export function PortalCashTools({experienceQuoteAllowed=false}: {experienceQuoteAllowed?:boolean}={}) {
   const id = useId();
   const [draft, dispatch] = useReducer(cashDraftReducer, undefined, createCashDraft);
   const [left, setLeft] = useState("");
@@ -148,6 +149,7 @@ export function PortalCashTools() {
           value={summary ?? summaryHint} onFocus={event => event.currentTarget.select()} />
       </label>
     </details>
+    <ProfitabilityTool experienceQuoteAllowed={experienceQuoteAllowed} />
     <form onSubmit={event => { event.preventDefault(); if (!submitted) setResetSnapshot(null); setSubmitted(true); }}>
       <h3>Calculadora</h3>
       <div className={styles.calcGrid}>
@@ -160,4 +162,32 @@ export function PortalCashTools() {
       <div className={styles.cashTotal}><span>Resultado</span><output aria-label="Resultado de la calculadora" aria-live="polite">{submitted ? calculation.error ?? resultFormat.format(calculation.value!) : "—"}</output></div>
     </form>
   </div>;
+}
+
+function ProfitabilityTool({experienceQuoteAllowed}: {experienceQuoteAllowed:boolean}) {
+  const [currency, setCurrency] = useState<CashCurrency>("USD");
+  const [inputs, setInputs] = useState({ revenue: "", fixed: "", variable: "" });
+  const result = calculateProfitability(inputs.revenue, inputs.fixed, inputs.variable);
+  const fields = [["revenue", "Ingresos"], ["fixed", "Costos fijos"], ["variable", "Costos variables"]] as const;
+  return <details className={styles.cashCurrency}>
+    <summary>Rentabilidad y punto de equilibrio</summary>
+    <p className={styles.utilityNote}>Simulación local: usa importes de una sola moneda y del mismo período, con una base fiscal consistente. No representa resultados contables verificados.</p>
+    <label className={styles.utilityField}>Moneda<select value={currency} onChange={event => {
+      setCurrency(event.target.value as CashCurrency);
+      setInputs({ revenue: "", fixed: "", variable: "" });
+    }}><option value="USD">USD</option><option value="CRC">CRC</option></select></label>
+    {fields.map(([key, label]) => <label key={key} className={styles.utilityField}>{label}
+      <input inputMode="decimal" maxLength={12} value={inputs[key]} aria-invalid={Boolean(parseExpectedMinor(inputs[key]).error)}
+        onChange={event => setInputs(current => ({ ...current, [key]: event.target.value }))} />
+    </label>)}
+    {result ? <dl aria-live="polite">
+      <div className={styles.cashTotal}><dt>Costos totales</dt><dd>{formatCashMoney(result.costsMinor, currency)}</dd></div>
+      <div className={styles.cashTotal}><dt>Utilidad estimada</dt><dd>{formatCashMoney(result.profitMinor, currency)}</dd></div>
+      <div className={styles.cashTotal}><dt>Margen</dt><dd>{formatCashMargin(result.marginPercent) ?? "No definido"}</dd></div>
+      <div className={styles.cashTotal}><dt>Ingresos de equilibrio estimados</dt><dd>{result.breakEvenMinor === null ? "No estimable" : formatCashMoney(result.breakEvenMinor, currency)}</dd></div>
+    </dl> : <p role="status">Completa los tres importes válidos, incluido cero cuando corresponda.</p>}
+    <p className={styles.utilityNote}>El equilibrio supone costos fijos constantes y la misma proporción de costos variables sobre ingresos. Cambiar moneda borra los importes; no convierte divisas.</p>
+    <button type="button" className={styles.utilityButton} onClick={() => setInputs({ revenue: "", fixed: "", variable: "" })}>Limpiar simulación</button>
+    {experienceQuoteAllowed === true && <ExperienceQuoteFields key={currency} currency={currency}/>}
+  </details>;
 }

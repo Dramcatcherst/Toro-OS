@@ -39,11 +39,18 @@ export type ToroInferenceRequest = {
   inputTokens: number;
   maxOutputTokens: number;
   timeoutMs: number;
+  // Optional trusted, current evidence from the existing worker. Routine
+  // requests are not silently upgraded when economy capacity is unavailable.
+  routineEscalation?: {
+    reason: "economy_insufficient" | "material_deadline_or_risk";
+    evidenceRef: string;
+    policyRevision: string;
+  };
 };
 
 type BlockReason =
   | "invalid_input" | "scope_mismatch" | "lease_invalid" | "authority_gate"
-  | "source_unresolved" | "no_approved_model" | "budget_or_time_exhausted";
+  | "source_unresolved" | "no_approved_model" | "budget_or_time_exhausted" | "advanced_not_justified";
 
 export type ToroInferencePlan =
   | { state: "blocked"; reason: BlockReason; canDispatch: false }
@@ -58,6 +65,7 @@ export type ToroInferencePlan =
       timeoutMs: number;
       maxOutputTokens: number;
       canDispatch: false;
+      routineEscalation?: NonNullable<ToroInferenceRequest["routineEscalation"]>;
       requiresAtomicBudgetReservation: true;
       requiresProviderBinding: true;
       requiresIndependentReadback: true;
@@ -116,6 +124,11 @@ export function planToroWorkerInference(input: {
   if (!positive(request.inputTokens) || !positive(request.maxOutputTokens)) return block("invalid_input");
   if (policy.remainingTimeMs < request.timeoutMs || expiry - nowMs <= request.timeoutMs ||
       policy.remainingUsdMicros === 0) return block("budget_or_time_exhausted");
+  const escalation = request.routineEscalation;
+  const advancedJustified = request.workKind === "complex" ||
+    (request.workKind === "routine" && escalation !== undefined && escalation !== null &&
+      ["economy_insufficient", "material_deadline_or_risk"].includes(escalation.reason) &&
+      boundedString(escalation.evidenceRef) && escalation.policyRevision === policy.revision);
   const eligible = policy.approvedModels.filter(m => m && boundedString(m.provider) &&
     boundedString(m.model) && boundedString(m.revision) && boundedString(m.priceEvidenceRef) &&
     (m.tier === "economy" || m.tier === "reasoning") &&
@@ -141,12 +154,17 @@ export function planToroWorkerInference(input: {
     return tier || a.cost - b.cost ||
       JSON.stringify([a.m.provider, a.m.model, a.m.revision]).localeCompare(JSON.stringify([b.m.provider, b.m.model, b.m.revision]));
   });
-  const best = candidates[0];
+  const best = candidates.find(candidate => candidate.m.tier === "economy" || advancedJustified);
+  if (!best && candidates.length > 0) return block("advanced_not_justified");
   if (!best) return block("budget_or_time_exhausted");
   return {
     state: "candidate", provider: best.m.provider, model: best.m.model, revision: best.m.revision,
     policyRevision: policy.revision, upperBoundUsdMicros: best.cost, timeoutMs: request.timeoutMs,
-    maxOutputTokens: request.maxOutputTokens, canDispatch: false, requiresAtomicBudgetReservation: true,
+    maxOutputTokens: request.maxOutputTokens, canDispatch: false,
+    ...(request.workKind === "routine" && best.m.tier === "reasoning" && escalation ? {
+      routineEscalation: { reason: escalation.reason, evidenceRef: escalation.evidenceRef, policyRevision: escalation.policyRevision },
+    } : {}),
+    requiresAtomicBudgetReservation: true,
     requiresProviderBinding: true, requiresIndependentReadback: true,
   };
 }

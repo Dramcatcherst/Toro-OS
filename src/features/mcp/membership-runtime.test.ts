@@ -81,6 +81,42 @@ describe("MCP identity resolver to canonical receipt reader", () => {
     expect(requests.every(item => item.headers.get("authorization") === "Bearer synthetic-access-token")).toBe(true);
   });
 
+  it("charges every real identity and canonical read against one shared budget", async () => {
+    const requests = serveFixture();
+    let calls = 0;
+    const budget = { charge: () => { calls++; } };
+    const runtime = await resolveToroMcpBearerRuntime("synthetic-access-token", undefined, budget);
+    const identityCalls = calls;
+    const result = await runToroMcpReadTool("get_execution_receipts", {}, runtime);
+    expect(result.error).toBeUndefined();
+    expect(identityCalls).toBeGreaterThan(0);
+    expect(calls).toBe(requests.length);
+    expect(calls).toBeGreaterThan(identityCalls);
+    expect(requests.every(item => item.headers.get("authorization") === "Bearer synthetic-access-token")).toBe(true);
+  });
+
+  it("does not dispatch a canonical ledger read once the shared budget is exhausted", async () => {
+    const requests = serveFixture();
+    let remaining = 30;
+    const budget = { charge: () => { if (remaining === 0) throw Error("budget"); remaining--; } };
+    const runtime = await resolveToroMcpBearerRuntime("synthetic-access-token", undefined, budget);
+    expect(runtime.context?.orgId).toBe(ORG_A);
+    remaining = 0;
+    const before = requests.length;
+    const result = await runToroMcpReadTool("get_execution_receipts", {}, runtime);
+    expect(result.error).toMatchObject({ code: "rate_limited", retryable: false });
+    expect(result.data).toBeUndefined();
+    expect(requests).toHaveLength(before);
+  });
+
+  it("does not dispatch identity requests once the shared budget is exhausted", async () => {
+    const requests = serveFixture();
+    const runtime = await resolveToroMcpBearerRuntime("synthetic-access-token", undefined, { charge: () => { throw Error("budget"); } });
+    expect(runtime.context).toBeUndefined();
+    expect(runtime.error).toBeDefined();
+    expect(requests).toHaveLength(0);
+  });
+
   it("identifies the current caller separately from the historical receipt actor", async () => {
     serveFixture();
     const runtime = await resolveToroMcpBearerRuntime("synthetic-access-token");

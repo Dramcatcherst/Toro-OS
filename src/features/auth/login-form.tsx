@@ -11,7 +11,7 @@ import { authFetch, withAuthBudget } from "./request-budget";
 import styles from "./auth.module.css";
 import { oauthConsentNextPath } from "./oauth-consent";
 
-export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamTeamAccess?: boolean; authorizationId?: string }) {
+export function LoginForm({ direct=false, dreamTeamAccess = false, authorizationId }: { direct?: boolean; dreamTeamAccess?: boolean; authorizationId?: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
@@ -29,7 +29,7 @@ export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamT
     setSubmitting(true);
     setError(null);
     const requested = searchParams.getAll("next");
-    const nextPath = safeNextPath(requested.length === 1 ? requested[0] : null, { portalOnly: dreamTeamAccess });
+    const nextPath = safeNextPath(requested.length === 1 ? requested[0] : null, { portalOnly: dreamTeamAccess, browserNavigation: true });
 
     try {
       if (dreamTeamAccess) {
@@ -48,7 +48,7 @@ export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamT
         setPassword("");
         // Cookies are issued by the server. Start a new document so an earlier
         // anonymous Router Cache entry cannot survive a successful sign-in.
-        window.location.replace(consentNextPath ?? safeNextPath(result.nextPath, { portalOnly: true }));
+        window.location.replace(consentNextPath ?? safeNextPath(result.nextPath, { portalOnly: true, browserNavigation: true }));
         return;
       } else {
         const supabase = createBrowserSupabaseClient();
@@ -125,8 +125,8 @@ export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamT
       </button>
       <details className={styles.help}>
         <summary>Ayuda para entrar o recuperar el acceso</summary>
-        <p>{dreamTeamAccess ? "Usa el mismo usuario y contraseña. Si debes actualizar tu acceso, completa el proceso en DreamTeam y vuelve aquí. Cada sitio conserva su sesión." : "Usa tu correo de trabajo. Si no puedes entrar, solicita ayuda al administrador de tu cuenta."}</p>
-        {dreamTeamAccess ? <a href="https://dream-team-public.vercel.app/dreamteam/ingresar" target="_blank" rel="noopener noreferrer">Abrir acceso de DreamTeam ↗</a> : null}
+        <p>{direct ? "Si tu cuenta tiene un correo propio, usa ese correo. Si necesitas recuperar el acceso, contacta a administración." : dreamTeamAccess ? "Usa el mismo usuario y contraseña. Si debes actualizar tu acceso, completa el proceso en DreamTeam y vuelve aquí. Cada sitio conserva su sesión." : "Usa tu correo de trabajo. Si no puedes entrar, solicita ayuda al administrador de tu cuenta."}</p>
+        {!direct && dreamTeamAccess ? <a href="https://dream-team-public.vercel.app/dreamteam/ingresar" target="_blank" rel="noopener noreferrer">Abrir acceso de DreamTeam ↗</a> : null}
       </details>
     </form>
   );

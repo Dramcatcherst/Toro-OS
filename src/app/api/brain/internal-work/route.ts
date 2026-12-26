@@ -1,9 +1,12 @@
+import {directionTask} from "@/features/actions/direction-task";
+import {isPortalDeployment} from "@/lib/server/public-demo";
 import { publicDemoResponse } from "@/lib/server/public-demo";
 import { NextResponse } from "next/server";
 
 import { createToroInternalWork } from "@/features/actions/internal-work-server";
 
 export async function POST(request: Request) {
+  if(isPortalDeployment())return directionTask(request);
   const demo = publicDemoResponse();
   if (demo) return demo;
   const body = await request.json().catch(() => null);

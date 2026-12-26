@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
@@ -70,31 +71,38 @@ export async function dreamTeamLogin(request: Request) {
       const { url, publishableKey } = getSupabasePublicConfig();
       // The cookie and identity contracts below belong to this existing project.
       if (url.replace(/\/$/, "") !== CANONICAL_ORIGIN) throw new Error("identity_origin_mismatch");
-      const upstream = await authFetch(signal)(DREAMTEAM_LOGIN_ENDPOINT, {
-        method: "POST", redirect: "error", cache: "no-store",
-        headers: { "Content-Type": "application/json", "User-Agent": "TORO-Portal-Identity/1" },
-        body: JSON.stringify({ identifier: credentials.identifier, password: credentials.password, nextPath: "/" }),
-      });
-      if (upstream.status === 429) {
-        const seconds = upstream.headers.get("retry-after");
-        return reply("Demasiados intentos. Espera unos minutos.", 429,
-          seconds && /^\d{1,4}$/.test(seconds) ? seconds : "900");
+      const provider = process.env.TORO_LOGIN_PROVIDER ?? "dreamteam";
+      if(provider!=="dreamteam" && provider!=="supabase") return reply("Proveedor de acceso no disponible.",503);
+      if(provider==="supabase" && process.env.VERCEL_ENV!=="preview")return reply("Acceso no disponible.",503);
+      let jar=new Map<string,string>();
+      let expectedUser:string|undefined;
+      if(provider==="dreamteam"){
+        const upstream = await authFetch(signal)(DREAMTEAM_LOGIN_ENDPOINT, {
+          method: "POST", redirect: "error", cache: "no-store",
+          headers: { "Content-Type": "application/json", "User-Agent": "TORO-Portal-Identity/1" },
+          body: JSON.stringify({ identifier: credentials.identifier, password: credentials.password, nextPath: "/" }),
+        });
+        if (upstream.status === 429) {
+          const seconds = upstream.headers.get("retry-after");
+          return reply("Demasiados intentos. Espera unos minutos.", 429,
+            seconds && /^\d{1,4}$/.test(seconds) ? seconds : "900");
+        }
+        if (upstream.status === 400 || upstream.status === 401 || upstream.status === 403) {
+          return reply("Usuario o contraseña incorrectos, o acceso no habilitado.", 401);
+        }
+        if (!upstream.ok) throw new Error("identity_unavailable");
+        const result = JSON.parse(await limitedText(upstream.body, 2048, signal));
+        if (result?.ok !== true || result.nextPath !== "/") {
+          return reply("Completa la actualización de tu acceso en DreamTeam y vuelve aquí.", 403);
+        }
+        const setCookies = upstream.headers.getSetCookie();
+        if (setCookies.length > 8 || setCookies.join("").length > 24_000) throw new Error("cookie_limit");
+        const cookieHeaders = new Headers();
+        setCookies.forEach(value => cookieHeaders.append("set-cookie", value));
+        jar = new Map(new NextResponse(null, { headers: cookieHeaders }).cookies.getAll()
+          .filter(cookie => COOKIE_NAME.test(cookie.name) && cookie.value).map(cookie => [cookie.name, cookie.value]));
+        if (!jar.size) throw new Error("missing_identity_cookie");
       }
-      if (upstream.status === 400 || upstream.status === 401 || upstream.status === 403) {
-        return reply("Usuario o contraseña incorrectos, o acceso no habilitado.", 401);
-      }
-      if (!upstream.ok) throw new Error("identity_unavailable");
-      const result = JSON.parse(await limitedText(upstream.body, 2048, signal));
-      if (result?.ok !== true || result.nextPath !== "/") {
-        return reply("Completa la actualización de tu acceso en DreamTeam y vuelve aquí.", 403);
-      }
-      const setCookies = upstream.headers.getSetCookie();
-      if (setCookies.length > 8 || setCookies.join("").length > 24_000) throw new Error("cookie_limit");
-      const cookieHeaders = new Headers();
-      setCookies.forEach(value => cookieHeaders.append("set-cookie", value));
-      const jar = new Map(new NextResponse(null, { headers: cookieHeaders }).cookies.getAll()
-        .filter(cookie => COOKIE_NAME.test(cookie.name) && cookie.value).map(cookie => [cookie.name, cookie.value]));
-      if (!jar.size) throw new Error("missing_identity_cookie");
       const supabase = createServerClient(url, publishableKey, { global: { fetch: authFetch(signal) }, cookies: {
         getAll: () => [...jar].map(([name, value]) => ({ name, value })),
         setAll: cookies => cookies.forEach(({ name, value }) => {
@@ -102,6 +110,26 @@ export async function dreamTeamLogin(request: Request) {
           if (COOKIE_NAME.test(name)) { if (value) jar.set(name, value); else jar.delete(name); }
         }),
       } });
+      if(provider==="supabase"){
+        const secret=process.env.AUTH_FINGERPRINT_SECRET;
+        if(!secret || secret.length<32) return reply("Acceso no disponible.",503);
+        const hash=(v:string)=>createHmac("sha256",secret).update(v.trim().toLowerCase()).digest("hex");
+        const id=credentials.identifier.toLowerCase();
+        const email=id.includes("@")?id:id+"@dreamteam.internal";
+        // Trust only the hosting platform's verified ingress in the pilot.
+        const network=request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+        if(!network)return reply("Acceso no disponible.",503);
+        const keys={p_subject_hash:hash(email),p_network_hash:hash(network)};
+        const check=await supabase.rpc("check_login_rate_limit",keys);
+        if(check.error || check.data?.allowed!==true)return reply("Espera antes de volver a intentar.",429,"900");
+        const {data,error}=await supabase.auth.signInWithPassword({email,password:credentials.password});
+        const valid=!error && !!data.user?.id && jar.size>0;
+        const log=await supabase.rpc("record_login_attempt",{...keys,p_outcome:valid?"success":"invalid"});
+        if(log.error)return reply("Acceso no disponible.",503);
+        if(!valid || !data.user)return reply("Usuario o contraseña incorrectos, o acceso no habilitado.",401);
+        if(data.user.app_metadata?.force_password_change)return reply("Tu cuenta requiere actualizar la contraseña.",403);
+        expectedUser=data.user.id;
+      }
       // Validate against Auth, active roles and the existing DreamTeam session RPC
       // before making any provider cookie usable on this host.
       let verificationCode = "PV00";
@@ -109,12 +137,12 @@ export async function dreamTeamLogin(request: Request) {
         verificationCode = verificationCodes[code];
       });
       signal.throwIfAborted();
-      if (!context || (!context.orgId && !context.requiresContextChoice)) {
+      if (!context || (expectedUser && context.userId!==expectedUser) || (!context.orgId && !context.requiresContextChoice)) {
         // Only a fixed diagnostic code; never log identity, provider errors or cookies.
         console.warn("[TORO portal login] verification failed", { code: verificationCode });
         return reply(`La contraseña fue aceptada, pero TORO no pudo validar la sesión. Referencia: ${verificationCode}.`, 403);
       }
-      const response = NextResponse.json({ ok: true, nextPath: credentials.nextPath },
+      const response = NextResponse.json({ ok: true, nextPath: credentials.nextPath === "/my-toro" && process.env.TORO_PORTAL_V18_ENABLED === "true" ? "/portal-v18" : credentials.nextPath },
         { headers: { "Cache-Control": "private, no-store, max-age=0" } });
       const existingNames = new NextRequest(request.url, { headers: request.headers }).cookies.getAll().map(cookie => cookie.name);
       const options = { path: "/", secure: new URL(request.url).protocol === "https:", sameSite: "lax" as const,
@@ -127,6 +155,6 @@ export async function dreamTeamLogin(request: Request) {
     }, request.signal);
   } catch {
     // No provider payload, identifier, password, cookie or exception in logs/UI.
-    return reply("DreamTeam no respondió. Inténtalo de nuevo en unos minutos.", 503);
+    return reply(process.env.TORO_LOGIN_PROVIDER==="supabase"?"Servicio de acceso no disponible.":"DreamTeam no respondió. Inténtalo de nuevo en unos minutos.", 503);
   }
 }

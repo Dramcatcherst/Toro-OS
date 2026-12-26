@@ -1,0 +1,24 @@
+-- Private configuration required before review. Never apply this template directly.
+create function public.toro_portal_task_create_v1(p_title text,p_request uuid)
+returns jsonb language plpgsql security definer set search_path='' as $body$
+declare
+ hotel constant uuid:='{{TORO_DIRECTION_ORG_ID}}';
+ actor constant uuid:='{{TORO_DIRECTION_USER_ID}}';
+ proj uuid;
+ task uuid;
+ title text:=btrim(p_title);
+ k text:='toro_intake:portal:'||p_request::text;
+begin
+ if auth.uid() is distinct from actor or (select count(distinct r.code) from public.user_roles ur join public.roles r on r.id=ur.role_id where ur.user_id=actor and ur.org_id=hotel and ur.status='active' and ur.revoked_at is null and r.code in ('ADMIN','GERENCIA'))<>2 then raise insufficient_privilege; end if;
+ if title is null or length(title) not between 3 and 180 or title ~ '[[:cntrl:]]' or p_request is null then raise invalid_parameter_value; end if;
+ select id into strict proj from operations.projects where org_id=hotel and project_key='toro_executive_control' and active for share;
+ insert into operations.tasks(org_id,task_key,task_name,project_id,category,status,priority,area,owner_name,created_date,source_label,active,source_system,source_table,source_record_id,canonical_module_key,module_lead)
+ values(hotel,k,title,proj,'TORO Executive Control','planned','medium','Projects','Dirección',now(),'TORO conversational action',true,'TORO','brain.internal-work','portal:'||p_request::text,'toro_executive_control','TORO')
+ on conflict(org_id,task_key) do nothing returning id into task;
+ if task is not null then return jsonb_build_object('state','created','id',task); end if;
+ select id into task from operations.tasks where org_id=hotel and task_key=k and project_id=proj and task_name=title and source_table='brain.internal-work' and source_record_id='portal:'||p_request::text;
+ if task is null then return jsonb_build_object('state','conflict');end if;
+ return jsonb_build_object('state','replayed','id',task);
+end $body$;
+revoke all on function public.toro_portal_task_create_v1(text,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.toro_portal_task_create_v1(text,uuid) to authenticated;

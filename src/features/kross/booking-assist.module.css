@@ -40,3 +40,13 @@
  .primaryAction, .primaryAction:hover { background:ButtonFace; color:ButtonText; border-color:ButtonText; }
  .shell :is(a,button,input,select):focus-visible { outline-color:Highlight; }
 }
+
+/* The new V18 shell supplies the surrounding layout; retain the canonical form styling. */
+.embeddedShell { min-width:0; color:#edf4fb; color-scheme:dark; }
+.embeddedShell *, .embeddedShell *::before, .embeddedShell *::after { box-sizing:border-box; }
+.embeddedShell .panel{box-shadow:none;border:0;background:white;color:#133f39;border-radius:22px;padding:clamp(16px,3vw,28px)}
+.embeddedShell .form{gap:16px}
+.embeddedShell .form input,.embeddedShell .form select{background:#f7faf4;border:1px solid #93aa9f;border-radius:12px;min-height:48px;font-size:16px}
+.embeddedShell .primaryAction{background:#114c40;color:white;border-radius:14px}
+.embeddedShell .limits,.embeddedShell .badge{background:#eef6ec;color:#215145;border:none;border-radius:12px}
+@media(max-width:500px){.embeddedShell .form{grid-template-columns:1fr}}

@@ -125,7 +125,7 @@ export async function resolveCurrentOnboarding(): Promise<ToroOnboardingView | n
 
   let firstValueTargets: ToroOnboardingFirstValueTarget[] = [];
   const adaptedJourney: ToroOnboardingJourney | null =
-    journeyKey && rawJourney
+    journeyKey && rawJourney && Array.isArray(rawJourney.steps) && rawJourney.steps.length > 0
       ? {
           key: journeyKey,
           purpose: rawJourney.purpose,

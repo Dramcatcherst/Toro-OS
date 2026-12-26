@@ -22,3 +22,24 @@ describe("existing DreamTeam session policy", () => {
     expect(await portalSessionAllowed({ rpc: async () => { throw new Error("private transport"); } } as unknown as SupabaseClient)).toBe(false);
   });
 });
+
+it("cancels a stalled policy check, denies access and allows a fresh check", async () => {
+  vi.useFakeTimers();
+  try {
+    const diagnose = vi.fn();
+    const abortSignal = vi.fn<(signal: AbortSignal) => Promise<never>>(() => new Promise(() => {}));
+    const rpc = vi.fn().mockReturnValueOnce({ abortSignal })
+      .mockResolvedValueOnce({ data: { allowed: true }, error: null });
+    const client = { rpc } as unknown as SupabaseClient;
+    const check = portalSessionAllowed(client, diagnose);
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(abortSignal).toHaveBeenCalledOnce();
+    expect(abortSignal.mock.calls[0][0].aborted).toBe(true);
+    expect(await check).toBe(false);
+    expect(diagnose).toHaveBeenCalledWith("session_transport");
+    expect(await portalSessionAllowed(client)).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});

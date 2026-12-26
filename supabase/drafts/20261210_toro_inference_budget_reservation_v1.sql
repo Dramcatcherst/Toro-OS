@@ -153,6 +153,17 @@ begin
      or (v_admission->>'workKind'='complex' and v_model->>'tier'<>'reasoning')
      or jsonb_typeof(v_model->'allowedDataClasses') is distinct from 'array'
   then return null; end if;
+  -- EFFICIENCY FIRST: the storage boundary independently enforces the existing
+  -- planning rule. Only trusted worker admission may supply current evidence.
+  if v_admission->>'workKind'='routine' and v_model->>'tier'='reasoning' then
+    if jsonb_typeof(v_admission->'routineEscalation') is distinct from 'object'
+       or coalesce(v_admission#>>'{routineEscalation,reason}','') not in ('economy_insufficient','material_deadline_or_risk')
+       or jsonb_typeof(v_admission#>'{routineEscalation,evidenceRef}') is distinct from 'string'
+       or nullif(btrim(v_admission#>>'{routineEscalation,evidenceRef}'),'') is null
+       or length(v_admission#>>'{routineEscalation,evidenceRef}')>256
+       or v_admission#>>'{routineEscalation,policyRevision}' is distinct from p_policy_revision
+    then return null; end if;
+  end if;
   if not (v_model->'allowedDataClasses' @> jsonb_build_array(v_admission->>'dataClass')) then return null; end if;
   foreach v_field in array array['maxInputTokens','maxOutputTokens','inputUsdMicrosPerMillion','outputUsdMicrosPerMillion','expiresEpochMs'] loop
     if jsonb_typeof(v_model->v_field) is distinct from 'number'
@@ -205,7 +216,13 @@ begin
       'provider',p_provider,'model',p_model,'modelRevision',p_model_revision,
       'providerBindingRef',v_admission->>'providerBindingRef','priceEvidenceRef',v_admission->>'priceEvidenceRef',
       'inputTokens',v_admission->'inputTokens','maxOutputTokens',v_admission->'maxOutputTokens',
-      'timeoutMs',v_admission->'timeoutMs','contextAuthorizationRef',v_admission->>'contextAuthorizationRef'),
+      'timeoutMs',v_admission->'timeoutMs','contextAuthorizationRef',v_admission->>'contextAuthorizationRef')
+      || case when v_admission->>'workKind'='routine' and v_model->>'tier'='reasoning'
+         then jsonb_build_object('routineEscalation',jsonb_build_object(
+           'reason',v_admission#>>'{routineEscalation,reason}',
+           'evidenceRef',v_admission#>>'{routineEscalation,evidenceRef}',
+           'policyRevision',p_policy_revision))
+         else '{}'::jsonb end,
     jsonb_build_object('reservedBeforeUsdMicros',v_reserved,'limitUsdMicros',v_limit),
     jsonb_build_object('phase','budget_reserved_only','providerCallOccurred',false,'externalActions',0,
       'fencingToken',p_fencing_token,'parentFence',p_parent_fence),

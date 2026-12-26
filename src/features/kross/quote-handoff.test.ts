@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  compareManualQuotes,
   nextQuoteHandoffQuestion,
   prepareQuoteHandoff,
 } from "./quote-handoff";
@@ -78,5 +79,32 @@ describe("prepareQuoteHandoff", () => {
     expect(nextQuoteHandoffQuestion(result)).toBe(
       "¿Qué fechas tienes en mente para llegada y salida?",
     );
+  });
+});
+
+describe("manual quote comparison", () => {
+  const option = {id:"a",currency:"USD" as const,nightlyMinor:10000,rooms:2,discountBps:1000};
+  const compare = (options: Parameters<typeof compareManualQuotes>[2]) => compareManualQuotes("2026-12-22","2026-12-25",options);
+  it("compares alternatives without adding their potential revenue", () => {
+    expect(compare([option,{...option,id:"b",discountBps:0}])).toEqual({
+      currency:"USD",nights:3,state:"manual_estimate",estimates:[
+        {id:"a",grossMinor:60000,discountMinor:6000,netMinor:54000},
+        {id:"b",grossMinor:60000,discountMinor:0,netMinor:60000}
+      ]
+    });
+  });
+  it("rounds discounts to the nearest cent", () => {
+    expect(compare([{...option,nightlyMinor:1,rooms:1,discountBps:5000}])?.estimates[0].netMinor).toBe(1);
+  });
+  it.each([{rooms:6},{rooms:0},{discountBps:10001},{discountBps:-1},{nightlyMinor:1.5},{nightlyMinor:-1}])("rejects invalid option %j", patch => {
+    expect(compare([{...option,...patch}])).toBeNull();
+  });
+  it("rejects mixed currencies and duplicate identifiers", () => {
+    expect(compare([option,{...option,id:"b",currency:"CRC"}])).toBeNull();
+    expect(compare([option,option])).toBeNull();
+  });
+  it("rejects more than five options and invalid dates", () => {
+    expect(compare(Array.from({length:6},(_,i)=>({...option,id:String(i)})))).toBeNull();
+    expect(compareManualQuotes("2026-02-30","2026-03-02",[option])).toBeNull();
   });
 });

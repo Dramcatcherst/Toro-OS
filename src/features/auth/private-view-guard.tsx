@@ -26,17 +26,25 @@ export function notifyPrivateContextChange() {
   window.dispatchEvent(new Event(PRIVATE_VIEW_LOCAL_INVALIDATION_EVENT));
 }
 
+export function parsePrivateInvalidation(value: string | null, now: number): { kind: "context" | "logout"; at: number } | null {
+  const signal = value?.match(/^(context|logout):([0-9]{1,16}):[a-z0-9-]+$/);
+  if (!signal || !Number.isFinite(now)) return null;
+  const at = Number(signal[2]);
+  if (!Number.isSafeInteger(at) || at <= 0 || at > now) return null;
+  return { kind: signal[1] === "context" ? "context" : "logout", at };
+}
+
 function newerDocumentSignal() {
   try {
     const value = window.localStorage.getItem(PRIVATE_VIEW_INVALIDATION_KEY);
-    const signal = value?.match(/^(context|logout):([0-9]{1,16}):[a-z0-9-]+$/);
+    const signal = parsePrivateInvalidation(value, Date.now());
     const startedAt = window.performance?.timeOrigin;
     if (!signal || !Number.isFinite(startedAt) || startedAt <= 0) return null;
-    const at = Number(signal[2]);
+    const at = signal.at;
     // Storage is untrusted UI metadata. Unknown/future clocks never authorize
     // a reload loop or establish freshness; live invalidation still works.
     if (!Number.isSafeInteger(at) || at > Date.now() || at < Math.floor(startedAt)) return null;
-    return signal[1] === "context" ? "context" : "logout";
+    return signal.kind;
   } catch {
     // Native server checks remain authoritative when storage is unavailable.
     return null;
@@ -62,7 +70,9 @@ export function PrivateViewGuard({ children }: { children: ReactNode }) {
       if (event.key !== PRIVATE_VIEW_INVALIDATION_KEY || !event.newValue) return;
       // A private-page reload could race the other tab's pending logout POST.
       // The login document never contains the old private page's server payload.
-      navigate(event.newValue.startsWith("context:") ? "context" : "logout");
+      const signal = parsePrivateInvalidation(event.newValue, Date.now());
+      if (signal) navigate(signal.kind);
+      else navigate("logout"); // Fail closed on malformed live invalidation.
     };
     const pagehide = () => { discard(); };
     const pageshow = (event: PageTransitionEvent) => {

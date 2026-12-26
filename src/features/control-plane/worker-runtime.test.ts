@@ -583,6 +583,44 @@ describe("AI inference preflight for an existing fenced run", () => {
     expect(planToroWorkerInference({...base, request: {...base.request, workKind: "complex"}}))
       .toMatchObject({state: "candidate", model: "reasoning", upperBoundUsdMicros: 400});
   });
+  it("does not silently escalate a routine task when only advanced reasoning is approved", () => {
+    const reasoningOnly = {...base.policy, approvedModels: [base.policy.approvedModels[0]]};
+    expect(planToroWorkerInference({...base, policy: reasoningOnly}))
+      .toEqual({state: "blocked", reason: "advanced_not_justified", canDispatch: false});
+  });
+  it("allows evidence-bound escalation when economy cannot serve a material routine need", () => {
+    const policy = {...base.policy, approvedModels: [base.policy.approvedModels[0]]};
+    const routineEscalation = {reason: "economy_insufficient" as const,
+      evidenceRef: "receipt-verified-economy-insufficient", policyRevision: policy.revision};
+    expect(planToroWorkerInference({...base, policy, request: {...base.request, routineEscalation}}))
+      .toMatchObject({state: "candidate", model: "reasoning", canDispatch: false, routineEscalation});
+    expect(planToroWorkerInference({...base, request: {...base.request, routineEscalation}}))
+      .not.toHaveProperty("routineEscalation");
+    // An approved economy candidate still takes precedence even with escalation evidence.
+    expect(planToroWorkerInference({...base, request: {...base.request, routineEscalation}}))
+      .toMatchObject({state: "candidate", model: "economy", canDispatch: false});
+  });
+  it("rejects empty evidence and evidence from another policy revision", () => {
+    const policy = {...base.policy, approvedModels: [base.policy.approvedModels[0]]};
+    for (const routineEscalation of [
+      {reason: "economy_insufficient" as const, evidenceRef: "", policyRevision: policy.revision},
+      {reason: "material_deadline_or_risk" as const, evidenceRef: "receipt", policyRevision: "old"},
+    ]) expect(planToroWorkerInference({...base, policy, request: {...base.request, routineEscalation}}))
+      .toMatchObject({state: "blocked", reason: "advanced_not_justified"});
+  });
+  it("keeps budget, source, privacy and authority gates independent of escalation", () => {
+    const policy = {...base.policy, approvedModels: [base.policy.approvedModels[0]]};
+    const request = {...base.request, routineEscalation: {reason: "material_deadline_or_risk" as const,
+      evidenceRef: "receipt", policyRevision: policy.revision}};
+    expect(planToroWorkerInference({...base, policy: {...policy, remainingUsdMicros: 0}, request}))
+      .toMatchObject({reason: "budget_or_time_exhausted"});
+    expect(planToroWorkerInference({...base, policy, request: {...request, sourceState: "conflict"}}))
+      .toMatchObject({reason: "source_unresolved"});
+    expect(planToroWorkerInference({...base, policy, request: {...request, dataClass: "restricted"}}))
+      .toMatchObject({reason: "no_approved_model"});
+    expect(planToroWorkerInference({...base, policy, request, run: {...run, businessRisk: "High"}}))
+      .toMatchObject({reason: "authority_gate"});
+  });
   it("rejects stale, missing, conflicting and unspecified current facts", () => {
     for (const sourceState of ["stale", "missing", "conflict", "not_required"] as const)
       expect(planToroWorkerInference({...base, request: {...base.request, sourceState}}))

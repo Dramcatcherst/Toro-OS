@@ -22,6 +22,7 @@ import {
   businessStatusFromProjection,
   prioritiesFromOwnerAttention,
   searchToroProjectionResult,
+  focusToroProjection,
 } from "@/features/mcp/read-adapter";
 import {
   loadBrainProjectionView,
@@ -214,6 +215,9 @@ async function readCanonicalLedger(
   const source = tool === "get_pending_decisions"
     ? "operations.executive_decisions" : "public.toro_execution_receipts";
   const unavailable = (code?: string) => {
+    if (code === "TORO_READ_BUDGET") {
+      return errorResponse(tool, request, "rate_limited", "The shared TORO read budget is exhausted.", false);
+    }
     if (code === "42501" || code === "PGRST106" || code === "PGRST202" || code === "PGRST205") {
       return errorResponse(tool, request, "capability_unavailable",
         "The canonical ledger is unavailable to this authenticated read client. Scoped data-plane access must be verified.", false);
@@ -438,9 +442,24 @@ export async function runToroMcpReadTool(
     }
   }
 
+  // focusRef comes from the existing status contract. Treat it only as an exact
+  // continuation reference, never as identity, authority, or a cached object.
+  const focusRequested = tool === "get_brain_status" && input.focusRef !== undefined;
+  const focusRef = focusRequested ? input.focusRef : undefined;
+  if (focusRequested && (typeof focusRef !== "string" || !focusRef || focusRef !== focusRef.trim() ||
+      focusRef.length > 240 || /[\u0000-\u001f\u007f]/.test(focusRef))) {
+    return errorResponse(tool, {...input, correlationId}, "invalid_request", "Choose a valid exact object reference.", false);
+  }
+  const focusScope = canonicalScopeRefForOrgId(resolved.context.orgId);
+  if (focusRequested && input.scopeRef !== undefined && input.scopeRef !== focusScope) {
+    return errorResponse(tool, {...input, correlationId}, "forbidden", "The requested Brain scope is not the active organization.", false);
+  }
+  if (focusRequested && (!runtime.context || !runtime.supabase)) {
+    return errorResponse(tool, {...input, correlationId}, "runtime_unconfigured", "A caller-bound client is required to continue Brain context.", false);
+  }
   let view;
   try {
-    const options = { purpose: tool === "search_toro" ? "search" as const : "visual" as const };
+    const options = { purpose: tool === "search_toro" || focusRequested ? "search" as const : "visual" as const };
     view = runtime.supabase
       ? await loadBrainProjectionViewForContext(resolved.context, runtime.supabase, options)
       : await loadBrainProjectionView(options);
@@ -464,7 +483,17 @@ export async function runToroMcpReadTool(
     );
   }
 
-  const projection = view.projection;
+  let projection = view.projection;
+  if (focusRequested) {
+    if (projection.context.mode !== "organization" || projection.context.scopeRef !== focusScope) {
+      return errorResponse(tool, {...input, correlationId}, "forbidden", "The current Brain scope could not be verified.", false);
+    }
+    const focused = focusToroProjection(projection, focusRef as string);
+    if (!focused) {
+      return errorResponse(tool, {...input, correlationId}, "not_found", "That object is not available in the current bounded authorized context. Search again.", false);
+    }
+    projection = focused;
+  }
   const base = {
     contractVersion: TORO_MCP_CONTRACT_VERSION,
     tool,
@@ -483,6 +512,7 @@ export async function runToroMcpReadTool(
   if (tool === "get_brain_status") {
     return {
       ...base,
+      ...(focusRequested ? { generatedAt: projection.generatedAt } : {}),
       partial: projection.partial,
       data: projection,
     };

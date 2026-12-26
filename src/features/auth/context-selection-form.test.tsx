@@ -158,3 +158,22 @@ it("cancels a stalled attempt at the client budget and requires review instead o
   notApplied();
   expect(renderToStaticMarkup(renderForm())).toContain('role="alert"');
 });
+
+it("returns only to the requested V18 page after same-origin verified acknowledgement", async () => {
+  const path="/portal-v18/projects";
+  mocks.fetch.mockResolvedValue(Response.json({state:"selected",destination:path}));
+  const form=renderForm({...selection,returnView:null,returnV18:path});
+  const html=renderToStaticMarkup(form);
+  expect(html).toContain('name="returnV18" value="/portal-v18/projects"');
+  await form.props.onSubmit(event());
+  expect(new URLSearchParams(mocks.fetch.mock.calls[0][1].body).get("returnV18")).toBe(path);
+  expect(mocks.replace).toHaveBeenCalledExactlyOnceWith(path);
+  expect(mocks.notify).toHaveBeenCalledOnce();
+});
+it.each(["/portal-v18/mi-horario","/my-toro","https://other.invalid","/portal-v18/projects?org=foreign"])(
+  "rejects mismatched V18 acknowledgement %s", async destination=>{
+    mocks.fetch.mockResolvedValue(Response.json({state:"selected",destination}));
+    await renderForm({...selection,returnView:null,returnV18:"/portal-v18/projects"}).props.onSubmit(event());
+    notApplied();
+  }
+);

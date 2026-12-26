@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CanonicalBrainReadSlice } from "./canonical-read";
+import { BRAIN_READ_BOUNDS } from "./read-bounds";
 import {
   buildCanonicalBrainLayout,
   buildCanonicalBrainProjection,
@@ -291,5 +292,20 @@ describe("buildCanonicalBrainProjection", () => {
         (point) => point.x >= 0 && point.x <= 100 && point.y >= 0 && point.y <= 100,
       ),
     ).toBe(true);
+  });
+  it("caps search by the shared read contract without claiming total coverage", () => {
+    const slice = makeSlice();
+    slice.projects = Array.from({ length: 30 }, (_, i) => ({ ...slice.projects[0], ref: "project:p" + i }));
+    slice.krossHealth = Array.from({ length: 30 }, (_, i) => ({ ...slice.krossHealth[0], ref: "kross-health:k" + i }));
+    slice.sourceAuthority = Array.from({ length: 30 }, (_, i) => ({ ...slice.sourceAuthority[0], ref: "authority:a" + i }));
+    slice.domainGovernance = Array.from({ length: 30 }, (_, i) => ({ ...slice.domainGovernance[0], ref: "governance:g" + i }));
+    const result = buildCanonicalBrainProjection(slice, { purpose: "search" });
+
+    expect(result.nodes.filter(node => node.kind === "organization")).toHaveLength(BRAIN_READ_BOUNDS.organization.limit);
+    expect(result.nodes.filter(node => node.id.startsWith("project:"))).toHaveLength(BRAIN_READ_BOUNDS.projects.limit);
+    expect(result.nodes.filter(node => node.id.startsWith("kross-health:"))).toHaveLength(BRAIN_READ_BOUNDS.krossHealth.limit);
+    expect(result.nodes.filter(node => node.id.startsWith("authority:"))).toHaveLength(BRAIN_READ_BOUNDS.sourceAuthority.limit);
+    expect(result.nodes.filter(node => node.id.startsWith("governance:"))).toHaveLength(BRAIN_READ_BOUNDS.domainGovernance.limit);
+    expect(result.partial).toBe(true);
   });
 });

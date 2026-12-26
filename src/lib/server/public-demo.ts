@@ -17,7 +17,8 @@ export function isMcpDeployment(): boolean {
 }
 
 export function internalCapabilityEnabled(name: string): boolean {
-  if (isPublicDemo() || process.env[name] !== "true") return false;
+  const enabled = name === "TORO_BRAIN_CANONICAL_READ_ENABLED" ? process.env.TORO_BRAIN_CANONICAL_READ_ENABLED : process.env[name];
+  if (isPublicDemo() || enabled !== "true") return false;
   // Publishing the Portal never enables legacy providers, task writes, MCP or
   // another runtime capability, even if an inherited environment flag is true.
   if (isPortalDeployment()) {
