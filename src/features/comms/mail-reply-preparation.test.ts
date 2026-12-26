@@ -76,6 +76,31 @@ describe("server-only R1-R3 preparation, without a dispatcher", () => {
     expect(result.dispatchRequirements).toContain("atomically_reserve_global_and_case_quota_with_fenced_outbox");
   });
 
+  it.each([
+    "other@example.invalid <guest@example.invalid>",
+    "Guest\u0000 <guest@example.invalid>",
+    "Guest\u2028 <guest@example.invalid>",
+  ])("blocks ambiguous sender headers %# even with a matching native address", from => {
+    const value = input();
+    value.message.from = from;
+    expectReason(value, "recipient_identity_unverified");
+  });
+
+  it.each([".guest@example.invalid", "guest.@example.invalid", "guest@example.-invalid",
+    "guest@example-.invalid", "guest@" + "a".repeat(64) + ".invalid", "a".repeat(65) + "@example.invalid",
+  ])("rejects malformed addresses even when all provider fields agree %#", address => {
+    const value = input();
+    Object.assign(value.message, { from: address, nativeSenderAddress: address, recipientAddress: address });
+    expectReason(value, "recipient_identity_unverified");
+  });
+
+  it("preserves plus addressing, Unicode display names and domain case normalization", () => {
+    const value = input();
+    Object.assign(value.message, { from: "Huésped <Guest+travel@EXAMPLE.invalid>",
+      nativeSenderAddress: "Guest+travel@example.invalid", recipientAddress: "Guest+travel@example.invalid" });
+    expect(prepareToroMailReply(value).state).toBe("prepared");
+  });
+
   it("retains adopted authority but blocks the actual inactive pilot with no activation cutoff", () => {
     const value = input();
     value.policy.runtimeEnabled = false;
@@ -131,6 +156,13 @@ describe("server-only R1-R3 preparation, without a dispatcher", () => {
     expect(b.state).toBe("prepared");
     expect(b.messageKey).toBe(a.messageKey);
     expect(b.actionKey).toBe(a.actionKey);
+  });
+
+  it.each(["Notifications@wespeak.news", "No-Reply@example.invalid", "MAILER-DAEMON@example.invalid",
+    "Postmaster@example.invalid", "DoNotReply@example.invalid"])("routes mixed-case notifier %s to review", address => {
+    const value = input();
+    Object.assign(value.message, { from: address, nativeSenderAddress: address, recipientAddress: address });
+    expectReason(value, "notification_requires_original_channel_resolution");
   });
 
   it.each(["notification", "direct_email"] as const)("never replies to a WeSpeak notifier even when origin is %s", (origin) => {
