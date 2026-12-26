@@ -1,5 +1,19 @@
 # TORO — Plan General
 
+## Prioridad ejecutiva vigente · 2026-12-26
+
+Durante 15 días, distribuir esfuerzo por resultados. Seguridad, huéspedes en curso y vencimientos urgentes tienen precedencia. Revisar por evidencia de cierre.
+
+1. Datos del PMS (25 %). Integrar extractor y escritor existentes. Dos cortes independientes, comparación con origen, repetición sin duplicados y lectura coincidente en Dirección, mensajería y Portal. Separar historia de disponibilidad vigente.
+2. Ventas (20 %). Validar enero a marzo contra históricos, demanda, descuentos acumulados, desayuno, impuestos, villas y margen directo frente a intermediarios. Medir reservas y noches vendidas.
+3. Mensajería (15 %). Priorizar Meta directa, contexto, audio y acciones numeradas. Verificar permisos, entrega y reversión antes de retirar intermediarios.
+4. Finanzas (15 %). Cierre anual, conciliación bancaria y documental, obligaciones y gastos recurrentes. Medir diferencias por moneda.
+5. Operación (10 %). Seguridad, preparación de habitaciones, mantenimiento y responsables por turno.
+6. Cerebro único y Portal (10 %). Consolidar sin perder funciones, objetivo de reducción del 25 % sobre línea base comparable. Priorizar horarios, recepción, caja y tareas con permisos por perfil.
+7. Legal y crecimiento (5 %). Verificar vencimientos y patrimonio, después conversión web y experiencias. Diferir experimentos, nuevos servicios y rediseños secundarios.
+
+Ejecutar lotes independientes en paralelo. Reutilizar el último corte, validar el conjunto antes de activar, comparar resultados y conservar reversión. Mantener las restricciones de coste y acceso. Registrar evidencia y bloqueos en los proyectos existentes.
+
 <!-- TORO-ONE-CONSOLIDATION-INDEX-20261222 -->
 ## Índice ejecutivo de precedencia y ejecución
 
