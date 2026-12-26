@@ -1,3 +1,4 @@
+import { acceptsPasswordChange } from "@/features/auth/direct-access";
 import { NextResponse, type NextRequest } from "next/server";
 import { isMcpDeployment, isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
 import { refreshPortalSession } from "@/lib/supabase/portal-refresh";
@@ -47,6 +48,9 @@ function portalResponse(request: NextRequest) {
   // of letting a later router normalization change an allowlisted destination.
   const canonical = !/[\\%\u0000-\u0020\u007f]/.test(path) &&
     !path.split("/").some(segment => segment.startsWith("."));
+  if (canonical && path === "/api/auth/password" && acceptsPasswordChange(request)) {
+    return privateResponse(NextResponse.next());
+  }
   if(canonical && path==="/api/brain/internal-work" && request.method==="POST" && !request.nextUrl.search &&
      process.env.VERCEL_ENV==="preview" && process.env.TORO_LOGIN_PROVIDER==="supabase" && isPortalV18Path(V18_ROUTES.home) &&
      !request.headers.has("Next-Action") && request.headers.get("origin")===request.nextUrl.origin &&

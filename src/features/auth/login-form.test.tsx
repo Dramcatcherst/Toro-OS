@@ -274,3 +274,25 @@ describe("V18 public login continuation without a private browser environment fl
     },
   );
 });
+
+it("changes a password without navigating or keeping either password", async()=>{
+  mocks.states.push(true,"replacement-for-test","replacement-for-test");
+  mocks.fetch.mockResolvedValue(Response.json({changed:true}));
+  await LoginForm({dreamTeamAccess:true,direct:true}).props.onSubmit({preventDefault:vi.fn()});
+  expect(mocks.fetch.mock.calls[0][0]).toBe("/api/auth/password");
+  expect(mocks.fetch.mock.calls[0][1].headers["x-toro-action"]).toBe("change-password");
+  expect(mocks.states[1]).toBe("");
+  expect(mocks.states.slice(5,8)).toEqual([false,"",""]);
+  noNavigation();
+});
+it("checks confirmation locally",async()=>{
+  mocks.states.push(true,"replacement-for-test","different");
+  await LoginForm({dreamTeamAccess:true,direct:true}).props.onSubmit({preventDefault:vi.fn()});
+  expect(mocks.fetch).not.toHaveBeenCalled();
+  expect(mocks.states[2]).toMatch(/coinciden/);
+});
+it("offers password change only on the direct form",()=>{
+  const html=renderToStaticMarkup(<LoginForm dreamTeamAccess direct/>);
+  expect(html).toContain("Cambiar mi contraseña");
+  expect(html).not.toMatch(/DreamTeam|dream-team-public/);
+});

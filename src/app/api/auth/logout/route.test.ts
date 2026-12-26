@@ -49,3 +49,26 @@ it("keeps local logout unavailable in public demo", async () => {
   expect(response.status).toBe(404);
   expect(response.headers.get("set-cookie")).toBeNull();
 });
+
+const sdk = vi.hoisted(()=>({create:vi.fn(),signOut:vi.fn()}));
+vi.mock("@supabase/ssr",()=>({createServerClient:sdk.create}));
+it.each(["success","offline","rejected","timeout"])("clears local cookies after a direct sign-out: %s",async mode=>{
+  vi.stubEnv("VERCEL_ENV","preview");
+  vi.stubEnv("TORO_LOGIN_PROVIDER","supabase");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL","https://abtyrbqlqbsastmridzp.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY","synthetic");
+  const {POST}=await import(endpoint);
+  sdk.create.mockReturnValue({auth:{signOut:sdk.signOut}});
+  sdk.signOut.mockReset().mockResolvedValue({error:mode==="rejected"?{}:null});
+  if(mode==="offline")sdk.signOut.mockRejectedValue(new Error("unavailable"));
+  if(mode==="timeout"){vi.useFakeTimers();sdk.signOut.mockReturnValue(new Promise(()=>{}));}
+  try {
+    const pending=POST(request());
+    if(mode==="timeout")await vi.advanceTimersByTimeAsync(3000);
+    const result=await pending;
+    expect(sdk.signOut).toHaveBeenCalledWith({scope:"local"});
+    expect(result.cookies.get(cookie)?.maxAge).toBe(0);
+    expect(result.headers.get("location")?.includes("localOnly=1")).toBe(mode!=="success");
+    expect(sdk.create.mock.calls.at(-1)?.[2].cookies.getAll().every((c:{name:string})=>c.name.startsWith(cookie))).toBe(true);
+  } finally {vi.useRealTimers();}
+});

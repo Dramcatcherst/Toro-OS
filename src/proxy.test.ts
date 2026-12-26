@@ -257,3 +257,16 @@ it("isolates the task endpoint from production and foreign origins",()=>{
  expect(check("https://other.invalid")).toBeNull();
  vi.stubEnv("VERCEL_ENV","production");expect(check("https://example.org")).toBeNull();
 });
+
+it("admits only exact same-origin password changes in the direct portal pilot",()=>{
+  vi.stubEnv("TORO_DEPLOYMENT_MODE","portal");
+  vi.stubEnv("TORO_LOGIN_PROVIDER","supabase");
+  vi.stubEnv("VERCEL_ENV","preview");
+  const origin="https://toro.invalid";
+  const headers={origin,"sec-fetch-site":"same-origin","x-toro-action":"change-password","content-type":"application/json"};
+  const check=(suffix="",extra={},method="POST")=>proxy(new NextRequest(origin+"/api/auth/password"+suffix,{method,headers:{...headers,...extra}}));
+  expect(check().headers.get("x-middleware-next")).toBe("1");
+  for(const response of [check("?a=1"),check("/extra"),check("",{},"GET"),check("",{origin:"https://other.invalid"}),check("",{"Next-Action":"x"}),check("",{"sec-fetch-site":"cross-site"})])expect(response.status).toBe(404);
+  vi.stubEnv("VERCEL_ENV","production");
+  expect(check().status).toBe(404);
+});

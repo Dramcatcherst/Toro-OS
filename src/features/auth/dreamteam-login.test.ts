@@ -4,7 +4,7 @@ import type { ToroResolvedContext } from "@/features/context/types";
 const mocks = vi.hoisted(() => ({ sdk: vi.fn(), context: vi.fn(), fetch: vi.fn() }));
 vi.mock("@supabase/ssr", () => ({ createServerClient: mocks.sdk }));
 vi.mock("@/features/context/resolver", () => ({ resolveToroContextWithSupabase: mocks.context }));
-import { DREAMTEAM_LOGIN_ENDPOINT, dreamTeamLogin } from "./dreamteam-login";
+import { DREAMTEAM_LOGIN_ENDPOINT, dreamTeamLogin, changePortalPassword } from "./dreamteam-login";
 
 const origin = "https://toro.invalid";
 const cookie = "sb-abtyrbqlqbsastmridzp-auth-token";
@@ -227,8 +227,10 @@ describe("TORO direct pilot (synthetic only)",()=>{
    mocks.sdk.mock.calls[0][2].cookies.setAll([{name:cookie,value:"synthetic-fresh-cookie"}]);
    return {data:{user:{id:context.userId,app_metadata:{force_password_change:force}}},error:invalid?{}:null};
   });
-  mocks.sdk.mockReturnValue({rpc,auth:{signInWithPassword:sign}});
-  return {rpc,sign};
+  const updateUser=vi.fn().mockResolvedValue({data:{user:{id:context.userId}},error:null});
+  const signOut=vi.fn().mockResolvedValue({error:null});
+  mocks.sdk.mockReturnValue({rpc,auth:{signInWithPassword:sign,updateUser,signOut}});
+  return {rpc,sign,updateUser,signOut};
  }
  afterEach(()=>expect(mocks.fetch).not.toHaveBeenCalled());
  it("uses the internal alias without forwarding a session",async()=>{
@@ -245,4 +247,43 @@ describe("TORO direct pilot (synthetic only)",()=>{
  it("rejects unknown ingress",async()=>{setup();await failure(await dreamTeamLogin(request()),503)});
  it("rejects missing roles",async()=>{setup();mocks.context.mockResolvedValue(null);await failure(await dreamTeamLogin(pilot()),403)});
  it("rejects identity mismatch",async()=>{setup();mocks.context.mockResolvedValue({...context,userId:"different"});await failure(await dreamTeamLogin(pilot()),403)});
+
+ const newPassword="Synthetic-replacement-784!";
+ function change(body:unknown={...credentials,newPassword},headers:Record<string,string>={}){
+  return changePortalPassword(new Request(origin+"/api/auth/password",{method:"POST",body:JSON.stringify(body),
+   headers:{origin,"content-type":"application/json","sec-fetch-site":"same-origin","x-toro-action":"change-password","x-vercel-forwarded-for":"192.0.2.12",...headers}}));
+ }
+ it("reauthenticates and changes only the verified identity without issuing a session",async()=>{
+  const {updateUser,signOut}=setup();
+  const result=await change();
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual({changed:true});
+  expect(result.headers.get("set-cookie")).toBeNull();
+  expect(updateUser).toHaveBeenCalledWith({current_password:credentials.password,password:newPassword});
+  expect(signOut).toHaveBeenCalledWith({scope:"local"});
+ });
+ it.each(["legacy","production","cross","action","query","extra","short","same"])("rejects %s before login",async kind=>{
+  const {sign}=setup();
+  if(kind==="legacy")vi.stubEnv("TORO_LOGIN_PROVIDER","dreamteam");
+  if(kind==="production")vi.stubEnv("VERCEL_ENV","production");
+  const body={...credentials,newPassword:kind==="short"?"123":kind==="same"?credentials.password:newPassword,
+    ...(kind==="extra"?{userId:context.userId}:{})};
+  const result=await change(body,kind==="cross"?{origin:"https://other.invalid"}:kind==="action"?{"x-toro-action":"other"}:kind==="query"?{"Next-Action":"x"}:{});
+  expect(result.status).toBeGreaterThanOrEqual(400);
+  expect(sign).not.toHaveBeenCalled();
+ });
+ it.each(["rate","invalid","mandatory","mismatch","provider"])("fails closed on %s",async kind=>{
+  const {updateUser}=setup(kind!=="rate",kind==="invalid",kind==="mandatory");
+  if(kind==="mismatch")mocks.context.mockResolvedValue({...context,userId:"other"});
+  if(kind==="provider")updateUser.mockResolvedValue({error:{message:newPassword}});
+  const result=await change();
+  expect(result.status).toBeGreaterThanOrEqual(400);
+  expect(result.headers.get("set-cookie")).toBeNull();
+  expect(await result.text()).not.toContain(newPassword);
+  expect(updateUser).toHaveBeenCalledTimes(kind==="provider"?1:0);
+ });
+ it("never treats login as a password change",async()=>{
+  const {sign}=setup();await failure(await dreamTeamLogin(request({...credentials,newPassword})),400);
+  expect(sign).not.toHaveBeenCalled();
+ });
 });

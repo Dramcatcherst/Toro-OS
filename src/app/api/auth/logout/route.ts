@@ -1,3 +1,7 @@
+import { createServerClient } from "@supabase/ssr";
+import { getSupabasePublicConfig } from "@/lib/supabase/env";
+import { directAccessEnabled, CANONICAL_ORIGIN } from "@/features/auth/direct-access";
+import { authFetch, withAuthBudget } from "@/features/auth/request-budget";
 import { NextRequest, NextResponse } from "next/server";
 import { isPublicDemo } from "@/lib/server/public-demo";
 import { TORO_ACTIVE_ORGANIZATION_COOKIE } from "@/features/context/organization-selection";
@@ -8,7 +12,7 @@ function privateResponse(response: NextResponse) {
   return response;
 }
 
-export function POST(request: NextRequest) {
+export async function POST(request: NextRequest) {
   if (isPublicDemo()) return privateResponse(NextResponse.json({ state: "logout_unavailable" }, { status: 404 }));
   const fetchSite = request.headers.get("sec-fetch-site")?.trim().toLowerCase();
   if (request.method !== "POST" || request.headers.has("Next-Action") ||
@@ -17,9 +21,27 @@ export function POST(request: NextRequest) {
     return privateResponse(NextResponse.json({ state: "logout_unavailable" }, { status: 403 }));
   }
 
-  // Local deletion requires no Auth configuration or provider request. This
-  // makes no claim that an upstream session was revoked on another device.
-  const response = privateResponse(NextResponse.redirect(new URL("/login?next=/portal", request.url), 303));
+  const destination = new URL("/login", request.url);
+  destination.search = process.env.TORO_PORTAL_V18_ENABLED === "true" ? "?next=/portal-v18" : "?next=/portal";
+  const session = request.cookies.getAll().filter(cookie => isPortalAuthCookieName(cookie.name));
+  if (directAccessEnabled() && session.length) {
+    try {
+      await withAuthBudget(2500, async signal => {
+        const {url, publishableKey} = getSupabasePublicConfig();
+        if (url.replace(/\/$/, "") !== CANONICAL_ORIGIN) throw new Error("identity_origin_mismatch");
+        const client = createServerClient(url, publishableKey, {
+          global: { fetch: authFetch(signal) },
+          cookies: { getAll: () => session, setAll: () => {} },
+        });
+        const { error } = await client.auth.signOut({ scope: "local" });
+        if (error) throw error;
+      }, request.signal);
+    } catch {
+      destination.searchParams.set("localOnly", "1");
+    }
+  }
+  // Always expire browser state, even when the identity service is unreachable.
+  const response = privateResponse(NextResponse.redirect(destination, 303));
   const names = new Set([PORTAL_AUTH_COOKIE_BASE, TORO_ACTIVE_ORGANIZATION_COOKIE,
     ...request.cookies.getAll().map(cookie => cookie.name).filter(isPortalAuthCookieName)]);
   for (const name of names) response.cookies.set(name, "", {

@@ -50,3 +50,13 @@ describe("OAuth binding passed by the login server page", () => {
     expect(accessProps(LoginPage())).toEqual({ dreamTeamAccess: true, binding: null });
   });
 });
+
+it("shows direct access only inside the portal pilot",()=>{
+  vi.stubEnv("TORO_LOGIN_PROVIDER","supabase");
+  vi.stubEnv("VERCEL_ENV","preview");
+  expect(accessProps(LoginPage())?.direct).toBe(true);
+  vi.stubEnv("VERCEL_ENV","production");
+  expect(accessProps(LoginPage())).toBeUndefined();
+  vi.stubEnv("TORO_LOGIN_PROVIDER","unknown");
+  expect(accessProps(LoginPage())).toBeUndefined();
+});

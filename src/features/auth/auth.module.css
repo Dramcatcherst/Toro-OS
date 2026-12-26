@@ -97,3 +97,10 @@
 .page .primaryAction{background:#ffda7e;color:#031530}
 .page .input{background:#03132e;color:white;border-color:#5276a2}
 .page .input::placeholder,.page .reveal{color:#aec8eb}
+.page .input { caret-color: currentColor; }
+.form h2 { font-size: 18px; margin: 4px 0; }
+.form .secondaryAction { min-height: 46px; background: transparent; color: #ffda7e; border-color: #6e8ab1; }
+.form :is(input, button, summary):focus-visible { outline: 3px solid #ffda7e; outline-offset: 2px; }
+@media (forced-colors: active) {
+  .form :is(input, button, summary):focus-visible { outline-color: Highlight; }
+}

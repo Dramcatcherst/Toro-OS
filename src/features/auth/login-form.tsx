@@ -19,12 +19,37 @@ export function LoginForm({ direct=false, dreamTeamAccess = false, authorization
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const [replacement, setReplacement] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [changed, setChanged] = useState(false);
+  const canChange = direct && dreamTeamAccess && !authorizationId;
+  const change = canChange && changing;
+  function switchMode(next: boolean) {
+    setPassword("");
+    setShowPassword(false);
+    setReplacement("");
+    setConfirmation("");
+    setError(null);
+    setChanged(false);
+    setChanging(next);
+  }
   const inFlight = useRef(false);
   const consentNextPath = oauthConsentNextPath(authorizationId);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (inFlight.current) return;
+    if (change && replacement !== confirmation) {
+      setError("Las contraseñas nuevas no coinciden.");
+      return;
+    }
+    if (change && (replacement.length < 12 || replacement === password)) {
+      setError("Elige una contraseña diferente de al menos 12 caracteres.");
+      return;
+    }
+    setChanged(false);
+    setShowPassword(false);
     inFlight.current = true;
     setSubmitting(true);
     setError(null);
@@ -34,13 +59,22 @@ export function LoginForm({ direct=false, dreamTeamAccess = false, authorization
     try {
       if (dreamTeamAccess) {
         const { response, result } = await withAuthBudget(15_000, async signal => {
-          const response = await authFetch(signal)("/api/auth/login", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ identifier: email.trim(), password, nextPath: consentNextPath ?? nextPath }),
+          const response = await authFetch(signal)(change ? "/api/auth/password" : "/api/auth/login", {
+            method: "POST", headers: { "Content-Type": "application/json", ...(change ? {"x-toro-action":"change-password"} : {}) },
+            body: JSON.stringify({ identifier: email.trim(), password, ...(change ? { newPassword: replacement } : { nextPath: consentNextPath ?? nextPath }) }),
           });
           const result = await response.json();
           return { response, result };
         });
+        if (change) {
+          if (response.ok && result.changed === true) {
+            switchMode(false);
+            setChanged(true);
+          } else {
+            setError(result.error || "No pudimos confirmar el cambio. Verifica tu acceso antes de repetirlo.");
+          }
+          return;
+        }
         if (!response.ok || result.ok !== true) {
           setError(result.error || "No pudimos verificar tu acceso.");
           return;
@@ -67,7 +101,7 @@ export function LoginForm({ direct=false, dreamTeamAccess = false, authorization
       setPassword("");
       router.refresh();
     } catch {
-      setError("No pudimos conectar para iniciar sesión. Inténtalo de nuevo.");
+      setError(change ? "No pudimos confirmar el cambio. Intenta entrar con la nueva contraseña antes de repetirlo." : "No pudimos conectar para iniciar sesión. Inténtalo de nuevo.");
     } finally {
       inFlight.current = false;
       setSubmitting(false);
@@ -75,7 +109,11 @@ export function LoginForm({ direct=false, dreamTeamAccess = false, authorization
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} aria-busy={submitting} aria-describedby={error ? "login-error" : undefined}>
+    <form method="post" className={styles.form} onSubmit={handleSubmit} aria-busy={submitting} aria-describedby={error ? "login-error" : undefined}>
+      {change && <h2>Cambiar mi contraseña</h2>}
+      {changed && <p role="status">Contraseña actualizada. Entra con tu nueva contraseña.</p>}
+      {direct && !changed && searchParams.getAll("localOnly").includes("1") &&
+        <p role="status">Cerraste la sesión en este navegador. No pudimos confirmar el cierre en el servidor.</p>}
       <label className={styles.field}>
         <span className={styles.fieldLabel}>{dreamTeamAccess ? "Usuario o correo" : "Correo"}</span>
         <input
@@ -83,7 +121,7 @@ export function LoginForm({ direct=false, dreamTeamAccess = false, authorization
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder={dreamTeamAccess ? "Tu usuario habitual" : "tu-correo@ejemplo.com"}
+          placeholder={direct ? "Usuario interno o correo" : dreamTeamAccess ? "Tu usuario habitual" : "tu-correo@ejemplo.com"}
           className={styles.input}
           onChange={(event) => setEmail(event.target.value)}
           required
@@ -94,7 +132,7 @@ export function LoginForm({ direct=false, dreamTeamAccess = false, authorization
         />
       </label>
       <label className={styles.field}>
-        <span className={styles.fieldLabel}>Contraseña</span>
+        <span className={styles.fieldLabel}>{change ? "Contraseña actual" : "Contraseña"}</span>
         <span className={styles.passwordField}>
         <input
           name="password"
@@ -115,17 +153,33 @@ export function LoginForm({ direct=false, dreamTeamAccess = false, authorization
         </button>
         </span>
       </label>
+      {change && <>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Nueva contraseña · mínimo 12 caracteres</span>
+          <input type="password" autoComplete="new-password" className={styles.input} required
+            minLength={12} maxLength={128} disabled={submitting} value={replacement}
+            onChange={event => setReplacement(event.target.value)} />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.fieldLabel}>Repite la nueva contraseña</span>
+          <input type="password" autoComplete="new-password" className={styles.input} required
+            minLength={12} maxLength={128} disabled={submitting} value={confirmation}
+            onChange={event => setConfirmation(event.target.value)} />
+        </label>
+      </>}
       {error ? <p id="login-error" className={styles.error} role="alert">{error}</p> : null}
       <button
         className={styles.primaryAction}
         disabled={submitting}
         type="submit"
       >
-        {submitting ? "Entrando…" : "Entrar a TORO"}
+        {change ? (submitting ? "Guardando…" : "Guardar contraseña") : (submitting ? "Entrando…" : "Entrar a TORO")}
       </button>
+      {canChange && <button type="button" disabled={submitting} className={styles.secondaryAction}
+        onClick={() => switchMode(!change)}>{change ? "Volver al acceso" : "Cambiar mi contraseña"}</button>}
       <details className={styles.help}>
         <summary>Ayuda para entrar o recuperar el acceso</summary>
-        <p>{direct ? "Si tu cuenta tiene un correo propio, usa ese correo. Si necesitas recuperar el acceso, contacta a administración." : dreamTeamAccess ? "Usa el mismo usuario y contraseña. Si debes actualizar tu acceso, completa el proceso en DreamTeam y vuelve aquí. Cada sitio conserva su sesión." : "Usa tu correo de trabajo. Si no puedes entrar, solicita ayuda al administrador de tu cuenta."}</p>
+        <p>{direct ? "Usa tu correo o usuario interno. Si olvidaste la contraseña o tu cuenta exige un cambio obligatorio, pide a administración que verifique tu identidad. Nunca compartas tu contraseña." : dreamTeamAccess ? "Usa el mismo usuario y contraseña. Si debes actualizar tu acceso, completa el proceso en DreamTeam y vuelve aquí. Cada sitio conserva su sesión." : "Usa tu correo de trabajo. Si no puedes entrar, solicita ayuda al administrador de tu cuenta."}</p>
         {!direct && dreamTeamAccess ? <a href="https://dream-team-public.vercel.app/dreamteam/ingresar" target="_blank" rel="noopener noreferrer">Abrir acceso de DreamTeam ↗</a> : null}
       </details>
     </form>
