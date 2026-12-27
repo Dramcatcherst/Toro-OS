@@ -97,3 +97,54 @@ describe("resolveCurrentToroReadOnlyMenu", () => {
     await expect(resolveCurrentToroReadOnlyMenu()).resolves.toBeNull();
   });
 });
+
+describe("maintenance round coverage", () => {
+  const property = "11111111-1111-4111-8111-111111111111";
+  const key = "MNT-DAILY-P0-P1-20261008";
+  const check = (index: number) => ({
+    check_id: "22222222-2222-4222-8222-" + String(index).padStart(12, "0"),
+    area_label: "Zona", check_text: "Control " + index,
+    result_status: "pending" as string | null, requires_supervisor_review: true, closure_ready: false,
+  });
+  async function read(rows: ReturnType<typeof check>[], count: number | null = rows.length, error = false) {
+    const { readMaintenanceRound } = await import("./maintenance-round");
+    const client = {
+      schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(), select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(), like: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(),
+      limit: vi.fn().mockResolvedValueOnce({ data: [{ round_key: key, property_id: property, created_at: "2026-10-09T01:00:00Z" }] })
+        .mockImplementation((limit: number) => ({ data: rows.slice(0, limit), count, error })),
+    };
+    const view = await readMaintenanceRound(client as unknown as Parameters<typeof readMaintenanceRound>[0], "org", "Ronda");
+    expect(client.eq.mock.calls).toEqual([["org_id","org"],["org_id","org"],["property_id",property],["round_key",key]]);
+    return view;
+  }
+
+  it("keeps later pending work and failures after the first twelve checks", async () => {
+    const rows = Array.from({length: 21}, (_, i) => check(i + 1));
+    rows[0].result_status = "fail";
+    rows[0].closure_ready = true;
+    rows[1].result_status = null;
+    const view = await read(rows);
+    expect(view?.items).toHaveLength(21);
+    expect(view?.items[20].title).toBe("Control 21");
+    expect(view?.items[0].meta).toContain("Falló");
+    expect(view?.items[0].detail).toBeUndefined();
+    expect(view?.items[1].meta).toContain("por verificar");
+    expect(view?.coverage).toContain("8 de octubre de 2026");
+    expect(view?.coverage).toContain("21 de 21");
+    expect(view?.coverage).toContain("Pendientes visibles: 19");
+  });
+
+  it("distinguishes partial, unknown and empty coverage", async () => {
+    const rows = Array.from({length: 201}, (_, i) => check(i));
+    expect((await read(rows))?.coverage).toContain("200 de 201 controles · lectura parcial");
+    expect((await read([check(0)], null))?.coverage).toContain("total desconocido");
+    expect((await read([]))?.coverage).toContain("Sin controles visibles");
+  });
+
+  it("rejects duplicate identities, count drift and failed reads", async () => {
+    expect(await read([check(1), check(1)])).toBeNull();
+    expect(await read([check(1)], 0)).toBeNull();
+    expect(await read([check(1)], 1, true)).toBeNull();
+  });
+});

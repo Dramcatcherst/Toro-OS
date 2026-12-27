@@ -7,6 +7,7 @@ import type { ToroResolvedContext } from "@/features/context/types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { portalReadRpcSelected } from "@/lib/server/portal-read-rpc";
 import { loadCanonicalBrainReadSliceWithClient, type CanonicalBrainReadSlice } from "@/features/brain/canonical-read";
+import { readMaintenanceRound } from "./maintenance-round";
 import { portalProjectFocus } from "./portal-projects";
 
 import { prioritizeToroMenuByAvailability, resolveToroMenu } from "./resolver";
@@ -622,65 +623,7 @@ async function loadCapabilityFocus(
   }
 
   if (capability === "maintenance.priorities") {
-    const { data: roundData, error: roundError } = await supabase
-      .schema("facilities")
-      .from("inspection_rounds")
-      .select("round_key, zone_label, status, created_at")
-      .eq("org_id", orgId)
-      .like("round_key", "MNT-DAILY-P0-P1-%")
-      .order("created_at", { ascending: false })
-      .limit(1);
-
-    if (roundError || !Array.isArray(roundData) || !roundData.length) {
-      return null;
-    }
-
-    const round = roundData[0] as unknown as Record<string, unknown>;
-    const roundKey = cleanText(round.round_key);
-    if (!roundKey) return null;
-
-    const { data, error } = await supabase
-      .schema("facilities")
-      .from("inspection_field_capture_v")
-      .select("check_order, area_label, check_text, result_status, requires_supervisor_review, closure_ready")
-      .eq("org_id", orgId)
-      .eq("round_key", roundKey)
-      .order("check_order", { ascending: true })
-      .limit(12);
-
-    if (error || !Array.isArray(data)) return null;
-
-    const pending = data.filter((raw) => {
-      const row = raw as unknown as Record<string, unknown>;
-      return cleanText(row.result_status) === "pending";
-    });
-
-    const displayRows = pending.length ? pending : data;
-
-    return {
-      capability,
-      label,
-      items: displayRows.map((raw) => {
-        const row = raw as unknown as Record<string, unknown>;
-        const area = cleanText(row.area_label);
-        const status = cleanText(row.result_status) ?? "pending";
-        const supervisor = row.requires_supervisor_review === true;
-        return {
-          title: cleanText(row.check_text) ?? "Check de mantenimiento",
-          meta: [
-            area,
-            status === "pending" ? "Pendiente" : status,
-            supervisor ? "Revisión supervisor" : null,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          detail:
-            row.closure_ready === true
-              ? "Listo para cierre según evidencia registrada."
-              : undefined,
-        };
-      }),
-    };
+    return readMaintenanceRound(supabase, orgId, label);
   }
 
   if (capability === "catalog.experiences") {
@@ -728,7 +671,7 @@ function capabilityNote(
     "operations.exceptions": "Excepciones operativas recientes disponibles.",
     "catalog.rooms_villas": "Catálogo interno de habitaciones y villas disponible.",
     "catalog.experiences": "Catálogo de experiencias disponible.",
-    "maintenance.priorities": "Ronda diaria y checks de mantenimiento disponibles.",
+    "maintenance.priorities": "Consulta de la última ronda registrada. Verifica la fecha antes de actuar.",
     "maintenance.my_tasks": "Tareas recientes de mantenimiento disponibles.",
     "operations.hotel_today": "Lectura operativa actual disponible.",
   };
