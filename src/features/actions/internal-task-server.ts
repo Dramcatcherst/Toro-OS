@@ -76,44 +76,44 @@ export async function internalTask(input: unknown) {
     return receipt(result.data.state, row.data);
   }
 
-  const current = await scoped(client, org, command.id).maybeSingle();
-  if (current.error) return { state: "unavailable" };
-  if (!current.data) return { state: "not_found" };
-  const snapshot = taskRow.safeParse(current.data);
-  if (!snapshot.success || snapshot.data.org_id !== org || snapshot.data.id !== command.id)
+  if (command.action === "task.read") {
+    const current = await scoped(client, org, command.id).maybeSingle();
+    if (current.error) return { state: "unavailable" };
+    if (!current.data) return { state: "not_found" };
+    const snapshot = taskRow.safeParse(current.data);
+    if (!snapshot.success || snapshot.data.org_id !== org || snapshot.data.id !== command.id)
+      return { state: "unavailable" };
+    return receipt("read", snapshot.data);
+  }
+
+  const employee = uuid.safeParse(context.membership?.employeeId);
+  if (org !== DIRECTORY_SCOPE.orgId || !employee.success) return { state: "forbidden" };
+  const evidence = command.action === "task.complete" ? command.evidence : null;
+  // The database binds the session to the employee and serializes all three
+  // transitions with the receipt. Never retry via a direct table update.
+  const { data, error } = await client.rpc("toro_internal_task_transition_v1", {
+    p_org: org, p_employee: employee.data, p_task: command.id, p_action: command.action,
+    p_expected: command.expectedVersion, p_evidence: evidence,
+  });
+  if (error) {
+    if (error.code === "42501") return { state: "forbidden" };
+    if (error.code === "22023") return { state: "invalid" };
     return { state: "unavailable" };
-  const row = snapshot.data;
-  if (command.action === "task.read") return receipt("read", row);
-  if (!row.active || row.needs_revalidation || row.updated_at !== command.expectedVersion) return { state: "conflict" };
+  }
+  if (data?.state === "conflict" || data?.state === "not_found") return { state: data.state as "conflict" | "not_found" };
+  const result = z.object({
+    id: uuid, receiptId: uuid, version, state: z.enum(["updated", "replayed"]),
+  }).safeParse(data);
+  if (!result.success || result.data.id !== command.id) return { state: "unverified" };
 
-  // Self-assignment only. Names are display data, never an authorization check.
-  const name = context.membership?.employeePreferredName?.trim();
-  if (!name || !context.membership?.employeeId) return { state: "forbidden" };
-  const claim = command.action === "task.claim";
-  const complete = command.action === "task.complete";
-  if (row.status !== (complete ? "in_progress" : "planned") ||
-      (claim ? row.assignee_name !== null : row.assignee_name !== name) ||
-      row.completion_notes !== null) return { state: "conflict" };
-
-  const next = new Date(Math.max(Date.now(), Date.parse(row.updated_at) + 1)).toISOString();
-  const status = claim ? "planned" : complete ? "completed" : "in_progress";
-  const notes = complete ? command.evidence : null;
-  const mutation = client.schema("operations").from("tasks")
-    .update({ ...(claim ? { assignee_name: name } : { status }),
-      ...(complete ? { completion_notes: notes } : {}), updated_at: next })
-    .eq("org_id", org).eq("id", row.id).eq("source_table", "brain.internal-work")
-    .eq("task_key", row.task_key).eq("active", true).eq("needs_revalidation", false)
-    .eq("updated_at", row.updated_at).eq("status", row.status).is("completion_notes", null);
-  const saved = await (claim ? mutation.is("assignee_name", null) : mutation.eq("assignee_name", name))
-    .select("id").maybeSingle();
-  if (saved.error) return { state: saved.error.code === "42501" ? "forbidden" : "unavailable" };
-  if (!saved.data) return { state: "conflict" };
-  // The routing trigger deactivates completed rows. Read back by identity, not active queue.
-  const check = await scoped(client, org, row.id).maybeSingle();
+  // Read through the caller's own RLS, including deactivated completed rows.
+  const check = await scoped(client, org, command.id).maybeSingle();
   const after = taskRow.safeParse(check.data);
-  if (check.error || !after.success || after.data.org_id !== org || after.data.id !== row.id ||
-      after.data.task_key !== row.task_key || after.data.status !== status || after.data.assignee_name !== name ||
-      after.data.completion_notes !== notes || after.data.needs_revalidation ||
-      Date.parse(after.data.updated_at) !== Date.parse(next)) return { state: "unverified" };
-  return receipt("updated", after.data);
+  const status = command.action === "task.claim" ? "planned" :
+    command.action === "task.start" ? "in_progress" : "completed";
+  if (check.error || !after.success || after.data.org_id !== org || after.data.id !== command.id ||
+      after.data.status !== status || !after.data.assignee_name?.trim() || after.data.needs_revalidation ||
+      after.data.completion_notes !== evidence || after.data.updated_at !== result.data.version)
+    return { state: "unverified" };
+  return { ...receipt(result.data.state, after.data), receiptId: result.data.receiptId };
 }

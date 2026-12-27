@@ -27,7 +27,7 @@ beforeEach(() => {
   chain.maybeSingle.mockReset().mockResolvedValue({ data: initial });
   chain.rpc.mockReset().mockResolvedValue({ data: { state: "created", id } });
   const context = authorizedContext();
-  Object.assign(context.membership!, { employeeId: "employee", employeePreferredName: "QA" });
+  Object.assign(context.membership!, { employeeId: requestId, employeePreferredName: "QA" });
   mocks.resolve.mockResolvedValue(context);
   mocks.allocate.mockResolvedValue(chain);
   for (const flag of ["TORO_INTERNAL_WORK_EXECUTIVE_ENABLED", "TORO_INTERNAL_WORK_WRITE_ENABLED", "TORO_INTERNAL_WORK_TRANSITIONS_ENABLED",
@@ -78,40 +78,55 @@ it("checks creation, replay, collisions and missing readback without switching w
   chain.rpc.mockResolvedValueOnce({ error: { code: "42501" } });
   expect((await POST(request(create))).status).toBe(403);
 });
-it("performs a conditional claim, start and evidence-backed completion with independent reads", async () => {
-  let row: Record<string, unknown> = { ...initial };
-  for (const action of ["task.claim", "task.start", "task.complete"]) {
-    const version = row.updated_at;
-    chain.maybeSingle.mockResolvedValueOnce({ data: row }).mockResolvedValueOnce({ data: { id } })
-      .mockImplementationOnce(() => {
-        row = { ...row, ...chain.update.mock.calls.at(-1)![0], active: action !== "task.complete" };
-        return { data: row };
+it("passes a scoped command to the writer and checks the receipt against an independent read", async () => {
+  let previous = expectedVersion;
+  for (const [index, action] of ["task.claim", "task.start", "task.complete"].entries()) {
+    const version = "2026-01-01T00:00:00.00000" + (index + 1) + "+00:00";
+    const evidence = index === 2 ? "Comprobante QA" : null;
+    const saved = { ...initial, updated_at: version, assignee_name: "QA", active: index !== 2,
+      completion_notes: evidence, status: ["planned", "in_progress", "completed"][index] };
+    for (const state of ["updated", "replayed"]) {
+      chain.rpc.mockResolvedValueOnce({ data: { state, id, version, receiptId: requestId } });
+      chain.maybeSingle.mockResolvedValueOnce({ data: saved });
+      const response = await PATCH(request({ action, id, expectedVersion: previous, ...(evidence ? { evidence } : {}) }));
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ state, receiptId: requestId, readBack: true, task: { id, version } });
+      expect(chain.rpc).toHaveBeenLastCalledWith("toro_internal_task_transition_v1", {
+        p_org: initial.org_id, p_task: id, p_employee: requestId, p_action: action, p_expected: previous, p_evidence: evidence,
       });
-    const response = await PATCH(request({ action, id, expectedVersion: version,
-      ...(action === "task.complete" ? { evidence: "Comprobante QA" } : {}) }));
-    expect(response.status).toBe(200);
-    expect(chain.eq).toHaveBeenCalledWith("updated_at", version);
-    expect(chain.eq).toHaveBeenCalledWith("needs_revalidation", false);
-    expect(row.updated_at).not.toBe(version);
+    }
+    previous = version;
   }
-  expect(row).toMatchObject({ assignee_name: "QA", status: "completed", completion_notes: "Comprobante QA" });
-});
-it("rejects stale, unvalidated, invalid or concurrent changes", async () => {
-  for (const patch of [{ needs_revalidation: true }, { status: "blocked" },
-    { updated_at: "2026-02-01T00:00:00Z" }, { assignee_name: "Other" }]) {
-    chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, ...patch } });
-    expect((await PATCH(request(claim))).status).toBe(409);
-  }
-  expect((await PATCH(request({ ...claim, action: "task.complete" }))).status).toBe(400);
   expect(chain.update).not.toHaveBeenCalled();
-  chain.maybeSingle.mockResolvedValueOnce({ data: initial }).mockResolvedValueOnce({ data: null });
-  expect((await PATCH(request(claim))).status).toBe(409);
-  expect((await PATCH(request(claim))).status).toBe(503);
+});
+it("rejects missing credentials and propagates denials without a fallback", async () => {
+  mocks.resolve.mockResolvedValueOnce(authorizedContext());
+  expect((await PATCH(request(claim))).status).toBe(403);
+  expect((await PATCH(request({ ...claim, action: "task.complete" }))).status).toBe(400);
+  expect(chain.rpc).not.toHaveBeenCalled();
+  for (const [result, status] of [
+    [{ data: { state: "conflict" } }, 409], [{ data: { state: "not_found" } }, 404],
+    [{ error: { code: "42501" } }, 403], [{ error: { code: "PGRST202" } }, 503],
+    [{ error: { code: "22023" } }, 400],
+  ]) {
+    chain.rpc.mockResolvedValueOnce(result);
+    expect((await PATCH(request(claim))).status).toBe(status);
+  }
+  expect(chain.update).not.toHaveBeenCalled();
+});
+it("does not attest missing receipts or readback differing by one microsecond", async () => {
+  const version = "2026-01-01T00:00:00.000001Z";
+  chain.rpc.mockResolvedValueOnce({ data: { state: "updated", id, version } });
+  expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
+  chain.rpc.mockResolvedValueOnce({ data: { state: "updated", id, version, receiptId: requestId } });
+  chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, assignee_name: "QA" } });
+  expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
 });
 it("reads completed rows outside the active queue without reopening them", async () => {
   chain.maybeSingle.mockResolvedValue({ data: { ...initial, status: "completed", active: false } });
   expect((await GET(new Request(url))).status).toBe(200);
   expect(chain.eq).not.toHaveBeenCalledWith("active", true);
+  chain.rpc.mockResolvedValueOnce({ data: { state: "conflict" } });
   expect((await PATCH(request(claim))).status).toBe(409);
   expect(chain.update).not.toHaveBeenCalled();
 });

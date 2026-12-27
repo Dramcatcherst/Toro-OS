@@ -454,12 +454,30 @@ No activar con este cambio. El rol autenticado observado carece de UPDATE direct
 Las políticas por fila no sustituyen los privilegios de tabla. No usar una clave de
 servicio, conceder permisos ni cambiar RLS para forzar la prueba.
 
-La autoasignación solo admite tareas planificadas sin asignación. Iniciar y
-completar comparan el nombre visible con el del empleado ya autorizado. El nombre
-no acredita identidad. No extender a empleados o delegación a terceros sin un
-identificador de asignación estable. Cada cambio compara versión, estado y
-asignación. El disparador desactiva una fila al completarla. Su lectura por ID
-sigue comprobando origen, organización y estado sin reabrirla.
+El borrador `20261227_internal_task_transition_v1.sql` sustituye el intento de
+actualización directa de PATCH. Solo admite tareas de organización procedentes
+de la entrada ejecutiva, con proyecto activo, sin propiedad ni bloqueo y con
+revalidación resuelta. No cambia esos datos para admitir una tarea. El actor
+de sesión debe conservar rol, membresía y vínculo activo con el empleado principal.
+El nombre se usa para presentación y comprobación de cambios. La identidad que
+permite continuar proviene del recibo previo, del usuario y del ID de empleado.
+
+La función bloquea la fila y comprueba la versión antes de cambiarla. Registra
+el cambio verificado en `public.employee_action_receipts` dentro de la misma
+transacción. Sin recibo, se revierte. Devuelve `receiptId` y la nueva versión.
+Un reintento idéntico mientras el resultado sigue vigente devuelve el recibo
+original. Una versión anterior, un responsable distinto o evidencia diferente
+no producen un segundo efecto. Enviar la versión textual sin redondear los
+microsegundos. La API vuelve a leer la fila con la sesión del usuario aunque
+el disparador ya la haya retirado de la cola activa.
+
+El borrador SQL revoca ejecución a los roles cliente. No se ha aplicado a la base
+vinculada. Antes de promoverlo se necesita revisar el propietario de la función,
+su invocación restringida y la recuperación del interruptor de emergencia en
+el destino. No habilitar ejecución directa desde el cliente para resolverlo.
+Las pruebas en PostgreSQL desechable ejercitan la función como propietario con
+actores sintéticos y comprueban por separado la denegación a los roles cliente.
+No acreditan conectividad del escritor real.
 
 Ante 409, leer el expediente y conciliar. Ante 503 o pérdida de respuesta, comprobar
 el destino antes de repetir y conservar el mismo UUID de creación. Un resultado
@@ -470,4 +488,5 @@ tres canales. Una tarea de organización sin propiedad no entra en la vista del 
 No ampliar esa vista para simular paridad.
 
 Para revertir, deshabilitar la capacidad afectada y revertir el cambio de aplicación.
+Si se instalara el borrador, su archivo de reversión retira solo la función.
 Conservar expedientes y recibos. No se aplican migraciones ni ajustes de acceso.
