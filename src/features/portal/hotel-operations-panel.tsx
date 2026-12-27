@@ -24,11 +24,15 @@ export function HotelOperationsPanel({ view, bookingStatus, includeTasks = true 
       <p className={hotel.note}>{view.tasks.rowsRead} filas leídas{view.tasks.limitReached ? " · límite alcanzado" : ""}. Se prioriza dentro del lote; total del hotel no verificado.</p>
     </> : <p role="status" className={hotel.note}>{view.tasks.state === "transport_unavailable" ? "El transporte actual aún no entrega tareas de esta propiedad. No se sustituyen por datos manuales." : "No se pudieron comprobar las tareas. La ausencia de lectura no significa cero pendientes."}</p>)}
     <details className={hotel.coverage}><summary>Fuentes y cobertura Kross</summary>
-      <p>Esta vista no calcula ocupación, disponibilidad o tarifas desde copias históricas. Consulta Kross antes de comprometer una reserva.</p>
+      <p>Esta vista no calcula ocupación, disponibilidad o tarifas desde copias históricas. Revalida disponibilidad, tarifas y saldos en origen antes de actuar.</p>
       {view.kross.state === "ready" ? <>
         <ul>{view.kross.items.map((item, index) => <li key={`${item.sourceName}:${index}`}>
           <strong>{item.sourceName}</strong> · {item.freshness === "stale" ? "Corte caducado" : item.freshness === "fresh" ? "Corte informativo dentro de 60 min" : "Vigencia por verificar"}
           <p>Corte de datos: {item.sourceAsOf ? formatAttentionCut(item.sourceAsOf) : "desconocido"}. {item.sourceAgeMinutes === null ? "Edad no verificable." : `Edad: ${item.sourceAgeMinutes} min.`}</p>
+          {item.sourceAgeMinutes !== null && item.sourceAsOf && view.readAt ?
+            <p>{Date.parse(view.readAt) - Date.parse(item.sourceAsOf) <= 86_400_000
+              ? "Dentro de la referencia manual de 24 h. Solo para consulta."
+              : "Supera la referencia manual de 24 h. Solo histórico."}</p> : null}
         </li>)}</ul>
         {!view.kross.items.length ? <p>No hay fuentes de esta propiedad en la consulta; conexión operativa desconocida.</p> : null}
         {view.kross.limitReached ? <p>Lectura de fuentes limitada; cobertura parcial.</p> : null}
