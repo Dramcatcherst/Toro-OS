@@ -45,8 +45,9 @@ before(async () => {
       select current_setting('test.actor')::uuid $$;
     create function private.has_org_role(uuid,text[]) returns boolean language sql as $$
       select current_setting('test.role')=any($2) $$;
+    create table public.organizations(id uuid primary key,status text,deleted_at timestamptz);
     create table identity.organization_memberships(org_id uuid,user_id uuid,status text,
-      primary_employee_id uuid,offboarded_at timestamptz);
+      primary_employee_id uuid,offboarded_at timestamptz,joined_at timestamptz);
     create table public.employees(id uuid primary key,user_id uuid,org_id uuid,status text,
       employment_status text,deleted_at timestamptz,termination_date date,preferred_name text);
     create table operations.projects(id uuid primary key, org_id uuid,active boolean,merged_into_project_key text,project_key text);
@@ -66,10 +67,11 @@ before(async () => {
 beforeEach(async () => {
   await db.query(`
     set test.actor='${id(1)}'; set test.role='GERENCIA';
-    truncate public.employee_action_receipts,operations.tasks,operations.projects,public.employees,identity.organization_memberships;
+    truncate public.employee_action_receipts,operations.tasks,operations.projects,public.employees,identity.organization_memberships,public.organizations;
+    insert into public.organizations values('${org}','active',null);
     insert into public.employees values ('${id(2)}','${id(1)}','${org}','active','active',null,null,'QA'),
       ('${id(6)}','${id(5)}','${org}','active','active',null,null,'QA');
-    insert into identity.organization_memberships select org_id,user_id,status,id,null from public.employees;
+    insert into identity.organization_memberships select org_id,user_id,status,id,null,now() from public.employees;
     insert into operations.projects values('${id(3)}','${org}',true,null,'toro_executive_control');
     insert into operations.tasks values('${id(4)}','${org}','toro_intake:portal:${id(7)}','${id(3)}',
       'toro_executive_control','TORO','brain.internal-work','portal:${id(7)}',null,false,null,'${base}',null,'planned',null,true);
@@ -125,6 +127,23 @@ test("scope, role, membership and offboarding fail closed", async () => {
   await db.query("update public.employees set termination_date=null; update identity.organization_memberships set status='suspended'");
   await assert.rejects(transition("task.claim"),denied);
 });
+for (const [condition, change] of [
+  ["missing membership date", "update identity.organization_memberships set joined_at=null"],
+  ["future membership", "update identity.organization_memberships set joined_at=now()+interval '1 day'"],
+  ["offboarded membership", "update identity.organization_memberships set offboarded_at=now()"],
+  ["inactive organization", "update public.organizations set status='inactive'"],
+  ["deleted organization", "update public.organizations set deleted_at=now()"],
+]) {
+  test("denies new transitions and receipt replay for " + condition, async () => {
+    const claim = await transition("task.claim");
+    assert.equal(claim.state,"updated");
+    await db.query(change);
+    await assert.rejects(transition("task.claim"),denied);
+    await assert.rejects(transition("task.start",claim.version),denied);
+    assert.deepEqual(await single("select status from operations.tasks"),{status:"planned"});
+    assert.equal((await single("select count(*)::int n from public.employee_action_receipts")).n,1);
+  });
+}
 test("cannot skip revalidation, target another property or submit invalid evidence", async () => {
   await assert.rejects(transition("task.complete",base,null),{code:"22023"});
   await db.query("update operations.tasks set needs_revalidation=true");

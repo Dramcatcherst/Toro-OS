@@ -32,10 +32,12 @@ begin
   select btrim(e.preferred_name) into employee_name
   from identity.organization_memberships m join public.employees e
     on e.id=m.primary_employee_id and e.user_id=m.user_id and e.org_id=m.org_id
+  join public.organizations o on o.id=m.org_id and o.status='active' and o.deleted_at is null
   where m.org_id=p_org and m.user_id=actor and m.status='active' and m.offboarded_at is null
+    and m.joined_at <= statement_timestamp()
     and e.id=p_employee and e.deleted_at is null and e.status='active'
     and e.employment_status='active' and e.termination_date is null
-  for share of e,m;
+  for share of e,m,o;
   if nullif(employee_name,'') is null then raise insufficient_privilege; end if;
 
   select q.* into t from operations.tasks q join operations.projects p
