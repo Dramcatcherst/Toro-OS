@@ -1,12 +1,14 @@
 import { publicDemoResponse } from "@/lib/server/public-demo";
 import { NextResponse } from "next/server";
 
+import { internalTask } from "@/features/actions/internal-task-server";
 import { createToroInternalWork } from "@/features/actions/internal-work-server";
 
 export async function POST(request: Request) {
   const demo = publicDemoResponse();
   if (demo) return demo;
   const body = await request.json().catch(() => null);
+  if (body?.action === "task.createExecutive") return taskResponse(body);
   const result = await createToroInternalWork(body);
 
   switch (result.state) {
@@ -39,4 +41,29 @@ export async function POST(request: Request) {
     default:
       return NextResponse.json(result, { status: 503 });
   }
+}
+
+const statuses: Record<string, number> = {
+  created: 201, replayed: 200, read: 200, updated: 200, conflict: 409,
+  invalid: 400, forbidden: 403, unauthenticated: 401, not_found: 404,
+};
+
+async function taskResponse(input: unknown) {
+  const result = await internalTask(input).catch(() => ({ state: "unavailable" }));
+  return NextResponse.json(result, {
+    status: statuses[result.state] ?? 503, headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
+export async function GET(request: Request) {
+  return publicDemoResponse() ?? taskResponse({ action: "task.read", id: new URL(request.url).searchParams.get("id") });
+}
+
+export async function PATCH(request: Request) {
+  const demo = publicDemoResponse();
+  if (demo) return demo;
+  const body = await request.json().catch(() => null);
+  if (!["task.claim", "task.start", "task.complete"].includes(body?.action))
+    return NextResponse.json({ state: "invalid" }, { status: 400 });
+  return taskResponse(body);
 }

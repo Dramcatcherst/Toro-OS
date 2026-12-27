@@ -433,3 +433,41 @@ La aceptación documental se distingue de implementación, deployment, runtime y
 **Investigación oficial consultada el 10/12/2026.** [OpenClaw WhatsApp](https://docs.openclaw.ai/channels/whatsapp) documenta transporte WhatsApp Web/Baileys y plugin separado. Distingue QR de cuenta y admisión de remitentes, y exige ID de salida del proveedor para considerar enviada una respuesta automática. Su [modelo de confianza](https://docs.openclaw.ai/gateway/security/trust-model) asigna una frontera de confianza a cada Gateway: separar sesiones o especialistas no establece aislamiento entre usuarios no confiables. Aplicar solo las opciones compatibles con la versión instalada; la lectura de documentación no identifica esa versión ni acredita su estado en TORO.
 
 La ficha y los pasos de comprobación del [runbook](../runbooks/TORO_OPENCLAW_RUNTIME_AUDIT.md#configuración-de-toro-con-especialistas-y-evolución--10122026) preparan la activación revisable. Los recibos de su ejecución pertenecen al checkpoint privado ya existente.
+
+## Continuidad de tareas internas · candidato 27/12/2026
+
+El contrato de `/api/brain/internal-work` se amplía exclusivamente en el entorno
+`internal` con sesión de organización activa, ámbito de trabajo y rol ADMIN o
+GERENCIA. Ningún canal puede proporcionar la identidad ni sustituir la sesión.
+Portal público, MCP y demo siguen sin acceso a esta ruta. No se habilita un
+transporte desde 9777 o Chrome por registrar este contrato.
+
+| Método | Entrada | Condición adicional |
+| --- | --- | --- |
+| GET | `?id=<uuid>` | `TORO_BRAIN_CANONICAL_READ_ENABLED`. Solo registros de `brain.internal-work` en la organización de la sesión. |
+| POST | `action=task.createExecutive`, `title`, `requestId` UUID estable | `TORO_INTERNAL_WORK_EXECUTIVE_ENABLED`. Usa la RPC de Dirección existente en su organización fija. La RPC comprueba el actor autorizado. |
+| PATCH | `action=task.claim`, `task.start` o `task.complete`, `id` y `expectedVersion` | `TORO_INTERNAL_WORK_TRANSITIONS_ENABLED`. Requiere empleado identificado y tarea validada. Para completar, enviar también `evidence`. |
+
+Las dos capacidades de escritura están apagadas por defecto y requieren además
+`TORO_INTERNAL_WORK_WRITE_ENABLED`. El resto de acciones POST conserva su contrato.
+No activar con este cambio. El rol autenticado observado carece de UPDATE directo.
+Las políticas por fila no sustituyen los privilegios de tabla. No usar una clave de
+servicio, conceder permisos ni cambiar RLS para forzar la prueba.
+
+La autoasignación solo admite tareas planificadas sin asignación. Iniciar y
+completar comparan el nombre visible con el del empleado ya autorizado. El nombre
+no acredita identidad. No extender a empleados o delegación a terceros sin un
+identificador de asignación estable. Cada cambio compara versión, estado y
+asignación. El disparador desactiva una fila al completarla. Su lectura por ID
+sigue comprobando origen, organización y estado sin reabrirla.
+
+Ante 409, leer el expediente y conciliar. Ante 503 o pérdida de respuesta, comprobar
+el destino antes de repetir y conservar el mismo UUID de creación. Un resultado
+`unverified` puede haber producido efecto. La lectura posterior acredita el registro,
+no la realización física del trabajo. Antes de cualquier promoción, comprobar en el
+destino el alcance de propiedad, la revalidación y la visibilidad del mismo ID en los
+tres canales. Una tarea de organización sin propiedad no entra en la vista del hotel.
+No ampliar esa vista para simular paridad.
+
+Para revertir, deshabilitar la capacidad afectada y revertir el cambio de aplicación.
+Conservar expedientes y recibos. No se aplican migraciones ni ajustes de acceso.
