@@ -8,6 +8,8 @@
 -- Verificar antes de publicar con node scripts/verify-hourly-queue-totals.mjs archivo.json
 -- (formato: {"scopes":[{"org_id":"UUID","property_id":null}],"rows":[...]}).
 -- Las marcas de revalidación verdadera, falsa y nula dividen las activas sin bloqueo.
+-- Entre las activas sin bloqueo por estado y con revalidación falsa, separar
+-- motivos escritos de motivos vacíos. Ninguno de esos grupos acredita ejecución.
 -- Estado de cierre y presencia de nota se cuentan aparte. Verificar el efecto en su destino.
 with parametros as (
   select
@@ -29,7 +31,7 @@ with parametros as (
     coalesce(t.completion_notes ~ '[^[:space:]]', false) as tiene_nota_de_cierre,
     t.active as activa,
     t.needs_revalidation as por_revalidar,
-    t.status = 'blocked' and nullif(btrim(t.blocking_reason), '') is not null as bloqueo_con_motivo,
+    coalesce(t.blocking_reason ~ '[^[:space:]]', false) as tiene_motivo,
     btrim(concat_ws('', t.owner_name, t.assignee_name, t.module_lead)) = '' as sin_responsable_directo,
     btrim(concat_ws('', p.owner_name, p.owner_agent)) <> '' as proyecto_con_responsable,
     t.created_at >= a.hasta - interval '1 hour' and t.created_at < a.hasta as creada,
@@ -43,6 +45,7 @@ with parametros as (
 ), indicadores as (
   select
     tareas.*,
+    estado_normalizado = 'blocked' and tiene_motivo as bloqueo_con_motivo,
     activa and estado_normalizado <> 'blocked' as activa_no_bloqueada,
     estado_normalizado in ('done', 'completed') as cerrada_por_estado
   from tareas
@@ -63,6 +66,8 @@ with parametros as (
     count(*) filter (where activa_no_bloqueada) as activas_no_bloqueadas,
     count(*) filter (where activa_no_bloqueada and por_revalidar) as activas_no_bloqueadas_por_revalidar,
     count(*) filter (where activa_no_bloqueada and not por_revalidar) as activas_no_bloqueadas_sin_marca_de_revalidacion,
+    count(*) filter (where activa_no_bloqueada and not por_revalidar and tiene_motivo) as sin_marca_con_motivo_de_bloqueo,
+    count(*) filter (where activa_no_bloqueada and not por_revalidar and not tiene_motivo) as sin_marca_sin_motivo_de_bloqueo,
     count(*) filter (where activa_no_bloqueada and por_revalidar is null) as activas_no_bloqueadas_revalidacion_desconocida,
     count(*) filter (where activa and estado_normalizado is null) as activas_sin_estado,
     count(*) filter (where cerrada_por_estado) as cerradas_por_estado,
