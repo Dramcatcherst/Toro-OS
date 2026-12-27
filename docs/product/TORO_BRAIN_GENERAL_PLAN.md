@@ -1,5 +1,13 @@
 # TORO — Plan General
 
+## Biblioteca Viva · decisión de Dirección · 27/12/2026
+
+La Plaza comparte referencias, fuentes, decisiones vigentes y relaciones entre los proyectos existentes. Una ficha organiza conocimiento para personas e IA. Su forma, campos y presentación son flexibles. La IA interpreta la intención, selecciona contexto pertinente, conecta fuentes y decide si conviene conversar, comparar, mostrar imágenes, preguntar o preparar una acción. Una consulta simple puede resolverse sin abrir ni mostrar una ficha.
+
+Distinguir guía orientativa, hecho respaldado, inferencia y regla vinculante. La libertad de interpretación opera dentro de la autoridad por dato, la vigencia, los permisos, el presupuesto y el alcance aprobado. Una preferencia de un caso pertenece a ese caso. Un aprendizaje propuesto solo adquiere vigencia general con evidencia y la autoridad correspondiente.
+
+Los chats y especialistas que retomen trabajo de TORO consultan el proyecto, la decisión vigente y el último avance pertinente. Antes de escribir, contrastan cambios concurrentes. Guardan una vez el resultado y verifican su lectura. El catálogo y las reglas tienen una autoridad por dato y varias vistas autorizadas. El piloto familiar recorre consulta, selección, cambio de condición y relevo humano. Se acepta por utilidad, exactitud, privacidad y continuidad entre conversaciones.
+
 ## Prioridad ejecutiva vigente · 2026-12-26
 
 Durante 15 días, distribuir esfuerzo por resultados. Seguridad, huéspedes en curso y vencimientos urgentes tienen precedencia. Revisar por evidencia de cierre.
