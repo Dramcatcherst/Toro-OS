@@ -1,6 +1,4 @@
 import "server-only";
-import { createHmac } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
 
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
@@ -70,40 +68,20 @@ export async function dreamTeamLogin(request: Request) {
       const { url, publishableKey } = getSupabasePublicConfig();
       // The cookie and identity contracts below belong to this existing project.
       if (url.replace(/\/$/, "") !== CANONICAL_ORIGIN) throw new Error("identity_origin_mismatch");
-      const secret = process.env.AUTH_FINGERPRINT_SECRET;
-      const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-      if (!secret || !key) throw new Error("missing_server_config");
-      const server = createClient(CANONICAL_ORIGIN, key, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-        global: { fetch: authFetch(signal) },
+      const upstream = await authFetch(signal)(CANONICAL_ORIGIN + "/functions/v1/toro-access-v1", {
+        method: "POST", redirect: "error", cache: "no-store",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ identifier: credentials.identifier.toLowerCase(), password: credentials.password, otp: credentials.otp }),
       });
-      const id = credentials.identifier.toLowerCase();
-      const emailLogin = id.includes("@");
-      const fingerprint = (value: string) => createHmac("sha256", secret).update(value.trim().toLowerCase()).digest("hex");
-      const network = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
-        || request.headers.get("x-real-ip") || "unknown";
-      const hashes = { p_subject_hash: fingerprint((emailLogin ? "email:" : "username:") + id),
-        p_network_hash: fingerprint(network) };
-      async function record(outcome: "blocked" | "invalid" | "success") {
-        const { error } = await server.rpc("record_login_attempt", { ...hashes, p_outcome: outcome });
-        if (error) throw new Error("audit_unavailable");
-      }
-      const rate = await server.rpc("check_login_rate_limit", hashes);
-      if (rate.error || rate.data?.allowed !== true) {
-        await record("blocked");
-        return reply("Demasiados intentos. Espera unos minutos.", 429, "900");
-      }
-      let email: string | undefined = emailLogin ? id : undefined;
-      let expectedId: string | undefined;
-      if (!emailLogin) {
-        const row = await server.from("app_users").select("id").eq("username", id).eq("status", "active").maybeSingle();
-        if (row.error) throw new Error("directory_unavailable");
-        if (row.data?.id) {
-          expectedId = String(row.data.id);
-          const owner = await server.auth.admin.getUserById(expectedId);
-          if (!owner.error && owner.data.user?.id === expectedId) email = owner.data.user.email;
-        }
-      }
+      if (upstream.status === 429) return reply("Demasiados intentos. Espera unos minutos.",429,"900");
+      const result = JSON.parse(await limitedText(upstream.body, 24576, signal));
+      if (upstream.status === 401 && result?.requiresOtp === true)
+        return NextResponse.json({requiresOtp:true},{status:401,headers:{"Cache-Control":"private, no-store, max-age=0"}});
+      if (upstream.status === 403 && result?.enrollmentRequired === true)
+        return reply("Debes configurar el autenticador antes de entrar.",403);
+      if ([400,401,403].includes(upstream.status)) return reply("No se pudo verificar tu acceso.",401);
+      const fresh = z.object({ok:z.literal(true),userId:z.string().uuid(),access_token:z.string().min(1),refresh_token:z.string().min(1)}).strict().safeParse(result);
+      if (!upstream.ok || !fresh.success) throw new Error("identity_unavailable");
       const jar = new Map<string,string>();
       const supabase = createServerClient(url, publishableKey, { global: { fetch: authFetch(signal) }, cookies: {
         getAll: () => [...jar].map(([name, value]) => ({ name, value })),
@@ -112,44 +90,13 @@ export async function dreamTeamLogin(request: Request) {
           if (COOKIE_NAME.test(name)) { if (value) jar.set(name, value); else jar.delete(name); }
         }),
       } });
-      const login = email ? await supabase.auth.signInWithPassword({ email, password: credentials.password }) : null;
-      const user = login?.data.user;
-      if (!user || login?.error || (expectedId && user.id !== expectedId) || user.app_metadata?.force_password_change || !jar.size) {
-        if (user) await supabase.auth.signOut({ scope: "local" });
-        await record("invalid");
-        return reply("Usuario o contraseña incorrectos, o acceso no habilitado.", 401);
-      }
-      const mfa = supabase.auth.mfa;
-      const level = await mfa.getAuthenticatorAssuranceLevel();
-      const privileged = await server.from("user_roles").select("roles!inner(code)")
-        .eq("user_id", user.id).eq("status", "active").is("revoked_at", null)
-        .in("roles.code", ["ADMIN","RRHH","GERENCIA","CONTABILIDAD"]).limit(1);
-      const required = user.app_metadata?.toro_role === "FOUNDER" ||
-        user.app_metadata?.mfa_required === true || Boolean(privileged.data?.length);
-      const refuse = async (message: string, status: number) => {
-        await supabase.auth.signOut({ scope: "local" });
-        await record("invalid");
-        return reply(message, status);
-      };
-      if (privileged.error || !Array.isArray(privileged.data) || level.error || !level.data?.currentLevel || !level.data.nextLevel) {
-        return refuse("No se pudo verificar la seguridad de la cuenta.", 503);
-      }
-      if (required || level.data.nextLevel === "aal2" || credentials.otp) {
-        const factors = await mfa.listFactors();
-        const factor = factors.data?.totp.find(item => item.status === "verified");
-        if (factors.error || !factor) return refuse("Debes configurar el autenticador antes de entrar.", 403);
-        if (!credentials.otp) {
-          await supabase.auth.signOut({ scope: "local" });
-          await record("invalid");
-          return NextResponse.json({ requiresOtp: true }, { status: 401,
-            headers: { "Cache-Control": "private, no-store, max-age=0" } });
-        }
-        const checked = await mfa.challengeAndVerify({ factorId: factor.id, code: credentials.otp });
-        if (checked.error) return refuse("Código incorrecto o vencido.", 401);
-        const verified = await mfa.getAuthenticatorAssuranceLevel();
-        if (verified.error || verified.data?.currentLevel !== "aal2" || !jar.size) {
-          return refuse("No se pudo confirmar el segundo factor.", 403);
-        }
+      const login = await supabase.auth.setSession({
+        access_token:fresh.data.access_token, refresh_token:fresh.data.refresh_token,
+      });
+      const user = login.data.user;
+      if (!user || login.error || user.id !== fresh.data.userId || user.app_metadata?.force_password_change || !jar.size) {
+        if (user) await supabase.auth.signOut({ scope:"local" });
+        return reply("No se pudo validar la identidad.",401);
       }
       let verificationCode = "PV00";
       const context = await resolveToroContextWithSupabase(supabase, {}, undefined, code => {
@@ -158,12 +105,10 @@ export async function dreamTeamLogin(request: Request) {
       signal.throwIfAborted();
       if (!context || context.userId !== user.id || (!context.orgId && !context.requiresContextChoice)) {
         await supabase.auth.signOut({ scope: "local" });
-        await record("invalid");
         // Only a fixed diagnostic code; never log identity, provider errors or cookies.
         console.warn("[TORO portal login] verification failed", { code: verificationCode });
         return reply(`La contraseña fue aceptada, pero TORO no pudo validar la sesión. Referencia: ${verificationCode}.`, 403);
       }
-      await record("success");
       const response = NextResponse.json({ ok: true, nextPath: credentials.nextPath },
         { headers: { "Cache-Control": "private, no-store, max-age=0" } });
       const existingNames = new NextRequest(request.url, { headers: request.headers }).cookies.getAll().map(cookie => cookie.name);

@@ -1,17 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ToroResolvedContext } from "@/features/context/types";
 
-const mocks = vi.hoisted(() => ({ server: vi.fn(), sdk: vi.fn(), context: vi.fn(), fetch: vi.fn() }));
-vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.server }));
+const mocks = vi.hoisted(() => ({ sdk: vi.fn(), context: vi.fn(), fetch: vi.fn() }));
 vi.mock("@supabase/ssr", () => ({ createServerClient: mocks.sdk }));
 vi.mock("@/features/context/resolver", () => ({ resolveToroContextWithSupabase: mocks.context }));
 import { dreamTeamLogin } from "./dreamteam-login";
 
 const origin = "https://toro.invalid";
 const cookie = "sb-abtyrbqlqbsastmridzp-auth-token";
-const signIn = vi.fn(), rpc = vi.fn(), eq = vi.fn();
-const mfa = { getAuthenticatorAssuranceLevel: vi.fn(), listFactors: vi.fn(), challengeAndVerify: vi.fn() };
-const client = { auth: { mfa, signInWithPassword: signIn, signOut: vi.fn() } };
+const signIn=vi.fn();
+const client={auth:{setSession:signIn,signOut:vi.fn()}};
 const credentials = { identifier: "synthetic-user", password: "Synthetic-password-fixture", nextPath: "/portal" };
 const context: ToroResolvedContext = { userId: "00000000-0000-4000-8000-000000000001", email: null,
   displayName: "Synthetic", mode: "organization", orgId: "00000000-0000-4000-8000-0000000000aa",
@@ -42,14 +40,7 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "synthetic-public-config");
   vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", undefined);
   vi.stubGlobal("fetch", mocks.fetch);
-  vi.stubEnv("AUTH_FINGERPRINT_SECRET","test");
-  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY","test");
-  rpc.mockResolvedValue({data:{allowed:true}});
-  mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({data:{currentLevel:"aal1",nextLevel:"aal1"}});
-  mfa.listFactors.mockResolvedValue({data:{totp:[{id:"fixture",status:"verified"}]}});
-  const row = {eq,is:()=>row,in:()=>row,limit:async()=>({data:[]}),maybeSingle:async()=>({data:{id:context.userId}})};
-  eq.mockReturnValue(row);
-  mocks.server.mockReturnValue({rpc,from:()=>({select:()=>row}),auth:{admin:{getUserById:async()=>({data:{user:{id:context.userId,email:"test@example.org"}}})}}});
+  mocks.fetch.mockImplementation(async()=>Response.json({ok:true,userId:context.userId,access_token:"access",refresh_token:"refresh"}));
   signIn.mockImplementation(async()=>{
     mocks.sdk.mock.calls[0][2].cookies.setAll([{name:cookie,value:"synthetic-fresh-cookie"}]);
     return {data:{user:{id:context.userId}}};
@@ -65,9 +56,12 @@ describe("TORO direct login", () => {
       "x-forwarded-for": "192.0.2.10", "user-agent": "caller-agent", "x-provider": "https://attacker.invalid",
     }));
     expect(response.status).toBe(200);
-    expect(mocks.fetch).not.toHaveBeenCalled();
-    expect(mocks.sdk.mock.calls[0][0]).toBe("https://abtyrbqlqbsastmridzp.supabase.co");
-    expect(signIn).toHaveBeenCalledWith({ email:"test@example.org",password:credentials.password });
+    expect(mocks.fetch).toHaveBeenCalledOnce();
+    const [url,init]=mocks.fetch.mock.calls[0];
+    expect(url).toBe("https://abtyrbqlqbsastmridzp.supabase.co/functions/v1/toro-access-v1");
+    expect(init.headers).toEqual({"content-type":"application/json"});
+    expect(init.redirect).toBe("error");
+    expect(signIn).toHaveBeenCalledWith({access_token:"access",refresh_token:"refresh"});
     expect(mocks.context).toHaveBeenCalledWith(client, {}, undefined, expect.any(Function));
     expect(await response.json()).toEqual({ ok: true, nextPath: "/portal" });
     expect(response.headers.get("cache-control")).toBe("private, no-store, max-age=0");
@@ -97,8 +91,7 @@ describe("TORO direct login", () => {
 
   it("preserves an existing password exactly and normalizes usernames locally", async () => {
     await dreamTeamLogin(request({ ...credentials, identifier: " Synthetic-USER ", password: "  existing-password  " }));
-    expect(eq).toHaveBeenCalledWith("username","synthetic-user");
-    expect(signIn).toHaveBeenCalledWith({email:"test@example.org",password:"  existing-password  "});
+    expect(JSON.parse(mocks.fetch.mock.calls[0][1].body)).toEqual({identifier:"synthetic-user",password:"  existing-password  "});
   });
 
   it.each([undefined, "internal", "PORTAL"])("rejects deployment mode %s before provider I/O", async mode => {
@@ -119,28 +112,20 @@ describe("TORO direct login", () => {
     await failure(await dreamTeamLogin(request()), 503); expect(mocks.fetch).not.toHaveBeenCalled();
   });
   it("does not return a session before the second factor",async()=>{
-    mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({data:{currentLevel:"aal1",nextLevel:"aal2"}});
+    mocks.fetch.mockResolvedValueOnce(Response.json({requiresOtp:true},{status:401}));
     const response = await dreamTeamLogin(request());
     expect(response.status).toBe(401);
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(await response.json()).toEqual({requiresOtp:true});
     expect(mocks.context).not.toHaveBeenCalled();
   });
-  it.each(["wrong","insufficient","verified"])("checks TOTP and session assurance: %s",async mode=>{
-    mfa.getAuthenticatorAssuranceLevel.mockResolvedValueOnce({data:{currentLevel:"aal1",nextLevel:"aal2"}})
-      .mockResolvedValue({data:{currentLevel:mode==="verified"?"aal2":"aal1",nextLevel:"aal2"}});
-    mfa.challengeAndVerify.mockResolvedValue({error:mode==="wrong"?{}:null});
-    const response = await dreamTeamLogin(request({...credentials,otp:"123456"}));
-    if(mode==="verified") expect(response.status).toBe(200);
-    else await failure(response,mode==="wrong"?401:403);
-  });
-  it("blocks a rate-limited request before authentication", async()=>{
-    rpc.mockResolvedValueOnce({data:{allowed:false}});
-    await failure(await dreamTeamLogin(request()),429);
+  it.each([401,429,503])("rejects upstream failure %i",async status=>{
+    mocks.fetch.mockResolvedValueOnce(Response.json({ok:false},{status}));
+    await failure(await dreamTeamLogin(request({...credentials,otp:"123456"})),status);
     expect(signIn).not.toHaveBeenCalled();
   });
-  it("fails closed when directory is unavailable",async()=>{
-    mocks.server.mockImplementationOnce(()=>{throw new Error("private-upstream-detail")});
+  it("rejects incomplete proof",async()=>{
+    mocks.fetch.mockResolvedValueOnce(Response.json({ok:true}));
     await failure(await dreamTeamLogin(request()),503);
   });
   it.each([null,{id:"wrong"},{id:context.userId,app_metadata:{force_password_change:true}}])("rejects missing, mismatched or reset identities %j",async user=>{
@@ -187,6 +172,7 @@ describe("TORO direct login", () => {
     vi.useFakeTimers();
     let transportSignal: AbortSignal | undefined;
     mocks.fetch.mockImplementation((_url, options) => {
+      if(String(_url).endsWith("/toro-access-v1")) return Promise.resolve(Response.json({ok:true,userId:context.userId,access_token:"access",refresh_token:"refresh"}));
       transportSignal = options?.signal;
       return new Promise((_resolve, reject) => options?.signal?.addEventListener("abort", () => reject(new Error("synthetic timeout")), { once: true }));
     });
