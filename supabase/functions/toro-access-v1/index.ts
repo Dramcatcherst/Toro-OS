@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 const origin="https://abtyrbqlqbsastmridzp.supabase.co";
 const reply=(status:number,state:string)=>Response.json({state},{status,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
-Deno.serve(async(req:Request)=>{
+const handle=async(req:Request)=>{
  if(req.method!=="POST")return reply(405,"method");
  if(req.body!==null && req.headers.get("content-length")!=="0")return reply(400,"empty_body_required");
  const bearer=req.headers.get("authorization")||"";
@@ -21,4 +21,22 @@ Deno.serve(async(req:Request)=>{
   if((policy.data.mfa!==false||user.data.user.app_metadata.toro_role==="FOUNDER"||user.data.user.factors?.some(f=>f.status==="verified"))&&claims.aal!=="aal2")return reply(403,"second_factor_required");
   return reply(200,"verified");
  }catch{return reply(503,"unavailable")}
+};
+const portalOrigin="https://toro.dreamcatcherhotel.com";
+Deno.serve(async(req:Request)=>{
+ const requestOrigin=req.headers.get("origin");
+ const decorate=(response:Response,allow:boolean)=>{
+  const headers=new Headers(response.headers);
+  headers.append("Vary","Origin");
+  if(allow)headers.set("Access-Control-Allow-Origin",portalOrigin);
+  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+ };
+ if(requestOrigin!==null&&requestOrigin!==portalOrigin)return decorate(reply(403,"origin_denied"),false);
+ if(req.method==="OPTIONS"&&requestOrigin===portalOrigin){
+  if(req.headers.get("access-control-request-method")!=="POST")return decorate(reply(405,"method"),false);
+  const requested=(req.headers.get("access-control-request-headers")??"").toLowerCase().split(",").map(h=>h.trim()).filter(Boolean);
+  if(requested.some(h=>!["authorization","apikey"].includes(h)))return decorate(reply(403,"headers_denied"),false);
+  return decorate(new Response(null,{status:204,headers:{"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Access-Control-Allow-Methods":"POST","Access-Control-Allow-Headers":"authorization, apikey"}}),true);
+ }
+ return decorate(await handle(req),requestOrigin===portalOrigin);
 });
