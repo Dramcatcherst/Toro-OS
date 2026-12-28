@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ToroResolvedContext } from "@/features/context/types";
 
-const mocks = vi.hoisted(() => ({ sdk: vi.fn(), context: vi.fn(), fetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ server: vi.fn(), sdk: vi.fn(), context: vi.fn(), fetch: vi.fn() }));
+vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.server }));
 vi.mock("@supabase/ssr", () => ({ createServerClient: mocks.sdk }));
 vi.mock("@/features/context/resolver", () => ({ resolveToroContextWithSupabase: mocks.context }));
-import { DREAMTEAM_LOGIN_ENDPOINT, dreamTeamLogin } from "./dreamteam-login";
+import { dreamTeamLogin } from "./dreamteam-login";
 
 const origin = "https://toro.invalid";
 const cookie = "sb-abtyrbqlqbsastmridzp-auth-token";
-const client = { fixture: "fresh-client" };
+const signIn = vi.fn(), rpc = vi.fn(), eq = vi.fn();
+const client = { auth: { signInWithPassword: signIn, signOut: vi.fn() } };
 const credentials = { identifier: "synthetic-user", password: "Synthetic-password-fixture", nextPath: "/portal" };
 const context: ToroResolvedContext = { userId: "00000000-0000-4000-8000-000000000001", email: null,
   displayName: "Synthetic", mode: "organization", orgId: "00000000-0000-4000-8000-0000000000aa",
@@ -21,14 +23,6 @@ function request(body: unknown = credentials, headers: Record<string, string> = 
   return new Request(`${origin}/api/auth/login`, { method,
     headers: { origin, "content-type": "application/json", ...headers },
     ...(["GET", "HEAD"].includes(method) ? {} : { body: JSON.stringify(body) }) });
-}
-function upstream({ status = 200, body = JSON.stringify({ ok: true, nextPath: "/" }), cookies = [`${cookie}=synthetic-fresh-cookie; Path=/; Domain=dream-team-public.vercel.app; SameSite=None`], retryAfter }: {
-  status?: number; body?: string; cookies?: string[]; retryAfter?: string;
-} = {}) {
-  const headers = new Headers({ "content-type": "application/json" });
-  for (const value of cookies) headers.append("set-cookie", value);
-  if (retryAfter) headers.set("retry-after", retryAfter);
-  return new Response(body, { status, headers });
 }
 async function failure(response: Response, status: number) {
   expect(response.status).toBe(status);
@@ -47,26 +41,30 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "synthetic-public-config");
   vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", undefined);
   vi.stubGlobal("fetch", mocks.fetch);
-  mocks.fetch.mockImplementation(async () => upstream());
+  vi.stubEnv("AUTH_FINGERPRINT_SECRET","test");
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY","test");
+  rpc.mockResolvedValue({data:{allowed:true}});
+  const row = {eq,maybeSingle:async()=>({data:{id:context.userId}})};
+  eq.mockReturnValue(row);
+  mocks.server.mockReturnValue({rpc,from:()=>({select:()=>row}),auth:{admin:{getUserById:async()=>({data:{user:{id:context.userId,email:"test@example.org"}}})}}});
+  signIn.mockImplementation(async()=>{
+    mocks.sdk.mock.calls[0][2].cookies.setAll([{name:cookie,value:"synthetic-fresh-cookie"}]);
+    return {data:{user:{id:context.userId}}};
+  });
   mocks.sdk.mockReturnValue(client); mocks.context.mockResolvedValue(context);
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
-describe("fresh DreamTeam login adapter", () => {
+describe("TORO direct login", () => {
   it("uses the authoritative fixed destination and forwards neither an existing session nor caller-controlled headers", async () => {
     const response = await dreamTeamLogin(request(credentials, {
       cookie: `${cookie}.2=old-portal-chunk; unrelated=fixture`, authorization: "Bearer caller-fixture",
       "x-forwarded-for": "192.0.2.10", "user-agent": "caller-agent", "x-provider": "https://attacker.invalid",
     }));
     expect(response.status).toBe(200);
-    expect(mocks.fetch).toHaveBeenCalledOnce();
-    const [url, options] = mocks.fetch.mock.calls[0];
-    expect(url).toBe(DREAMTEAM_LOGIN_ENDPOINT);
-    expect(options).toMatchObject({ method: "POST", redirect: "error", cache: "no-store",
-      headers: { "Content-Type": "application/json", "User-Agent": "TORO-Portal-Identity/1" } });
-    expect(options.signal).toBeInstanceOf(AbortSignal);
-    expect(Object.keys(options.headers)).toEqual(["Content-Type", "User-Agent"]);
-    expect(JSON.parse(options.body)).toEqual({ identifier: credentials.identifier, password: credentials.password, nextPath: "/" });
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(mocks.sdk.mock.calls[0][0]).toBe("https://abtyrbqlqbsastmridzp.supabase.co");
+    expect(signIn).toHaveBeenCalledWith({ email:"test@example.org",password:credentials.password });
     expect(mocks.context).toHaveBeenCalledWith(client, {}, undefined, expect.any(Function));
     expect(await response.json()).toEqual({ ok: true, nextPath: "/portal" });
     expect(response.headers.get("cache-control")).toBe("private, no-store, max-age=0");
@@ -78,7 +76,10 @@ describe("fresh DreamTeam login adapter", () => {
   });
 
   it("uses only matching provider cookies, accepts refresh updates, and never exposes them through JSON", async () => {
-    mocks.fetch.mockImplementation(async () => upstream({ cookies: [`${cookie}.0=synthetic-part0; Path=/`, `${cookie}.1=synthetic-part1; Path=/`, "foreign=ignored; Domain=attacker.invalid"] }));
+    signIn.mockImplementationOnce(async()=>{
+      mocks.sdk.mock.calls[0][2].cookies.setAll([{name:cookie+".0",value:"synthetic-part0"},{name:cookie+".1",value:"synthetic-part1"},{name:"foreign",value:"ignored"}]);
+      return {data:{user:{id:context.userId}}};
+    });
     mocks.context.mockImplementation(async () => {
       const options = mocks.sdk.mock.calls[0][2];
       expect(options.cookies.getAll()).toEqual([{ name: `${cookie}.0`, value: "synthetic-part0" }, { name: `${cookie}.1`, value: "synthetic-part1" }]);
@@ -91,9 +92,10 @@ describe("fresh DreamTeam login adapter", () => {
     expect(JSON.stringify(await response.json())).not.toContain("synthetic-part");
   });
 
-  it("preserves an existing password exactly and delegates username normalization to DreamTeam", async () => {
+  it("preserves an existing password exactly and normalizes usernames locally", async () => {
     await dreamTeamLogin(request({ ...credentials, identifier: " Synthetic-USER ", password: "  existing-password  " }));
-    expect(JSON.parse(mocks.fetch.mock.calls[0][1].body)).toEqual({ identifier: "Synthetic-USER", password: "  existing-password  ", nextPath: "/" });
+    expect(eq).toHaveBeenCalledWith("username","synthetic-user");
+    expect(signIn).toHaveBeenCalledWith({email:"test@example.org",password:"  existing-password  "});
   });
 
   it.each([undefined, "internal", "PORTAL"])("rejects deployment mode %s before provider I/O", async mode => {
@@ -113,26 +115,22 @@ describe("fresh DreamTeam login adapter", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://other-project.supabase.co");
     await failure(await dreamTeamLogin(request()), 503); expect(mocks.fetch).not.toHaveBeenCalled();
   });
-  it.each([400, 401, 403])("sanitizes upstream rejection %s without issuing cookies", async status => {
-    mocks.fetch.mockImplementation(async () => upstream({ status, body: JSON.stringify({ error: "private-upstream-detail" }) }));
-    await failure(await dreamTeamLogin(request()), 401); expect(mocks.sdk).not.toHaveBeenCalled();
+  it("blocks a rate-limited request before authentication", async()=>{
+    rpc.mockResolvedValueOnce({data:{allowed:false}});
+    await failure(await dreamTeamLogin(request()),429);
+    expect(signIn).not.toHaveBeenCalled();
   });
-  it.each([["45", "45"], ["invalid-date", "900"]])("preserves only a bounded numeric retry after %s", async (sent, expected) => {
-    mocks.fetch.mockImplementation(async () => upstream({ status: 429, retryAfter: sent }));
-    const response = await dreamTeamLogin(request());
-    await failure(response, 429); expect(response.headers.get("retry-after")).toBe(expected); expect(mocks.sdk).not.toHaveBeenCalled();
+  it("fails closed when directory is unavailable",async()=>{
+    mocks.server.mockImplementationOnce(()=>{throw new Error("private-upstream-detail")});
+    await failure(await dreamTeamLogin(request()),503);
   });
-  it.each(["network", "redirect", "timeout"])("fails closed on %s without leaking diagnostics", async kind => {
-    mocks.fetch.mockRejectedValue(new Error(`private-upstream-detail:${kind}`));
-    await failure(await dreamTeamLogin(request()), 503); expect(mocks.sdk).not.toHaveBeenCalled();
-  });
-  it.each([{ status: 503 }, { body: "not-json" }, { body: "x".repeat(2049) }, { cookies: [] }, { cookies: ["sb-other-auth-token=synthetic"] }, { cookies: [`${cookie}=; Path=/`] }, { cookies: [`${cookie}=${"x".repeat(24001)}`] }, { cookies: Array.from({ length: 9 }, (_, index) => `foreign${index}=fixture`) }])("rejects unavailable/malformed/unbounded provider response %j", async options => {
-    mocks.fetch.mockImplementation(async () => upstream(options));
-    await failure(await dreamTeamLogin(request()), 503); expect(mocks.sdk).not.toHaveBeenCalled();
-  });
-  it("does not bypass required password replacement", async () => {
-    mocks.fetch.mockImplementation(async () => upstream({ body: JSON.stringify({ ok: true, nextPath: "/actualizar-contrasena?required=1" }) }));
-    await failure(await dreamTeamLogin(request()), 403); expect(mocks.sdk).not.toHaveBeenCalled();
+  it.each([null,{id:"wrong"},{id:context.userId,app_metadata:{force_password_change:true}}])("rejects missing, mismatched or reset identities %j",async user=>{
+    signIn.mockImplementationOnce(async()=>{
+      mocks.sdk.mock.calls[0][2].cookies.setAll([{name:cookie,value:"synthetic-fresh-cookie"}]);
+      return {data:{user}};
+    });
+    await failure(await dreamTeamLogin(request()),401);
+    expect(mocks.context).not.toHaveBeenCalled();
   });
   it("does not issue cookies when canonical identity/session/role verification rejects the fresh session", async () => {
     mocks.context.mockResolvedValue(null);
@@ -169,12 +167,11 @@ describe("fresh DreamTeam login adapter", () => {
   it("bounds canonical verification within the same login budget and cancels its transport", async () => {
     vi.useFakeTimers();
     let transportSignal: AbortSignal | undefined;
-    mocks.fetch.mockImplementation((url, options) => {
-      if (url === DREAMTEAM_LOGIN_ENDPOINT) return Promise.resolve(upstream());
+    mocks.fetch.mockImplementation((_url, options) => {
       transportSignal = options?.signal;
       return new Promise((_resolve, reject) => options?.signal?.addEventListener("abort", () => reject(new Error("synthetic timeout")), { once: true }));
     });
-    mocks.sdk.mockImplementation((_url, _key, options) => ({ verify: () => (options.global?.fetch ?? fetch)("https://abtyrbqlqbsastmridzp.supabase.co/auth/v1/user") }));
+    mocks.sdk.mockImplementation((_url, _key, options) => ({ ...client, verify: () => (options.global?.fetch ?? fetch)("https://abtyrbqlqbsastmridzp.supabase.co/auth/v1/user") }));
     mocks.context.mockImplementation(async client => { await client.verify(); return context; });
     let response: Awaited<ReturnType<typeof dreamTeamLogin>> | undefined;
     const pending = dreamTeamLogin(request()).then(value => { response = value; });
