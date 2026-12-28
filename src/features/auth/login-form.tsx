@@ -15,6 +15,8 @@ export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamT
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [needsOtp, setNeedsOtp] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -36,11 +38,16 @@ export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamT
         const { response, result } = await withAuthBudget(15_000, async signal => {
           const response = await authFetch(signal)("/api/auth/login", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ identifier: email.trim(), password, nextPath: consentNextPath ?? nextPath }),
+            body: JSON.stringify({ identifier: email.trim(), password, otp: needsOtp ? otp : undefined, nextPath: consentNextPath ?? nextPath }),
           });
           const result = await response.json();
           return { response, result };
         });
+        setOtp("");
+        if (response.status === 401 && result.requiresOtp === true) {
+          setNeedsOtp(true);
+          return;
+        }
         if (!response.ok || result.ok !== true) {
           setError(result.error || "No pudimos verificar tu acceso.");
           return;
@@ -115,6 +122,15 @@ export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamT
         </button>
         </span>
       </label>
+      {dreamTeamAccess && needsOtp && <label className={styles.field}>
+        <span className={styles.fieldLabel}>Código de tu aplicación de autenticación</span>
+        <input className={styles.input} autoComplete="one-time-code" type="text" inputMode="numeric"
+          pattern="[0-9]{6}" maxLength={6} required disabled={submitting} value={otp}
+          onChange={event => setOtp(event.target.value)} />
+        <button type="button" disabled={submitting} onClick={() => {
+          setOtp(""); setNeedsOtp(false); setPassword(""); setError(null);
+        }}>Volver al ingreso</button>
+      </label>}
       {error ? <p id="login-error" className={styles.error} role="alert">{error}</p> : null}
       <button
         className={styles.primaryAction}

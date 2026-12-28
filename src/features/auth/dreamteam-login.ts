@@ -23,6 +23,7 @@ const input = z.object({
   identifier: z.string().trim().min(3).max(254).refine(value =>
     /^[a-zA-Z0-9._-]{3,64}$/.test(value) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)),
   password: z.string().min(1).max(128),
+  otp: z.string().regex(/^[0-9]{6}$/).optional(),
   nextPath: z.unknown().optional().transform(value => safeNextPath(typeof value === "string" ? value : null, { portalOnly: true })),
 }).strict();
 
@@ -118,12 +119,44 @@ export async function dreamTeamLogin(request: Request) {
         await record("invalid");
         return reply("Usuario o contraseña incorrectos, o acceso no habilitado.", 401);
       }
+      const mfa = supabase.auth.mfa;
+      const level = await mfa.getAuthenticatorAssuranceLevel();
+      const privileged = await server.from("user_roles").select("roles!inner(code)")
+        .eq("user_id", user.id).eq("status", "active").is("revoked_at", null)
+        .in("roles.code", ["ADMIN","RRHH","GERENCIA","CONTABILIDAD"]).limit(1);
+      const required = user.app_metadata?.toro_role === "FOUNDER" ||
+        user.app_metadata?.mfa_required === true || Boolean(privileged.data?.length);
+      const refuse = async (message: string, status: number) => {
+        await supabase.auth.signOut({ scope: "local" });
+        await record("invalid");
+        return reply(message, status);
+      };
+      if (privileged.error || !Array.isArray(privileged.data) || level.error || !level.data?.currentLevel || !level.data.nextLevel) {
+        return refuse("No se pudo verificar la seguridad de la cuenta.", 503);
+      }
+      if (required || level.data.nextLevel === "aal2" || credentials.otp) {
+        const factors = await mfa.listFactors();
+        const factor = factors.data?.totp.find(item => item.status === "verified");
+        if (factors.error || !factor) return refuse("Debes configurar el autenticador antes de entrar.", 403);
+        if (!credentials.otp) {
+          await supabase.auth.signOut({ scope: "local" });
+          await record("invalid");
+          return NextResponse.json({ requiresOtp: true }, { status: 401,
+            headers: { "Cache-Control": "private, no-store, max-age=0" } });
+        }
+        const checked = await mfa.challengeAndVerify({ factorId: factor.id, code: credentials.otp });
+        if (checked.error) return refuse("Código incorrecto o vencido.", 401);
+        const verified = await mfa.getAuthenticatorAssuranceLevel();
+        if (verified.error || verified.data?.currentLevel !== "aal2" || !jar.size) {
+          return refuse("No se pudo confirmar el segundo factor.", 403);
+        }
+      }
       let verificationCode = "PV00";
       const context = await resolveToroContextWithSupabase(supabase, {}, undefined, code => {
         verificationCode = verificationCodes[code];
       });
       signal.throwIfAborted();
-      if (!context || (!context.orgId && !context.requiresContextChoice)) {
+      if (!context || context.userId !== user.id || (!context.orgId && !context.requiresContextChoice)) {
         await supabase.auth.signOut({ scope: "local" });
         await record("invalid");
         // Only a fixed diagnostic code; never log identity, provider errors or cookies.

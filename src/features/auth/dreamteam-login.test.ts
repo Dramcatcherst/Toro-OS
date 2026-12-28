@@ -10,7 +10,8 @@ import { dreamTeamLogin } from "./dreamteam-login";
 const origin = "https://toro.invalid";
 const cookie = "sb-abtyrbqlqbsastmridzp-auth-token";
 const signIn = vi.fn(), rpc = vi.fn(), eq = vi.fn();
-const client = { auth: { signInWithPassword: signIn, signOut: vi.fn() } };
+const mfa = { getAuthenticatorAssuranceLevel: vi.fn(), listFactors: vi.fn(), challengeAndVerify: vi.fn() };
+const client = { auth: { mfa, signInWithPassword: signIn, signOut: vi.fn() } };
 const credentials = { identifier: "synthetic-user", password: "Synthetic-password-fixture", nextPath: "/portal" };
 const context: ToroResolvedContext = { userId: "00000000-0000-4000-8000-000000000001", email: null,
   displayName: "Synthetic", mode: "organization", orgId: "00000000-0000-4000-8000-0000000000aa",
@@ -44,7 +45,9 @@ beforeEach(() => {
   vi.stubEnv("AUTH_FINGERPRINT_SECRET","test");
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY","test");
   rpc.mockResolvedValue({data:{allowed:true}});
-  const row = {eq,maybeSingle:async()=>({data:{id:context.userId}})};
+  mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({data:{currentLevel:"aal1",nextLevel:"aal1"}});
+  mfa.listFactors.mockResolvedValue({data:{totp:[{id:"fixture",status:"verified"}]}});
+  const row = {eq,is:()=>row,in:()=>row,limit:async()=>({data:[]}),maybeSingle:async()=>({data:{id:context.userId}})};
   eq.mockReturnValue(row);
   mocks.server.mockReturnValue({rpc,from:()=>({select:()=>row}),auth:{admin:{getUserById:async()=>({data:{user:{id:context.userId,email:"test@example.org"}}})}}});
   signIn.mockImplementation(async()=>{
@@ -114,6 +117,22 @@ describe("TORO direct login", () => {
   it("checks canonical Supabase origin before forwarding credentials", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://other-project.supabase.co");
     await failure(await dreamTeamLogin(request()), 503); expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+  it("does not return a session before the second factor",async()=>{
+    mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({data:{currentLevel:"aal1",nextLevel:"aal2"}});
+    const response = await dreamTeamLogin(request());
+    expect(response.status).toBe(401);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(await response.json()).toEqual({requiresOtp:true});
+    expect(mocks.context).not.toHaveBeenCalled();
+  });
+  it.each(["wrong","insufficient","verified"])("checks TOTP and session assurance: %s",async mode=>{
+    mfa.getAuthenticatorAssuranceLevel.mockResolvedValueOnce({data:{currentLevel:"aal1",nextLevel:"aal2"}})
+      .mockResolvedValue({data:{currentLevel:mode==="verified"?"aal2":"aal1",nextLevel:"aal2"}});
+    mfa.challengeAndVerify.mockResolvedValue({error:mode==="wrong"?{}:null});
+    const response = await dreamTeamLogin(request({...credentials,otp:"123456"}));
+    if(mode==="verified") expect(response.status).toBe(200);
+    else await failure(response,mode==="wrong"?401:403);
   });
   it("blocks a rate-limited request before authentication", async()=>{
     rpc.mockResolvedValueOnce({data:{allowed:false}});
