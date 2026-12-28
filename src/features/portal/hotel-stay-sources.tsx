@@ -1,3 +1,4 @@
+import { StayTopics } from "./stay-topics";
 import hotel from "./hotel-operations.module.css";
 
 // Stable public routes and canonical record keys. Commercial terms stay in the hotel sources.
@@ -18,6 +19,7 @@ function StaySources({ name, slug, recordKey, reviewKey, kind }: {
   return <li data-stay-key={recordKey}><details className={hotel.coverage}><summary>{name} · {recordKey}</summary>
     <a href="#hotel-estancias">↑ Estancias</a>{" · "}
     {kind==="room" && slug!=="room-0" && <a href={"#villa-"+villas.find(v=>v.rooms.some(n=>slug===`room-${n}`))?.code}>Villa asociada</a>}
+    {kind==="room" && <StayTopics room={recordKey} />}
     <strong>{name}</strong>{" · "}
     <a className={hotel.manualLink} href={`${hotelWeb}/es/stays/${slug}`} aria-label={`${name}, ficha en español`}>ES</a>{" · "}
     <a className={hotel.manualLink} href={`${hotelWeb}/en/stays/${slug}`} aria-label={`${name}, ficha en inglés`}>EN</a>{" · "}
