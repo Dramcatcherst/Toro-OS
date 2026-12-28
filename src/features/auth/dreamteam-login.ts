@@ -1,4 +1,6 @@
 import "server-only";
+import { createHmac } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
@@ -10,9 +12,6 @@ import { getSupabasePublicConfig } from "@/lib/supabase/env";
 import { safeNextPath } from "./safe-next";
 import { authFetch, withAuthBudget } from "./request-budget";
 
-// A fresh sign-in through the existing identity authority. Never forward an
-// existing browser session or accept a caller-supplied provider/destination.
-export const DREAMTEAM_LOGIN_ENDPOINT = "https://dream-team-public.vercel.app/dreamteam/api/auth/login";
 const CANONICAL_ORIGIN = "https://abtyrbqlqbsastmridzp.supabase.co";
 const COOKIE_NAME = /^sb-abtyrbqlqbsastmridzp-auth-token(?:\.[0-5])?$/;
 const verificationCodes: Record<ToroContextFailure, string> = {
@@ -70,31 +69,41 @@ export async function dreamTeamLogin(request: Request) {
       const { url, publishableKey } = getSupabasePublicConfig();
       // The cookie and identity contracts below belong to this existing project.
       if (url.replace(/\/$/, "") !== CANONICAL_ORIGIN) throw new Error("identity_origin_mismatch");
-      const upstream = await authFetch(signal)(DREAMTEAM_LOGIN_ENDPOINT, {
-        method: "POST", redirect: "error", cache: "no-store",
-        headers: { "Content-Type": "application/json", "User-Agent": "TORO-Portal-Identity/1" },
-        body: JSON.stringify({ identifier: credentials.identifier, password: credentials.password, nextPath: "/" }),
+      const secret = process.env.AUTH_FINGERPRINT_SECRET;
+      const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!secret || !key) throw new Error("missing_server_config");
+      const server = createClient(CANONICAL_ORIGIN, key, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        global: { fetch: authFetch(signal) },
       });
-      if (upstream.status === 429) {
-        const seconds = upstream.headers.get("retry-after");
-        return reply("Demasiados intentos. Espera unos minutos.", 429,
-          seconds && /^\d{1,4}$/.test(seconds) ? seconds : "900");
+      const id = credentials.identifier.toLowerCase();
+      const emailLogin = id.includes("@");
+      const fingerprint = (value: string) => createHmac("sha256", secret).update(value.trim().toLowerCase()).digest("hex");
+      const network = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
+        || request.headers.get("x-real-ip") || "unknown";
+      const hashes = { p_subject_hash: fingerprint((emailLogin ? "email:" : "username:") + id),
+        p_network_hash: fingerprint(network) };
+      async function record(outcome: "blocked" | "invalid" | "success") {
+        const { error } = await server.rpc("record_login_attempt", { ...hashes, p_outcome: outcome });
+        if (error) throw new Error("audit_unavailable");
       }
-      if (upstream.status === 400 || upstream.status === 401 || upstream.status === 403) {
-        return reply("Usuario o contraseña incorrectos, o acceso no habilitado.", 401);
+      const rate = await server.rpc("check_login_rate_limit", hashes);
+      if (rate.error || rate.data?.allowed !== true) {
+        await record("blocked");
+        return reply("Demasiados intentos. Espera unos minutos.", 429, "900");
       }
-      if (!upstream.ok) throw new Error("identity_unavailable");
-      const result = JSON.parse(await limitedText(upstream.body, 2048, signal));
-      if (result?.ok !== true || result.nextPath !== "/") {
-        return reply("Completa la actualización de tu acceso en DreamTeam y vuelve aquí.", 403);
+      let email: string | undefined = emailLogin ? id : undefined;
+      let expectedId: string | undefined;
+      if (!emailLogin) {
+        const row = await server.from("app_users").select("id").eq("username", id).eq("status", "active").maybeSingle();
+        if (row.error) throw new Error("directory_unavailable");
+        if (row.data?.id) {
+          expectedId = String(row.data.id);
+          const owner = await server.auth.admin.getUserById(expectedId);
+          if (!owner.error && owner.data.user?.id === expectedId) email = owner.data.user.email;
+        }
       }
-      const setCookies = upstream.headers.getSetCookie();
-      if (setCookies.length > 8 || setCookies.join("").length > 24_000) throw new Error("cookie_limit");
-      const cookieHeaders = new Headers();
-      setCookies.forEach(value => cookieHeaders.append("set-cookie", value));
-      const jar = new Map(new NextResponse(null, { headers: cookieHeaders }).cookies.getAll()
-        .filter(cookie => COOKIE_NAME.test(cookie.name) && cookie.value).map(cookie => [cookie.name, cookie.value]));
-      if (!jar.size) throw new Error("missing_identity_cookie");
+      const jar = new Map<string,string>();
       const supabase = createServerClient(url, publishableKey, { global: { fetch: authFetch(signal) }, cookies: {
         getAll: () => [...jar].map(([name, value]) => ({ name, value })),
         setAll: cookies => cookies.forEach(({ name, value }) => {
@@ -102,18 +111,26 @@ export async function dreamTeamLogin(request: Request) {
           if (COOKIE_NAME.test(name)) { if (value) jar.set(name, value); else jar.delete(name); }
         }),
       } });
-      // Validate against Auth, active roles and the existing DreamTeam session RPC
-      // before making any provider cookie usable on this host.
+      const login = email ? await supabase.auth.signInWithPassword({ email, password: credentials.password }) : null;
+      const user = login?.data.user;
+      if (!user || login?.error || (expectedId && user.id !== expectedId) || user.app_metadata?.force_password_change || !jar.size) {
+        if (user) await supabase.auth.signOut({ scope: "local" });
+        await record("invalid");
+        return reply("Usuario o contraseña incorrectos, o acceso no habilitado.", 401);
+      }
       let verificationCode = "PV00";
       const context = await resolveToroContextWithSupabase(supabase, {}, undefined, code => {
         verificationCode = verificationCodes[code];
       });
       signal.throwIfAborted();
       if (!context || (!context.orgId && !context.requiresContextChoice)) {
+        await supabase.auth.signOut({ scope: "local" });
+        await record("invalid");
         // Only a fixed diagnostic code; never log identity, provider errors or cookies.
         console.warn("[TORO portal login] verification failed", { code: verificationCode });
         return reply(`La contraseña fue aceptada, pero TORO no pudo validar la sesión. Referencia: ${verificationCode}.`, 403);
       }
+      await record("success");
       const response = NextResponse.json({ ok: true, nextPath: credentials.nextPath },
         { headers: { "Cache-Control": "private, no-store, max-age=0" } });
       const existingNames = new NextRequest(request.url, { headers: request.headers }).cookies.getAll().map(cookie => cookie.name);
@@ -127,6 +144,6 @@ export async function dreamTeamLogin(request: Request) {
     }, request.signal);
   } catch {
     // No provider payload, identifier, password, cookie or exception in logs/UI.
-    return reply("DreamTeam no respondió. Inténtalo de nuevo en unos minutos.", 503);
+    return reply("TORO no pudo validar el acceso. Inténtalo de nuevo en unos minutos.", 503);
   }
 }

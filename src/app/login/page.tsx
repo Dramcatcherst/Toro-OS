@@ -11,7 +11,7 @@ export default function LoginPage() {
       <section className={styles.card} aria-labelledby="login-title">
         <div className={styles.brandRow}><span className={styles.wordmark}>TORO</span><span className={styles.accessLabel}>Tu espacio de trabajo</span></div>
         <h1 id="login-title">Entra a TORO</h1>
-        <p className={styles.lead}>{isPortalDeployment() ? "Usa tu acceso habitual de DreamTeam." : "Usa tu cuenta de trabajo."}</p>
+        <p className={styles.lead}>{isPortalDeployment() ? "Usa tu usuario o correo de TORO." : "Usa tu cuenta de trabajo."}</p>
         <Suspense fallback={<p role="status" className={styles.loading}>Cargando acceso…</p>}>
           <LoginAccess dreamTeamAccess={isPortalDeployment()} binding={getOAuthConsentBinding()} />
         </Suspense>

@@ -125,8 +125,7 @@ export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamT
       </button>
       <details className={styles.help}>
         <summary>Ayuda para entrar o recuperar el acceso</summary>
-        <p>{dreamTeamAccess ? "Usa el mismo usuario y contraseña. Si debes actualizar tu acceso, completa el proceso en DreamTeam y vuelve aquí. Cada sitio conserva su sesión." : "Usa tu correo de trabajo. Si no puedes entrar, solicita ayuda al administrador de tu cuenta."}</p>
-        {dreamTeamAccess ? <a href="https://dream-team-public.vercel.app/dreamteam/ingresar" target="_blank" rel="noopener noreferrer">Abrir acceso de DreamTeam ↗</a> : null}
+        <p>{dreamTeamAccess ? "Si no puedes entrar, solicita ayuda al administrador de TORO." : "Usa tu correo de trabajo. Si no puedes entrar, solicita ayuda al administrador de tu cuenta."}</p>
       </details>
     </form>
   );
