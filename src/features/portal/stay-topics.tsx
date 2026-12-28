@@ -14,6 +14,7 @@ export function StayTopics({room}:{room:string}) {
   const [index,select] = useState<number|null>(null);
   const [visits,count] = useState<Record<string,number>>({});
   const [guides,save] = useState<Record<string,Guide>>({});
+  const [assist,allow] = useState(false);
   const [pending,setPending] = useState(false);
   const lock = useRef(false);
   const current = index === null ? null : topics[index];
@@ -30,11 +31,13 @@ export function StayTopics({room}:{room:string}) {
   }
   return <section aria-label={"Explorar "+room}>
     <p>Explorar · los temas pueden estar pendientes de confirmar.</p>
+    <label><input type="checkbox" checked={assist} onChange={e=>allow(e.target.checked)} /> Consultar la guía al abrir un tema sin detalle</label>
     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(110px,1fr))",gap:8}}>
       {topics.map(([id,label],i)=><button key={id} type="button" style={{minHeight:44,border:"1px solid currentColor",borderRadius:12}}
-        aria-pressed={index===i} onClick={()=>{
+        disabled={pending} aria-pressed={index===i} onClick={()=>{
           if(i===index)return;
           select(i);
+          if(assist && (room!=="DC-ROOM-0" || id==="curtains") && guides[id]===undefined) void refresh(id);
           count(old=>({...old,[id]:(old[id]||0)+1}));
         }}>{label}</button>)}
     </div>
