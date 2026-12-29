@@ -3,8 +3,9 @@ import { authorizedContext } from "@/features/tools/fixtures.test-utils";
 import { DIRECTORY_SCOPE } from "@/features/tools/directory";
 import { GET, PATCH, POST } from "./route";
 
-const mocks = vi.hoisted(() => ({ resolve: vi.fn(), allocate: vi.fn() }));
+const mocks = vi.hoisted(() => ({ resolve: vi.fn(), allocate: vi.fn(), write: vi.fn() }));
 vi.mock("@/features/context/resolver", () => ({ resolveToroContextWithSupabase: mocks.resolve }));
+vi.mock("@/lib/supabase/internal-task-writer", () => ({ writeInternalTask: mocks.write }));
 vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: mocks.allocate }));
 
 const id = "10000000-0000-4000-8000-000000000002";
@@ -30,6 +31,7 @@ const chain = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.write.mockReset();
   chain.maybeSingle.mockReset().mockImplementation(async () => ({
     data: chain.from.mock.lastCall?.[0] === "projects" ? project : initial,
   }));
@@ -94,12 +96,12 @@ it("passes a scoped command to the writer and checks the receipt against an inde
     const saved = { ...initial, updated_at: version, assignee_name: "QA", active: index !== 2,
       completion_notes: evidence, status: ["planned", "in_progress", "completed"][index] };
     for (const state of ["updated", "replayed"]) {
-      chain.rpc.mockResolvedValueOnce({ data: { state, id, version, receiptId: requestId } });
+      mocks.write.mockResolvedValueOnce({ data: { state, id, version, receiptId: requestId } });
       chain.maybeSingle.mockResolvedValueOnce({ data: saved });
       const response = await PATCH(request({ action, id, expectedVersion: previous, ...(evidence ? { evidence } : {}) }));
       expect(response.status).toBe(200);
       expect(await response.json()).toMatchObject({ state, receiptId: requestId, readBack: true, task: { id, version } });
-      expect(chain.rpc).toHaveBeenLastCalledWith("toro_internal_task_transition_v1", {
+      expect(mocks.write).toHaveBeenLastCalledWith(chain, authorizedContext().userId, {
         p_org: initial.org_id, p_task: id, p_employee: requestId, p_action: action, p_expected: previous, p_evidence: evidence,
       });
     }
@@ -111,22 +113,22 @@ it("rejects missing credentials and propagates denials without a fallback", asyn
   mocks.resolve.mockResolvedValueOnce(authorizedContext());
   expect((await PATCH(request(claim))).status).toBe(403);
   expect((await PATCH(request({ ...claim, action: "task.complete" }))).status).toBe(400);
-  expect(chain.rpc).not.toHaveBeenCalled();
+  expect(mocks.write).not.toHaveBeenCalled();
   for (const [result, status] of [
     [{ data: { state: "conflict" } }, 409], [{ data: { state: "not_found" } }, 404],
     [{ error: { code: "42501" } }, 403], [{ error: { code: "PGRST202" } }, 503],
     [{ error: { code: "22023" } }, 400],
   ]) {
-    chain.rpc.mockResolvedValueOnce(result);
+    mocks.write.mockResolvedValueOnce(result);
     expect((await PATCH(request(claim))).status).toBe(status);
   }
   expect(chain.update).not.toHaveBeenCalled();
 });
 it("does not attest missing receipts or readback differing by one microsecond", async () => {
   const version = "2026-01-01T00:00:00.000001Z";
-  chain.rpc.mockResolvedValueOnce({ data: { state: "updated", id, version } });
+  mocks.write.mockResolvedValueOnce({ data: { state: "updated", id, version } });
   expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
-  chain.rpc.mockResolvedValueOnce({ data: { state: "updated", id, version, receiptId: requestId } });
+  mocks.write.mockResolvedValueOnce({ data: { state: "updated", id, version, receiptId: requestId } });
   chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, assignee_name: "QA" } });
   expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
 });
@@ -134,7 +136,7 @@ it("reads completed rows outside the active queue without reopening them", async
   chain.maybeSingle.mockResolvedValue({ data: { ...initial, status: "completed", active: false } });
   expect((await GET(new Request(url))).status).toBe(200);
   expect(chain.eq).not.toHaveBeenCalledWith("active", true);
-  chain.rpc.mockResolvedValueOnce({ data: { state: "conflict" } });
+  mocks.write.mockResolvedValueOnce({ data: { state: "conflict" } });
   expect((await PATCH(request(claim))).status).toBe(409);
   expect(chain.update).not.toHaveBeenCalled();
 });
@@ -167,7 +169,7 @@ it("rejects property drift, hidden projects and inconsistent origin on read and 
     const data = { ...initial, assignee_name: "QA", ...change };
     chain.maybeSingle.mockResolvedValue({ data });
     expect((await GET(new Request(url))).status).toBe(503);
-    chain.rpc.mockResolvedValueOnce({ data: { state: "updated", id, version: expectedVersion, receiptId: requestId } });
+    mocks.write.mockResolvedValueOnce({ data: { state: "updated", id, version: expectedVersion, receiptId: requestId } });
     expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
   }
   expect(chain.is).toHaveBeenCalledWith("property_id", null);
@@ -196,16 +198,16 @@ it("accepts an explicit review only when the same task is still planned and unas
   vi.stubEnv("TORO_INTERNAL_WORK_REVALIDATION_ENABLED", "true");
   for (const invalid of [{ reviewedTitle: "" }, { reviewReference: " " }, { actor: id }, { needsRevalidation: false }])
     expect((await PATCH(request({ ...review, ...invalid }))).status).toBe(400);
-  expect(chain.rpc).not.toHaveBeenCalled();
+  expect(mocks.write).not.toHaveBeenCalled();
   const version = "2026-01-01T00:00:00.000002Z";
-  chain.rpc.mockResolvedValue({ data: { state: "updated", id, receiptId: requestId, version } });
+  mocks.write.mockResolvedValue({ data: { state: "updated", id, receiptId: requestId, version } });
   chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, updated_at: version } });
   const result = await PATCH(request(review));
   expect(result.status).toBe(200);
   expect(await result.json()).toMatchObject({ receiptId: requestId, task: {
     id, status: "planned", needsRevalidation: false, assignee: null, version,
   } });
-  expect(chain.rpc).toHaveBeenCalledWith("toro_internal_task_transition_v1", expect.objectContaining({
+  expect(mocks.write).toHaveBeenCalledWith(chain, authorizedContext().userId, expect.objectContaining({
     p_action: "task.revalidate", p_expected: expectedVersion,
     p_evidence: JSON.stringify({ title: initial.task_name, reference: review.reviewReference }),
   }));
@@ -214,5 +216,15 @@ it("accepts an explicit review only when the same task is still planned and unas
     chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, updated_at: version, ...change } });
     expect(await (await PATCH(request(review))).json()).toEqual({ state: "unverified" });
   }
+  expect(chain.update).not.toHaveBeenCalled();
+});
+
+it("returns uncertain commits without trying a public RPC or a second write", async () => {
+  mocks.write.mockResolvedValueOnce({ error: { code: "UNVERIFIED" } });
+  const response = await PATCH(request(claim));
+  expect(response.status).toBe(503);
+  expect(await response.json()).toEqual({ state: "unverified" });
+  expect(mocks.write).toHaveBeenCalledTimes(1);
+  expect(chain.rpc).not.toHaveBeenCalled();
   expect(chain.update).not.toHaveBeenCalled();
 });

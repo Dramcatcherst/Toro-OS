@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { resolveToroContextWithSupabase } from "@/features/context/resolver";
 import { DIRECTORY_SCOPE } from "@/features/tools/directory";
 import { internalCapabilityEnabled } from "@/lib/server/public-demo";
+import { writeInternalTask } from "@/lib/supabase/internal-task-writer";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { canCreateToroInternalWork } from "./internal-work";
 
@@ -127,16 +128,18 @@ export async function internalTask(input: unknown) {
     ? { title: command.reviewedTitle, reference: command.reviewReference } : null;
   // The database binds the session to the employee and serializes all
   // transitions with the receipt. Never retry via a direct table update.
-  const { data, error } = await client.rpc("toro_internal_task_transition_v1", {
+  const { data, error } = await writeInternalTask(client, context.userId, {
     p_org: org, p_employee: employee.data, p_task: command.id, p_action: command.action,
     p_expected: command.expectedVersion, p_evidence: review ? JSON.stringify(review) : evidence,
   });
   if (error) {
     if (error.code === "42501") return { state: "forbidden" };
+    if (error.code === "UNVERIFIED") return { state: "unverified" };
     if (error.code === "22023") return { state: "invalid" };
     return { state: "unavailable" };
   }
-  if (data?.state === "conflict" || data?.state === "not_found") return { state: data.state as "conflict" | "not_found" };
+  const refusal = z.object({ state: z.enum(["conflict", "not_found"]) }).safeParse(data);
+  if (refusal.success) return refusal.data;
   const result = z.object({
     id: uuid, receiptId: uuid, version, state: z.enum(["updated", "replayed"]),
   }).safeParse(data);

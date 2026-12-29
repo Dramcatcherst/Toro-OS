@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { runTaskTransition } from "../src/lib/supabase/internal-task-transaction.ts";
 import { Client, connection } from "./isolated-postgres.mjs";
 const database = "toro_task_qa_" + randomUUID().replaceAll("-", "");
 const config = { ...connection, database };
@@ -315,7 +316,7 @@ test("restricted invocation, emergency stop and independent readback with real d
     }
     await setup.query(`
       create or replace function auth.uid() returns uuid language sql as $$
-        select case when session_user='${writer}' then '${id(1)}'::uuid end $$;
+        select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       create or replace function private.has_org_role(uuid,text[]) returns boolean language sql as $$
         select auth.uid()='${id(1)}'::uuid and $1='${org}'::uuid and 'GERENCIA'=any($2) $$;
       update operations.tasks set needs_revalidation=true;
@@ -332,6 +333,7 @@ test("restricted invocation, emergency stop and independent readback with real d
       grant insert on public.employee_action_receipts to ${owner};
       alter function ${signature} owner to ${owner};
       grant execute on function ${signature} to ${writer};
+      grant usage on schema auth to ${writer};
       grant usage on schema operations to ${reader};
       grant select(id,org_id,property_id,status,active,needs_revalidation,updated_at) on operations.tasks to ${reader};
       grant select(id,org_id,employee_id,external_reference,action_key,status,after_state)
@@ -355,16 +357,28 @@ test("restricted invocation, emergency stop and independent readback with real d
     }
     await invoke.connect();
     await verify.connect();
+    const command = (action, version, evidence, employee = id(2)) => ({
+      p_org: org, p_task: id(4), p_employee: employee, p_action: action, p_expected: version, p_evidence: evidence,
+    });
+    const binding = { principal: writer, database: name, actor: id(1) };
     const call = (client, action, version, evidence = null, employee = id(2)) =>
-      client.query("select public.toro_internal_task_transition_v1($1,$2,$3,$4,$5,$6) result",
-        [org,id(4),employee,action,version,evidence]).then(r => r.rows[0].result);
+      runTaskTransition(client, binding, command(action,version,evidence,employee));
+    const subject = async () => (await invoke.query("select auth.uid() as actor")).rows[0].actor;
+    assert.equal(await subject(),null);
+    await assert.rejects(runTaskTransition(invoke,{...binding,actor:id(5)},
+      command("task.revalidate",base,review,id(6))),denied);
+    assert.equal(await subject(),null);
+    await assert.rejects(runTaskTransition(invoke,{...binding,database:"postgres"},
+      command("task.revalidate",base,review)),/Unexpected task session/);
     for (const client of [invoke,verify]) {
       await assert.rejects(client.query("update operations.tasks set status='completed'"),denied);
       await assert.rejects(client.query("insert into public.employee_action_receipts default values"),denied);
     }
     await assert.rejects(invoke.query("select id from operations.tasks"),denied);
     await assert.rejects(verify.query("select completion_notes from operations.tasks"),denied);
-    await assert.rejects(call(verify,"task.revalidate",base,review),denied);
+    await assert.rejects(call(verify,"task.revalidate",base,review),/Unexpected task session/);
+    await assert.rejects(verify.query("select public.toro_internal_task_transition_v1($1,$2,$3,$4,$5,$6)",
+      [org,id(4),id(2),"task.revalidate",base,review]),denied);
     await assert.rejects(call(invoke,"task.revalidate",base,review,id(6)),denied);
     assert.deepEqual((await verify.query("select id from operations.tasks")).rows,[{id:id(4)}]);
 
@@ -374,6 +388,7 @@ test("restricted invocation, emergency stop and independent readback with real d
       const result = await call(invoke,action,version,evidence);
       assert.equal(result.state,"updated");
       assert.equal(result.id,id(4));
+      assert.equal(await subject(),null);
       if (action === "task.revalidate") {
         await setup.query(`revoke execute on function ${signature} from ${writer}`);
         await assert.rejects(call(invoke,action,version,evidence),denied);

@@ -512,11 +512,27 @@ las tareas ni insertar recibos. La suspensión de la ejecución detiene cambios
 y repeticiones en la conexión abierta. Al restaurarla, el reintento idéntico
 recupera el recibo previo.
 
-En la prueba, `auth.uid()` asocia la conexión a un actor sintético. Las políticas
-y credenciales solo existen en la base local. Falta acreditar en el destino
-la identidad de la sesión de aplicación, el transporte autorizado hasta la
-función y la lectura del resultado bajo las políticas reales. El ensayo no
-autoriza a conceder permisos ni a trasladar la configuración local a producción.
+En PATCH, el [servidor interno](../../src/lib/supabase/internal-task-writer.ts)
+vuelve a consultar la identidad con `auth.getUser()` antes de abrir una conexión
+TLS exclusiva. Si el usuario cambió, requiere cambio de contraseña o faltan la
+configuración y los permisos, la operación se detiene. La sesión ordinaria del
+usuario conserva la lectura posterior bajo las políticas de fila.
+
+La [transacción](../../src/lib/supabase/internal-task-transaction.ts) verifica la
+base, el usuario de conexión y el rol efectivo. Rechaza superusuarios y roles
+que omiten RLS. El servidor vincula el identificador autenticado solo durante
+esa transacción y coteja `auth.uid()` antes de invocar la función parametrizada.
+No reenvía tokens al escritor. El rol dedicado es de confianza y puede declarar
+el sujeto de la transacción. Su credencial debe permanecer únicamente en el
+servidor interno y su acceso debe limitarse a la comprobación de identidad
+y a la función autorizada. La base revalida por separado empleado, membresía,
+organización, rol, proyecto y tarea.
+
+El ensayo local ejecuta esa misma transacción con sesiones PostgreSQL y
+actores sintéticos. Comprueba que el sujeto se borra al confirmar o revertir.
+Las pruebas de aplicación simulan Auth y el transporte. Falta acreditar el
+recorrido con Auth, TLS y políticas reales del destino. No se provisionan
+credenciales, cuentas ni permisos con esta propuesta.
 
 Ante 409, leer el expediente y conciliar. Ante 503 o pérdida de respuesta, comprobar
 el destino antes de repetir y conservar el mismo UUID de creación. Un resultado
