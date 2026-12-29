@@ -18,6 +18,10 @@ declare
   prior public.employee_action_receipts%rowtype;
   prefix text := 'brain.internal-work:v1:' || p_org || ':' || p_task || ':';
   receipt_id uuid;
+  previous_action text;
+  summary jsonb;
+  before_snapshot jsonb;
+  after_snapshot jsonb;
   next_status text;
   next_version timestamptz;
   conflict constant jsonb := '{"state":"conflict"}';
@@ -82,17 +86,22 @@ begin
   completion := case when p_action='task.complete' then p_evidence end;
   next_status := case p_action when 'task.revalidate' then 'planned' when 'task.claim' then 'planned'
     when 'task.start' then 'in_progress' else 'completed' end;
+  summary := jsonb_strip_nulls(jsonb_build_object('actor',actor,'reference',review->>'reference'));
   -- One monotonic lifecycle, serialized by the task row. No blind retries.
   select * into prior from public.employee_action_receipts
     where idempotency_key=prefix || p_action;
   if found then
     if prior.employee_id is distinct from p_employee or prior.org_id is distinct from p_org
        or prior.status is distinct from 'succeeded' or prior.action_key is distinct from p_action
-       or prior.request_summary->>'actor' is distinct from actor::text
+       or prior.capability_key is distinct from 'brain.internal-work'
+       or prior.target_system is distinct from 'operations.tasks'
+       or prior.external_reference is distinct from t.id::text or prior.verified_at is null
+       or prior.request_summary is distinct from summary
+       or prior.after_state->>'status' is distinct from t.status
+       or prior.after_state->'needsRevalidation' is distinct from 'false'::jsonb
        or (prior.before_state->>'version')::timestamptz is distinct from p_expected
        or (prior.after_state->>'version')::timestamptz is distinct from t.updated_at
        or t.needs_revalidation is not false
-       or (reviewing and prior.request_summary->>'reference' is distinct from review->>'reference')
        or t.status is distinct from next_status or t.assignee_name is distinct from next_assignee
        or t.active is distinct from (p_action <> 'task.complete')
        or t.completion_notes is distinct from completion then return conflict; end if;
@@ -107,10 +116,17 @@ begin
   elsif p_action='task.claim' then
     if t.assignee_name is not null then return conflict; end if;
   else
+    previous_action := case when p_action='task.start' then 'task.claim' else 'task.start' end;
     select * into prior from public.employee_action_receipts
-      where idempotency_key=prefix || (case when p_action='task.start' then 'task.claim' else 'task.start' end);
+      where idempotency_key=prefix || previous_action;
     if not found or prior.org_id is distinct from p_org or prior.employee_id is distinct from p_employee
        or prior.request_summary->>'actor' is distinct from actor::text
+       or prior.capability_key is distinct from 'brain.internal-work'
+       or prior.target_system is distinct from 'operations.tasks'
+       or prior.action_key is distinct from previous_action
+       or prior.external_reference is distinct from t.id::text or prior.verified_at is null
+       or prior.after_state->>'status' is distinct from t.status
+       or prior.after_state->'needsRevalidation' is distinct from 'false'::jsonb
        or prior.status is distinct from 'succeeded' then raise insufficient_privilege; end if;
     if t.assignee_name is distinct from employee_name
        or (prior.after_state->>'version')::timestamptz is distinct from t.updated_at then return conflict; end if;
@@ -139,13 +155,22 @@ begin
     raise exception 'Task readback mismatch';
   end if;
 
+  before_snapshot := jsonb_build_object('version',t.updated_at,'status',t.status,'needsRevalidation',t.needs_revalidation);
+  after_snapshot := jsonb_build_object('version',saved.updated_at,'status',saved.status,'needsRevalidation',saved.needs_revalidation);
   insert into public.employee_action_receipts(org_id,employee_id,capability_key,target_system,
     action_key,idempotency_key,request_summary,before_state,after_state,status,verified_at,external_reference)
   values(p_org,p_employee,'brain.internal-work','operations.tasks',p_action,prefix || p_action,
-    jsonb_strip_nulls(jsonb_build_object('actor',actor,'reference',review->>'reference')),
-    jsonb_build_object('version',t.updated_at,'status',t.status,'needsRevalidation',t.needs_revalidation),
-    jsonb_build_object('version',saved.updated_at,'status',saved.status,'needsRevalidation',saved.needs_revalidation),'succeeded',clock_timestamp(),t.id::text)
+    summary,before_snapshot,after_snapshot,'succeeded',clock_timestamp(),t.id::text)
   returning id into strict receipt_id;
+
+  -- Read after triggers, in the same transaction. A mismatched receipt must undo the task change.
+  perform 1 from public.employee_action_receipts r
+  where r.id=receipt_id and r.org_id=p_org and r.employee_id=p_employee
+    and r.capability_key='brain.internal-work' and r.target_system='operations.tasks'
+    and r.action_key=p_action and r.idempotency_key=prefix || p_action
+    and r.external_reference=t.id::text and r.status='succeeded' and r.verified_at is not null
+    and r.request_summary=summary and r.before_state=before_snapshot and r.after_state=after_snapshot;
+  if not found then raise exception 'Receipt readback mismatch'; end if;
   return jsonb_build_object('state','updated','id',t.id,'version',saved.updated_at,'receiptId',receipt_id);
 end
 $$;

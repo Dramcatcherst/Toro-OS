@@ -489,7 +489,11 @@ El recibo anterior no permite levantar una nueva advertencia.
 
 La función bloquea la fila y comprueba la versión antes de cambiarla. Registra
 el cambio verificado en `public.employee_action_receipts` dentro de la misma
-transacción. Sin recibo, se revierte. Devuelve `receiptId` y la nueva versión.
+transacción. Después de insertar el recibo, la función vuelve a leer su destino,
+acción, referencia de tarea, empleado, identidad, estado y versiones. Si un
+disparador cambia el resultado, se revierten la tarea y el recibo. Los reintentos
+y el paso siguiente también comprueban la correspondencia del recibo anterior.
+La función devuelve `receiptId` y la nueva versión.
 Un reintento idéntico mientras el resultado sigue vigente devuelve el recibo
 original. Una versión anterior, un responsable distinto o evidencia diferente
 no producen un segundo efecto. Enviar la versión textual sin redondear los
@@ -500,9 +504,19 @@ El borrador SQL revoca ejecución a los roles cliente. No se ha aplicado a la ba
 vinculada. Antes de promoverlo se necesita revisar el propietario de la función,
 su invocación restringida y la recuperación del interruptor de emergencia en
 el destino. No habilitar ejecución directa desde el cliente para resolverlo.
-Las pruebas en PostgreSQL desechable ejercitan la función como propietario con
-actores sintéticos y comprueban por separado la denegación a los roles cliente.
-No acreditan conectividad del escritor real.
+El [ensayo de permisos](../../tests/internal-task-transition.test.mjs) usa una base
+PostgreSQL desechable, un propietario de función sin inicio de sesión y dos
+conexiones independientes. Una invoca la función y la otra coteja el registro
+y el recibo mediante políticas de fila. Ninguna puede modificar directamente
+las tareas ni insertar recibos. La suspensión de la ejecución detiene cambios
+y repeticiones en la conexión abierta. Al restaurarla, el reintento idéntico
+recupera el recibo previo.
+
+En la prueba, `auth.uid()` asocia la conexión a un actor sintético. Las políticas
+y credenciales solo existen en la base local. Falta acreditar en el destino
+la identidad de la sesión de aplicación, el transporte autorizado hasta la
+función y la lectura del resultado bajo las políticas reales. El ensayo no
+autoriza a conceder permisos ni a trasladar la configuración local a producción.
 
 Ante 409, leer el expediente y conciliar. Ante 503 o pérdida de respuesta, comprobar
 el destino antes de repetir y conservar el mismo UUID de creación. Un resultado

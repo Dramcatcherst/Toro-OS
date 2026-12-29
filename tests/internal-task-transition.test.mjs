@@ -32,6 +32,11 @@ before(async () => {
       fixtureRoles.push(role);
     }
   }
+  await setupTasks(db);
+});
+beforeEach(async () => seedTasks(db));
+
+async function setupTasks(db) {
   await db.query(`
     create schema operations; create schema identity; create schema auth; create schema private;
     create function auth.uid() returns uuid language sql as $$
@@ -56,8 +61,9 @@ before(async () => {
     create trigger routing before update on operations.tasks for each row execute function operations.routing();
   `);
   await db.query(draft(""));
-});
-beforeEach(async () => {
+}
+
+async function seedTasks(db) {
   await db.query(`
     set test.actor='${id(1)}'; set test.role='GERENCIA';
     truncate public.employee_action_receipts,operations.tasks,operations.projects,public.employees,identity.organization_memberships,public.organizations;
@@ -69,7 +75,7 @@ beforeEach(async () => {
     insert into operations.tasks values('${id(4)}','${org}','toro_intake:portal:${id(7)}','${id(3)}',
       'toro_executive_control','TORO','brain.internal-work','portal:${id(7)}',null,false,null,'${base}',null,'planned',null,true,'Revisar expediente');
   `);
-});
+}
 after(async () => {
   try {
     await db.query(draft("_rollback"));
@@ -286,4 +292,139 @@ test("an earlier review cannot clear a new warning or survive loss of membership
   assert.equal((await transition("task.claim",first.version)).state,"conflict");
   assert.equal((await single("select needs_revalidation from operations.tasks")).needs_revalidation,true);
   assert.equal((await single("select count(*)::int n from public.employee_action_receipts")).n,1);
+});
+
+test("restricted invocation, emergency stop and independent readback with real database logins", async () => {
+  const name = database + "_restricted";
+  const owner = name + "_fn", writer = name + "_w", reader = name + "_r";
+  const signature = "public.toro_internal_task_transition_v1(uuid,uuid,uuid,text,timestamptz,text)";
+  const password = randomUUID();
+  const setup = new Client({ ...config, database: name });
+  const invoke = new Client({ ...config, database: name, user: writer, password });
+  const verify = new Client({ ...config, database: name, user: reader, password: password + "r" });
+  await admin.query(`create database ${name}`);
+  try {
+    await setup.connect();
+    await setupTasks(setup);
+    await seedTasks(setup);
+    // Only in this disposable database. Neither test login can choose an actor in the payload.
+    for (const [role, options] of [[owner,"nologin"],[writer,`login password '${password}'`],
+      [reader,`login password '${password}r'`]]) {
+      await setup.query(`create role ${role} ${options} noinherit nosuperuser nobypassrls`);
+      fixtureRoles.push(role);
+    }
+    await setup.query(`
+      create or replace function auth.uid() returns uuid language sql as $$
+        select case when session_user='${writer}' then '${id(1)}'::uuid end $$;
+      create or replace function private.has_org_role(uuid,text[]) returns boolean language sql as $$
+        select auth.uid()='${id(1)}'::uuid and $1='${org}'::uuid and 'GERENCIA'=any($2) $$;
+      update operations.tasks set needs_revalidation=true;
+      insert into operations.tasks(id,org_id,property_id,task_name,active)
+        values ('${id(8)}','${org}','${id(9)}','Hotel',true),
+               ('${id(9)}','${id(9)}',null,'Other organization',true);
+      grant usage on schema identity,private,auth,operations to ${owner};
+      grant select on identity.organization_memberships, public.employees, public.organizations,
+        operations.projects, operations.tasks, public.employee_action_receipts to ${owner};
+      -- FOR SHARE requires an UPDATE privilege. RLS allows locking but rejects changed rows.
+      grant update(org_id) on identity.organization_memberships, public.employees, operations.projects to ${owner};
+      grant update(id) on public.organizations to ${owner};
+      grant update(needs_revalidation,updated_at,assignee_name,status,completion_notes) on operations.tasks to ${owner};
+      grant insert on public.employee_action_receipts to ${owner};
+      alter function ${signature} owner to ${owner};
+      grant execute on function ${signature} to ${writer};
+      grant usage on schema operations to ${reader};
+      grant select(id,org_id,property_id,status,active,needs_revalidation,updated_at) on operations.tasks to ${reader};
+      grant select(id,org_id,employee_id,external_reference,action_key,status,after_state)
+        on public.employee_action_receipts to ${reader};
+      alter table operations.tasks enable row level security;
+      create policy task_read on operations.tasks for select to ${owner},${reader}
+        using (org_id='${org}' and property_id is null);
+      create policy task_change on operations.tasks for update to ${owner}
+        using (org_id='${org}' and property_id is null) with check (org_id='${org}' and property_id is null);
+      alter table public.employee_action_receipts enable row level security;
+      create policy receipt_read on public.employee_action_receipts for select to ${owner},${reader}
+        using (org_id='${org}' and employee_id='${id(2)}');
+      create policy receipt_create on public.employee_action_receipts for insert to ${owner}
+        with check (org_id='${org}' and employee_id='${id(2)}' and capability_key='brain.internal-work');
+    `);
+    for (const table of ["identity.organization_memberships","public.employees","operations.projects","public.organizations"]) {
+      const key = table === "public.organizations" ? "id" : "org_id";
+      await setup.query(`alter table ${table} enable row level security;
+        create policy scope_read on ${table} for select to ${owner} using (${key}='${org}');
+        create policy scope_lock on ${table} for update to ${owner} using (${key}='${org}') with check (false)`);
+    }
+    await invoke.connect();
+    await verify.connect();
+    const call = (client, action, version, evidence = null, employee = id(2)) =>
+      client.query("select public.toro_internal_task_transition_v1($1,$2,$3,$4,$5,$6) result",
+        [org,id(4),employee,action,version,evidence]).then(r => r.rows[0].result);
+    for (const client of [invoke,verify]) {
+      await assert.rejects(client.query("update operations.tasks set status='completed'"),denied);
+      await assert.rejects(client.query("insert into public.employee_action_receipts default values"),denied);
+    }
+    await assert.rejects(invoke.query("select id from operations.tasks"),denied);
+    await assert.rejects(verify.query("select completion_notes from operations.tasks"),denied);
+    await assert.rejects(call(verify,"task.revalidate",base,review),denied);
+    await assert.rejects(call(invoke,"task.revalidate",base,review,id(6)),denied);
+    assert.deepEqual((await verify.query("select id from operations.tasks")).rows,[{id:id(4)}]);
+
+    let version = base;
+    for (const [action, evidence, status] of [["task.revalidate",review,"planned"],
+      ["task.claim",null,"planned"],["task.start",null,"in_progress"],["task.complete","QA evidence","completed"]]) {
+      const result = await call(invoke,action,version,evidence);
+      assert.equal(result.state,"updated");
+      assert.equal(result.id,id(4));
+      if (action === "task.revalidate") {
+        await setup.query(`revoke execute on function ${signature} from ${writer}`);
+        await assert.rejects(call(invoke,action,version,evidence),denied);
+        await assert.rejects(call(invoke,"task.claim",result.version),denied);
+        assert.equal((await verify.query("select id from public.employee_action_receipts")).rowCount,1);
+        await setup.query(`grant execute on function ${signature} to ${writer}`);
+      }
+      assert.deepEqual(await call(invoke,action,version,evidence),{...result,state:"replayed"});
+      const readback = await verify.query(`
+        select t.id,t.status,t.active,t.needs_revalidation from operations.tasks t
+        join public.employee_action_receipts r on r.org_id=t.org_id and r.external_reference=t.id::text
+        where r.id=$1 and r.action_key=$2 and r.status='succeeded' and t.updated_at=$3
+          and (r.after_state->>'version')::timestamptz=t.updated_at`, [result.receiptId,action,result.version]);
+      assert.deepEqual(readback.rows,[{id:id(4),status,active:status!=="completed",needs_revalidation:false}]);
+      version = result.version;
+    }
+    assert.equal((await verify.query("select id from public.employee_action_receipts")).rowCount,4);
+  } finally {
+    await Promise.all([invoke.end(),verify.end(),setup.end()]);
+    await admin.query(`drop database ${name}`);
+  }
+});
+
+test("a receipt changed by an after-insert trigger rolls back the task", async () => {
+  await db.query(`
+    create function public.misroute_receipt() returns trigger language plpgsql as $$
+      begin update public.employee_action_receipts set external_reference='another-task' where id=new.id;
+      return new; end $$;
+    create trigger misroute after insert on public.employee_action_receipts
+      for each row execute function public.misroute_receipt();
+  `);
+  try {
+    await assert.rejects(transition("task.claim"),/Receipt readback mismatch/);
+    assert.equal((await single("select assignee_name from operations.tasks")).assignee_name,null);
+    assert.equal((await single("select count(*)::int n from public.employee_action_receipts")).n,0);
+  } finally {
+    await db.query("drop trigger misroute on public.employee_action_receipts; drop function public.misroute_receipt()");
+  }
+});
+
+test("replay and start require the verified receipt for this task, action and destination", async () => {
+  const claim = await transition("task.claim");
+  for (const change of ["external_reference='other'","verified_at=null","action_key='task.start'",
+    "capability_key='other'","target_system='other'","after_state=after_state-'status'",
+    "after_state=after_state-'needsRevalidation'"]) {
+    await db.query("begin");
+    try {
+      await db.query("update public.employee_action_receipts set " + change);
+      assert.equal((await transition("task.claim")).state,"conflict");
+      await assert.rejects(transition("task.start",claim.version),denied);
+    } finally { await db.query("rollback"); }
+  }
+  assert.equal((await single("select status from operations.tasks")).status,"planned");
 });
