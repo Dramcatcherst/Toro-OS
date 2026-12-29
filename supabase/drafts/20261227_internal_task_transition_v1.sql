@@ -43,6 +43,8 @@ begin
   select q.* into t from operations.tasks q join operations.projects p
     on p.id=q.project_id and p.org_id=q.org_id
   where q.id=p_task and q.org_id=p_org and q.property_id is null
+    -- The executive project belongs to the reference property. Its tasks remain organization-only.
+    and p.property_id='7ac9e46e-3b56-44d6-96f9-9d0b63bc943b'::uuid
     and p.active and p.merged_into_project_key is null and p.project_key='toro_executive_control'
     and q.source_system='TORO' and q.source_table='brain.internal-work'
     and q.source_record_id ~ '^portal:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
@@ -90,7 +92,11 @@ begin
     where id=t.id and org_id=p_org and updated_at=p_expected;
   if not found then return conflict; end if;
   select * into strict saved from operations.tasks where id=t.id and org_id=p_org;
-  if saved.task_key is distinct from t.task_key or saved.status is distinct from next_status
+  if saved.property_id is not null or saved.project_id is distinct from t.project_id
+     or saved.source_record_id is distinct from t.source_record_id
+     or saved.source_table is distinct from t.source_table or saved.source_system is distinct from t.source_system
+     or saved.canonical_module_key is distinct from t.canonical_module_key or saved.blocking_reason is not null
+     or saved.task_key is distinct from t.task_key or saved.status is distinct from next_status
      or saved.assignee_name is distinct from employee_name or saved.completion_notes is distinct from p_evidence
      or saved.active is distinct from (p_action <> 'task.complete') or saved.needs_revalidation is not false
      or saved.updated_at is distinct from next_version then

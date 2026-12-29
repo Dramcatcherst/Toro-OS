@@ -456,8 +456,12 @@ servicio, conceder permisos ni cambiar RLS para forzar la prueba.
 
 El borrador `20261227_internal_task_transition_v1.sql` sustituye el intento de
 actualización directa de PATCH. Solo admite tareas de organización procedentes
-de la entrada ejecutiva, con proyecto activo, sin propiedad ni bloqueo y con
-revalidación resuelta. No cambia esos datos para admitir una tarea. El actor
+de la entrada ejecutiva. La tarea debe carecer de propiedad y bloqueo, con
+revalidación resuelta. El proyecto de Dirección debe seguir activo, sin fusionar
+y vinculado a la propiedad de referencia. La API comprueba el proyecto antes
+de crear y coteja su ID al volver a leer la tarea. Si la sesión pierde visibilidad
+del proyecto, la lectura falla. Las transiciones y sus reintentos comprueban
+ambos ámbitos con las filas bloqueadas. No cambia esos datos para admitir una tarea. El actor
 de sesión debe conservar rol, membresía y vínculo activo con el empleado principal.
 El nombre se usa para presentación y comprobación de cambios. La identidad que
 permite continuar proviene del recibo previo, del usuario y del ID de empleado.

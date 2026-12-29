@@ -19,19 +19,43 @@ const commands = z.discriminatedUnion("action", [
   update.extend({ action: z.literal("task.complete"), evidence: z.string().trim().min(3).max(500) }).strict(),
 ]);
 
+const executiveKey = "toro_executive_control";
+const executiveProject = z.object({
+  id: uuid, org_id: z.literal(DIRECTORY_SCOPE.orgId), property_id: z.literal(DIRECTORY_SCOPE.propertyId),
+  project_key: z.literal(executiveKey), active: z.literal(true), merged_into_project_key: z.null(),
+});
+const projectFields = "id,org_id,property_id,project_key,active,merged_into_project_key";
+
 const taskRow = z.object({
   id: uuid, org_id: uuid, task_key: z.string().startsWith("toro_intake:"),
   task_name: z.string().min(1), status: z.string(), updated_at: version,
   assignee_name: z.string().nullable(), needs_revalidation: z.boolean(),
+  property_id: z.null(), project_id: uuid.nullable(), project: z.unknown(),
+  source_system: z.literal("TORO"), source_record_id: z.string().min(1), canonical_module_key: z.string(),
   source_table: z.literal("brain.internal-work"), active: z.boolean(),
   completion_notes: z.string().nullable(),
-}).refine(row => row.active === (row.status !== "completed"));
+}).refine(row => {
+  if (row.active !== (row.status !== "completed") || row.task_key !== "toro_intake:" + row.source_record_id)
+    return false;
+  if (row.canonical_module_key === executiveKey) {
+    const project = executiveProject.safeParse(row.project);
+    return project.success && project.data.id === row.project_id && project.data.org_id === row.org_id &&
+      /^portal:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(row.source_record_id);
+  }
+  // A missing embedded project can mean RLS filtered it. Only unlinked tasks may omit it.
+  if (row.project_id === null) return row.project === null;
+  return z.object({ id: z.literal(row.project_id), org_id: z.literal(row.org_id), property_id: z.null() })
+    .safeParse(row.project).success;
+});
 type Task = z.infer<typeof taskRow>;
-const fields = "id,org_id,task_key,task_name,status,updated_at,assignee_name,needs_revalidation,source_table,active,completion_notes";
+const fields = "id,org_id,task_key,task_name,status,updated_at,assignee_name,needs_revalidation,source_table,active,completion_notes," +
+  "property_id,source_system,source_record_id,canonical_module_key,project_id," +
+  `project:projects!tasks_project_id_fkey(${projectFields})`;
 
 function scoped(client: SupabaseClient, org: string, id: string) {
   return client.schema("operations").from("tasks").select(fields)
-    .eq("org_id", org).eq("id", id).eq("source_table", "brain.internal-work");
+    .eq("org_id", org).eq("id", id).eq("source_table", "brain.internal-work")
+    .is("property_id", null).eq("source_system", "TORO");
 }
 
 function receipt(state: string, row: Task) {
@@ -61,6 +85,10 @@ export async function internalTask(input: unknown) {
   // Never fall back to a different writer or discard attributes of general intake.
   if (command.action === "task.createExecutive") {
     if (org !== DIRECTORY_SCOPE.orgId) return { state: "forbidden" };
+    const target = await client.schema("operations").from("projects").select(projectFields)
+      .eq("org_id", org).eq("project_key", executiveKey).eq("active", true).maybeSingle();
+    const project = executiveProject.safeParse(target.data);
+    if (target.error || !project.success) return { state: "unavailable" };
     const { data, error } = await client.rpc("toro_portal_task_create_v1", {
       p_title: command.title, p_request: command.requestId,
     });
@@ -71,6 +99,7 @@ export async function internalTask(input: unknown) {
     const saved = await scoped(client, org, result.data.id).maybeSingle();
     const row = taskRow.safeParse(saved.data);
     if (saved.error || !row.success || row.data.org_id !== org || row.data.id !== result.data.id ||
+        row.data.canonical_module_key !== executiveKey || row.data.project_id !== project.data.id ||
         row.data.task_key !== "toro_intake:portal:" + command.requestId || row.data.task_name !== command.title)
       return { state: "unverified" };
     return receipt(result.data.state, row.data);
@@ -112,7 +141,7 @@ export async function internalTask(input: unknown) {
   const status = command.action === "task.claim" ? "planned" :
     command.action === "task.start" ? "in_progress" : "completed";
   if (check.error || !after.success || after.data.org_id !== org || after.data.id !== command.id ||
-      after.data.status !== status || !after.data.assignee_name?.trim() || after.data.needs_revalidation ||
+      after.data.canonical_module_key !== executiveKey || after.data.status !== status || !after.data.assignee_name?.trim() || after.data.needs_revalidation ||
       after.data.completion_notes !== evidence || after.data.updated_at !== result.data.version)
     return { state: "unverified" };
   return { ...receipt(result.data.state, after.data), receiptId: result.data.receiptId };

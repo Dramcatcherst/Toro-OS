@@ -5,16 +5,9 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 
-// Same disposable PostgreSQL service as control-plane CI. Never target a linked project.
-const moduleUrl = process.env.TORO_SQL_TEST_PG_MODULE;
-if (process.env.TORO_SQL_TEST_ISOLATED_POSTGRES !== "1" || !moduleUrl?.startsWith("file:"))
-  throw Error("Explicit isolated PostgreSQL fixture required");
-const { Client } = (await import(moduleUrl)).default;
-const port = Number(process.env.TORO_SQL_TEST_PG_PORT ?? 5432);
-if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error("Invalid fixture port");
+import { Client, connection } from "./isolated-postgres.mjs";
 const database = "toro_task_qa_" + randomUUID().replaceAll("-", "");
-const config = { host: "127.0.0.1", port, database, connectionTimeoutMillis: 5000,
-  user: process.env.TORO_SQL_TEST_PG_USER ?? "postgres", password: process.env.TORO_SQL_TEST_PG_PASSWORD };
+const config = { ...connection, database };
 const admin = new Client({ ...config, database: "postgres" });
 const db = new Client(config);
 const fixtureRoles = [];
@@ -50,7 +43,7 @@ before(async () => {
       primary_employee_id uuid,offboarded_at timestamptz,joined_at timestamptz);
     create table public.employees(id uuid primary key,user_id uuid,org_id uuid,status text,
       employment_status text,deleted_at timestamptz,termination_date date,preferred_name text);
-    create table operations.projects(id uuid primary key, org_id uuid,active boolean,merged_into_project_key text,project_key text);
+    create table operations.projects(id uuid primary key, org_id uuid,active boolean,merged_into_project_key text,project_key text,property_id uuid);
     create table operations.tasks(id uuid primary key,org_id uuid,task_key text,project_id uuid,
       canonical_module_key text,source_system text,source_table text,source_record_id text,
       property_id uuid,needs_revalidation boolean,blocking_reason text,updated_at timestamptz,
@@ -72,7 +65,7 @@ beforeEach(async () => {
     insert into public.employees values ('${id(2)}','${id(1)}','${org}','active','active',null,null,'QA'),
       ('${id(6)}','${id(5)}','${org}','active','active',null,null,'QA');
     insert into identity.organization_memberships select org_id,user_id,status,id,null,now() from public.employees;
-    insert into operations.projects values('${id(3)}','${org}',true,null,'toro_executive_control');
+    insert into operations.projects values('${id(3)}','${org}',true,null,'toro_executive_control','7ac9e46e-3b56-44d6-96f9-9d0b63bc943b');
     insert into operations.tasks values('${id(4)}','${org}','toro_intake:portal:${id(7)}','${id(3)}',
       'toro_executive_control','TORO','brain.internal-work','portal:${id(7)}',null,false,null,'${base}',null,'planned',null,true);
   `);
@@ -189,3 +182,36 @@ for (const sameActor of [true, false]) {
     }
   });
 }
+
+for (const change of [
+  "update operations.projects set property_id=gen_random_uuid()",
+  "update operations.projects set property_id=null",
+  "update operations.projects set merged_into_project_key='replacement'",
+  "update operations.tasks set property_id=gen_random_uuid()",
+]) {
+  test("scope drift blocks replay and advancement: " + change, async () => {
+    const claim = await transition("task.claim");
+    await db.query(change);
+    assert.equal((await transition("task.claim")).state,"not_found");
+    assert.equal((await transition("task.start",claim.version)).state,"not_found");
+    assert.equal((await single("select status from operations.tasks")).status,"planned");
+    assert.equal((await single("select count(*)::int n from public.employee_action_receipts")).n,1);
+  });
+}
+
+test("a trigger routing the update to a property rolls back the task and receipt", async () => {
+  await db.query(`
+    create function operations.redirect_fixture() returns trigger language plpgsql as $$
+      begin new.property_id:=gen_random_uuid(); return new; end $$;
+    create trigger redirect_fixture before update on operations.tasks
+      for each row execute function operations.redirect_fixture();
+  `);
+  try {
+    await assert.rejects(transition("task.claim"), /Task readback mismatch/);
+    assert.deepEqual(await single("select property_id,assignee_name from operations.tasks"),
+      {property_id:null,assignee_name:null});
+    assert.equal((await single("select count(*)::int n from public.employee_action_receipts")).n,0);
+  } finally {
+    await db.query("drop trigger redirect_fixture on operations.tasks; drop function operations.redirect_fixture()");
+  }
+});

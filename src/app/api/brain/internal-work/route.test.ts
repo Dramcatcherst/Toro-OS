@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { authorizedContext } from "@/features/tools/fixtures.test-utils";
+import { DIRECTORY_SCOPE } from "@/features/tools/directory";
 import { GET, PATCH, POST } from "./route";
 
 const mocks = vi.hoisted(() => ({ resolve: vi.fn(), allocate: vi.fn() }));
@@ -9,7 +10,12 @@ vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: mocks.allo
 const id = "10000000-0000-4000-8000-000000000002";
 const requestId = "10000000-0000-4000-8000-000000000003";
 const expectedVersion = "2026-01-01T00:00:00.000Z";
+const project = { id: "10000000-0000-4000-8000-000000000004", org_id: DIRECTORY_SCOPE.orgId,
+  property_id: DIRECTORY_SCOPE.propertyId, project_key: "toro_executive_control",
+  active: true, merged_into_project_key: null };
 const initial = { id, task_key: "toro_intake:portal:" + requestId, task_name: "Caso de prueba",
+  project, project_id: project.id, property_id: null, canonical_module_key: project.project_key,
+  source_system: "TORO", source_record_id: "portal:" + requestId,
   org_id: authorizedContext().orgId, source_table: "brain.internal-work", active: true,
   needs_revalidation: false, completion_notes: null, status: "planned", updated_at: expectedVersion, assignee_name: null };
 const url = "https://example.invalid/api/brain/internal-work?id=" + id;
@@ -24,7 +30,9 @@ const chain = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  chain.maybeSingle.mockReset().mockResolvedValue({ data: initial });
+  chain.maybeSingle.mockReset().mockImplementation(async () => ({
+    data: chain.from.mock.lastCall?.[0] === "projects" ? project : initial,
+  }));
   chain.rpc.mockReset().mockResolvedValue({ data: { state: "created", id } });
   const context = authorizedContext();
   Object.assign(context.membership!, { employeeId: requestId, employeePreferredName: "QA" });
@@ -73,7 +81,7 @@ it("checks creation, replay, collisions and missing readback without switching w
   expect((await POST(request(create))).status).toBe(200);
   chain.rpc.mockResolvedValueOnce({ data: { state: "conflict" } });
   expect((await POST(request(create))).status).toBe(409);
-  chain.maybeSingle.mockResolvedValueOnce({ data: null });
+  chain.maybeSingle.mockResolvedValueOnce({ data: project }).mockResolvedValueOnce({ data: null });
   expect(await (await POST(request(create))).json()).toEqual({ state: "unverified" });
   chain.rpc.mockResolvedValueOnce({ error: { code: "42501" } });
   expect((await POST(request(create))).status).toBe(403);
@@ -136,4 +144,37 @@ it("requires explicit capability switches in addition to the existing emergency 
   expect((await POST(request(create))).status).toBe(503);
   expect((await PATCH(request(claim))).status).toBe(503);
   expect(mocks.allocate).not.toHaveBeenCalled();
+});
+
+it("checks the authorized project before creation and its identity after replay", async () => {
+  for (const invalid of [null, { ...project, property_id: id }, { ...project, active: false },
+    { ...project, merged_into_project_key: "other" }, { ...project, org_id: id }]) {
+    chain.maybeSingle.mockResolvedValueOnce({ data: invalid });
+    expect((await POST(request(create))).status).toBe(503);
+  }
+  expect(chain.rpc).not.toHaveBeenCalled();
+  chain.maybeSingle.mockResolvedValueOnce({ data: project }).mockResolvedValueOnce({
+    data: { ...initial, project_id: id, project: { ...project, id } },
+  });
+  chain.rpc.mockResolvedValueOnce({ data: { state: "replayed", id } });
+  expect(await (await POST(request(create))).json()).toEqual({ state: "unverified" });
+});
+
+it("rejects property drift, hidden projects and inconsistent origin on read and transition", async () => {
+  for (const change of [{ property_id: project.property_id }, { project: null },
+    { project: { ...project, property_id: id } }, { project_id: id },
+    { source_record_id: "portal:" + id }, { source_system: "other" }]) {
+    const data = { ...initial, assignee_name: "QA", ...change };
+    chain.maybeSingle.mockResolvedValue({ data });
+    expect((await GET(new Request(url))).status).toBe(503);
+    chain.rpc.mockResolvedValueOnce({ data: { state: "updated", id, version: expectedVersion, receiptId: requestId } });
+    expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
+  }
+  expect(chain.is).toHaveBeenCalledWith("property_id", null);
+});
+
+it("keeps an independent organization task readable without a hotel project", async () => {
+  chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, project: null, project_id: null,
+    canonical_module_key: "toro_operations", source_record_id: "qa-only", task_key: "toro_intake:qa-only" } });
+  expect((await GET(new Request(url))).status).toBe(200);
 });
