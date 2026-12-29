@@ -446,9 +446,10 @@ transporte desde 9777 o Chrome por registrar este contrato.
 | --- | --- | --- |
 | GET | `?id=<uuid>` | `TORO_BRAIN_CANONICAL_READ_ENABLED`. Solo registros de `brain.internal-work` en la organización de la sesión. |
 | POST | `action=task.createExecutive`, `title`, `requestId` UUID estable | `TORO_INTERNAL_WORK_EXECUTIVE_ENABLED`. Usa la RPC de Dirección existente en su organización fija. La RPC comprueba el actor autorizado. |
+| PATCH | `action=task.revalidate`, `id`, `expectedVersion`, `reviewedTitle` y `reviewReference` | Requiere además `TORO_INTERNAL_WORK_REVALIDATION_ENABLED` y `TORO_INTERNAL_WORK_TRANSITIONS_ENABLED`. |
 | PATCH | `action=task.claim`, `task.start` o `task.complete`, `id` y `expectedVersion` | `TORO_INTERNAL_WORK_TRANSITIONS_ENABLED`. Requiere empleado identificado y tarea validada. Para completar, enviar también `evidence`. |
 
-Las dos capacidades de escritura están apagadas por defecto y requieren además
+Las capacidades de escritura están apagadas por defecto y requieren además
 `TORO_INTERNAL_WORK_WRITE_ENABLED`. El resto de acciones POST conserva su contrato.
 No activar con este cambio. El rol autenticado observado carece de UPDATE directo.
 Las políticas por fila no sustituyen los privilegios de tabla. No usar una clave de
@@ -472,6 +473,19 @@ Crear y ejecutar pueden corresponder a personas distintas. La creación deja
 pendiente la revalidación por defecto. Un empleado habilitado podrá tomar la
 tarea tras una revisión independiente. El recibo de creación por sí solo no
 autoriza a saltarse ese paso.
+
+La revisión inicial es una acción explícita del empleado autorizado. Comparar el
+título y la versión exactos del expediente antes de confirmar. Registrar en
+`reviewReference` una referencia interna de 3 a 120 caracteres sin datos personales
+ni credenciales. La función registra la declaración del revisor y la referencia.
+La verificación del contenido citado corresponde al revisor.
+
+Solo se admite una tarea planificada, activa, pendiente de revalidación, sin bloqueo,
+responsable asignado ni notas de cierre. La revisión actualiza la versión y retira
+la marca pendiente. Conserva la tarea sin asignar. La cola existente refleja ese
+cambio. Usar la nueva versión en una acción separada para tomarla. Si se vuelve
+a marcar una tarea tras la revisión inicial, conciliar el caso antes de continuar.
+El recibo anterior no permite levantar una nueva advertencia.
 
 La función bloquea la fila y comprueba la versión antes de cambiarla. Registra
 el cambio verificado en `public.employee_action_receipts` dentro de la misma

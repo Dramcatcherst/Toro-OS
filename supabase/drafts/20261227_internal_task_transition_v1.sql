@@ -8,7 +8,11 @@ create function public.toro_internal_task_transition_v1(
 declare
   actor constant uuid := auth.uid();
   reference_property constant uuid := '7ac9e46e-3b56-44d6-96f9-9d0b63bc943b';
+  reviewing constant boolean := p_action='task.revalidate';
+  review jsonb;
   employee_name text;
+  next_assignee text;
+  completion text;
   t operations.tasks%rowtype;
   saved operations.tasks%rowtype;
   prior public.employee_action_receipts%rowtype;
@@ -22,12 +26,29 @@ begin
      or private.has_org_role(p_org, array['ADMIN','GERENCIA']::text[]) is not true then
     raise insufficient_privilege;
   end if;
-  if p_task is null or p_action is null or p_action not in ('task.claim','task.start','task.complete')
+  if p_task is null or p_action is null or p_action not in ('task.revalidate','task.claim','task.start','task.complete')
      or p_expected is null or not isfinite(p_expected)
      or (case when p_action='task.complete' then
        p_evidence is null or length(btrim(p_evidence)) not between 3 and 500 or p_evidence !~ '[^[:space:]]'
+       when reviewing then p_evidence is null or length(p_evidence)>2048
        else p_evidence is not null end) then
     raise invalid_parameter_value;
+  end if;
+
+  if reviewing then
+    begin
+      review := p_evidence::jsonb;
+    exception when invalid_text_representation then raise invalid_parameter_value;
+    end;
+    if jsonb_typeof(review) is distinct from 'object' then raise invalid_parameter_value; end if;
+    if review - 'title' - 'reference' <> '{}'::jsonb
+       or jsonb_typeof(review->'title') is distinct from 'string'
+       or jsonb_typeof(review->'reference') is distinct from 'string'
+       or length(btrim(review->>'title')) not between 3 and 180
+       or review->>'title' ~ '[[:cntrl:]]'
+       or review->>'reference' !~ '^[A-Za-z0-9][A-Za-z0-9._:/-]{2,119}$' then
+      raise invalid_parameter_value;
+    end if;
   end if;
 
   select btrim(e.preferred_name) into employee_name
@@ -54,9 +75,12 @@ begin
     and q.canonical_module_key=p.project_key
   for update of q for share of p;
   if not found then return '{"state":"not_found"}'; end if;
-  if t.needs_revalidation is not false or t.blocking_reason is not null then return conflict; end if;
+  if t.blocking_reason is not null or (not reviewing and t.needs_revalidation is not false)
+     or (reviewing and t.task_name is distinct from (review->>'title')) then return conflict; end if;
 
-  next_status := case p_action when 'task.claim' then 'planned'
+  next_assignee := case when reviewing then null else employee_name end;
+  completion := case when p_action='task.complete' then p_evidence end;
+  next_status := case p_action when 'task.revalidate' then 'planned' when 'task.claim' then 'planned'
     when 'task.start' then 'in_progress' else 'completed' end;
   -- One monotonic lifecycle, serialized by the task row. No blind retries.
   select * into prior from public.employee_action_receipts
@@ -67,16 +91,20 @@ begin
        or prior.request_summary->>'actor' is distinct from actor::text
        or (prior.before_state->>'version')::timestamptz is distinct from p_expected
        or (prior.after_state->>'version')::timestamptz is distinct from t.updated_at
-       or t.status is distinct from next_status or t.assignee_name is distinct from employee_name
+       or t.needs_revalidation is not false
+       or (reviewing and prior.request_summary->>'reference' is distinct from review->>'reference')
+       or t.status is distinct from next_status or t.assignee_name is distinct from next_assignee
        or t.active is distinct from (p_action <> 'task.complete')
-       or t.completion_notes is distinct from p_evidence then return conflict; end if;
+       or t.completion_notes is distinct from completion then return conflict; end if;
     return jsonb_build_object('state','replayed','receiptId',prior.id,'version',t.updated_at,'id',t.id);
   end if;
 
   if t.updated_at is distinct from p_expected or t.active is not true or t.completion_notes is not null
      or t.status is distinct from (case when p_action='task.complete' then 'in_progress' else 'planned' end)
      then return conflict; end if;
-  if p_action='task.claim' then
+  if reviewing then
+    if t.needs_revalidation is not true or t.assignee_name is not null then return conflict; end if;
+  elsif p_action='task.claim' then
     if t.assignee_name is not null then return conflict; end if;
   else
     select * into prior from public.employee_action_receipts
@@ -89,9 +117,14 @@ begin
   end if;
 
   next_version := greatest(clock_timestamp(), t.updated_at + interval '1 microsecond');
-  update operations.tasks set assignee_name=employee_name, status=next_status,
-    completion_notes=p_evidence, updated_at=next_version
-    where id=t.id and org_id=p_org and updated_at=p_expected;
+  if reviewing then
+    update operations.tasks set needs_revalidation=false, updated_at=next_version
+      where id=t.id and org_id=p_org and updated_at=p_expected and needs_revalidation is true;
+  else
+    update operations.tasks set assignee_name=next_assignee, status=next_status,
+      completion_notes=completion, updated_at=next_version
+      where id=t.id and org_id=p_org and updated_at=p_expected;
+  end if;
   if not found then return conflict; end if;
   select * into strict saved from operations.tasks where id=t.id and org_id=p_org;
   if saved.property_id is not null or saved.project_id is distinct from t.project_id
@@ -99,7 +132,8 @@ begin
      or saved.source_table is distinct from t.source_table or saved.source_system is distinct from t.source_system
      or saved.canonical_module_key is distinct from t.canonical_module_key or saved.blocking_reason is not null
      or saved.task_key is distinct from t.task_key or saved.status is distinct from next_status
-     or saved.assignee_name is distinct from employee_name or saved.completion_notes is distinct from p_evidence
+     or saved.task_name is distinct from t.task_name
+     or saved.assignee_name is distinct from next_assignee or saved.completion_notes is distinct from completion
      or saved.active is distinct from (p_action <> 'task.complete') or saved.needs_revalidation is not false
      or saved.updated_at is distinct from next_version then
     raise exception 'Task readback mismatch';
@@ -108,8 +142,9 @@ begin
   insert into public.employee_action_receipts(org_id,employee_id,capability_key,target_system,
     action_key,idempotency_key,request_summary,before_state,after_state,status,verified_at,external_reference)
   values(p_org,p_employee,'brain.internal-work','operations.tasks',p_action,prefix || p_action,
-    jsonb_build_object('actor',actor),jsonb_build_object('version',t.updated_at,'status',t.status),
-    jsonb_build_object('version',saved.updated_at,'status',saved.status),'succeeded',clock_timestamp(),t.id::text)
+    jsonb_strip_nulls(jsonb_build_object('actor',actor,'reference',review->>'reference')),
+    jsonb_build_object('version',t.updated_at,'status',t.status,'needsRevalidation',t.needs_revalidation),
+    jsonb_build_object('version',saved.updated_at,'status',saved.status,'needsRevalidation',saved.needs_revalidation),'succeeded',clock_timestamp(),t.id::text)
   returning id into strict receipt_id;
   return jsonb_build_object('state','updated','id',t.id,'version',saved.updated_at,'receiptId',receipt_id);
 end

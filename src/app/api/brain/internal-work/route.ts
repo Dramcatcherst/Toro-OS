@@ -63,7 +63,7 @@ export async function PATCH(request: Request) {
   const demo = publicDemoResponse();
   if (demo) return demo;
   const body = await request.json().catch(() => null);
-  if (!["task.claim", "task.start", "task.complete"].includes(body?.action))
+  if (!["task.revalidate", "task.claim", "task.start", "task.complete"].includes(body?.action))
     return NextResponse.json({ state: "invalid" }, { status: 400 });
   return taskResponse(body);
 }

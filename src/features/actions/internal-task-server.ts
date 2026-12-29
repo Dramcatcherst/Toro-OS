@@ -9,11 +9,14 @@ import { canCreateToroInternalWork } from "./internal-work";
 
 const uuid = z.string().uuid().transform(value => value.toLowerCase());
 const version = z.string().datetime({ offset: true });
+const title = z.string().trim().min(3).max(180).refine(value => !/\p{Cc}/u.test(value));
 const update = z.object({ id: uuid, expectedVersion: version });
 const commands = z.discriminatedUnion("action", [
   z.object({ action: z.literal("task.read"), id: uuid }).strict(),
   z.object({ action: z.literal("task.createExecutive"), requestId: uuid,
-    title: z.string().trim().min(3).max(180).refine(value => !/\p{Cc}/u.test(value)) }).strict(),
+    title }).strict(),
+  update.extend({ action: z.literal("task.revalidate"), reviewedTitle: title,
+    reviewReference: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:/-]{2,119}$/) }).strict(),
   update.extend({ action: z.literal("task.claim") }).strict(),
   update.extend({ action: z.literal("task.start") }).strict(),
   update.extend({ action: z.literal("task.complete"), evidence: z.string().trim().min(3).max(500) }).strict(),
@@ -75,6 +78,8 @@ export async function internalTask(input: unknown) {
     return { state: "unavailable" };
   if (!read && command.action !== "task.createExecutive" && !internalCapabilityEnabled("TORO_INTERNAL_WORK_TRANSITIONS_ENABLED"))
     return { state: "unavailable" };
+  if (command.action === "task.revalidate" && !internalCapabilityEnabled("TORO_INTERNAL_WORK_REVALIDATION_ENABLED"))
+    return { state: "unavailable" };
   const client = await createServerSupabaseClient();
   const context = await resolveToroContextWithSupabase(client, { mode: "organization" });
   if (!context) return { state: "unauthenticated" };
@@ -118,11 +123,13 @@ export async function internalTask(input: unknown) {
   const employee = uuid.safeParse(context.membership?.employeeId);
   if (org !== DIRECTORY_SCOPE.orgId || !employee.success) return { state: "forbidden" };
   const evidence = command.action === "task.complete" ? command.evidence : null;
-  // The database binds the session to the employee and serializes all three
+  const review = command.action === "task.revalidate"
+    ? { title: command.reviewedTitle, reference: command.reviewReference } : null;
+  // The database binds the session to the employee and serializes all
   // transitions with the receipt. Never retry via a direct table update.
   const { data, error } = await client.rpc("toro_internal_task_transition_v1", {
     p_org: org, p_employee: employee.data, p_task: command.id, p_action: command.action,
-    p_expected: command.expectedVersion, p_evidence: evidence,
+    p_expected: command.expectedVersion, p_evidence: review ? JSON.stringify(review) : evidence,
   });
   if (error) {
     if (error.code === "42501") return { state: "forbidden" };
@@ -138,10 +145,11 @@ export async function internalTask(input: unknown) {
   // Read through the caller's own RLS, including deactivated completed rows.
   const check = await scoped(client, org, command.id).maybeSingle();
   const after = taskRow.safeParse(check.data);
-  const status = command.action === "task.claim" ? "planned" :
+  const status = review || command.action === "task.claim" ? "planned" :
     command.action === "task.start" ? "in_progress" : "completed";
   if (check.error || !after.success || after.data.org_id !== org || after.data.id !== command.id ||
-      after.data.canonical_module_key !== executiveKey || after.data.status !== status || !after.data.assignee_name?.trim() || after.data.needs_revalidation ||
+      after.data.canonical_module_key !== executiveKey || after.data.status !== status || after.data.needs_revalidation ||
+      (review ? after.data.assignee_name !== null || after.data.task_name !== review.title : !after.data.assignee_name?.trim()) ||
       after.data.completion_notes !== evidence || after.data.updated_at !== result.data.version)
     return { state: "unverified" };
   return { ...receipt(result.data.state, after.data), receiptId: result.data.receiptId };

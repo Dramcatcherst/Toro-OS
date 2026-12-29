@@ -178,3 +178,41 @@ it("keeps an independent organization task readable without a hotel project", as
     canonical_module_key: "toro_operations", source_record_id: "qa-only", task_key: "toro_intake:qa-only" } });
   expect((await GET(new Request(url))).status).toBe(200);
 });
+
+const review = { action: "task.revalidate", id, expectedVersion, reviewedTitle: initial.task_name, reviewReference: "QA-123" };
+it("keeps revalidation off by default and requires all three switches", async () => {
+  vi.stubEnv("TORO_INTERNAL_WORK_REVALIDATION_ENABLED", undefined);
+  expect((await PATCH(request(review))).status).toBe(503);
+  vi.stubEnv("TORO_INTERNAL_WORK_REVALIDATION_ENABLED", "true");
+  for (const flag of ["TORO_INTERNAL_WORK_TRANSITIONS_ENABLED", "TORO_INTERNAL_WORK_WRITE_ENABLED"]) {
+    vi.stubEnv(flag, "false");
+    expect((await PATCH(request(review))).status).toBe(503);
+    vi.stubEnv(flag, "true");
+  }
+  expect(mocks.allocate).not.toHaveBeenCalled();
+});
+
+it("accepts an explicit review only when the same task is still planned and unassigned", async () => {
+  vi.stubEnv("TORO_INTERNAL_WORK_REVALIDATION_ENABLED", "true");
+  for (const invalid of [{ reviewedTitle: "" }, { reviewReference: " " }, { actor: id }, { needsRevalidation: false }])
+    expect((await PATCH(request({ ...review, ...invalid }))).status).toBe(400);
+  expect(chain.rpc).not.toHaveBeenCalled();
+  const version = "2026-01-01T00:00:00.000002Z";
+  chain.rpc.mockResolvedValue({ data: { state: "updated", id, receiptId: requestId, version } });
+  chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, updated_at: version } });
+  const result = await PATCH(request(review));
+  expect(result.status).toBe(200);
+  expect(await result.json()).toMatchObject({ receiptId: requestId, task: {
+    id, status: "planned", needsRevalidation: false, assignee: null, version,
+  } });
+  expect(chain.rpc).toHaveBeenCalledWith("toro_internal_task_transition_v1", expect.objectContaining({
+    p_action: "task.revalidate", p_expected: expectedVersion,
+    p_evidence: JSON.stringify({ title: initial.task_name, reference: review.reviewReference }),
+  }));
+  for (const change of [{ assignee_name: "QA" }, { needs_revalidation: true }, { task_name: "Changed" },
+    { completion_notes: "unexpected" }, { status: "in_progress" }]) {
+    chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, updated_at: version, ...change } });
+    expect(await (await PATCH(request(review))).json()).toEqual({ state: "unverified" });
+  }
+  expect(chain.update).not.toHaveBeenCalled();
+});

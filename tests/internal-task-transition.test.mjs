@@ -47,7 +47,7 @@ before(async () => {
     create table operations.tasks(id uuid primary key,org_id uuid,task_key text,project_id uuid,
       canonical_module_key text,source_system text,source_table text,source_record_id text,
       property_id uuid,needs_revalidation boolean,blocking_reason text,updated_at timestamptz,
-      assignee_name text,status text,completion_notes text,active boolean);
+      assignee_name text,status text,completion_notes text,active boolean,task_name text);
     create table public.employee_action_receipts(id uuid primary key default gen_random_uuid(),org_id uuid,
       employee_id uuid,capability_key text,target_system text,action_key text,idempotency_key text unique,
       request_summary jsonb,before_state jsonb,after_state jsonb,status text,verified_at timestamptz,external_reference text);
@@ -67,7 +67,7 @@ beforeEach(async () => {
     insert into identity.organization_memberships select org_id,user_id,status,id,null,now() from public.employees;
     insert into operations.projects values('${id(3)}','${org}',true,null,'toro_executive_control','7ac9e46e-3b56-44d6-96f9-9d0b63bc943b');
     insert into operations.tasks values('${id(4)}','${org}','toro_intake:portal:${id(7)}','${id(3)}',
-      'toro_executive_control','TORO','brain.internal-work','portal:${id(7)}',null,false,null,'${base}',null,'planned',null,true);
+      'toro_executive_control','TORO','brain.internal-work','portal:${id(7)}',null,false,null,'${base}',null,'planned',null,true,'Revisar expediente');
   `);
 });
 after(async () => {
@@ -153,8 +153,11 @@ test("receipt rejection rolls the whole update back",async () => {
   await db.query("alter table public.employee_action_receipts drop constraint reject_fixture");
 });
 
-for (const sameActor of [true, false]) {
-  test("concurrent claim " + (sameActor ? "replays the same receipt" : "rejects a namesake"), async () => {
+const review = JSON.stringify({ title: "Revisar expediente", reference: "QA-2026-12-A" });
+for (const action of ["task.claim","task.revalidate"]) for (const sameActor of [true, false]) {
+  test("concurrent " + action + " " + (sameActor ? "replays the same receipt" : "rejects a namesake"), async () => {
+    const evidence = action === "task.revalidate" ? review : null;
+    if (evidence) await db.query("update operations.tasks set needs_revalidation=true");
     const other = new Client(config);
     await other.connect();
     let inTransaction = false;
@@ -162,10 +165,10 @@ for (const sameActor of [true, false]) {
       await other.query(`set test.actor='${id(sameActor ? 1 : 5)}'; set test.role='ADMIN'; set statement_timeout='5s'`);
       await db.query("begin");
       inTransaction = true;
-      const first = await transition("task.claim");
+      const first = await transition(action,base,evidence);
       const waiting = other.query(
-        "select public.toro_internal_task_transition_v1($1,$2,$3,'task.claim',$4,null) result",
-        [org,id(4),id(sameActor ? 2 : 6),base]);
+        "select public.toro_internal_task_transition_v1($1,$2,$3,$4,$5,$6) result",
+        [org,id(4),id(sameActor ? 2 : 6),action,base,evidence]);
       let blocked = false;
       for (let n=0; n<100 && !blocked; n++) {
         const { rows } = await admin.query("select wait_event_type from pg_stat_activity where pid=$1",[other.processID]);
@@ -216,4 +219,71 @@ test("a trigger routing the update to a property rolls back the task and receipt
   } finally {
     await db.query("drop trigger redirect_fixture on operations.tasks; drop function operations.redirect_fixture()");
   }
+});
+
+test("review clears the initial flag once and another employee can take the reviewed version", async () => {
+  await db.query("update operations.tasks set needs_revalidation=true");
+  assert.equal((await transition("task.claim")).state,"conflict");
+  const result = await transition("task.revalidate",base,review);
+  assert.equal(result.state,"updated");
+  assert.deepEqual(await transition("task.revalidate",base,review),{...result,state:"replayed"});
+  assert.equal((await transition("task.revalidate",base,review.replace("-A","-B"))).state,"conflict");
+  assert.deepEqual(await single("select needs_revalidation,assignee_name,status,completion_notes from operations.tasks"),
+    {needs_revalidation:false,assignee_name:null,status:"planned",completion_notes:null});
+  const receipt = await single("select * from public.employee_action_receipts where id=$1",[result.receiptId]);
+  assert.equal(receipt.before_state.needsRevalidation,true);
+  assert.equal(receipt.after_state.needsRevalidation,false);
+  assert.equal(receipt.request_summary.reference,JSON.parse(review).reference);
+  assert.equal(receipt.request_summary.actor,id(1));
+  assert.equal(receipt.external_reference,id(4));
+
+  await db.query(`set test.actor='${id(5)}'`);
+  assert.equal((await transition("task.revalidate",base,review,id(6))).state,"conflict");
+  assert.equal((await transition("task.claim",base,null,id(6))).state,"conflict");
+  const claim = await transition("task.claim",result.version,null,id(6));
+  const start = await transition("task.start",claim.version,null,id(6));
+  const end = await transition("task.complete",start.version,"QA closure",id(6));
+  assert.equal(end.state,"updated");
+  assert.equal(end.id,result.id);
+  assert.equal((await single("select count(distinct id)::int n from public.employee_action_receipts")).n,4);
+});
+
+test("review requires a matching title, a valid reference and a pending unassigned task", async () => {
+  assert.equal((await transition("task.revalidate",base,review)).state,"conflict");
+  await db.query("update operations.tasks set needs_revalidation=true");
+  for (const invalid of [null,"not JSON","[]","{}",review.replace("QA-2026-12-A"," "),review.replace("}",', "actor":"fake"}')])
+    await assert.rejects(transition("task.revalidate",base,invalid),{code:"22023"});
+  assert.equal((await transition("task.revalidate",base,review.replace("Revisar","Otro"))).state,"conflict");
+  assert.equal((await transition("task.revalidate","2025-12-31T00:00:00Z",review)).state,"conflict");
+  for (const condition of ["blocking_reason='pending'","assignee_name='QA'","active=false","status='in_progress'"]) {
+    await db.query("begin");
+    try {
+      await db.query("update operations.tasks set " + condition);
+      assert.equal((await transition("task.revalidate",base,review)).state,"conflict");
+    } finally { await db.query("rollback"); }
+  }
+  assert.equal((await single("select count(*)::int n from public.employee_action_receipts")).n,0);
+});
+
+test("failed review receipt leaves the task in the revalidation queue", async () => {
+  await db.query("update operations.tasks set needs_revalidation=true");
+  await db.query("alter table public.employee_action_receipts add constraint reject_review check(false)");
+  try {
+    await assert.rejects(transition("task.revalidate",base,review),{code:"23514"});
+    assert.equal((await single("select needs_revalidation from operations.tasks")).needs_revalidation,true);
+  } finally { await db.query("alter table public.employee_action_receipts drop constraint reject_review"); }
+});
+
+test("an earlier review cannot clear a new warning or survive loss of membership", async () => {
+  await db.query("update operations.tasks set needs_revalidation=true");
+  const first = await transition("task.revalidate",base,review);
+  assert.equal(first.state,"updated");
+  await db.query("update identity.organization_memberships set status='suspended'");
+  await assert.rejects(transition("task.revalidate",base,review),denied);
+  await db.query("update identity.organization_memberships set status='active'; update operations.tasks set needs_revalidation=true");
+  for (const version of [base,first.version])
+    assert.equal((await transition("task.revalidate",version,review)).state,"conflict");
+  assert.equal((await transition("task.claim",first.version)).state,"conflict");
+  assert.equal((await single("select needs_revalidation from operations.tasks")).needs_revalidation,true);
+  assert.equal((await single("select count(*)::int n from public.employee_action_receipts")).n,1);
 });
