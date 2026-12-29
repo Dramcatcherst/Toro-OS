@@ -86,3 +86,68 @@ test("excluye otra organización, ambigüedad, revocación, otro canal y permiso
     }
   }
 });
+
+test("contrasta la ficha pública y el recibo sintético sin permitir datos de dirección", async () => {
+  const { verifyRoom } = await import("../scripts/verify-9777-room.mjs");
+  const query = readFileSync(new URL("../docs/sql/TORO_9777_FICHA_PILOTO.sql", import.meta.url), "utf8")
+    .replaceAll(":'org_id'", "$1").replaceAll(":'property_id'", "$2").replaceAll(":'habitacion'", "$3");
+  const property = "00000000-0000-4000-8000-000000000003";
+  await db.exec(`
+    CREATE SCHEMA core;
+    CREATE SCHEMA private;
+    CREATE TABLE core.rooms(org_id uuid, property_id uuid, room_key text, max_capacity int,
+      last_reviewed date, active boolean, verified_status text, public_visibility boolean, ai_permission text);
+    INSERT INTO core.rooms VALUES
+      ('${org}','${property}','DC-ROOM-7',3,'2025-12-10',true,'verified',true,'Guest Facing');
+    CREATE FUNCTION private.toro_stay_ficha_projection_v1(uuid,uuid,text,text)
+    RETURNS jsonb LANGUAGE sql STABLE AS $$
+      SELECT jsonb_build_object('estado','encontrada','tipo','habitacion','identidad',$3,
+        'capacidad',3,'revision','2025-12-10') WHERE $4='publico' AND $1='${org}' AND $2='${property}'
+    $$;`);
+  const lookup = async number => (await db.query(query,[org,property,number])).rows.map(row => ({
+    ...row, revision: row.revision.toISOString().slice(0,10), corte: row.corte.toISOString(),
+  }));
+  const directSubmissionReceipt = async ({ hash }, { wamid }) => ({
+    event_kind: "outbound_status", event_status: "ACCEPTED", event_detail: "DIRECT_SUBMISSION",
+    message_hash: digest(wamid), event_hash: proof(hash, digest(wamid)),
+  });
+  const simulate = (types = ["rooms"]) => async args => {
+    assert.equal(args.staffScope, "reception");
+    assert.equal(args.owner || args.staffFull, false);
+    const tools = [{ name: "lookup", parameters: { properties: { consultas: {
+      items: { properties: { tipo: { enum: types } } },
+    } } } }];
+    const call = async input => (await (await args.request("", {
+      body: JSON.stringify({ input, tools }),
+    })).json()).output[0];
+    const first = await call([{ role: "user", content: args.text }]);
+    const result = await args.readHotel(JSON.parse(first.arguments));
+    const second = await call([{ type: "function_call_output", call_id: first.call_id,
+      output: JSON.stringify(result.resultados) }]);
+    return second.content[0].text;
+  };
+  const options = { room: 7, lookup, directResponse: simulate(), directSubmissionReceipt };
+  const summary = await verifyRoom(options);
+  assert.equal(summary.recibo, "sintético");
+  assert.equal(summary.revision, "2025-12-10");
+  await assert.rejects(verifyRoom({ ...options, directResponse: simulate(["rooms","payments"]) }), /alcance/);
+  await assert.rejects(verifyRoom({ ...options, directResponse: async args =>
+    (await simulate()(args)).replace("3.", "4.") }), /respuesta/);
+  await assert.rejects(verifyRoom({ ...options, directSubmissionReceipt: (_, result) =>
+    directSubmissionReceipt({ hash: digest("otro") }, result) }), /recibo/);
+  for (const [change, reason] of [
+    ["public_visibility=false", /fuente/], ["active=false", /fuente/],
+    ["verified_status='pending'", /fuente/], ["ai_permission='internal'", /fuente/],
+    ["max_capacity=5", /capacidad/], ["last_reviewed='2025-12-11'", /revision/],
+    ["property_id=null", /fuente/], ["org_id=null", /fuente/],
+  ]) {
+    await db.exec("BEGIN; UPDATE core.rooms SET " + change);
+    try {
+      await assert.rejects(verifyRoom(options), reason);
+    } finally {
+      await db.exec("ROLLBACK");
+    }
+  }
+  await db.exec("INSERT INTO core.rooms SELECT * FROM core.rooms");
+  await assert.rejects(verifyRoom(options), /fuente/);
+});
