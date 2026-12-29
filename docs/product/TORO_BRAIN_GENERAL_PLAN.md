@@ -381,7 +381,9 @@ La estructura se explica con **tres componentes del mismo TORO**: método común
 
 **Captura aislada · 28/12/2026, 22:04 CR.** Se verificó en modo de lectura que los dos puntos de retorno del director del 9777 son únicos y aparecen en el orden esperado. En [PostgreSQL local](../../tests/pilot-9777.test.mjs) se ensayó la [captura temporal](../../tests/pilot-9777-trace.mjs) en una función reducida con datos sintéticos. Una sola ficha pública íntegra de recepción queda asociada al alcance, organización, propiedad, entrada, corte, revisión y capacidad comprobada. Al finalizar se contrasta la respuesta de formato fijo con el dato y el comprobante de envío. Se distinguieron coincidencia, discrepancia y ausencia de comprobante, y se rechazaron cruces de ámbito. No se instaló código en el canal.
 
-**Siguiente comprobación del piloto.** La tabla temporal del ensayo depende de una conexión única. Probar en aislamiento la conciliación entre sesiones independientes y la caducidad de la evidencia antes de plantear una captura real. Verificar con el director completo los permisos efectivos y el vínculo con el comprobante. No atribuir una fuente a las cinco respuestas históricas. Mantener la escritura fuera de producción.
+**Conciliación entre sesiones · 29/12/2026 CR.** En [PostgreSQL 17 desechable](../../tests/pilot-9777-postgres.test.mjs), dos conexiones independientes usaron la misma función reducida y datos sintéticos. La segunda sesión pudo vincular la lectura confirmada con su comprobante. Un cierre concurrente esperó al primero y conservó su resultado. Se rechazaron comprobantes ajenos y lecturas futuras o vencidas. Repetir la lectura no renovó su vigencia. Los cinco minutos son un parámetro del ensayo. La tabla se eliminó con la base de prueba.
+
+**Siguiente comprobación del piloto.** Verificar con el director completo los permisos efectivos y el vínculo con el comprobante. No atribuir una fuente a las cinco respuestas históricas. Mantener la escritura fuera de producción.
 
 ### Mapa de módulos y responsables
 
