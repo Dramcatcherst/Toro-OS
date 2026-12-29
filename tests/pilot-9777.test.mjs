@@ -151,3 +151,70 @@ test("contrasta la ficha pública y el recibo sintético sin permitir datos de d
   await db.exec("INSERT INTO core.rooms SELECT * FROM core.rooms");
   await assert.rejects(verifyRoom(options), /fuente/);
 });
+
+test("captura en lectura y concilia tras perder el estado temporal del turno", async () => {
+  const { traceTable, instrumentFixture } = await import("./pilot-9777-trace.mjs");
+  const local = await PGlite.create();
+  const body = `
+    DECLARE outq jsonb:=p->'resultados'; staff_read boolean:=true; staff_full boolean:=false;
+      scope_name text:='public'; state text:='accepted';
+    BEGIN
+      IF outq IS NOT NULL THEN
+        return jsonb_build_object('state','reserved','resultados',outq)::text;
+      END IF;
+      IF NOT EXISTS (SELECT 1 FROM accepted WHERE receipt=encode(sha256(convert_to(
+        '["direct-submission-v1","'||h||'","'||(proofs->>0)||'"]','UTF8')),'hex')) THEN RETURN NULL; END IF;
+      return case when state='accepted' then 'stored' else 'finished' end;
+    END`;
+  assert.throws(() => instrumentFixture(body + body), /captura/);
+  assert.throws(() => instrumentFixture(""), /captura/);
+  try {
+    await local.exec(`${traceTable};
+      CREATE TEMP TABLE accepted(receipt text);
+      CREATE SCHEMA core;
+      CREATE TABLE core.rooms(org_id uuid,property_id uuid,active boolean,public_visibility boolean,
+        verified_status text,ai_permission text,room_key text,last_reviewed date,max_capacity int);
+      INSERT INTO core.rooms VALUES
+        ('${org}','${employee}',true,true,'verified','Guest Facing','DC-ROOM-7','2025-12-10',3);
+      CREATE FUNCTION fixture(h text,org uuid,prop uuid,staff_scope text,slot jsonb,p jsonb,
+        proofs jsonb,answer_text text) RETURNS text LANGUAGE plpgsql AS $fn$${instrumentFixture(body)}$fn$;`);
+    const fact = { estado:"encontrada",tipo:"habitacion",identidad:"DC-ROOM-7",revision:"2025-12-10",capacidad:3 };
+    const consulta = { tipo:"rooms",filtro:"7" };
+    const invoke = async (id, scope, rounds, result, answer = null, organization = org, property = employee) => {
+      const h = digest(id);
+      const payload = result ? { consultas:[consulta],resultados:[{ consulta,resultado:result }] } : {};
+      return (await local.query("SELECT fixture($1,$2,$3,$4,$5,$6,$7,$8) AS value", [
+        h,organization,property,scope,JSON.stringify({read_hash:h,rounds}),JSON.stringify(payload),
+        JSON.stringify([digest("reply-"+id)]),answer,
+      ])).rows[0].value;
+    };
+    const valid = JSON.stringify(fact);
+    for (const id of ["good","wrong","repeat","unproved"]) {
+      await invoke(id,"reception",1,valid);
+      if (id !== "unproved") await local.query("INSERT INTO accepted VALUES($1)",
+        [proof(digest(id),digest("reply-"+id))]);
+    }
+    await invoke("repeat","reception",2,valid);
+    await invoke("private","full",1,valid);
+    await invoke("truncated","reception",1,valid.slice(0,12));
+    await invoke("bad","reception",1,JSON.stringify({...fact,capacidad:4}));
+    for (const [organization, property] of [[employee,employee], [org,org]]) {
+      await invoke("good",null,null,null,"Otro ámbito",organization,property);
+      assert.equal((await local.query("SELECT count(*) FROM pilot_trace WHERE matched IS NOT NULL")).rows[0].count, 0);
+    }
+    for (const id of ["good","wrong","unproved"]) {
+      const state = await invoke(id,null,null,null,
+        id === "wrong" ? "Otro valor" : "Capacidad: 3. Revisión: 2025-12-10.");
+      assert.equal(state, id === "unproved" ? null : "stored");
+    }
+    const { rows } = await local.query(`SELECT scope_used, matched, outbound IS NOT NULL AS linked
+      FROM pilot_trace ORDER BY matched DESC NULLS LAST`);
+    assert.deepEqual(rows, [
+      { scope_used:"reception",matched:true,linked:true },
+      { scope_used:"reception",matched:false,linked:true },
+      { scope_used:"reception",matched:null,linked:false },
+    ]);
+  } finally {
+    await local.close();
+  }
+});
