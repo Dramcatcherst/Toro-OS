@@ -461,10 +461,17 @@ revalidación resuelta. El proyecto de Dirección debe seguir activo, sin fusion
 y vinculado a la propiedad de referencia. La API comprueba el proyecto antes
 de crear y coteja su ID al volver a leer la tarea. Si la sesión pierde visibilidad
 del proyecto, la lectura falla. Las transiciones y sus reintentos comprueban
-ambos ámbitos con las filas bloqueadas. No cambia esos datos para admitir una tarea. El actor
+ambos ámbitos con las filas bloqueadas. El empleado principal debe pertenecer
+a la organización sin restricción de propiedad o a la propiedad de referencia.
+La función conserva esos límites. El actor
 de sesión debe conservar rol, membresía y vínculo activo con el empleado principal.
 El nombre se usa para presentación y comprobación de cambios. La identidad que
 permite continuar proviene del recibo previo, del usuario y del ID de empleado.
+
+Crear y ejecutar pueden corresponder a personas distintas. La creación deja
+pendiente la revalidación por defecto. Un empleado habilitado podrá tomar la
+tarea tras una revisión independiente. El recibo de creación por sí solo no
+autoriza a saltarse ese paso.
 
 La función bloquea la fila y comprueba la versión antes de cambiarla. Registra
 el cambio verificado en `public.employee_action_receipts` dentro de la misma

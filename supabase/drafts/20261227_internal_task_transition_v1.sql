@@ -7,6 +7,7 @@ create function public.toro_internal_task_transition_v1(
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   actor constant uuid := auth.uid();
+  reference_property constant uuid := '7ac9e46e-3b56-44d6-96f9-9d0b63bc943b';
   employee_name text;
   t operations.tasks%rowtype;
   saved operations.tasks%rowtype;
@@ -35,6 +36,7 @@ begin
   join public.organizations o on o.id=m.org_id and o.status='active' and o.deleted_at is null
   where m.org_id=p_org and m.user_id=actor and m.status='active' and m.offboarded_at is null
     and m.joined_at <= statement_timestamp()
+    and (e.property_id is null or e.property_id=reference_property)
     and e.id=p_employee and e.deleted_at is null and e.status='active'
     and e.employment_status='active' and e.termination_date is null
   for share of e,m,o;
@@ -44,7 +46,7 @@ begin
     on p.id=q.project_id and p.org_id=q.org_id
   where q.id=p_task and q.org_id=p_org and q.property_id is null
     -- The executive project belongs to the reference property. Its tasks remain organization-only.
-    and p.property_id='7ac9e46e-3b56-44d6-96f9-9d0b63bc943b'::uuid
+    and p.property_id=reference_property
     and p.active and p.merged_into_project_key is null and p.project_key='toro_executive_control'
     and q.source_system='TORO' and q.source_table='brain.internal-work'
     and q.source_record_id ~ '^portal:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'

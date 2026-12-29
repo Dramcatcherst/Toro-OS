@@ -42,7 +42,7 @@ before(async () => {
     create table identity.organization_memberships(org_id uuid,user_id uuid,status text,
       primary_employee_id uuid,offboarded_at timestamptz,joined_at timestamptz);
     create table public.employees(id uuid primary key,user_id uuid,org_id uuid,status text,
-      employment_status text,deleted_at timestamptz,termination_date date,preferred_name text);
+      employment_status text,deleted_at timestamptz,termination_date date,preferred_name text,property_id uuid);
     create table operations.projects(id uuid primary key, org_id uuid,active boolean,merged_into_project_key text,project_key text,property_id uuid);
     create table operations.tasks(id uuid primary key,org_id uuid,task_key text,project_id uuid,
       canonical_module_key text,source_system text,source_table text,source_record_id text,
@@ -62,8 +62,8 @@ beforeEach(async () => {
     set test.actor='${id(1)}'; set test.role='GERENCIA';
     truncate public.employee_action_receipts,operations.tasks,operations.projects,public.employees,identity.organization_memberships,public.organizations;
     insert into public.organizations values('${org}','active',null);
-    insert into public.employees values ('${id(2)}','${id(1)}','${org}','active','active',null,null,'QA'),
-      ('${id(6)}','${id(5)}','${org}','active','active',null,null,'QA');
+    insert into public.employees values ('${id(2)}','${id(1)}','${org}','active','active',null,null,'QA','7ac9e46e-3b56-44d6-96f9-9d0b63bc943b'),
+      ('${id(6)}','${id(5)}','${org}','active','active',null,null,'QA',null);
     insert into identity.organization_memberships select org_id,user_id,status,id,null,now() from public.employees;
     insert into operations.projects values('${id(3)}','${org}',true,null,'toro_executive_control','7ac9e46e-3b56-44d6-96f9-9d0b63bc943b');
     insert into operations.tasks values('${id(4)}','${org}','toro_intake:portal:${id(7)}','${id(3)}',
@@ -121,6 +121,8 @@ test("scope, role, membership and offboarding fail closed", async () => {
   await assert.rejects(transition("task.claim"),denied);
 });
 for (const [condition, change] of [
+  ["missing primary employee", "update identity.organization_memberships set primary_employee_id=null"],
+  ["employee moved to another property", "update public.employees set property_id=gen_random_uuid()"],
   ["missing membership date", "update identity.organization_memberships set joined_at=null"],
   ["future membership", "update identity.organization_memberships set joined_at=now()+interval '1 day'"],
   ["offboarded membership", "update identity.organization_memberships set offboarded_at=now()"],
