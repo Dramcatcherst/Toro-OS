@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { exerciseChannelClaim } from "./fixtures/9777-claim.mjs";
 import { runTaskTransition } from "../src/lib/supabase/internal-task-transaction.ts";
 import { Client, connection } from "./isolated-postgres.mjs";
 const database = "toro_task_qa_" + randomUUID().replaceAll("-", "");
@@ -295,8 +296,13 @@ test("an earlier review cannot clear a new warning or survive loss of membership
   assert.equal((await single("select count(*)::int n from public.employee_action_receipts")).n,1);
 });
 
-test("restricted invocation, emergency stop and independent readback with real database logins", async () => {
-  const name = database + "_restricted";
+test("9777 V3 confirmation through the restricted task writer and a second reader",
+  () => restrictedScenario(true));
+test("restricted invocation, emergency stop and independent readback with real database logins",
+  () => restrictedScenario(false));
+
+async function restrictedScenario(channel) {
+  const name = database + (channel ? "_v3" : "_restricted");
   const owner = name + "_fn", writer = name + "_w", reader = name + "_r";
   const signature = "public.toro_internal_task_transition_v1(uuid,uuid,uuid,text,timestamptz,text)";
   const password = randomUUID();
@@ -357,6 +363,16 @@ test("restricted invocation, emergency stop and independent readback with real d
     }
     await invoke.connect();
     await verify.connect();
+    if (channel) {
+      // This login must not be able to skip the confirmation wrapper.
+      await setup.query(`revoke execute on function ${signature} from ${writer}`);
+      const concurrent = new Client({ ...config, database: name, user: writer, password });
+      await concurrent.connect();
+      try {
+        await exerciseChannelClaim({ setup, invoke, concurrent, verify, owner, writer, reader, id, org });
+      } finally { await concurrent.end(); }
+      return;
+    }
     const command = (action, version, evidence, employee = id(2)) => ({
       projectId: id(3), taskKey: "toro_intake:portal:" + id(7),
       p_org: org, p_task: id(4), p_employee: employee, p_action: action, p_expected: version, p_evidence: evidence,
@@ -441,7 +457,7 @@ test("restricted invocation, emergency stop and independent readback with real d
     await Promise.all([invoke.end(),verify.end(),setup.end()]);
     await admin.query(`drop database ${name}`);
   }
-});
+}
 
 test("a receipt changed by an after-insert trigger rolls back the task", async () => {
   await db.query(`
