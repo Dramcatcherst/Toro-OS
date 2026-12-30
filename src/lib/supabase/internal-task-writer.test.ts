@@ -19,6 +19,7 @@ const session = { auth: { getUser: mock.identity } } as unknown as SupabaseClien
 const actor = "10000000-0000-4000-8000-000000000001";
 const principal = "toro_internal_task_writer_v1";
 const args = {
+  projectId: "10000000-0000-4000-8000-000000000006", taskKey: "toro_intake:portal:10000000-0000-4000-8000-000000000007",
   p_org: "10000000-0000-4000-8000-000000000002", p_employee: "10000000-0000-4000-8000-000000000003",
   p_task: "10000000-0000-4000-8000-000000000004", p_action: "task.claim" as const,
   p_expected: "2026-01-01T00:00:00.000001Z", p_evidence: null,
@@ -39,7 +40,7 @@ beforeEach(() => {
   mock.query.mockImplementation(async (sql: string) => {
     if (sql.includes("session_user")) return { rows: [{ login: principal, principal, db: "postgres", privileged: false }] };
     if (sql.includes("auth.uid")) return { rows: [{ actor }] };
-    if (sql.includes("transition_v1")) return { rows: [{ result, advanced: true }] };
+    if (sql.includes("transition_v1")) return { rows: [{ result: { ...result, projectId: args.projectId, taskKey: args.taskKey }, advanced: true }] };
     return { command: sql.toUpperCase() };
   });
 });
@@ -87,13 +88,13 @@ it.each(["auth.uid","session_user","commit"])("closes the session after a failur
 });
 
 it.each([
-  [{ receiptId: "invalid" },true], [{ id: actor },true],
+  [{ projectId: actor },true], [{ taskKey: "different" },true], [{ receiptId: "invalid" },true], [{ id: actor },true],
   [{ version: "infinity" },true], [{ version: args.p_expected },false],
   [{ state: "replayed" },false], [{ state: "unknown" },true],
 ] as const)("rolls back invalid transition evidence %j", async (patch,advanced) => {
   const normal = mock.query.getMockImplementation()!;
   mock.query.mockImplementation(async (sql: string) => sql.includes("transition_v1")
-    ? { rows: [{ result: { ...result,...patch },advanced }] } : normal(sql));
+    ? { rows: [{ result: { ...result, projectId: args.projectId, taskKey: args.taskKey, ...patch },advanced }] } : normal(sql));
   expect(await run()).toEqual({ error: { code: "UNAVAILABLE" } });
   expect(mock.query).not.toHaveBeenCalledWith("commit");
   expect(mock.query).toHaveBeenLastCalledWith("rollback");

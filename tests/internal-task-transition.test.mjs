@@ -358,6 +358,7 @@ test("restricted invocation, emergency stop and independent readback with real d
     await invoke.connect();
     await verify.connect();
     const command = (action, version, evidence, employee = id(2)) => ({
+      projectId: id(3), taskKey: "toro_intake:portal:" + id(7),
       p_org: org, p_task: id(4), p_employee: employee, p_action: action, p_expected: version, p_evidence: evidence,
     });
     const binding = { principal: writer, database: name, actor: id(1) };
@@ -381,6 +382,14 @@ test("restricted invocation, emergency stop and independent readback with real d
       [org,id(4),id(2),"task.revalidate",base,review]),denied);
     await assert.rejects(call(invoke,"task.revalidate",base,review,id(6)),denied);
     assert.deepEqual((await verify.query("select id from operations.tasks")).rows,[{id:id(4)}]);
+
+    for (const mismatch of [{ projectId: id(8) }, { taskKey: "toro_intake:portal:" + id(8) }]) {
+      await assert.rejects(runTaskTransition(invoke,binding,{
+        ...command("task.revalidate",base,review), ...mismatch,
+      }),/Task result mismatch/);
+      assert.equal((await verify.query("select id from public.employee_action_receipts")).rowCount,0);
+      assert.equal((await verify.query("select needs_revalidation from operations.tasks")).rows[0].needs_revalidation,true);
+    }
 
     // The real RPC already updated the task and inserted a receipt. Simulate an
     // invalid acknowledgement before commit and inspect both via the other login.

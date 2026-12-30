@@ -73,7 +73,8 @@ export async function internalTask(input: unknown) {
   if (!parsed.success) return { state: "invalid" };
   const command = parsed.data;
   const read = command.action === "task.read";
-  if (!internalCapabilityEnabled(read ? "TORO_BRAIN_CANONICAL_READ_ENABLED" : "TORO_INTERNAL_WORK_WRITE_ENABLED")
+  if (!internalCapabilityEnabled("TORO_BRAIN_CANONICAL_READ_ENABLED")
+      || (!read && !internalCapabilityEnabled("TORO_INTERNAL_WORK_WRITE_ENABLED"))
       || process.env.TORO_DEPLOYMENT_MODE !== "internal") return { state: "unavailable" };
   if (command.action === "task.createExecutive" && !internalCapabilityEnabled("TORO_INTERNAL_WORK_EXECUTIVE_ENABLED"))
     return { state: "unavailable" };
@@ -111,24 +112,30 @@ export async function internalTask(input: unknown) {
     return receipt(result.data.state, row.data);
   }
 
-  if (command.action === "task.read") {
-    const current = await scoped(client, org, command.id).maybeSingle();
-    if (current.error) return { state: "unavailable" };
-    if (!current.data) return { state: "not_found" };
-    const snapshot = taskRow.safeParse(current.data);
-    if (!snapshot.success || snapshot.data.org_id !== org || snapshot.data.id !== command.id)
-      return { state: "unavailable" };
-    return receipt("read", snapshot.data);
-  }
-
   const employee = uuid.safeParse(context.membership?.employeeId);
-  if (org !== DIRECTORY_SCOPE.orgId || !employee.success) return { state: "forbidden" };
+  if (!read && (org !== DIRECTORY_SCOPE.orgId || !employee.success)) return { state: "forbidden" };
+
+  // Use the caller's scoped reader for both GET and PATCH. A privileged writer
+  // must never be used to discover tasks hidden by the caller's RLS.
+  const current = await scoped(client, org, command.id).maybeSingle();
+  if (current.error) return { state: "unavailable" };
+  if (!current.data) return { state: "not_found" };
+  const snapshot = taskRow.safeParse(current.data);
+  if (!snapshot.success || snapshot.data.org_id !== org || snapshot.data.id !== command.id)
+    return { state: "unavailable" };
+  if (command.action === "task.read") return receipt("read", snapshot.data);
+
+  if (!employee.success || !snapshot.data.project_id || snapshot.data.canonical_module_key !== executiveKey)
+    return { state: "forbidden" };
+  // Keep the caller's expected version intact. Only the locked RPC can distinguish
+  // a stale command from a replay of a previously committed receipt.
   const evidence = command.action === "task.complete" ? command.evidence : null;
   const review = command.action === "task.revalidate"
     ? { title: command.reviewedTitle, reference: command.reviewReference } : null;
   // The database binds the session to the employee and serializes all
   // transitions with the receipt. Never retry via a direct table update.
   const { data, error } = await writeInternalTask(client, context.userId, {
+    projectId: snapshot.data.project_id, taskKey: snapshot.data.task_key,
     p_org: org, p_employee: employee.data, p_task: command.id, p_action: command.action,
     p_expected: command.expectedVersion, p_evidence: review ? JSON.stringify(review) : evidence,
   });
@@ -151,6 +158,7 @@ export async function internalTask(input: unknown) {
   const status = review || command.action === "task.claim" ? "planned" :
     command.action === "task.start" ? "in_progress" : "completed";
   if (check.error || !after.success || after.data.org_id !== org || after.data.id !== command.id ||
+      after.data.project_id !== snapshot.data.project_id || after.data.task_key !== snapshot.data.task_key ||
       after.data.canonical_module_key !== executiveKey || after.data.status !== status || after.data.needs_revalidation ||
       (review ? after.data.assignee_name !== null || after.data.task_name !== review.title : !after.data.assignee_name?.trim()) ||
       after.data.completion_notes !== evidence || after.data.updated_at !== result.data.version)

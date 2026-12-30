@@ -86,7 +86,8 @@ begin
   completion := case when p_action='task.complete' then p_evidence end;
   next_status := case p_action when 'task.revalidate' then 'planned' when 'task.claim' then 'planned'
     when 'task.start' then 'in_progress' else 'completed' end;
-  summary := jsonb_strip_nulls(jsonb_build_object('actor',actor,'reference',review->>'reference'));
+  summary := jsonb_strip_nulls(jsonb_build_object('actor',actor,'reference',review->>'reference',
+    'projectId',t.project_id,'taskKey',t.task_key));
   -- One monotonic lifecycle, serialized by the task row. No blind retries.
   select * into prior from public.employee_action_receipts
     where idempotency_key=prefix || p_action;
@@ -105,7 +106,8 @@ begin
        or t.status is distinct from next_status or t.assignee_name is distinct from next_assignee
        or t.active is distinct from (p_action <> 'task.complete')
        or t.completion_notes is distinct from completion then return conflict; end if;
-    return jsonb_build_object('state','replayed','receiptId',prior.id,'version',t.updated_at,'id',t.id);
+    return jsonb_build_object('state','replayed','receiptId',prior.id,'version',t.updated_at,'id',t.id,
+      'projectId',t.project_id,'taskKey',t.task_key);
   end if;
 
   if t.updated_at is distinct from p_expected or t.active is not true or t.completion_notes is not null
@@ -121,6 +123,8 @@ begin
       where idempotency_key=prefix || previous_action;
     if not found or prior.org_id is distinct from p_org or prior.employee_id is distinct from p_employee
        or prior.request_summary->>'actor' is distinct from actor::text
+       or prior.request_summary->>'projectId' is distinct from t.project_id::text
+       or prior.request_summary->>'taskKey' is distinct from t.task_key
        or prior.capability_key is distinct from 'brain.internal-work'
        or prior.target_system is distinct from 'operations.tasks'
        or prior.action_key is distinct from previous_action
@@ -171,7 +175,8 @@ begin
     and r.external_reference=t.id::text and r.status='succeeded' and r.verified_at is not null
     and r.request_summary=summary and r.before_state=before_snapshot and r.after_state=after_snapshot;
   if not found then raise exception 'Receipt readback mismatch'; end if;
-  return jsonb_build_object('state','updated','id',t.id,'version',saved.updated_at,'receiptId',receipt_id);
+  return jsonb_build_object('state','updated','id',t.id,'version',saved.updated_at,'receiptId',receipt_id,
+    'projectId',t.project_id,'taskKey',t.task_key);
 end
 $$;
 revoke all on function public.toro_internal_task_transition_v1(uuid,uuid,uuid,text,timestamptz,text)

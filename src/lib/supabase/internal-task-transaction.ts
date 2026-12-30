@@ -2,6 +2,9 @@
 import type { Client } from "pg";
 
 export type TaskTransition = {
+  // Derived from the scoped server read. Never supplied by the request body.
+  projectId: string;
+  taskKey: string;
   p_org: string;
   p_employee: string;
   p_task: string;
@@ -49,6 +52,7 @@ export async function runTaskTransition(client: Client, binding: {
     // PostgreSQL compares microseconds without rounding through JavaScript Date.
     if ((result.state !== "updated" && result.state !== "replayed") ||
         result.id !== args.p_task || rowResult.advanced !== true ||
+        !args.projectId || !args.taskKey || result.projectId !== args.projectId || result.taskKey !== args.taskKey ||
         typeof result.receiptId !== "string" ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(result.receiptId) ||
         typeof result.version !== "string" ||
@@ -61,7 +65,7 @@ export async function runTaskTransition(client: Client, binding: {
       // COMMIT may already have reached the server. Never repeat the mutation here.
       throw new TaskCommitUnknown();
     }
-    return result;
+    return { id: result.id, version: result.version, receiptId: result.receiptId, state: result.state };
   } catch (error) {
     await client.query("rollback").catch(() => {});
     throw error;

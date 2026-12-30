@@ -97,11 +97,13 @@ it("passes a scoped command to the writer and checks the receipt against an inde
       completion_notes: evidence, status: ["planned", "in_progress", "completed"][index] };
     for (const state of ["updated", "replayed"]) {
       mocks.write.mockResolvedValueOnce({ data: { state, id, version, receiptId: requestId } });
-      chain.maybeSingle.mockResolvedValueOnce({ data: saved });
+      chain.maybeSingle.mockResolvedValueOnce({ data: state === "replayed" ? saved : { ...initial, updated_at: previous } })
+        .mockResolvedValueOnce({ data: saved });
       const response = await PATCH(request({ action, id, expectedVersion: previous, ...(evidence ? { evidence } : {}) }));
       expect(response.status).toBe(200);
       expect(await response.json()).toMatchObject({ state, receiptId: requestId, readBack: true, task: { id, version } });
       expect(mocks.write).toHaveBeenLastCalledWith(chain, authorizedContext().userId, {
+        projectId: project.id, taskKey: initial.task_key,
         p_org: initial.org_id, p_task: id, p_employee: requestId, p_action: action, p_expected: previous, p_evidence: evidence,
       });
     }
@@ -129,7 +131,8 @@ it("does not attest missing receipts or readback differing by one microsecond", 
   mocks.write.mockResolvedValueOnce({ data: { state: "updated", id, version } });
   expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
   mocks.write.mockResolvedValueOnce({ data: { state: "updated", id, version, receiptId: requestId } });
-  chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, assignee_name: "QA" } });
+  chain.maybeSingle.mockResolvedValueOnce({ data: initial })
+    .mockResolvedValueOnce({ data: { ...initial, assignee_name: "QA" } });
   expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
 });
 it("reads completed rows outside the active queue without reopening them", async () => {
@@ -169,8 +172,8 @@ it("rejects property drift, hidden projects and inconsistent origin on read and 
     const data = { ...initial, assignee_name: "QA", ...change };
     chain.maybeSingle.mockResolvedValue({ data });
     expect((await GET(new Request(url))).status).toBe(503);
-    mocks.write.mockResolvedValueOnce({ data: { state: "updated", id, version: expectedVersion, receiptId: requestId } });
-    expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
+    expect((await PATCH(request(claim))).status).toBe(503);
+    expect(mocks.write).not.toHaveBeenCalled();
   }
   expect(chain.is).toHaveBeenCalledWith("property_id", null);
 });
@@ -201,7 +204,8 @@ it("accepts an explicit review only when the same task is still planned and unas
   expect(mocks.write).not.toHaveBeenCalled();
   const version = "2026-01-01T00:00:00.000002Z";
   mocks.write.mockResolvedValue({ data: { state: "updated", id, receiptId: requestId, version } });
-  chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, updated_at: version } });
+  chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, needs_revalidation: true } })
+    .mockResolvedValueOnce({ data: { ...initial, updated_at: version } });
   const result = await PATCH(request(review));
   expect(result.status).toBe(200);
   expect(await result.json()).toMatchObject({ receiptId: requestId, task: {
@@ -213,7 +217,8 @@ it("accepts an explicit review only when the same task is still planned and unas
   }));
   for (const change of [{ assignee_name: "QA" }, { needs_revalidation: true }, { task_name: "Changed" },
     { completion_notes: "unexpected" }, { status: "in_progress" }]) {
-    chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, updated_at: version, ...change } });
+    chain.maybeSingle.mockResolvedValueOnce({ data: { ...initial, needs_revalidation: true } })
+      .mockResolvedValueOnce({ data: { ...initial, updated_at: version, ...change } });
     expect(await (await PATCH(request(review))).json()).toEqual({ state: "unverified" });
   }
   expect(chain.update).not.toHaveBeenCalled();
@@ -227,4 +232,32 @@ it("returns uncertain commits without trying a public RPC or a second write", as
   expect(mocks.write).toHaveBeenCalledTimes(1);
   expect(chain.rpc).not.toHaveBeenCalled();
   expect(chain.update).not.toHaveBeenCalled();
+});
+
+it("does not open a privileged writer when the caller cannot read the target", async () => {
+  chain.maybeSingle.mockResolvedValueOnce({ data: null })
+    .mockResolvedValueOnce({ data: initial, error: { code: "42501" } })
+    .mockResolvedValueOnce({ data: { ...initial, canonical_module_key: "other",
+      project_id: null, project: null } });
+  for (const code of [404,503,403]) expect((await PATCH(request(claim))).status).toBe(code);
+  vi.stubEnv("TORO_BRAIN_CANONICAL_READ_ENABLED","false");
+  expect((await PATCH(request(claim))).status).toBe(503);
+  expect((await POST(request(create))).status).toBe(503);
+  expect(mocks.write).not.toHaveBeenCalled();
+  expect(chain.rpc).not.toHaveBeenCalled();
+});
+
+it("withholds confirmation after an otherwise valid project or source substitution", async () => {
+  const version = "2026-01-01T00:00:00.000001Z";
+  for (const change of [
+    { project_id: requestId, project: { ...project, id: requestId } },
+    { source_record_id: "portal:" + id, task_key: "toro_intake:portal:" + id },
+  ]) {
+    chain.maybeSingle.mockResolvedValueOnce({ data: initial }).mockResolvedValueOnce({
+      data: { ...initial, assignee_name: "QA", updated_at: version, ...change },
+    });
+    mocks.write.mockResolvedValueOnce({ data: { state: "updated", id, version, receiptId: requestId } });
+    expect(await (await PATCH(request(claim))).json()).toEqual({ state: "unverified" });
+  }
+  expect(mocks.write).toHaveBeenCalledTimes(2);
 });
