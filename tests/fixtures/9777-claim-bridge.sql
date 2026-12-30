@@ -19,6 +19,8 @@ begin
     from integrations.communication_channel_receipts r
     join integrations.communication_channel_sessions s
       on s.id=r.session_id and s.binding_id=r.binding_id and s.org_id=r.org_id
+    join auth.users credential on credential.id=s.actor_user_id and credential.deleted_at is null
+      and (credential.banned_until is null or credential.banned_until<=clock_timestamp())
     join integrations.communication_channel_bindings b on b.id=r.binding_id and b.org_id=r.org_id
     join public.toro_9777_receipts n on n.event_hash=r.provider_message_hash
       and n.message_hash=r.provider_message_hash and n.event_at=r.occurred_at and n.event_kind='inbound'
@@ -87,6 +89,8 @@ begin
     join public.employee_action_receipts ar on ar.id::text=a.canonical_object_key and ar.org_id=a.org_id
     join operations.tasks t on t.id=x.id and t.org_id=x.org_id
     join integrations.test_confirmations c on c.receipt_id=receipt and c.session_id=x.session_id
+    join auth.users credential on credential.id=c.actor and credential.id=auth.uid()
+      and credential.deleted_at is null and (credential.banned_until is null or credential.banned_until<=clock_timestamp())
     where to_jsonb(t)=to_jsonb(assigned) and t.updated_at=(ar.after_state->>'version')::timestamptz
       and c.revoked_at is null and c.expires_at>clock_timestamp()
       and least(x.expires_at,x.grant_end,x.confirmation_end)>clock_timestamp()

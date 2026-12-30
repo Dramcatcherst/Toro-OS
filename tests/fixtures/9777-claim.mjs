@@ -10,6 +10,10 @@ export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, 
   const property = "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b";
   const sql = `
     create schema integrations;
+    -- Simulate credential state separately from the active employment record.
+    create table auth.users(id uuid primary key,banned_until timestamptz,deleted_at timestamptz);
+    insert into auth.users(id) values ('${id(1)}');
+    grant select(id,banned_until,deleted_at) on auth.users to ${owner};
     alter table identity.organization_memberships add column membership_type text default 'employee';
     insert into identity.organization_memberships(org_id,user_id,status,joined_at,membership_type)
       values ('${org}','${id(15)}','active',now()-interval '2 hours','owner');
@@ -60,7 +64,24 @@ export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, 
   `;
   await setup.query(sql);
   await exerciseConfirmation({ setup, invoke, id, org });
-  const claim = async (session = invoke) => (await session.query("select private.test_9777_claim($1) result",[id(16)])).rows[0].result;
+  const invokeClaim = async session => (await session.query(
+    "select private.test_9777_claim($1) result",[id(16)])).rows[0].result;
+  // The authenticated subject belongs only to this transaction. A reused
+  // connection must be empty both after a rejection and after commit.
+  async function claim(session = invoke, subject = id(1)) {
+    await session.query("begin");
+    try {
+      await session.query("select set_config('request.jwt.claim.sub',$1,true)",[subject]);
+      const result = await invokeClaim(session);
+      await session.query("commit");
+      return result;
+    } catch (error) {
+      await session.query("rollback");
+      throw error;
+    } finally {
+      assert.equal((await session.query("select auth.uid() actor")).rows[0].actor,null);
+    }
+  }
   const check = async () => (await verify.query(`
     select c.correlation_id,c.canonical_object_key,r.employee_id,t.id
     from integrations.communication_channel_receipts c
@@ -72,12 +93,15 @@ export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, 
   await assert.rejects(invoke.query("select * from operations.tasks"),denied);
   await assert.rejects(invoke.query("select public.toro_internal_task_transition_v1(null,null,null,null,null,null)"),denied);
   await assert.rejects(verify.query("select private.test_9777_claim($1)",[id(16)]),denied);
-  await assert.rejects(claim(),denied);
-  await invoke.query("select set_config('request.jwt.claim.sub',$1,false)",[id(5)]);
-  await assert.rejects(claim(),denied);
-  await invoke.query("select set_config('request.jwt.claim.sub',$1,false)",[id(1)]);
+  await assert.rejects(invoke.query("select * from auth.users"),denied);
+  await assert.rejects(invokeClaim(invoke),denied);
+  await assert.rejects(claim(invoke,id(5)),denied);
+  await assert.rejects(invokeClaim(invoke),denied);
   // Each denial must leave the original task and both ledgers untouched.
   for (const change of [
+    "auth.users set banned_until=now()+interval '1 hour'",
+    "auth.users set deleted_at=now()",
+    "auth.users set id=gen_random_uuid()",
     "integrations.test_confirmations set revoked_at=now()",
     "integrations.test_confirmations set expires_at=now()",
     "integrations.test_confirmations set receipt_id=null",
@@ -129,13 +153,19 @@ export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, 
     create function private.change_after_result() returns trigger language plpgsql security definer
       set search_path='' as $$
     begin
-      update operations.tasks set assignee_name='Different employee' where id='${id(4)}';
+      if current_setting('test.suspend_after_result',true)='yes' then
+        update auth.users set banned_until=clock_timestamp()+interval '1 hour' where id='${id(1)}';
+      else
+        update operations.tasks set assignee_name='Different employee' where id='${id(4)}';
+      end if;
       return new;
     end $$;
     create trigger change_after_result after insert on integrations.communication_channel_receipts
       for each row when (new.event_kind='result') execute function private.change_after_result();
   `);
   try {
+    await assert.rejects(claim(),denied);
+    await invoke.query("set test.suspend_after_result='yes'");
     await assert.rejects(claim(),denied);
     assert.deepEqual(await check(),[]);
     assert.equal((await verify.query("select id from public.employee_action_receipts")).rowCount,0);
@@ -144,7 +174,8 @@ export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, 
     await setup.query("drop trigger change_after_result on integrations.communication_channel_receipts; drop function private.change_after_result()");
   }
   // Hold the task row until both real sessions have entered the claim.
-  await concurrent.query("select set_config('request.jwt.claim.sub',$1,false)",[id(1)]);
+  // An expired ban no longer blocks the active employee.
+  await setup.query("update auth.users set banned_until=now()-interval '1 hour'");
   await setup.query("begin");
   await setup.query("select id from operations.tasks where id=$1 for update",[id(4)]);
   const attempts = Promise.allSettled([claim(),claim(concurrent)]);
