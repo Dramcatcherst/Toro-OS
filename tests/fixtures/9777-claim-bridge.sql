@@ -13,7 +13,7 @@ begin
   -- employee, scope, task and version must all resolve to exactly one intent.
   select r.org_id, r.session_id, r.binding_id, r.correlation_id, r.provider_message_hash,
          r.occurred_at, s.expires_at, s.actor_employee_id, t.id, t.task_key, t.project_id,
-         t.updated_at, g.expires_at grant_end
+         t.updated_at, g.expires_at grant_end, c.expires_at confirmation_end
     into strict x
     from integrations.communication_channel_receipts r
     join integrations.communication_channel_sessions s
@@ -34,6 +34,11 @@ begin
       and issuer.joined_at<=g.granted_at and g.approved_by=e.created_by
     join operations.tasks t on t.org_id=s.org_id and t.id::text=r.canonical_object_key
       and t.task_key=s.active_task_key and t.canonical_module_key=s.active_project_key
+    join integrations.test_confirmations c on c.receipt_id=r.id and c.revoked_at is null
+      and c.session_id=s.id and c.binding_id=b.id and c.org_id=s.org_id and c.property_id=b.property_id
+      and c.identity_id=i.id and c.actor=s.actor_user_id and c.employee=i.employee_id
+      and c.task_id=t.id and c.task_key=t.task_key and c.project_id=t.project_id and c.version=t.updated_at
+      and c.issued_at<=r.occurred_at and c.expires_at>clock_timestamp()
    where r.id=receipt and r.direction='inbound' and r.event_kind='action' and r.receipt_status='accepted'
      and r.canonical_object_type='toro_task_claim_v1' and r.provider_message_hash ~ '^[0-9a-f]{64}$'
      and s.human_layer_version='toro-9777-v3' and s.current_workflow_key='task.claim'
@@ -54,16 +59,16 @@ begin
      and r.payload_digest=encode(sha256(convert_to(jsonb_build_array(
        'task.claim',s.id,s.org_id,b.property_id,s.actor_user_id,i.employee_id,r.provider_message_hash,
        t.id,t.project_id,t.task_key,extract(epoch from t.updated_at))::text,'UTF8')),'hex')
-   for share of r,s,b,n,i,e,emp,g,issuer;
+   for share of r,s,b,n,i,e,emp,g,issuer,c;
   if x.occurred_at is null or x.expires_at is null or x.occurred_at>clock_timestamp()
      or x.occurred_at<=clock_timestamp()-interval '150 seconds'
-     or least(x.expires_at,x.grant_end)<=clock_timestamp() then raise insufficient_privilege; end if;
+     or least(x.expires_at,x.grant_end,x.confirmation_end)<=clock_timestamp() then raise insufficient_privilege; end if;
 
   result := public.toro_internal_task_transition_v1(x.org_id,x.id,x.actor_employee_id,
     'task.claim',x.updated_at,null);
   if result->>'state' is distinct from 'updated' or result->>'id' is distinct from x.id::text
      or result->>'taskKey' is distinct from x.task_key or result->>'projectId' is distinct from x.project_id::text
-     or least(x.expires_at,x.grant_end)<=clock_timestamp()
+     or least(x.expires_at,x.grant_end,x.confirmation_end)<=clock_timestamp()
      or x.occurred_at<=clock_timestamp()-interval '150 seconds' then raise insufficient_privilege; end if;
 
   -- A ledger result is not a WhatsApp delivery. Never submit a message here.

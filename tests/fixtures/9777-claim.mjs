@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { exerciseConfirmation } from "./9777-confirmation.mjs";
 
 // Synthetic rows only. The issuer and authenticated subject are simulated independently.
 // The restricted database logins, canonical transition, locks and rollback are real.
@@ -27,30 +28,25 @@ export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, 
       'brain.internal-work.task.claim'::text capability_key,'write'::text mode,'active'::text status,
       now()-interval '5 minutes' granted_at,now()+interval '5 minutes' expires_at,created_by approved_by
       from public.employee_channel_enrollments;
-    create table public.toro_9777_receipts as select repeat('a',64) event_hash,repeat('a',64) message_hash,
-      now() event_at,'inbound'::text event_kind;
+    create table public.toro_9777_receipts(event_hash text primary key,message_hash text unique,
+      event_at timestamptz,event_kind text);
+    create table integrations.test_confirmations(
+      token_hash text primary key,session_id uuid,org_id uuid,binding_id uuid,property_id uuid,identity_id uuid,
+      actor uuid,employee uuid,task_id uuid,task_key text,project_id uuid,version timestamptz,
+      issued_at timestamptz,expires_at timestamptz,revoked_at timestamptz,receipt_id uuid unique);
     create table integrations.communication_channel_sessions as select '${id(14)}'::uuid id,i.org_id,
       '${id(11)}'::uuid binding_id,'${id(1)}'::uuid actor_user_id,i.employee_id actor_employee_id,
       i.id channel_identity_id, i.connection_key human_layer_version, 'work_org'::text active_scope,
       'active'::text status, null::timestamptz revoked_at, now()+interval '10 min' expires_at,
       t.task_key active_task_key, t.canonical_module_key active_project_key,'task.claim'::text current_workflow_key,
-      encode(sha256(convert_to(jsonb_build_array(i.connection_key,'${id(11)}',i.id,n.message_hash)::text,'UTF8')),'hex')
-        provider_conversation_hash
-      from public.employee_channel_identities i cross join public.toro_9777_receipts n
+      null::text provider_conversation_hash
+      from public.employee_channel_identities i
       cross join operations.tasks t where t.id='${id(4)}';
     create table integrations.communication_channel_receipts(
       id uuid primary key default gen_random_uuid(), org_id uuid,session_id uuid,binding_id uuid,
       event_kind text,direction text,receipt_status text,canonical_object_type text,canonical_object_key text,
       provider_message_hash text,occurred_at timestamptz,correlation_id uuid,idempotency_hash text,payload_digest text,
       unique(binding_id,direction,idempotency_hash));
-    insert into integrations.communication_channel_receipts
-      select '${id(16)}',s.org_id,s.id,s.binding_id,'action','inbound','accepted','toro_task_claim_v1',
-        t.id::text,n.message_hash,n.event_at,'${id(17)}',
-        encode(sha256(convert_to(jsonb_build_array(s.human_layer_version,s.binding_id,'inbound',n.message_hash)::text,'UTF8')),'hex'),
-        encode(sha256(convert_to(jsonb_build_array('task.claim',s.id,s.org_id,'${property}',s.actor_user_id,
-          s.actor_employee_id,n.message_hash,t.id,t.project_id,t.task_key,extract(epoch from t.updated_at))::text,'UTF8')),'hex')
-      from integrations.communication_channel_sessions s cross join public.toro_9777_receipts n
-      cross join operations.tasks t where t.id='${id(4)}';
     grant usage on schema integrations to ${owner},${reader};
     grant usage on schema private to ${writer};
     grant select,update on all tables in schema integrations to ${owner};
@@ -63,6 +59,7 @@ export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, 
     grant execute on function private.test_9777_claim(uuid) to ${writer};
   `;
   await setup.query(sql);
+  await exerciseConfirmation({ setup, invoke, id, org });
   const claim = async (session = invoke) => (await session.query("select private.test_9777_claim($1) result",[id(16)])).rows[0].result;
   const check = async () => (await verify.query(`
     select c.correlation_id,c.canonical_object_key,r.employee_id,t.id
@@ -81,6 +78,9 @@ export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, 
   await invoke.query("select set_config('request.jwt.claim.sub',$1,false)",[id(1)]);
   // Each denial must leave the original task and both ledgers untouched.
   for (const change of [
+    "integrations.test_confirmations set revoked_at=now()",
+    "integrations.test_confirmations set expires_at=now()",
+    "integrations.test_confirmations set receipt_id=null",
     "integrations.communication_channel_sessions set expires_at=now()",
     "integrations.communication_channel_sessions set status='revoked',revoked_at=now()",
     "integrations.communication_channel_sessions set active_scope='founder_personal'",
