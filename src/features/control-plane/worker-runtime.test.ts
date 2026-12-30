@@ -8,6 +8,7 @@ import {
   finalizeAlegraExecutionRun,
   heartbeatAlegraExecutionRun,
   normalizeToroWorkerRun,
+  observeNextToroPlannedRead,
   planToroWorkerInference,
   reserveToroInferenceBudget,
   recoverExpiredAlegraExecutionRun,
@@ -644,6 +645,88 @@ describe("TORO inference budget reservation server boundary", () => {
       }
       rpc.mockResolvedValue({data:null,error:null});expect(await reserveToroInferenceBudget({rpc} as never,input)).toBeNull();
       rpc.mockResolvedValue({data:null,error:{message:"private"}});await expect(reserveToroInferenceBudget({rpc} as never,input)).rejects.toThrow("reconcile before retry");
+    }finally{vi.unstubAllEnvs();}
+  });
+});
+
+
+describe("U2 native read-only observation consumes the existing planner",()=>{
+  const org="11111111-1111-4111-8111-111111111111";
+  const run="22222222-2222-4222-8222-222222222222";
+  const task="33333333-3333-4333-8333-333333333333";
+  const base=Date.parse("2026-12-13T12:00:00Z");
+  const context={orgId:org,scopeRef:"fixture:scope",actorRef:"fixture:actor",
+    provider:"fixture",bindingRef:"fixture:binding",allocationRef:"fixture:allocation",
+    quotaScopeRef:"fixture:quota",environment:"qa" as const,policyRevision:"policy-1",
+    authorityRef:"fixture:authority",permissionRef:"read-only",privacy:"internal" as const};
+  const input=()=>({...context,asOfMs:base,coverage:{kind:"bounded" as const,scanned:1},
+    limits:{calls:3,durationMs:1000,reservedCalls:1,reservedDurationMs:100,maxCandidates:1},
+    attestations:[{...context,expiresAtMs:base+900,actions:["fixture.read"]}],
+    candidates:[{...context,taskRef:task,runRef:run,actionRef:"fixture.read",
+      state:"ready" as const,authority:"L1" as const,effect:"read" as const,priority:"P1" as const,
+      createdAtMs:base-100,calls:1,durationMs:100,dependenciesReady:true,safetyCritical:false}]});
+  const native=()=>({id:run,org_id:org,task_id:task,actor_ref:context.actorRef,
+    action_key:"fixture.read",execution_authority_level:"L1",status:"queued",
+    verification_status:"pending",business_risk:"Low",attempt_count:0,max_attempts:1,
+    available_at:new Date(base-1000).toISOString(),lease_owner:null,lease_expires_at:null,
+    fencing_token:0,updated_at:new Date(base-100).toISOString()});
+  function client(data:unknown=[native()],error:unknown=null){
+    const limit=vi.fn().mockResolvedValue({data,error});
+    const eq=vi.fn().mockReturnThis();
+    const select=vi.fn().mockReturnValue({eq,limit});
+    const from=vi.fn().mockReturnValue({select});
+    const rpc=vi.fn().mockRejectedValue(Error("No claim or provider dispatch"));
+    return {io:{limit,eq,select,from,rpc},client:{from,rpc} as never};
+  }
+  async function internal<T>(fn:()=>Promise<T>){
+    vi.stubEnv("TORO_DEPLOYMENT_MODE","internal");vi.useFakeTimers();vi.setSystemTime(base);
+    try{return await fn();}finally{vi.useRealTimers();vi.unstubAllEnvs();}
+  }
+  it("observes only an exact fresh candidate and never returns dispatch or claim authority",async()=>internal(async()=>{
+    const {client:c,io}=client();
+    expect(await observeNextToroPlannedRead(c,input())).toEqual({state:"observed_unadmitted",
+      observationCalls:1,canClaim:false,canDispatch:false,runRef:run,taskRef:task,actionRef:"fixture.read",
+      observedAt:new Date(base).toISOString(),runUpdatedAt:new Date(base-100).toISOString()});
+    expect(io.from).toHaveBeenCalledExactlyOnceWith("toro_execution_runs");
+    expect(io.eq.mock.calls).toEqual([["org_id",org],["id",run],["task_id",task]]);
+    expect(io.limit).toHaveBeenCalledExactlyOnceWith(2);expect(io.rpc).not.toHaveBeenCalled();
+  }));
+  it("reserves capacity for observation and does not query excluded or expired work",async()=>internal(async()=>{
+    const {client:c,io}=client();
+    const insufficient=input();insufficient.limits.calls=2;
+    expect(await observeNextToroPlannedRead(c,insufficient)).toMatchObject({state:"deferred",observationCalls:0});
+    const expired=input();expired.attestations[0].expiresAtMs=base;
+    expect(await observeNextToroPlannedRead(c,expired)).toMatchObject({state:"no_candidate",observationCalls:0});
+    expect(io.from).not.toHaveBeenCalled();expect(io.rpc).not.toHaveBeenCalled();
+  }));
+  it("rechecks remaining time after the native read",async()=>internal(async()=>{
+    const {client:c,io}=client();io.limit.mockImplementation(async()=>{vi.setSystemTime(base+850);return {data:[native()],error:null};});
+    expect(await observeNextToroPlannedRead(c,input())).toEqual({state:"deferred",reason:"capacity_or_expiry",observationCalls:1,canClaim:false,canDispatch:false});
+    expect(io.rpc).not.toHaveBeenCalled();
+  }));
+  it.each([
+    {org_id:"foreign"},{task_id:"foreign"},{actor_ref:"foreign"},{action_key:"different"},
+    {execution_authority_level:"L2"},{status:"retry_wait"},{status:"claimed"},
+    {verification_status:"passed"},{attempt_count:1},{fencing_token:1},
+    {lease_owner:"another"},{business_risk:"High"},{available_at:"2099-01-01T00:00:00Z"},
+  ])("withholds a changed or mismatched native row: %j",async patch=>internal(async()=>{
+    const {client:c,io}=client([{...native(),...patch,private_payload:"never return"}]);
+    const result=await observeNextToroPlannedRead(c,input());
+    expect(result).toEqual({state:"deferred",reason:"native_state_changed",observationCalls:1,canClaim:false,canDispatch:false});
+    expect(JSON.stringify(result)).not.toContain("private_payload");expect(io.rpc).not.toHaveBeenCalled();
+  }));
+  it("withholds ambiguous, missing and failed native reads",async()=>internal(async()=>{
+    for(const result of [client([]),client([native(),native()]),client(null,{message:"private error"})]){
+      const out=await observeNextToroPlannedRead(result.client,input());
+      expect(out).toMatchObject({state:"deferred",observationCalls:1,canClaim:false,canDispatch:false});
+      expect(JSON.stringify(out)).not.toContain("private error");expect(result.io.rpc).not.toHaveBeenCalled();
+    }
+  }));
+  it.each(["public","portal","mcp"])("rejects %s before querying",async mode=>{
+    vi.stubEnv("TORO_DEPLOYMENT_MODE",mode);
+    try{
+      const {client:c,io}=client();await expect(observeNextToroPlannedRead(c,input())).rejects.toThrow(/disabled/i);
+      expect(io.from).not.toHaveBeenCalled();expect(io.rpc).not.toHaveBeenCalled();
     }finally{vi.unstubAllEnvs();}
   });
 });

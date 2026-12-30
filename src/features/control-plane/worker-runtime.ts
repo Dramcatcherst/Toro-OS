@@ -2,6 +2,7 @@ import "server-only";
 export { planToroWorkerInference } from "./inference-routing";
 export { reserveToroInferenceBudget } from "./inference-budget";
 import { assertInternalRuntime } from "@/lib/server/public-demo";
+import { buildToolSessionPlan, type ToolSessionPlanInput } from "./tool-session-plan";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AlegraWriterRpcClient } from "@/lib/supabase/alegra-writer-rpc";
@@ -796,4 +797,90 @@ export async function appendToroExecutionReceipt(
   }
 
   return data;
+}
+
+/**
+ * U2 preparation: consume the planner and observe one exact native run.
+ * Input must come from the trusted internal session coordinator, not an HTTP
+ * request or provider payload. This is a read, not an atomic admission grant.
+ * It does not claim work, resolve a provider, or verify provider permissions.
+ * Retry/uncertain attempts remain outside this first consumer.
+ */
+export type ToroPlannedReadObservation =
+  | { state: "no_candidate" | "deferred"; reason: "invalid_manifest" | "capacity_or_expiry" |
+      "no_eligible_plan" | "unbound_native_reference" | "native_read_failed" | "native_state_changed";
+      observationCalls: 0 | 1; canClaim: false; canDispatch: false }
+  | { state: "observed_unadmitted"; observationCalls: 1; canClaim: false; canDispatch: false;
+      runRef: string; taskRef: string; actionRef: string; observedAt: string; runUpdatedAt: string };
+
+export async function observeNextToroPlannedRead(
+  supabase: SupabaseClient,
+  input: ToolSessionPlanInput,
+): Promise<ToroPlannedReadObservation> {
+  assertInternalRuntime();
+  if (process.env.TORO_DEPLOYMENT_MODE !== "internal") {
+    throw new Error("Non-internal deployment: planned worker observation is disabled.");
+  }
+  const stop = (state: "no_candidate" | "deferred",
+    reason: Extract<ToroPlannedReadObservation,{state:"no_candidate" | "deferred"}>["reason"],
+    observationCalls: 0 | 1 = 0): ToroPlannedReadObservation =>
+    ({state,reason,observationCalls,canClaim:false,canDispatch:false});
+  let snapshot: ToolSessionPlanInput;
+  try { snapshot=structuredClone(input); }
+  catch { return stop("deferred","invalid_manifest"); }
+  const first=buildToolSessionPlan(snapshot);
+  if(first.status!=="planned") return stop("deferred","invalid_manifest");
+  if(first.order.length===0) return stop("no_candidate","no_eligible_plan");
+
+  // One native observation consumes one call; retain all verification reserves.
+  // Replanning also charges elapsed time against the original session ceiling.
+  const replan = (now: number) => {
+    const elapsed=now-snapshot.asOfMs;
+    if(!Number.isSafeInteger(elapsed)||elapsed<0||
+      snapshot.limits.calls<=1||elapsed>=snapshot.limits.durationMs) return null;
+    const remaining={...snapshot.limits,calls:snapshot.limits.calls-1,
+      durationMs:snapshot.limits.durationMs-elapsed};
+    const planned=buildToolSessionPlan({...snapshot,asOfMs:now,limits:remaining});
+    return planned.status==="planned"?planned:null;
+  };
+  const startedAt=Date.now();
+  const plan=replan(startedAt);
+  const runRef=plan?.order[0];
+  if(!runRef) return stop("deferred","capacity_or_expiry");
+  const candidate=snapshot.candidates.find(row=>row && row.runRef===runRef &&
+    row.orgId===snapshot.orgId && row.scopeRef===snapshot.scopeRef && row.actorRef===snapshot.actorRef);
+  const uuid=(value:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  if(!candidate||!uuid(snapshot.orgId)||!uuid(runRef)||!uuid(candidate.taskRef)||
+    candidate.createdAtMs>snapshot.asOfMs) return stop("deferred","unbound_native_reference");
+  try {
+    const result=await supabase.from("toro_execution_runs")
+      .select("id,org_id,task_id,actor_ref,action_key,execution_authority_level,status,verification_status,business_risk,attempt_count,max_attempts,available_at,lease_owner,lease_expires_at,fencing_token,updated_at")
+      .eq("org_id",snapshot.orgId).eq("id",runRef).eq("task_id",candidate.taskRef).limit(2);
+    if(result.error||!Array.isArray(result.data)) return stop("deferred","native_read_failed",1);
+    const observedAt=Date.now();
+    if(observedAt<startedAt||replan(observedAt)?.order[0]!==runRef)
+      return stop("deferred","capacity_or_expiry",1);
+    if(result.data.length!==1) return stop("deferred","native_state_changed",1);
+    const row=result.data[0];
+    const available=typeof row?.available_at==="string"?Date.parse(row.available_at):NaN;
+    const updated=typeof row?.updated_at==="string"?Date.parse(row.updated_at):NaN;
+    if(!row||row.id!==runRef||row.org_id!==snapshot.orgId||row.task_id!==candidate.taskRef||
+      row.actor_ref!==snapshot.actorRef||row.action_key!==candidate.actionRef||
+      row.execution_authority_level!==candidate.authority||
+      !["L0","L1"].includes(row.execution_authority_level)||candidate.effect!=="read"||
+      row.status!=="queued"||row.verification_status!=="pending"||
+      !["Low","Medium"].includes(row.business_risk)||
+      row.attempt_count!==0||row.fencing_token!==0||
+      !Number.isSafeInteger(row.max_attempts)||row.max_attempts<1||
+      row.lease_owner!==null||row.lease_expires_at!==null||
+      !Number.isFinite(available)||available>observedAt||
+      !Number.isFinite(updated)||updated>observedAt)
+      return stop("deferred","native_state_changed",1);
+    return {state:"observed_unadmitted",observationCalls:1,canClaim:false,canDispatch:false,
+      runRef,taskRef:candidate.taskRef,actionRef:candidate.actionRef,
+      observedAt:new Date(observedAt).toISOString(),runUpdatedAt:row.updated_at};
+  }catch{
+    // No raw provider/database errors or retry loop; no state change was requested.
+    return stop("deferred","native_read_failed",1);
+  }
 }

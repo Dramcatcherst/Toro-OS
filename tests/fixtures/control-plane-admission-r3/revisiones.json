@@ -1,0 +1,157 @@
+{
+  "worker": {
+    "ref": "d46a54eed1d2053bad7c46376bebb1dd4d1a4ab1",
+    "path": "src/features/control-plane/bounded-worker.ts",
+    "sha": "9818bd21325e14a21401b57b6b46cdaa0b592c50"
+  },
+  "runtime": {
+    "ref": "d46a54eed1d2053bad7c46376bebb1dd4d1a4ab1",
+    "path": "src/features/control-plane/worker-runtime.ts",
+    "sha": "fdc8b8dfd7045b996b9e08f0a28063ab0036102c"
+  },
+  "runtime581": {
+    "ref": "c38ea78e5bd8b20538a4ec70633f4b39421a328c",
+    "path": "src/features/control-plane/worker-runtime.ts",
+    "sha": "d0f54ec30b21197a8134b3c705dc58000184217c"
+  },
+  "wmain": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "src/features/control-plane/worker-runtime.ts",
+    "sha": "a605a66fb00248aa88ba46578bf329e7f6f1ca9a"
+  },
+  "test391": {
+    "ref": "d46a54eed1d2053bad7c46376bebb1dd4d1a4ab1",
+    "path": "src/features/control-plane/worker-runtime.test.ts",
+    "sha": "67a429f7abf4f12c7b1ce0f7753c3b5924ed856a"
+  },
+  "test581": {
+    "ref": "c38ea78e5bd8b20538a4ec70633f4b39421a328c",
+    "path": "src/features/control-plane/worker-runtime.test.ts",
+    "sha": "0cd0f69bf7c79903aeecd21aa8e9d84776b274f2"
+  },
+  "wtm": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "src/features/control-plane/worker-runtime.test.ts",
+    "sha": "612de973358c530790efa2c03a1df81c00af3d8e"
+  },
+  "gate": {
+    "ref": "330cf17f6d11da1198fa609279ad41acd2cb4951",
+    "path": "src/features/execution/capability-gate.ts",
+    "sha": "095f04122022b8d87da7d435d0498e2e4a3e9ba6"
+  },
+  "cm": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "src/lib/control-plane-contracts.ts",
+    "sha": "5e9b09762fdf3610e6db5e12aaf4400ac5272464"
+  },
+  "polm": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "src/lib/policy-engine.ts",
+    "sha": "d885faaa2984620da5cf4fb16ae527e22298c32f"
+  },
+  "pdm": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "src/lib/server/public-demo.ts",
+    "sha": "f163299ad34f6fec6722e60ea811cf4ba6039455"
+  },
+  "tool581": {
+    "ref": "c38ea78e5bd8b20538a4ec70633f4b39421a328c",
+    "path": "src/features/control-plane/tool-session-plan.ts",
+    "sha": "93ae46a3613bd906467167a5ebcbb5946edd142d"
+  },
+  "pkgmain": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "package.json",
+    "sha": "e0dc90248fd4b3108ecd30253f67831e5e1e5544"
+  },
+  "pkg121": {
+    "ref": "330cf17f6d11da1198fa609279ad41acd2cb4951",
+    "path": "package.json",
+    "sha": "ea2fcd159598fbbf501d04c3cb673da64adf45dc"
+  },
+  "pkg391": {
+    "ref": "d46a54eed1d2053bad7c46376bebb1dd4d1a4ab1",
+    "path": "package.json",
+    "sha": "f86fbc1e34f7b3457755f9b12094ff1e9472f803"
+  },
+  "pg": {
+    "ref": "c38ea78e5bd8b20538a4ec70633f4b39421a328c",
+    "path": "tests/control-plane-postgres-concurrency.test.mjs",
+    "sha": "70c5af67789dc06f93a1e7ce7de78e31f30a1d09"
+  },
+  "pgm": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "tests/control-plane-postgres-concurrency.test.mjs",
+    "sha": "7f2152c98d472c28ecf1f6245fd9c48dbc1362df"
+  },
+  "claim": {
+    "ref": "c38ea78e5bd8b20538a4ec70633f4b39421a328c",
+    "path": "supabase/drafts/20261213_toro_planned_internal_read_claim_v1.sql",
+    "sha": "1530b92547c17dfee0d7ae191c00e6349c36e94e"
+  },
+  "sql": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "supabase/drafts/20260930_toro_control_plane_runtime_v1.sql",
+    "sha": "a57cc6b36585ce6cfac867ec7259b1be3dbfd6c6"
+  },
+  "targeted": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "supabase/drafts/20261001_toro_targeted_worker_claim_v1.sql",
+    "sha": "028aab9d2e62fb9fc9bd490b6606b05d0a5f3a78"
+  },
+  "wtest": {
+    "ref": "d46a54eed1d2053bad7c46376bebb1dd4d1a4ab1",
+    "path": "src/features/control-plane/bounded-worker.test.ts",
+    "sha": "214c41bbb1ccfeec5a3950311a34cb98f2936693"
+  },
+  "gtest": {
+    "ref": "330cf17f6d11da1198fa609279ad41acd2cb4951",
+    "path": "src/features/execution/capability-gate.test.ts",
+    "sha": "6606b804fa60388ff4b5b5496bae060e56c31b83"
+  },
+  "gpft": {
+    "ref": "d46a54eed1d2053bad7c46376bebb1dd4d1a4ab1",
+    "path": "src/features/control-plane/google-tasks-connector-preflight.test.ts",
+    "sha": "43c83a2ffecfc89ec06b58263f06e90b2d16434f"
+  },
+  "gpf": {
+    "ref": "d46a54eed1d2053bad7c46376bebb1dd4d1a4ab1",
+    "path": "src/features/control-plane/google-tasks-connector-preflight.ts",
+    "sha": "73a88db63bc1d91b437cd1a67f9794334f68a901"
+  },
+  "tout": {
+    "ref": "c38ea78e5bd8b20538a4ec70633f4b39421a328c",
+    "path": "src/features/control-plane/tool-session-plan.test.ts",
+    "sha": "d0ead737960455a6cd066a277032efce11b2fe91"
+  },
+  "tb": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "src/features/control-plane/tool-session-plan.test.ts",
+    "sha": "b3e6bce7d2ecc6c529623d6a86fcacb4f890b91f"
+  },
+  "docs581": {
+    "ref": "c38ea78e5bd8b20538a4ec70633f4b39421a328c",
+    "path": "docs/product/TORO_TOOLS_V1.md",
+    "sha": "5c74cc86b95cf023bed28b09f443301591b29124"
+  },
+  "docsm": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "docs/product/TORO_TOOLS_V1.md",
+    "sha": "14fb8e896965651f796406ed1c7bf2f3f8239435"
+  },
+  "toolmain": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "src/features/control-plane/tool-session-plan.ts",
+    "sha": "ac697f93bd16c960a5b110f862c438bc9914526e"
+  },
+  "exp": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "supabase/drafts/20261210_toro_expired_run_quarantine_v1.sql",
+    "sha": "42c454f2fc792e653b0aa2a4cbbc9d94df3e3cac"
+  },
+  "bdg": {
+    "ref": "e48515407656c0f3456cb180543e35209803b5da",
+    "path": "supabase/drafts/20261210_toro_inference_budget_reservation_v1.sql",
+    "sha": "5938d18e9e9ba5081f6a56c0b78c2a4300c0e76a"
+  }
+}
