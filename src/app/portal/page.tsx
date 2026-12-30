@@ -26,6 +26,7 @@ import { portalWorkProjection } from "@/features/portal/portal-case";
 import { canRequestKnowledge, knowledgeRequestSchema, type KnowledgeRequest, type KnowledgeView } from "@/features/knowledge/contract";
 import { loadKnowledge } from "@/features/knowledge/server";
 import { KnowledgePanel } from "@/features/knowledge/knowledge-panel";
+import { MediaReviewInbox } from "@/features/portal/media-review-inbox";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,13 @@ async function PortalContent(query: PortalQuery) {
     readAttention(), operationsAllowed ? loadHotelOperations(view.context) : Promise.resolve(null),
     knowledgeAllowed && initialView === "reports" ? (knowledgeInput.success ? loadKnowledge(view.context,knowledgeRequest) : Promise.resolve({state:"invalid_request"} as KnowledgeView)) : Promise.resolve(null),
   ]);
+  const knowledgeData = knowledge?.state === "ready" ? knowledge.data : undefined;
+  const mediaContext = knowledgeData && knowledgeData.actorId === view.context.userId &&
+    knowledgeData.orgId === view.context.orgId && knowledgeData.propertyId === (knowledgeRequest.propertyId ?? null)
+    ? knowledgeData : null;
+  const mediaScopeLabel = mediaContext?.propertyId
+    ? mediaContext.properties.find(property => property.id === mediaContext.propertyId)?.name ?? "Propiedad activa"
+    : scopeLabel;
   const directoryAuthorized = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true);
   const operationalLinks = directoryAuthorized ? directory.links : [];
   const catalogueItems = directoryAuthorized ? directory.catalogueItems : [];
@@ -103,7 +111,18 @@ async function PortalContent(query: PortalQuery) {
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialView={initialView} navigation={navigation} scopeLabel={scopeLabel}
         planLink={hotelAllowed && navigation.views.includes("reports") ? {label:"Abrir Plan General",href:"https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"} : undefined}
-        knowledgePanel={knowledgeAllowed ? <KnowledgePanel view={knowledge} request={knowledgeRequest} /> : undefined}
+        knowledgePanel={knowledgeAllowed ? <>
+          {mediaContext ? <MediaReviewInbox key={mediaContext.propertyId ?? "organization"}
+            scope={{ orgId: mediaContext.orgId, propertyId: mediaContext.propertyId }} scopeLabel={mediaScopeLabel} /> :
+            <section className={styles.panel} aria-labelledby="portal-media-review">
+              <div className={styles.sectionHeading}><h2 id="portal-media-review">Revisión de archivos</h2></div>
+              {knowledge === null ? <form action="/portal" method="get">
+                <input type="hidden" name="view" value="reports" />
+                <button type="submit" className={styles.textLink}>Abrir revisión</button>
+              </form> : <p role="status" className={styles.panelNote}>No pudimos verificar el ámbito para abrir un informe.</p>}
+            </section>}
+          <KnowledgePanel view={knowledge} request={knowledgeRequest} />
+        </> : undefined}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} includeTasks={false} /> : null}
         work={work.sources.length ? work : undefined} hotelResourcesOpen={Boolean(bookingStatus)} attention={null} />
       <details id="portal-scope" className={styles.contextDisclosure}><summary>Mi contexto · {scopeLabel}</summary>

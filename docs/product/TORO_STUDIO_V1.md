@@ -11,6 +11,8 @@ TORO Studio is the governed creative/media capability of the single TORO product
 
 It is not a second brain, brand, project root, database or permission model.
 
+La [revisión de archivos y multimedia de Media Master](TORO_MEDIA_MASTER_REVIEW_V1.md) define el piloto de calidad, duplicados, clasificación y ahorro potencial del mismo catálogo.
+
 ## 2. Tools
 
 - TORO Images
