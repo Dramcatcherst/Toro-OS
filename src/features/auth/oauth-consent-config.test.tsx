@@ -2,7 +2,7 @@ import { Children, isValidElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LoginPage from "@/app/login/page";
-import { LoginAccess } from "./oauth-consent-panel";
+import { PortalV3Login } from "./portal-v3-login";
 
 const clientId = "37daa61f-0ca8-4f43-b12b-f45e8f437a08";
 const redirectUri = "https://chatgpt.com/connector/oauth/synthetic-callback";
@@ -10,7 +10,7 @@ const redirectUri = "https://chatgpt.com/connector/oauth/synthetic-callback";
 function accessProps(node: ReactNode): Record<string, unknown> | undefined {
   for (const child of Children.toArray(node)) {
     if (!isValidElement<{ children?: ReactNode }>(child)) continue;
-    if (child.type === LoginAccess) return child.props;
+    if (child.type === PortalV3Login) return child.props;
     const match = accessProps(child.props.children);
     if (match) return match;
   }
@@ -27,7 +27,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("OAuth binding passed by the login server page", () => {
   it("passes only the registered client, callback and derived canonical issuer", () => {
-    expect(accessProps(LoginPage())).toEqual({ dreamTeamAccess: true, binding: {
+    expect(accessProps(LoginPage())).toEqual({ binding: {
       clientId, redirectUri, issuer: "https://synthetic.supabase.invalid/auth/v1",
     } });
   });
@@ -47,6 +47,6 @@ describe("OAuth binding passed by the login server page", () => {
     ["NEXT_PUBLIC_SUPABASE_URL", "https://synthetic.supabase.invalid?issuer=other"],
   ])("keeps OAuth closed for an absent or invalid %s", (name, value) => {
     vi.stubEnv(name, value);
-    expect(accessProps(LoginPage())).toEqual({ dreamTeamAccess: true, binding: null });
+    expect(accessProps(LoginPage())).toEqual({ binding: null });
   });
 });

@@ -1,5 +1,6 @@
 import "server-only";
 import { isMcpDeployment, isPortalDeployment, isPublicDemo } from "@/lib/server/public-demo";
+import { portalV3State } from "@/features/auth/portal-v3";
 import { portalSessionAllowed } from "@/features/auth/portal-session";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -220,6 +221,7 @@ export async function resolveToroContextWithSupabase(
   if (userError || !user) { diagnose?.("auth_identity"); return null; }
   if (isPortalDeployment()) {
     if (user.app_metadata?.force_password_change) { diagnose?.("password_change"); return null; }
+    if (await portalV3State(supabase, user.id) !== "verified") { diagnose?.("auth_identity"); return null; }
     if (!await portalSessionAllowed(supabase, diagnose)) return null;
   }
 
@@ -271,7 +273,7 @@ export async function resolveToroContextWithSupabase(
   const rolesByOrg = parseRoleRows(roleRows);
   if (!rolesByOrg) { diagnose?.("role_shape"); return null; }
 
-  const canonicalMemberships = options.requireCanonicalMembership && mode === "organization"
+  const canonicalMemberships = (options.requireCanonicalMembership || isPortalDeployment()) && mode === "organization"
     ? await readCanonicalMemberships(supabase, user.id, diagnose, knowledgeScope)
     : undefined;
   if (canonicalMemberships === null) return null;

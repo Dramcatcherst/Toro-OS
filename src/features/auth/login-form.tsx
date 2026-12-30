@@ -7,7 +7,6 @@ import { Eye, EyeOff } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 
 import { safeNextPath } from "./safe-next";
-import { authFetch, withAuthBudget } from "./request-budget";
 import styles from "./auth.module.css";
 import { oauthConsentNextPath } from "./oauth-consent";
 
@@ -32,25 +31,7 @@ export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamT
     const nextPath = safeNextPath(requested.length === 1 ? requested[0] : null, { portalOnly: dreamTeamAccess });
 
     try {
-      if (dreamTeamAccess) {
-        const { response, result } = await withAuthBudget(15_000, async signal => {
-          const response = await authFetch(signal)("/api/auth/login", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ identifier: email.trim(), password, nextPath: consentNextPath ?? nextPath }),
-          });
-          const result = await response.json();
-          return { response, result };
-        });
-        if (!response.ok || result.ok !== true) {
-          setError(result.error || "No pudimos verificar tu acceso.");
-          return;
-        }
-        setPassword("");
-        // Cookies are issued by the server. Start a new document so an earlier
-        // anonymous Router Cache entry cannot survive a successful sign-in.
-        window.location.replace(consentNextPath ?? safeNextPath(result.nextPath, { portalOnly: true }));
-        return;
-      } else {
+      if (dreamTeamAccess) { setError("Acceso anterior retirado. Usa el ingreso TORO V3."); return; } else {
         const supabase = createBrowserSupabaseClient();
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (signInError) {
@@ -125,8 +106,7 @@ export function LoginForm({ dreamTeamAccess = false, authorizationId }: { dreamT
       </button>
       <details className={styles.help}>
         <summary>Ayuda para entrar o recuperar el acceso</summary>
-        <p>{dreamTeamAccess ? "Usa el mismo usuario y contraseña. Si debes actualizar tu acceso, completa el proceso en DreamTeam y vuelve aquí. Cada sitio conserva su sesión." : "Usa tu correo de trabajo. Si no puedes entrar, solicita ayuda al administrador de tu cuenta."}</p>
-        {dreamTeamAccess ? <a href="https://dream-team-public.vercel.app/dreamteam/ingresar" target="_blank" rel="noopener noreferrer">Abrir acceso de DreamTeam ↗</a> : null}
+        <p>{dreamTeamAccess ? "Acceso anterior retirado. Usa TORO V3." : "Usa tu correo de trabajo. Si no puedes entrar, solicita ayuda al administrador de tu cuenta."}</p>
       </details>
     </form>
   );

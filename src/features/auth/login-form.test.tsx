@@ -77,132 +77,12 @@ function noNavigation() {
   expect(mocks.router.refresh).not.toHaveBeenCalled();
 }
 
-describe("DreamTeam login navigation", () => {
-  it("uses the original fallback when a login URL supplies duplicate next values", async () => {
-    mocks.searchValues = ["/portal?view=people", "https://outside.invalid"];
-    mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: "/my-toro" }));
-    await submit();
-    expect(JSON.parse(mocks.fetch.mock.calls[0][1].body).nextPath).toBe("/my-toro");
-    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith("/my-toro");
-  });
-
-  it("loads a fresh document after successful sign-in instead of reusing anonymous router state", async () => {
-    mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: "/portal" }));
-
-    await submit();
-
-    expect(mocks.fetch).toHaveBeenCalledWith("/api/auth/login", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      signal: expect.any(AbortSignal),
-      body: JSON.stringify({ identifier: "qa.operator", password: "synthetic-password", nextPath: "/portal" }),
-    });
-    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith("/portal");
-    expect(mocks.router.replace).not.toHaveBeenCalled();
-    expect(mocks.router.refresh).not.toHaveBeenCalled();
-    expect(mocks.browser).not.toHaveBeenCalled();
-    expect(mocks.setters[1]).toHaveBeenCalledWith("");
-    expect(mocks.setters[1].mock.invocationCallOrder[0])
-      .toBeLessThan(mocks.documentReplace.mock.invocationCallOrder[0]);
-    expect(mocks.states[3]).toBe(false);
-  });
-
-  it("retains a safe local query and fragment when replacing the document", async () => {
-    mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: "/portal?focus=people#team" }));
-
-    await submit();
-
-    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith("/portal?focus=people#team");
-  });
-
-  it.each(["https://outside.example/private", "//outside.example/private"])(
-    "contains an external next destination (%s) at both request and navigation boundaries",
-    async destination => {
-      mocks.search.mockReturnValue(destination);
-      mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath: destination }));
-
-      await submit();
-
-      const request = mocks.fetch.mock.calls[0][1] as RequestInit;
-      expect(JSON.parse(request.body as string).nextPath).toBe("/my-toro");
-      expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith("/my-toro");
-      expect(mocks.router.replace).not.toHaveBeenCalled();
-      expect(mocks.router.refresh).not.toHaveBeenCalled();
-    },
-  );
-
-  it("does not navigate when the provider rejects the login", async () => {
-    mocks.fetch.mockResolvedValue(Response.json({ error: "Acceso no verificado." }, { status: 403 }));
-
-    await submit();
-
-    noNavigation();
-    expect(mocks.states[2]).toBe("Acceso no verificado.");
-    expect(mocks.states[3]).toBe(false);
-  });
-
-  it("does not navigate on a successful HTTP response without verified sign-in", async () => {
-    mocks.fetch.mockResolvedValue(Response.json({ ok: false, nextPath: "/portal" }));
-
-    await submit();
-
-    noNavigation();
-    expect(mocks.states[2]).toEqual(expect.any(String));
-  });
-
-  it("does not navigate when the login request fails", async () => {
-    mocks.fetch.mockRejectedValue(new Error("synthetic transport failure"));
-
-    await submit();
-
-    noNavigation();
-    expect(mocks.states[2]).toEqual(expect.any(String));
-    expect(mocks.states[3]).toBe(false);
-  });
-
-  it("does not navigate when the login response is malformed", async () => {
-    mocks.fetch.mockResolvedValue(new Response("synthetic invalid JSON", { status: 200 }));
-
-    await submit();
-
-    noNavigation();
-    expect(mocks.states[2]).toEqual(expect.any(String));
-    expect(mocks.states[3]).toBe(false);
-  });
-
-  it("releases a stalled login and cancels the browser request after its budget", async () => {
-    vi.useFakeTimers();
-    let signal: AbortSignal | undefined;
-    mocks.fetch.mockImplementation((_url, options) => {
-      signal = options.signal;
-      return new Promise((_resolve, reject) => options.signal?.addEventListener("abort", () => reject(new Error("synthetic timeout")), { once: true }));
-    });
-    let finished = false;
-    const pending = submit().then(() => { finished = true; });
-    await vi.advanceTimersByTimeAsync(15_001);
-    expect(finished).toBe(true);
-    expect(signal?.aborted).toBe(true);
-    expect(mocks.states[3]).toBe(false);
-    expect(mocks.states[2]).toEqual(expect.any(String));
-    noNavigation();
-    await pending;
-  });
-
-  it("admits one submission and locks the credential fields while that attempt is pending", async () => {
-    let complete!: (value: Response) => void;
-    mocks.fetch.mockImplementation(() => new Promise<Response>(resolve => { complete = resolve; }));
-    const form = LoginForm({ dreamTeamAccess: true });
-    const event = { preventDefault: vi.fn() } as unknown as FormEvent<HTMLFormElement>;
-    const first = form.props.onSubmit(event);
-    const second = form.props.onSubmit(event);
-    await Promise.resolve();
-    expect(mocks.fetch).toHaveBeenCalledOnce();
-    mocks.stateIndex = 0; mocks.refIndex = 0;
-    const html = renderToStaticMarkup(LoginForm({ dreamTeamAccess: true }));
-    expect(html).toMatch(/<input[^>]+type="text"[^>]+disabled=""/);
-    expect(html).toMatch(/<input[^>]+type="password"[^>]+disabled=""/);
-    complete(Response.json({ ok: true, nextPath: "/portal" }));
-    await Promise.all([first, second]);
-    expect(mocks.documentReplace).toHaveBeenCalledOnce();
+describe("retired login", () => {
+  it("does not forward credentials", async () => {
+    await submit(true);
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(mocks.signIn).not.toHaveBeenCalled();
+    expect(mocks.documentReplace).not.toHaveBeenCalled();
   });
 });
 
@@ -230,17 +110,6 @@ describe("legacy login navigation", () => {
 describe("OAuth consent login continuation", () => {
   const authorizationId = "f54b6a70-920d-4cec-8b36-7117b455c801";
   const nextPath = `/login?authorization_id=${authorizationId}`;
-
-  it("retains the verified authorization request across the DreamTeam login", async () => {
-    mocks.search.mockReturnValue("https://outside.example/ignored");
-    mocks.fetch.mockResolvedValue(Response.json({ ok: true, nextPath }));
-
-    await submit(true, authorizationId);
-
-    const request = mocks.fetch.mock.calls[0][1] as RequestInit;
-    expect(JSON.parse(request.body as string).nextPath).toBe(nextPath);
-    expect(mocks.documentReplace).toHaveBeenCalledExactlyOnceWith(nextPath);
-  });
 
   it("reloads the local consent page after internal sign-in so a prior anonymous state cannot survive", async () => {
     await submit(false, authorizationId);
