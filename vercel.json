@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "toro/ciclo-aprendizaje-verificado": false,
       "codex/toro-auditoria-cartera-20261230": false,
       "docs/toro-admision-kross-alegra-20261220": false,
       "docs/toro-admision-historica-20261220": false,
