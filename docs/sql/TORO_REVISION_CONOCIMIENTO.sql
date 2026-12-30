@@ -13,7 +13,7 @@ WITH universo AS (
            k.source_system, k.source_table, k.source_record_id, k.knowledge_key, k.title
          )::text) AS version
   FROM operations.knowledge_items k
-  WHERE k.active AND k.org_id = :'org_id'::uuid
+  WHERE k.active AND :'corte'::date IS NOT NULL AND k.org_id = :'org_id'::uuid
     AND :'property_id'::text IS NOT NULL
     AND k.property_id IS NOT DISTINCT FROM nullif(:'property_id','SOLO_ORGANIZACION')::uuid
 ), revision AS (
@@ -22,11 +22,20 @@ WITH universo AS (
          effective_from > :'corte'::date AS futura
   FROM universo u
 )
+-- Calcular las alertas fuera de revision para mantener comparable la marca histórica.
 SELECT knowledge_class AS clase, count(*) AS total,
        count(*) FILTER (WHERE vencida) AS vencidas,
        count(*) FILTER (WHERE last_verified IS NULL) AS sin_fecha_verificacion,
        count(*) FILTER (WHERE vencida AND last_verified IS NULL) AS ambas,
        count(*) FILTER (WHERE vencida OR last_verified IS NULL) AS revisar,
        count(*) FILTER (WHERE vencida AND risk_level IN ('critical','high')) AS riesgo_vencido,
+       count(*) FILTER (WHERE alerta AND NOT por_fecha) AS adicionales,
+       count(*) FILTER (WHERE alerta OR por_fecha) AS revision_total,
+       count(*) FILTER (WHERE (alerta OR por_fecha) AND risk_level IN ('critical','high')) AS riesgo_total,
        md5(string_agg(md5(to_jsonb(r)::text), '' ORDER BY id)) AS marca
-FROM revision r GROUP BY knowledge_class ORDER BY knowledge_class;
+FROM revision r
+CROSS JOIN LATERAL (
+  SELECT coalesce(r.vencida, false) OR r.last_verified IS NULL AS por_fecha,
+         r.verified_status IN ('needs_verification','conflict') OR r.expirada IS TRUE AS alerta
+) flags
+GROUP BY knowledge_class ORDER BY knowledge_class;
