@@ -123,6 +123,26 @@ export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, 
   assert.equal((await verify.query("select id from public.employee_action_receipts")).rowCount,0);
   assert.equal((await setup.query("select assignee_name from operations.tasks where id=$1",[id(4)])).rows[0].assignee_name,null);
   await setup.query("alter table integrations.communication_channel_receipts drop constraint stop_result");
+  // The final channel receipt sits outside the canonical transition. Its triggers
+  // must not be able to invalidate a successful result before the transaction ends.
+  await setup.query(`
+    create function private.change_after_result() returns trigger language plpgsql security definer
+      set search_path='' as $$
+    begin
+      update operations.tasks set assignee_name='Different employee' where id='${id(4)}';
+      return new;
+    end $$;
+    create trigger change_after_result after insert on integrations.communication_channel_receipts
+      for each row when (new.event_kind='result') execute function private.change_after_result();
+  `);
+  try {
+    await assert.rejects(claim(),denied);
+    assert.deepEqual(await check(),[]);
+    assert.equal((await verify.query("select id from public.employee_action_receipts")).rowCount,0);
+    assert.equal((await setup.query("select assignee_name from operations.tasks where id=$1",[id(4)])).rows[0].assignee_name,null);
+  } finally {
+    await setup.query("drop trigger change_after_result on integrations.communication_channel_receipts; drop function private.change_after_result()");
+  }
   // Hold the task row until both real sessions have entered the claim.
   await concurrent.query("select set_config('request.jwt.claim.sub',$1,false)",[id(1)]);
   await setup.query("begin");

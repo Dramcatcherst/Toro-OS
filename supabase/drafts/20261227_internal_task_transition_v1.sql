@@ -146,8 +146,17 @@ begin
       where id=t.id and org_id=p_org and updated_at=p_expected;
   end if;
   if not found then return conflict; end if;
-  select * into strict saved from operations.tasks where id=t.id and org_id=p_org;
-  if saved.property_id is not null or saved.project_id is distinct from t.project_id
+  before_snapshot := jsonb_build_object('version',t.updated_at,'status',t.status,'needsRevalidation',t.needs_revalidation);
+  -- Record the intended outcome and verify both records after the receipt triggers run.
+  after_snapshot := jsonb_build_object('version',next_version,'status',next_status,'needsRevalidation',false);
+  insert into public.employee_action_receipts(org_id,employee_id,capability_key,target_system,
+    action_key,idempotency_key,request_summary,before_state,after_state,status,verified_at,external_reference)
+  values(p_org,p_employee,'brain.internal-work','operations.tasks',p_action,prefix || p_action,
+    summary,before_snapshot,after_snapshot,'succeeded',clock_timestamp(),t.id::text)
+  returning id into strict receipt_id;
+
+  select * into saved from operations.tasks where id=t.id and org_id=p_org;
+  if not found or saved.property_id is not null or saved.project_id is distinct from t.project_id
      or saved.source_record_id is distinct from t.source_record_id
      or saved.source_table is distinct from t.source_table or saved.source_system is distinct from t.source_system
      or saved.canonical_module_key is distinct from t.canonical_module_key or saved.blocking_reason is not null
@@ -158,14 +167,6 @@ begin
      or saved.updated_at is distinct from next_version then
     raise exception 'Task readback mismatch';
   end if;
-
-  before_snapshot := jsonb_build_object('version',t.updated_at,'status',t.status,'needsRevalidation',t.needs_revalidation);
-  after_snapshot := jsonb_build_object('version',saved.updated_at,'status',saved.status,'needsRevalidation',saved.needs_revalidation);
-  insert into public.employee_action_receipts(org_id,employee_id,capability_key,target_system,
-    action_key,idempotency_key,request_summary,before_state,after_state,status,verified_at,external_reference)
-  values(p_org,p_employee,'brain.internal-work','operations.tasks',p_action,prefix || p_action,
-    summary,before_snapshot,after_snapshot,'succeeded',clock_timestamp(),t.id::text)
-  returning id into strict receipt_id;
 
   -- Read after triggers, in the same transaction. A mismatched receipt must undo the task change.
   perform 1 from public.employee_action_receipts r

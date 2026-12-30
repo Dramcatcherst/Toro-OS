@@ -7,6 +7,7 @@ declare
   x record;
   result jsonb;
   proof uuid;
+  assigned operations.tasks%rowtype;
   addr text;
 begin
   -- The worker supplies only a receipt ID. Independently authenticated subject,
@@ -71,6 +72,9 @@ begin
      or least(x.expires_at,x.grant_end,x.confirmation_end)<=clock_timestamp()
      or x.occurred_at<=clock_timestamp()-interval '150 seconds' then raise insufficient_privilege; end if;
 
+  select * into strict assigned from operations.tasks
+    where id=x.id and org_id=x.org_id and updated_at=(result->>'version')::timestamptz;
+
   -- A ledger result is not a WhatsApp delivery. Never submit a message here.
   addr := encode(sha256(convert_to('task.claim.result:'||x.provider_message_hash,'UTF8')),'hex');
   insert into integrations.communication_channel_receipts
@@ -81,7 +85,13 @@ begin
     returning id into strict proof;
   perform 1 from integrations.communication_channel_receipts a
     join public.employee_action_receipts ar on ar.id::text=a.canonical_object_key and ar.org_id=a.org_id
-    where a.id=proof and a.session_id=x.session_id and a.binding_id=x.binding_id and a.org_id=x.org_id
+    join operations.tasks t on t.id=x.id and t.org_id=x.org_id
+    join integrations.test_confirmations c on c.receipt_id=receipt and c.session_id=x.session_id
+    where to_jsonb(t)=to_jsonb(assigned) and t.updated_at=(ar.after_state->>'version')::timestamptz
+      and c.revoked_at is null and c.expires_at>clock_timestamp()
+      and least(x.expires_at,x.grant_end,x.confirmation_end)>clock_timestamp()
+      and x.occurred_at>clock_timestamp()-interval '150 seconds'
+      and a.id=proof and a.session_id=x.session_id and a.binding_id=x.binding_id and a.org_id=x.org_id
       and a.correlation_id=x.correlation_id and a.idempotency_hash=addr and a.receipt_status='processed'
       and a.direction='outbound' and a.event_kind='result' and a.canonical_object_type='employee_action_receipt'
       and ar.id::text=result->>'receiptId' and ar.employee_id=x.actor_employee_id

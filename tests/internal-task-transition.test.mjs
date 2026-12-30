@@ -490,3 +490,24 @@ test("replay and start require the verified receipt for this task, action and de
   }
   assert.equal((await single("select status from operations.tasks")).status,"planned");
 });
+
+test("an action receipt must not silently change the task after the writer's update", async () => {
+  await db.query(`
+    create function public.change_assignment() returns trigger language plpgsql as $$
+    begin
+      update operations.tasks set assignee_name='Different employee'
+        where id=new.external_reference::uuid and org_id=new.org_id;
+      return new;
+    end $$;
+    create trigger change_assignment after insert on public.employee_action_receipts
+      for each row execute function public.change_assignment();
+  `);
+  try {
+    await assert.rejects(transition("task.claim"), /Task readback mismatch/);
+    assert.deepEqual(await single("select assignee_name,updated_at=$1 as original from operations.tasks",[base]),
+      {assignee_name:null,original:true});
+    assert.equal((await single("select count(*)::int n from public.employee_action_receipts")).n,0);
+  } finally {
+    await db.query("drop trigger change_assignment on public.employee_action_receipts; drop function public.change_assignment()");
+  }
+});
