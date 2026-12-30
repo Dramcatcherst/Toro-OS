@@ -56,7 +56,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: npm
+          # Standard runners are free for this public repo. Avoid adding cache
+          # storage while validating the no-spend DALE draft PR.
+          cache: ${{ github.head_ref != 'codex/dale-scoped-routing-20261220' && 'npm' || '' }}
 
       - name: Verify canonical General Plan offline
         run: |
