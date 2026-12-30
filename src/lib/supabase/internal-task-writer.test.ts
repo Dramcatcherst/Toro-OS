@@ -39,7 +39,7 @@ beforeEach(() => {
   mock.query.mockImplementation(async (sql: string) => {
     if (sql.includes("session_user")) return { rows: [{ login: principal, principal, db: "postgres", privileged: false }] };
     if (sql.includes("auth.uid")) return { rows: [{ actor }] };
-    if (sql.includes("transition_v1")) return { rows: [{ result }] };
+    if (sql.includes("transition_v1")) return { rows: [{ result, advanced: true }] };
     return { command: sql.toUpperCase() };
   });
 });
@@ -84,4 +84,26 @@ it.each(["auth.uid","session_user","commit"])("closes the session after a failur
   expect(calls()).toHaveLength(step === "commit" ? 1 : 0);
   expect(mock.query).toHaveBeenLastCalledWith("rollback");
   expect(mock.close).toHaveBeenCalledOnce();
+});
+
+it.each([
+  [{ receiptId: "invalid" },true], [{ id: actor },true],
+  [{ version: "infinity" },true], [{ version: args.p_expected },false],
+  [{ state: "replayed" },false], [{ state: "unknown" },true],
+] as const)("rolls back invalid transition evidence %j", async (patch,advanced) => {
+  const normal = mock.query.getMockImplementation()!;
+  mock.query.mockImplementation(async (sql: string) => sql.includes("transition_v1")
+    ? { rows: [{ result: { ...result,...patch },advanced }] } : normal(sql));
+  expect(await run()).toEqual({ error: { code: "UNAVAILABLE" } });
+  expect(mock.query).not.toHaveBeenCalledWith("commit");
+  expect(mock.query).toHaveBeenLastCalledWith("rollback");
+});
+
+it.each(["conflict","not_found"])("rolls back %s without retry", async state => {
+  const normal = mock.query.getMockImplementation()!;
+  mock.query.mockImplementation(async (sql: string) => sql.includes("transition_v1")
+    ? { rows: [{ result: { state } }] } : normal(sql));
+  expect(await run()).toEqual({ data: { state } });
+  expect(calls()).toHaveLength(1);
+  expect(mock.query).toHaveBeenLastCalledWith("rollback");
 });

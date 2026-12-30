@@ -32,13 +32,27 @@ export async function runTaskTransition(client: Client, binding: {
       throw new Error("Task actor mismatch");
 
     const response = await client.query(
-      "select public.toro_internal_task_transition_v1($1::uuid,$2::uuid,$3::uuid,$4::text,$5::timestamptz,$6::text) as result",
+      `with operation as materialized (
+         select public.toro_internal_task_transition_v1($1::uuid,$2::uuid,$3::uuid,$4::text,$5::timestamptz,$6::text) as result
+       )
+       select result, (result->>'version')::timestamptz > $5::timestamptz as advanced
+       from operation`,
       [args.p_org,args.p_task,args.p_employee,args.p_action,args.p_expected,args.p_evidence]);
-    const result = response.rows[0]?.result;
-    if (response.rows.length !== 1 || !result ||
-        !["updated","replayed","not_found","conflict"].includes(result.state) ||
-        (["updated","replayed"].includes(result.state) &&
-          (result.id !== args.p_task || !result.receiptId || !result.version)))
+    const rowResult = response.rows[0];
+    const result = rowResult?.result;
+    if (response.rows.length !== 1 || !result) throw new Error("Task result mismatch");
+    // Refusals must never persist side effects, even if the RPC changes.
+    if (result.state === "not_found" || result.state === "conflict") {
+      await client.query("rollback");
+      return { state: result.state };
+    }
+    // PostgreSQL compares microseconds without rounding through JavaScript Date.
+    if ((result.state !== "updated" && result.state !== "replayed") ||
+        result.id !== args.p_task || rowResult.advanced !== true ||
+        typeof result.receiptId !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(result.receiptId) ||
+        typeof result.version !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(result.version))
       throw new Error("Task result mismatch");
     try {
       const committed = await client.query("commit");

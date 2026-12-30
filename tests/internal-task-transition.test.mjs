@@ -382,6 +382,28 @@ test("restricted invocation, emergency stop and independent readback with real d
     await assert.rejects(call(invoke,"task.revalidate",base,review,id(6)),denied);
     assert.deepEqual((await verify.query("select id from operations.tasks")).rows,[{id:id(4)}]);
 
+    // The real RPC already updated the task and inserted a receipt. Simulate an
+    // invalid acknowledgement before commit and inspect both via the other login.
+    for (const patch of [{ receiptId: "invalid" }, { state: "conflict" }]) {
+      const altered = {
+        async query(sql, values) {
+          const response = await invoke.query(sql, values);
+          if (sql.includes("toro_internal_task_transition_v1")) {
+            assert.equal(response.rows[0].result.state, "updated");
+            Object.assign(response.rows[0].result, patch);
+          }
+          return response;
+        },
+      };
+      const attempt = call(altered,"task.revalidate",base,review);
+      if (patch.state) assert.deepEqual(await attempt,{state:"conflict"});
+      else await assert.rejects(attempt,/Task result mismatch/);
+      assert.equal(await subject(),null);
+      assert.deepEqual((await verify.query("select needs_revalidation from operations.tasks")).rows,
+        [{ needs_revalidation: true }]);
+      assert.equal((await verify.query("select id from public.employee_action_receipts")).rowCount,0);
+    }
+
     let version = base;
     for (const [action, evidence, status] of [["task.revalidate",review,"planned"],
       ["task.claim",null,"planned"],["task.start",null,"in_progress"],["task.complete","QA evidence","completed"]]) {
