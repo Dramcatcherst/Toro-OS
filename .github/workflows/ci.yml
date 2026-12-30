@@ -72,10 +72,22 @@ jobs:
       - name: Verify recovery of private communications archives using fixtures
         run: python3 -m unittest discover -s tests -p 'test_comms_backup_zip.py' -v
 
-      - name: Directory write contract and hourly queue checks
+      - name: Test SQL contracts, portfolio coverage and Portal access
         run: |
           npm install --prefix "$RUNNER_TEMP/toro-directory-sql-qa" --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.5.8
-          TORO_SQL_TEST_PGLITE_MODULE="file:$RUNNER_TEMP/toro-directory-sql-qa/node_modules/@electric-sql/pglite/dist/index.js" node --test tests/directory-write-contract.test.mjs tests/hourly-task-coverage.test.mjs tests/pilot-9777.test.mjs tests/verify-hourly-queue-totals.test.mjs tests/toro-mcp-data-access.test.mjs tests/toro-mcp-token-resource-hook.test.mjs tests/expired-run-quarantine.test.mjs tests/inference-budget-reservation.test.mjs tests/breakfast-prefill-property-date.test.mjs
+          export TORO_SQL_TEST_PGLITE_MODULE="file:$RUNNER_TEMP/toro-directory-sql-qa/node_modules/@electric-sql/pglite/dist/index.js"
+          node --test --test-concurrency=2 \
+            tests/directory-write-contract.test.mjs \
+            tests/hourly-task-coverage.test.mjs \
+            tests/pilot-9777.test.mjs \
+            tests/verify-hourly-queue-totals.test.mjs \
+            tests/toro-mcp-data-access.test.mjs \
+            tests/toro-mcp-token-resource-hook.test.mjs \
+            tests/expired-run-quarantine.test.mjs \
+            tests/inference-budget-reservation.test.mjs \
+            tests/breakfast-prefill-property-date.test.mjs \
+            tests/portal-narrow-read-sql.test.mjs \
+            tests/portfolio-coverage.test.mjs
 
       - name: Lint
         run: npm run lint
