@@ -88,6 +88,7 @@ jobs:
             tests/breakfast-prefill-property-date.test.mjs \
             tests/portal-narrow-read-sql.test.mjs \
             tests/knowledge-review.test.mjs \
+            tests/task-reconciliation.test.mjs \
             tests/portfolio-coverage.test.mjs
 
       - name: Lint
