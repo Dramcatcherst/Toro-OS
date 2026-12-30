@@ -43,7 +43,7 @@ test("separa propiedad, organización y ausencia de ámbito", async () => {
 test("deduplica faltantes y revalida al pasar la fecha de revisión", async () => {
   const [{marca, ...counts}] = await read();
   assert.deepEqual(counts, { clase:"A", total:2, vencidas:1, sin_fecha_verificacion:1,
-    ambas:1, revisar:1, riesgo_vencido:1 });
+    ambas:1, revisar:1, riesgo_vencido:1, adicionales:0, revision_total:1, riesgo_total:1 });
   const [next] = await read(property, "2026-12-31");
   assert.equal(next.revisar, 2);
   assert.notEqual(next.marca, marca);
@@ -56,4 +56,24 @@ test("ignora el propio avance y descubre cambios con totales idénticos", async 
   const [changed] = await read();
   assert.equal(changed.total, first[0].total);
   assert.notEqual(changed.marca, first[0].marca);
+});
+test("sin corte no produce una medición parcial", async () => {
+  assert.deepEqual(await read(property, null), []);
+});
+test("cuenta una vez conflicto, vigencia y verificación aunque coincidan", async () => {
+  await db.exec(`UPDATE operations.knowledge_items SET verified_status='needs_verification' WHERE id=1;
+    UPDATE operations.knowledge_items SET verified_status='conflict', next_review=null WHERE id=2;`);
+  const [conflict] = await read();
+  assert.equal(conflict.revisar, 1);
+  assert.equal(conflict.adicionales, 1);
+  assert.equal(conflict.revision_total, 2);
+  assert.equal(conflict.riesgo_total, 2);
+  await db.exec("UPDATE operations.knowledge_items SET effective_to='2026-12-29' WHERE id=2");
+  assert.equal((await read())[0].revision_total, 2);
+  await db.exec("UPDATE operations.knowledge_items SET verified_status='verified' WHERE id=2");
+  assert.equal((await read())[0].adicionales, 1);
+  await db.exec("UPDATE operations.knowledge_items SET effective_to='2026-12-30' WHERE id=2");
+  assert.equal((await read())[0].adicionales, 0);
+  await db.exec("UPDATE operations.knowledge_items SET verified_status='needs_verification' WHERE id=2");
+  assert.equal((await read())[0].adicionales, 1);
 });
