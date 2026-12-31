@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/9777-fichas-breves": false,
       "codex/9777-acceso-y-respuestas": false,
       "codex/9777-guia-interactiva": false,
       "codex/9777-sin-revision-rutinaria": false,
