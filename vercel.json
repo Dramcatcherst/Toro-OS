@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/9777-sin-revision-rutinaria": false,
       "toro/principios-continuidad": false,
       "toro/ciclo-aprendizaje-verificado": false,
       "codex/toro-auditoria-cartera-20261230": false,
