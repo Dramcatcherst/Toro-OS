@@ -1,3 +1,5 @@
+import { loadElectricity } from "@/features/hotel-accounts/electricity-server";
+import { ElectricityPanel } from "@/features/hotel-accounts/electricity";
 import { accountsEntry, loadAccounts } from "@/features/hotel-accounts/server";
 import { AccountsPanel } from "@/features/hotel-accounts/panel";
 import { PrivateViewGuard } from "@/features/auth/private-view-guard";
@@ -28,14 +30,16 @@ import { portalWorkProjection } from "@/features/portal/portal-case";
 
 export const dynamic = "force-dynamic";
 
-type PortalQuery = { informes?: string | string[]; view?: string | string[]; tab?: string | string[]; checkBooking?: string | string[] };
+type PortalQuery = { idioma?: string | string[]; informes?: string | string[]; view?: string | string[]; tab?: string | string[]; checkBooking?: string | string[] };
 
 async function PortalContent(query: PortalQuery) {
   if (isPublicDemo()) redirect("/brain");
   const requestedView = resolvePortalView(query, portalAvailableViews(true));
   const destination = requestedView === "today" ? "/portal" :
     `/portal?view=${requestedView}` as const;
-  const loginHref = `/login?next=${destination === "/portal" ? destination : encodeURIComponent(destination)}`;
+  const afterLogin = requestedView === "money" && query.informes === "electricidad"
+    ? "/portal?view=money&informes=electricidad" + (query.idioma === "en" ? "&idioma=en" : "") + "#electricidad" : destination;
+  const loginHref = `/login?next=${afterLogin === "/portal" ? afterLogin : encodeURIComponent(afterLogin)}`;
   let view;
   let missingPortalSession = false;
   try {
@@ -73,6 +77,8 @@ async function PortalContent(query: PortalQuery) {
   const modules = projectPortalModulesForNavigation(resolvePortalModules(view), navigation);
   const initialView = resolvePortalView(query, new Set(navigation.views));
   const accountsAllowed = hotelAllowed && navigation.views.includes("money") && accountsEntry(view.context);
+  const electricity = accountsAllowed && initialView === "money" && query.informes === "electricidad"
+    ? await loadElectricity(view.context) : null;
   const accounts = accountsAllowed && initialView === "money" && query.informes === "hotel"
     ? await loadAccounts(view.context) : null;
   const scopeLabel = hotelAllowed ? "Dreamcatcher Hotel" : "Organización activa";
@@ -99,7 +105,10 @@ async function PortalContent(query: PortalQuery) {
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialView={initialView} navigation={navigation} scopeLabel={scopeLabel}
-        accountsPanel={accountsAllowed ? <AccountsPanel view={accounts} /> : undefined}
+        accountsPanel={accountsAllowed ? <>
+          <ElectricityPanel view={electricity} en={query.idioma === "en"} />
+          <AccountsPanel view={accounts} />
+        </> : undefined}
         planLink={hotelAllowed && navigation.views.includes("reports") ? {label:"Abrir Plan General",href:"https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"} : undefined}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} includeTasks={false} /> : null}
         work={work.sources.length ? work : undefined} hotelResourcesOpen={Boolean(bookingStatus)} attention={null} />
