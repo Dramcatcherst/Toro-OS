@@ -25,6 +25,23 @@ begin
     from operations.knowledge_items
     where org_id=p_org_id and property_id is null and active and visibility='private'
       and audience @> array['management']::text[] and knowledge_key='toro_master_execution_contract_v1';
+  -- A request selects the private report only after the existing owner checks.
+  if (nullif(current_setting('request.headers', true), '')::jsonb ->> 'x-toro-report') = 'hotel-electricity-v1' then
+    doc := batch->'TORO-ICE-HOTEL-20261231-R01';
+    card := doc#>'{metrics,ficha}';
+    if (doc#>>'{metrics,hotel}') is distinct from 'Dreamcatcher'
+       or (doc#>>'{metrics,proyecto_relacionado}') is distinct from 'critical_hotel_operations'
+       or (doc->>'state') is distinct from 'partial'
+       or (card->>'edition') is distinct from '2026-12-31'
+       or (card->>'property') is distinct from '7ac9e46e-3b56-44d6-96f9-9d0b63bc943b'
+       or jsonb_typeof(card->'services') is distinct from 'array'
+       or jsonb_array_length(card->'services') <> 6
+       or octet_length(card::text)>40000 then return null; end if;
+    return jsonb_build_object('orgId',p_org_id,'actorId',auth.uid(),'electricity',
+      jsonb_build_object('edition',card->'edition','property',card->'property',
+      'services',card->'services','occupancy',card->'occupancy',
+      'secondary',card->'secondary','expenses',card->'expenses'));
+  end if;
   foreach slug in array allowed loop
     doc := batch->('TORO-FIONA-HOTEL-20261231-'||slug||'-R11');
     card := doc#>'{metrics,ficha}';
