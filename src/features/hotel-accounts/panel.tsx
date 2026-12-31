@@ -19,6 +19,36 @@ function ReportRows({rows}:{rows:Report["rows"]}) {
   </div>)}</dl>;
 }
 
+const historicalRow = /^Histórico · ([0-9]{4}) · (.+)$/;
+
+function History({cards}:{cards:Report[]}) {
+  const years = new Map<string,Report["rows"]>();
+  for (const card of cards) {
+    for (const [label,value] of card.rows) {
+      const match = label.match(historicalRow);
+      if (!match) continue;
+      const [,year,concept] = match;
+      const rows = years.get(year) ?? [];
+      rows.push([concept,value]);
+      years.set(year,rows);
+    }
+  }
+  if (!years.size) return null;
+  const sorted = [...years.keys()].sort().reverse();
+  return <section className={styles.history} aria-labelledby="history-title" id="historico">
+    <h4 id="history-title">Histórico financiero · {sorted.at(-1)}–{sorted[0]}</h4>
+    <p>Abre un año para consultar sus cifras y fuentes. Los importes en dólares usan ₡500 por dólar para facilitar la comparación. Cada corte conserva su fecha y su alcance.</p>
+    {sorted.map(year=>{
+      const rows = years.get(year)!;
+      const cut = rows.find(([label])=>label==="Corte");
+      return <details key={year} className={styles.inventory}>
+        <summary>{year}{cut && <span> · {cut[1]}</span>}</summary>
+        <ReportRows rows={rows.filter(row=>row!==cut)}/>
+      </details>;
+    })}
+  </section>;
+}
+
 function Portfolio({cards}:{cards:Report[]}) {
   return <>{sections.map(({key,prefix,title},index)=>{
     const rows = cards.find(card=>card.key===key)?.rows
@@ -46,6 +76,7 @@ export function AccountsPanel({view}:{view:AccountsView|null}) {
         <p>16 fichas privadas · {view.edition==="2026-12-31"?"31":"30"} de diciembre de 2026</p>
         <p>{view.edition==="2026-12-31"?"Corte preliminar de Alegra. Los estados para el BAC están pendientes de conciliación y firma.":"Los estados firmados llegan a junio. Las cifras de gestión al 30 de diciembre son provisionales."} Verifica la moneda y el alcance en cada ficha.</p>
         <Portfolio cards={view.cards}/>
+        <History cards={view.cards}/>
         {groups.map((group,i)=><section key={group}>
           <h4>{group}</h4>
           {view.cards.slice(starts[i],starts[i+1]).map(item=>
@@ -53,7 +84,7 @@ export function AccountsPanel({view}:{view:AccountsView|null}) {
               <summary>{item.title}</summary>
               <p className={styles.scope}>{item.scope}</p>
               <p><strong>{item.lead}</strong></p>
-              <ReportRows rows={item.rows.filter(([name])=>!sections.some(section=>
+              <ReportRows rows={item.rows.filter(([name])=>!historicalRow.test(name) && !sections.some(section=>
                 section.key===item.key && name.startsWith(section.prefix)))}/>
               <h5>Comprobación</h5><p>{item.control}</p>
               <h5>Próximo paso</h5><p>{item.action}</p>
