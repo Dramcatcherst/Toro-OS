@@ -91,3 +91,19 @@ it("groups private portfolio rows once and keeps the original reports", async()=
   expect(html).toContain("Grupo · Otro uso");
   expect(html.match(/Documento de prueba/g)).toHaveLength(16);
 });
+
+it("groups year-labelled rows by cut across reports without duplicating data", async()=>{
+  const data=sample();
+  data.cards[1].rows.push(["Histórico · 2001 · Corte","Solo comprobante"],["Histórico · 2002 · Corte","Cierre anual"]);
+  data.cards[3].rows.push(["Histórico · 2002 · Saldo","Ejemplo privado"],["Histórico · sin fecha","Sin identificar"]);
+  mocks.rpc.mockResolvedValueOnce({data,error:null});
+  const html=renderToStaticMarkup(<AccountsPanel view={await loadAccounts(admin())}/>);
+  expect(html).toContain("Histórico financiero · 2001–2002");
+  expect(html.indexOf("Cierre anual")).toBeLessThan(html.indexOf("Solo comprobante"));
+  expect(html.match(/Ejemplo privado/g)).toHaveLength(1);
+  expect(html).toContain('href="#informe-patrimonio">Informe PATRIMONIO</a>');
+  expect(html).toContain('href="#informe-resultados">Informe RESULTADOS</a>');
+  expect(html).toContain("Sin identificar");
+  expect(html.match(/Documento de prueba/g)).toHaveLength(16);
+  expect(renderToStaticMarkup(<AccountsPanel view={{state:"denied"}}/>)).not.toContain("Histórico financiero");
+});
