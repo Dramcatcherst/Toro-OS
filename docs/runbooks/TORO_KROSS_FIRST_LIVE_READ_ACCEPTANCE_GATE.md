@@ -35,7 +35,9 @@ Operaciones elige propiedad, período y dominio en el expediente privado. El ope
    \i scripts/kross-recovery-seal.sql
    ```
 
-   Confirmar que `manifest_entries` coincide con las claves seleccionadas y que `manifest_sha256` está presente. Un manifiesto ya almacenado puede devolver `newly_inserted=false`. Para volver a comprobar un corte anterior se introduce la huella consignada en su comprobante.
+   Confirmar que `manifest_entries` coincide con las claves seleccionadas y que `manifest_sha256` está presente. Un manifiesto ya almacenado puede devolver `newly_inserted=false`. Si una fuente carece de recuento, el sellado queda sin huella. Revisar el comprobante original sin sustituir un dato desconocido por cero. Para volver a comprobar un corte anterior se introduce la huella consignada en su comprobante.
+
+   La verificación SQL exige que el número de entradas coincida con el recuento almacenado del manifiesto. Rechaza claves duplicadas, manifiestos anidados y recuentos ausentes o expresados como texto. El caso de prueba con archivos sintéticos se ejecuta en la base desechable del flujo TORO Core Portability SQL.
 
 3. **Inspeccionar y restaurar en aislamiento.** Cargar la huella exacta del manifiesto. Esta consulta muestra solo su índice técnico. El script de verificación reconstruye en una tabla temporal, coteja el contenido y elimina la muestra al concluir la transacción.
 
