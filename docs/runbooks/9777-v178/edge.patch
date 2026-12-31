@@ -1,0 +1,84 @@
+--- a/index.js
++++ b/index.js
+@@ -6 +6 @@
+-const v3Build='46b8ebf7d1256022a6811393534707e1ed92b2ea2365dd83f85326589eb27e22';
++const v3Build='2d745a56bedecfff8d6d6667d816c9a85306237ef260d8f32f61f64a6b2a0f16';
+@@ -419 +419 @@
+- // V3 pilot messages are never passed to legacy staff recognition, history, or AI.
++ // V3 work messages are never passed to legacy staff recognition, history, or AI.
+@@ -549,0 +550,2 @@
++     const workKind=text&&process&&!forwarded?v3Intent(m.text.body,owner)?.kind:null;
++     const work=workKind&&workKind.includes('.');
+@@ -551 +553 @@
+-     receipts.push({event_hash:hash,event_kind:'inbound',message_hash:hash,event_at:eventTime(m.timestamp),event_detail:owner?'OWNER_STATUS':process?'PUBLIC_LUNA':'PUBLIC_CONTEXT_UNBOUND',event_status:process?(owner?(audio?'AUDIO_READY':'LUNA_READY'):'RESPOND_PUBLIC'):'WAIT'});
++     receipts.push({event_hash:hash,event_kind:'inbound',message_hash:hash,event_at:eventTime(m.timestamp),event_detail:owner?'OWNER_STATUS':work?'V3_WORK':process?'PUBLIC_LUNA':'PUBLIC_CONTEXT_UNBOUND',event_status:process?(owner?(audio?'AUDIO_READY':'LUNA_READY'):'RESPOND_PUBLIC'):'WAIT'});
+--- a/v3-bridge.mjs
++++ b/v3-bridge.mjs
+@@ -18,0 +19,44 @@
++const workCommands = [
++ ['feedback.idea','idea'], ['feedback.bug','error'],
++ ['schedule.change_request','cambio de turno'], ['attendance.correction_request','corregir asistencia'],
++ ['inventory.shortage_report','faltante'], ['task.request_help','ayuda con tarea'],
++ ['incident.create','incidencia']
++];
++function workIntent(text){
++ const value=text.trim().replace(/^\/?toro(?=\s|$)/i,'').trim();
++ if(value===text.trim())return null;
++ if(/^(?:men[uú]|ayuda|mis permisos)?[!.?]?$/iu.test(value))return {kind:'menu.show'};
++ if(/^(?:mi )?(?:horario|turnos?)[!.?]?$/iu.test(value))return {kind:'schedule.view_own'};
++ for(const [kind,label] of workCommands){
++  const match=value.match(new RegExp('^'+label+'(?:$|\\s*:|\\s+)','iu'));
++  if(!match)continue;
++  const note=value.slice(match[0].length).trim().replace(/\s+/g,' ');
++  if(note.length<3||note.length>600||/[\u0000-\u001f]|password|contraseña|clave privada|bearer |(?:\d[ -]?){13}/iu.test(note))return {kind:'menu.show',help:true};
++  return {kind,note};
++ }
++ return null;
++}
++function workReply(intent,data){
++ if(data?.state==='forbidden')return 'Tu permiso actual no incluye esta acción. Escribí TORO para ver tus opciones.';
++ if(intent.kind==='menu.show'&&data?.state==='menu'&&Array.isArray(data.allowed)){
++  const lines=['*TORO · Mi trabajo*','TORO ficha habitación 1','TORO villa Toro'];
++  if(data.allowed.includes('schedule.view_own'))lines.push('TORO mi horario');
++  const options=workCommands.filter(([key])=>data.allowed.includes(key)).map(([,label])=>'TORO '+label);
++  if(options.length)lines.push('','*Para reportar*','Elegí una opción y agregá una descripción de 3 a 600 caracteres.',...options,'','Ejemplo: TORO idea Agregar un cartel en la entrada.','No incluyás datos privados. Las solicitudes requieren revisión.');
++  if(intent.help)lines.unshift('Revisá la descripción antes de enviarla. No se guardó ningún reporte.','');
++  return lines.join('\n');
++ }
++ if(intent.kind==='schedule.view_own'&&data?.state==='schedule'&&Array.isArray(data.shifts)){
++  if(!data.shifts.length)return 'No encuentro turnos publicados para vos en los próximos 7 días. Confirmá con tu responsable antes de asumir que tenés libre.';
++  const lines=data.shifts.map(x=>{
++   if(!/^\d{4}-\d\d-\d\d$/.test(x?.day)||![x.start,x.end].every(t=>/^\d\d:\d\d$/.test(t)))throw Error('invalid shift');
++   return x.day.slice(8)+'/'+x.day.slice(5,7)+' · '+x.start+' a '+x.end;
++  });
++  return '*Mis turnos · Costa Rica*\n'+lines.join('\n');
++ }
++ if(intent.note&&data?.state==='recorded'&&/^[a-f0-9]{8}$/.test(data.ref)){
++  return 'Registré tu reporte en Plaza TORO. Comprobante '+data.ref+'. Queda pendiente de revisión.'+
++    (intent.kind==='incident.create'?' Si hay peligro inmediato, avisá al responsable de turno ahora.':'');
++ }
++ return null;
++}
+@@ -21,0 +66,3 @@
++ const work=workIntent(t);
++ if(work)return work;
++ if(/^\/?toro\s+acceso[.!?]?$/iu.test(t))return {kind:"issue"};
+@@ -48,2 +95,2 @@
+- const code=intent.kind==='issue'?asHex(crypto.getRandomValues(new Uint8Array(32))):intent.token;
+- const tokenHash=code?await sha(JSON.stringify(['toro-9777-v3-enroll',job.to,code])):null;
++ const code=(intent.kind==='issue'||intent.kind==='menu.show')?asHex(crypto.getRandomValues(new Uint8Array(32))):intent.token;
++ const tokenHash=code&&intent.kind!=='menu.show'?await sha(JSON.stringify(['toro-9777-v3-enroll',job.to,code])):null;
+@@ -51,4 +98,9 @@
+- const data=await deps.rpc({p_kind:intent.kind,p_message_hash:job.hash,p_subject_hash:subject,p_occurred_at:new Date(job.timestamp).toISOString(),p_build_hash:deps.build,p_token_hash:tokenHash,p_room_id:intent.roomId??null,p_phone_hash:phoneHash});
+- let answer;
+- if(intent.kind==='issue'&&data?.state==='issued')answer='*Acceso laboral a TORO*\nPara vincular este WhatsApp, copiá y enviá la línea de abajo en este mismo chat. Vence en 10 minutos. No compartás el código.\nTORO activar '+code;
+- if(intent.kind==='enroll'&&data?.state==='enrolled')answer='*Acceso laboral verificado*\nYa podés consultar fichas públicas de Dreamcatcher en este chat.\n\nProbá con «TORO ficha habitación 1».';
++ const input={p_kind:intent.kind,p_message_hash:job.hash,p_subject_hash:subject,p_occurred_at:new Date(job.timestamp).toISOString(),p_build_hash:deps.build,p_token_hash:tokenHash,p_room_id:intent.roomId??null,p_phone_hash:phoneHash,...(intent.note?{p_note:intent.note}:{})};
++ let data=await deps.rpc(input);
++ // Only an explicit menu request from a unique authorized HR number can start enrollment.
++ if(intent.kind==='menu.show'&&!intent.help&&data?.state==='denied'){
++  data=await deps.rpc({...input,p_kind:'issue',p_token_hash:await sha(JSON.stringify(['toro-9777-v3-enroll',job.to,code]))});
++ }
++ let answer=workReply(intent,data);
++ if((intent.kind==='issue'||intent.kind==='menu.show')&&data?.state==='issued')answer='*Acceso laboral a TORO*\nPara vincular este WhatsApp, copiá y enviá la línea de abajo en este mismo chat. Vence en 10 minutos. No compartás el código.\nTORO activar '+code;
++ if(intent.kind==='enroll'&&data?.state==='enrolled')answer='*Acceso laboral verificado*\nEscribí TORO para ver las opciones de tu puesto.\n\nProbá con «TORO ficha habitación 1».';
