@@ -8,6 +8,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Mandatory preflight
 
+In Codex/ChatGPT cloud, follow the [TORO checkout runbook](docs/runbooks/TORO_CLOUD_CHECKOUT.md): verify the origin, then run the versioned preflight at each fresh/restored session. Preserve local work; never treat its result as proof of runtime access. Publish only repository-appropriate technical material; private progress belongs to existing Plaza TORO records.
+
 Before substantive work:
 
 1. Read `START_HERE.md`.
