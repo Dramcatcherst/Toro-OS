@@ -26,7 +26,7 @@ begin
     where org_id=p_org_id and property_id is null and active and visibility='private'
       and audience @> array['management']::text[] and knowledge_key='toro_master_execution_contract_v1';
   foreach slug in array allowed loop
-    doc := batch->('TORO-FIONA-HOTEL-20261231-'||slug||'-R16');
+    doc := batch->('TORO-FIONA-HOTEL-20261231-'||slug||'-R17');
     card := doc#>'{metrics,ficha}';
     if (doc#>>'{metrics,hotel}') is distinct from 'Dreamcatcher'
        or (doc#>>'{metrics,proyecto_relacionado}') is distinct from 'finance_controls'
