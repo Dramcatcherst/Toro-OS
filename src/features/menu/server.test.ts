@@ -169,7 +169,25 @@ it.each([
     expect(result.fresh).toBe(fresh);
     expect(result.rows).toBe(count ?? 0);
     expect(builder.select).toHaveBeenCalledExactlyOnceWith("id,snapshot_as_of",{count:"exact"});
+    expect(builder.order).toHaveBeenCalledExactlyOnceWith("snapshot_as_of", { ascending: false, nullsFirst: false });
     expect(builder.eq).toHaveBeenCalledWith("org_id","test-org");
     expect(builder.limit).toHaveBeenCalledExactlyOnceWith(1);
   } finally { now.mockRestore(); }
+});
+
+it("uses the existing bank date index order only for the required finance date", async () => {
+  const builder = {
+    schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockResolvedValue({ count: 32, data: [{ transaction_date: "2026-12-30" }], error: null }),
+  };
+  const client = builder as unknown as Parameters<typeof probeLatest>[0];
+  const bank = await probeLatest(client, "finance", "bank_transactions", "test-org", "transaction_date");
+  expect(bank).toMatchObject({ readable: true, rows: 32, latestAt: "2026-12-30" });
+  expect(builder.eq).toHaveBeenCalledExactlyOnceWith("org_id", "test-org");
+  expect(builder.order).toHaveBeenCalledExactlyOnceWith("transaction_date", { ascending: false, nullsFirst: true });
+  expect(builder.limit).toHaveBeenCalledExactlyOnceWith(1);
+  await probeLatest(client, "finance", "other_transactions", "test-org", "transaction_date");
+  expect(builder.order).toHaveBeenLastCalledWith("transaction_date", { ascending: false, nullsFirst: false });
 });

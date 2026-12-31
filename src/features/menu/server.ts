@@ -103,12 +103,17 @@ export async function probeLatest(
 ): Promise<ToroSourceProbe> {
   // PostgREST returns the total before LIMIT in Content-Range. One request
   // keeps the latest timestamp and count on the same database snapshot.
+  // transaction_date is NOT NULL. DESC NULLS FIRST matches a backward
+  // scan of bank_transactions_date_idx (org_id, transaction_date).
+  // Nullable snapshots must still prefer a known timestamp.
+  const nullsFirst = schema === "finance" && table === "bank_transactions" &&
+    latestColumn === "transaction_date";
   const { data, error, count } = await supabase
     .schema(schema)
     .from(table)
     .select([countColumn, latestColumn].join(","), { count: "exact" })
     .eq("org_id", orgId)
-    .order(latestColumn, { ascending: false, nullsFirst: false })
+    .order(latestColumn, { ascending: false, nullsFirst })
     .limit(1);
 
   if (error || !Array.isArray(data) || count == null || count < 0 ||
