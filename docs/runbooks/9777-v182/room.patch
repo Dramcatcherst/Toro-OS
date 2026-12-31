@@ -1,0 +1,10 @@
+--- a/index.js
++++ b/index.js
+@@ -6 +6 @@
+-const v3Build='a751ffd447abbde4da997552dd398864129058364af8823a238e4ac2544cedac';
++const v3Build='c3a6c60b9eda00659ebf8842732e1f30e6d653c7bf48c3abef3e973b41383916';
+--- a/v3-bridge.mjs
++++ b/v3-bridge.mjs
+@@ -224,2 +223,0 @@
+- const qa=us.filter(x=>x.gate==='HUMAN_QA_REQUIRED'&&x.verified_status==='verified').map(x=>'#'+x.room_number);
+- if(qa.length)warn.push('Control habitual de Recepción para '+qa.join(', ')+'.');

@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/9777-sin-revision-rutinaria": false,
       "codex/verificar-escritor-autorizado": false,
       "codex/9777-trabajo-plaza": false,
       "toro/principios-continuidad": false,
