@@ -92,7 +92,7 @@ async function probeFilteredCount(
   };
 }
 
-async function probeLatest(
+export async function probeLatest(
   supabase: SupabaseServerClient,
   schema: string,
   table: string,
@@ -101,21 +101,22 @@ async function probeLatest(
   freshnessHours?: number,
   countColumn = "id",
 ): Promise<ToroSourceProbe> {
-  const base = await probeCount(supabase, schema, table, orgId, countColumn);
-  if (!base.readable || base.rows === 0) return base;
-
-  const { data, error } = await supabase
+  // PostgREST returns the total before LIMIT in Content-Range. One request
+  // keeps the latest timestamp and count on the same database snapshot.
+  const { data, error, count } = await supabase
     .schema(schema)
     .from(table)
-    .select(latestColumn)
+    .select([countColumn, latestColumn].join(","), { count: "exact" })
     .eq("org_id", orgId)
-    .order(latestColumn, { ascending: false })
+    .order(latestColumn, { ascending: false, nullsFirst: false })
     .limit(1);
 
-  if (error || !Array.isArray(data)) {
+  if (error || !Array.isArray(data) || count == null || count < 0 ||
+      data.length !== Math.min(count, 1)) {
     return { readable: false, rows: 0 };
   }
-
+  const base = { readable: true, rows: count };
+  if (count === 0) return base;
   const row = data[0] as unknown as Record<string, unknown> | undefined;
   const raw = row?.[latestColumn];
   const latestAt = typeof raw === "string" ? raw : null;
@@ -123,7 +124,7 @@ async function probeLatest(
   const fresh =
     freshnessHours === undefined
       ? undefined
-      : Number.isFinite(latestMs) &&
+      : Number.isFinite(latestMs) && latestMs <= Date.now() &&
         Date.now() - latestMs <= freshnessHours * 60 * 60 * 1000;
 
   return {

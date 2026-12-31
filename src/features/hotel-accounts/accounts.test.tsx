@@ -6,7 +6,10 @@ import { AccountsPanel } from "./panel";
 
 const mocks=vi.hoisted(()=>({rpc:vi.fn(),resolve:vi.fn()}));
 vi.mock("@/features/context/resolver",()=>({resolveToroContextWithSupabase:mocks.resolve}));
-vi.mock("@/lib/supabase/server",()=>({createServerSupabaseClient:async()=>({rpc:mocks.rpc})}));
+vi.mock("@/lib/supabase/server",()=>({createServerSupabaseClient:async()=>({rpc:(...args:unknown[])=>({setHeader:(name:string,value:string)=>{
+  expect([name,value]).toEqual(["x-toro-report","hotel-accounts-revision-v1"]);
+  return mocks.rpc(...args);
+}})})}));
 function admin(){
   const context=authorizedContext();
   context.membership!.roles=["ADMIN"];
@@ -106,4 +109,14 @@ it("groups year-labelled rows by cut across reports without duplicating data", a
   expect(html).toContain("Sin identificar");
   expect(html.match(/Documento de prueba/g)).toHaveLength(16);
   expect(renderToStaticMarkup(<AccountsPanel view={{state:"denied"}}/>)).not.toContain("Histórico financiero");
+});
+
+it("shows only the revision declared by the reader and rejects malformed versions",async()=>{
+  const cards={...sample(),edition:"2026-12-31"};
+  mocks.rpc.mockResolvedValueOnce({data:{...cards,revision:"R16"},error:null});
+  const html=renderToStaticMarkup(<AccountsPanel view={await loadAccounts(admin())}/>);
+  expect(html).toContain("Edición R16");
+  expect(html).not.toContain("R17");
+  mocks.rpc.mockResolvedValueOnce({data:{...cards,revision:"unknown"},error:null});
+  expect(await loadAccounts(admin())).toEqual({state:"unavailable"});
 });

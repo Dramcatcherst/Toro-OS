@@ -8,7 +8,7 @@ vi.mock("@/features/context/resolver", () => ({
   resolveToroContext: resolveToroContextMock,
 }));
 
-import { resolveCurrentToroReadOnlyMenu } from "./server";
+import { probeLatest, resolveCurrentToroReadOnlyMenu } from "./server";
 
 describe("resolveCurrentToroReadOnlyMenu", () => {
   beforeEach(() => {
@@ -147,4 +147,29 @@ describe("maintenance round coverage", () => {
     expect(await read([check(1)], 0)).toBeNull();
     expect(await read([check(1)], 1, true)).toBeNull();
   });
+});
+
+
+it.each([
+  [7,"2026-12-31T10:00:00Z",true,true],
+  [3,"2027-01-01T10:00:00Z",true,false],
+  [2,"2026-11-30T10:00:00Z",true,false],
+  [1,null,true,false],
+  [0,null,true,undefined],
+  [null,null,false,undefined],
+] as const)("reads count %s and latest %s in a single bounded probe", async (count, latest, readable, fresh) => {
+  const builder = { schema:vi.fn().mockReturnThis(), from:vi.fn().mockReturnThis(),
+    select:vi.fn().mockReturnThis(), eq:vi.fn().mockReturnThis(), order:vi.fn().mockReturnThis(),
+    limit:vi.fn().mockResolvedValue({ count, data:count ? [{snapshot_as_of:latest}] : [], error:null }) };
+  const now = vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-31T11:00:00Z"));
+  try {
+    const result = await probeLatest(builder as unknown as Parameters<typeof probeLatest>[0],
+      "operations","reservations","test-org","snapshot_as_of",6);
+    expect(result.readable).toBe(readable);
+    expect(result.fresh).toBe(fresh);
+    expect(result.rows).toBe(count ?? 0);
+    expect(builder.select).toHaveBeenCalledExactlyOnceWith("id,snapshot_as_of",{count:"exact"});
+    expect(builder.eq).toHaveBeenCalledWith("org_id","test-org");
+    expect(builder.limit).toHaveBeenCalledExactlyOnceWith(1);
+  } finally { now.mockRestore(); }
 });

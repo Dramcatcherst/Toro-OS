@@ -1,5 +1,6 @@
 -- Read only the approved hotel edition. No general access to private knowledge.
-create or replace function public.toro_portal_hotel_accounts_v1(p_org_id uuid, p_actor_id uuid)
+-- Fresh installation only. Never replace a shared reader or switch editions implicitly.
+create function public.toro_portal_hotel_accounts_v1(p_org_id uuid, p_actor_id uuid)
 returns jsonb language plpgsql stable security invoker set search_path = ''
 as $fn$
 declare

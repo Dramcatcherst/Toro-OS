@@ -111,3 +111,29 @@ it("keeps a failed or incomplete booking status unknown", async () => {
     expect(await checkWebsiteBookingStatus()).toEqual({ verified: false, checkedAt: expect.any(String) });
   }
 });
+
+it.each([199,200,201,500])("keeps the oldest critical task among %i records", async count => {
+  const rows = Array.from({length:count}, (_,i) => ({...task,
+    id: `11111111-1111-4111-8111-${String(i).padStart(12,"0")}`,
+    priority: i === count - 1 ? "P0" : i === 0 ? "high" : "normal",
+    updated_at: new Date(Date.parse(cut) - 1000*i).toISOString()}));
+  const filters: string[] = [];
+  const db = {schema: (schema:string) => ({from: () => {
+    let filter = "";
+    return {select(){return this;},eq(){return this;},order(){return this;},
+      or(value:string){if (value.startsWith("priority."))filter=value;return this;},
+      limit(n:number){
+        if(schema !== "operations") return {data:[],error:null};
+        filters.push(filter);
+        const bucket = !filter ? rows : filter.includes("priority.ilike.p0") ? rows.slice(-1)
+          : filter.includes("priority.ilike.high") ? rows.slice(0,1) : rows.slice(1,-1);
+        return {data:bucket.slice(0,n),error:null};
+      }};
+  }})} as unknown as SupabaseClient;
+  const result = await loadHotelOperationsWithClient(authorizedContext(),db);
+  expect(result.tasks.items[0].canonicalRef).toBe(rows[count-1].id);
+  expect(result.tasks.items[1].canonicalRef).toBe(rows[0].id);
+  expect(result.tasks.items).toHaveLength(Math.min(count,200));
+  expect(result.tasks.limitReached).toBe(count>200);
+  expect(filters).toHaveLength(count>200 ? 4 : 1);
+});

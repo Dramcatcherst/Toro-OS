@@ -49,3 +49,17 @@ por año en el servidor. La fila «Corte» describe la cobertura, incluidos los
 años con evidencia parcial. El lector anterior conserva cada fila dentro de
 la ficha original. La serie distingue balances, declaraciones, controles de
 tesorería y cortes intermedios. Mantener separadas las bases de gestión y banco.
+
+## Selección y compatibilidad del lector compartido
+
+La edición descrita en el archivo base es una candidata para instalaciones nuevas.
+La revisión servida la determina el lector instalado. La migración de compatibilidad
+conserva la selección R16 y electricidad. El Portal pide la revisión con la cabecera
+`x-toro-report: hotel-accounts-revision-v1`. Una respuesta antigua válida conserva su
+fecha y muestra la edición por confirmar. El cliente nunca decide la versión de los datos.
+
+Antes de cambiar la constante `report_revision`, comprobar las 16 claves de la nueva
+colección, su orden, formato, alcance y fuentes. Ensayar el acceso autorizado y denegado,
+la revocación durante la consulta, el informe de electricidad y el lector anterior.
+Para revertir las migraciones usar los archivos de nombre equivalente en supabase/drafts
+con sufijo _rollback. Si cambió la función, el control de versión detiene la reversión.
