@@ -737,6 +737,10 @@ P0 protege huéspedes, seguridad, identidad, obligaciones o dinero ante efectos 
 
 **Proyecto receptor.** `critical_hotel_operations`. **Responsable funcional.** OPERATE · Alimentos y bebidas, compras y Finanzas. **Base vigente.** Previsión y liquidación de desayunos, recepción de mercancía e historial de compras. [Economía del desayuno](DREAMCATCHER_BREAKFAST_ECONOMICS_MASTER_PLAN_V1.md)
 
+**Dreamland · R07 y R08 · 31/12/2026 · H31–H33, E15–E16.** La ficha privada del servicio conserva su identidad y enlaza los platos por clave. El lector incorpora indicadores de publicación, candidatos y pedidos por estado con cortes locales de día, semana, mes y año. Identifica por separado la fecha del catálogo POS y el último cierre documentado. Los recibos y las diferencias de las fuentes quedan en Plaza TORO, en la serie `TORO-PLAZA-20261231-R07-RESTAURANTE` y sus sucesores. Control Central y Cierre de restaurante comparten el corte #381. Se mantienen horarios y permisos.
+
+**Pendiente de aceptación operativa.** RICO y SOBRESITO deben acreditar dos cortes vigentes, sus recibos y la lectura por los consumidores antes de habilitar la precarga. FIONA distingue previsión, solicitud, servicio, factura y pago. Una muestra vacía deja el consumo sin determinar. TERE requiere confirmación de cocina antes de ofrecer productos o condiciones en conflicto. El perfil externo requiere titularidad, sesión individual y pruebas de acceso dentro y fuera de su ámbito. La ficha interna no habilita publicación ni acceso externo.
+
 | ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
 | --- | --- | --- | --- | --- |
 | H31 | P0 | Afinar control vigente | <a name="h31"></a>Evitar una promesa alimentaria sin confirmación del operador. | Una consulta de alergia llega al responsable designado y conserva su confirmación o alternativa antes de que recepción comunique la respuesta. |
