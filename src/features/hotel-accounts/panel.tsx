@@ -22,14 +22,15 @@ function ReportRows({rows}:{rows:Report["rows"]}) {
 const historicalRow = /^Histórico · ([0-9]{4}) · (.+)$/;
 
 function History({cards}:{cards:Report[]}) {
-  const years = new Map<string,Report["rows"]>();
+  type Entry = { concept:string; value:string|number; report:Report };
+  const years = new Map<string,Entry[]>();
   for (const card of cards) {
     for (const [label,value] of card.rows) {
       const match = label.match(historicalRow);
       if (!match) continue;
       const [,year,concept] = match;
       const rows = years.get(year) ?? [];
-      rows.push([concept,value]);
+      rows.push({concept,value,report:card});
       years.set(year,rows);
     }
   }
@@ -40,10 +41,13 @@ function History({cards}:{cards:Report[]}) {
     <p>Abre un año para consultar sus cifras y fuentes. Los importes en dólares usan ₡500 por dólar para facilitar la comparación. Cada corte conserva su fecha y su alcance.</p>
     {sorted.map(year=>{
       const rows = years.get(year)!;
-      const cut = rows.find(([label])=>label==="Corte");
+      const cut = rows.find(row=>row.concept==="Corte");
       return <details key={year} className={styles.inventory}>
-        <summary>{year}{cut && <span> · {cut[1]}</span>}</summary>
-        <ReportRows rows={rows.filter(row=>row!==cut)}/>
+        <summary>{year}{cut && <span> · {cut.value}</span>}</summary>
+        <dl>{rows.map(({concept,value,report},index)=><div key={index}>
+          <dt>{concept} · <a href={`#informe-${report.key.toLowerCase()}`}>{report.title}</a></dt>
+          <dd>{typeof value==="number"?amount.format(value):value}</dd>
+        </div>)}</dl>
       </details>;
     })}
   </section>;

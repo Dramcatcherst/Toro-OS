@@ -101,6 +101,8 @@ it("groups year-labelled rows by cut across reports without duplicating data", a
   expect(html).toContain("Histórico financiero · 2001–2002");
   expect(html.indexOf("Cierre anual")).toBeLessThan(html.indexOf("Solo comprobante"));
   expect(html.match(/Ejemplo privado/g)).toHaveLength(1);
+  expect(html).toContain('href="#informe-patrimonio">Informe PATRIMONIO</a>');
+  expect(html).toContain('href="#informe-resultados">Informe RESULTADOS</a>');
   expect(html).toContain("Sin identificar");
   expect(html.match(/Documento de prueba/g)).toHaveLength(16);
   expect(renderToStaticMarkup(<AccountsPanel view={{state:"denied"}}/>)).not.toContain("Histórico financiero");
