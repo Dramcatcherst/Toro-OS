@@ -10,7 +10,7 @@ vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations, checkWebsiteBookingStatus: mocks.bookingStatus }));
-vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment }));
+vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment, internalCapabilityEnabled: () => false }));
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: mocks.searchParams }));
 vi.mock("@/features/knowledge/server", () => ({ loadKnowledge: mocks.knowledge }));

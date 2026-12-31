@@ -1,0 +1,27 @@
+# Fichas contables del hotel
+
+Finance y Experience. La sección Dinero del portal privado enlaza a
+`/portal?view=money&informes=hotel#contabilidad`. Solo se leen las fichas en esa petición
+explícita. El servidor usa la sesión de la persona, comprueba la organización y el perfil de
+gestión y vuelve a verificar el contexto después de la consulta.
+
+El contrato de lectura está en `docs/sql/TORO_PORTAL_HOTEL_ACCOUNTS_V1.sql`.
+La función requiere el rol autenticado, el actor de la sesión, el ámbito de Dreamcatcher,
+ADMIN, la identificación FOUNDER y la membresía canónica de propietario activa.
+Mantiene RLS y los permisos de tabla. Solo admite las dieciséis claves de la edición
+del 30 de diciembre de 2026. Si falta una, se rechaza la colección.
+Los anexos, las referencias nativas y los datos de otros proyectos quedan en la base.
+La edición se conserva como corte histórico. Una revisión de las fichas requiere
+validar el conjunto completo antes de cambiar la selección.
+
+## Comprobación y recuperación
+
+Comprobar la paridad del conjunto, el rechazo de otra organización, sesión, rol y
+membresía y la ausencia de datos en la respuesta sin sesión. Verificar navegación
+por teclado y lectura móvil. La primera entrega al dominio se basa en la misma
+revisión que servía el portal para evitar publicar cambios de otras áreas.
+
+Para revertir, restaurar el despliegue previo del proyecto Portal, comprobar el
+dominio y retirar solo la función nueva con
+`drop function public.toro_portal_hotel_accounts_v1(uuid,uuid)` bajo autorización.
+Las fichas y los registros de auditoría permanecen intactos.
