@@ -9,7 +9,7 @@ El contrato de lectura está en `docs/sql/TORO_PORTAL_HOTEL_ACCOUNTS_V1.sql`.
 La función requiere el rol autenticado, el actor de la sesión, el ámbito de Dreamcatcher,
 ADMIN, la identificación FOUNDER y la membresía canónica de propietario activa.
 Mantiene RLS y los permisos de tabla. Solo admite las dieciséis claves de la edición
-preliminar R15 del 31 de diciembre de 2026. Si falta una, se rechaza la colección.
+preliminar R16 del 31 de diciembre de 2026. Si falta una, se rechaza la colección.
 Los anexos, las referencias nativas y los datos de otros proyectos quedan en la base.
 La edición se conserva como corte histórico. Una revisión de las fichas requiere
 validar el conjunto completo antes de cambiar la selección.
@@ -22,7 +22,7 @@ por teclado y lectura móvil. La primera entrega al dominio se basa en la misma
 revisión que servía el portal para evitar publicar cambios de otras áreas.
 
 Publicar primero el lector compatible con ambas fechas y después cambiar la selección SQL.
-Para revertir esta revisión se puede restaurar la selección R14 en la función sin cambiar el lector.
+Para revertir esta revisión se puede restaurar la selección R15 en la función sin cambiar el lector.
 El retorno a la versión del 30 de diciembre (R01) exige restaurar primero la selección de esa fecha.
 Las fichas y los registros de auditoría permanecen intactos.
 
@@ -37,3 +37,9 @@ pendiente. Las comparaciones cambiarias son referencias de gestión. Los importe
 y las fuentes permanecen en el ámbito privado. Para actualizar un lector compartido
 se compara la definición vigente antes de cambiar solo el sufijo de la colección.
 El SQL de instalación base se reserva para un entorno sin rutas adicionales.
+
+R16 incorpora el desglose histórico de las notas de activos y depreciación,
+la revisión de declaraciones informativas por sociedad y la comprobación
+de deducciones por desembolso. Una coincidencia matemática figura como
+hipótesis hasta obtener la liquidación. Las declaraciones de un periodo anterior
+quedan fuera de los saldos del grupo a la fecha de corte.
