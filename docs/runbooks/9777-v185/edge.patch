@@ -1,12 +1,12 @@
 diff --git a/v184/index.js b/next/index.js
-index 48b29ad..5b3709f 100644
+index 48b29ad..f3bc2a1 100644
 --- a/v184/index.js
 +++ b/next/index.js
 @@ -6 +6 @@ import {isPhoneLinkCommand,receivePhoneLink} from './phone-link.mjs';
 -const v3Build='7a1599d0aa804f7fc2fc6d7db907c55fb775ef359096fe9a3206db5e4aae3d28';
-+const v3Build='eed7eefa41aa7168ab3b2faf3020ea3ef8c04ac8be0f9f7adbf71a0d241c5a0f';
++const v3Build='d23b12b843ba4d0df22722617accf36210cbff0de91dcbbc69f9e6c3a5f76e9a';
 diff --git a/v184/v3-bridge.mjs b/next/v3-bridge.mjs
-index 5341846..620eb6c 100644
+index 5341846..66a148a 100644
 --- a/v184/v3-bridge.mjs
 +++ b/next/v3-bridge.mjs
 @@ -45,0 +46,14 @@ for(const [i,[,label]] of workCommands.entries())names.set(label,11+i);
@@ -54,7 +54,7 @@ index 5341846..620eb6c 100644
 +  answer=publica(r,title,villa,intent.key,intent.page);
 @@ -223 +247,4 @@ export async function runV3(job,deps){
 - if(intent.kind==='room_read'&&typeof answer==='string')answer=screen(answer,[2,19,0]);
-+ if(intent.kind==='room_read'&&typeof answer==='string'){
++ if(intent.kind==='room_read'&&data?.state==='read'&&typeof answer==='string'){
 +  const detail=100+Number(intent.key);
 +  answer=screen(answer,cardLinks.has(detail)&&!intent.page&&data.room.kind!=='pending'?[detail,2,0]:[2,19,0]);
 + }

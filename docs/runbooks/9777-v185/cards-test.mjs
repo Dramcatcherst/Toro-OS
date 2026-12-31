@@ -73,4 +73,15 @@ for(const [key,num] of [['TO',7],['MK',8],['DC',10]]){
  }
 }
 assert.match((await read('1',false)).body,/Gerencia o Recepción/);
+for(const text of ['#9','109','TORO villa Toro','30']){
+ for(const firstReceipt of [true,false]){
+  const messageId='wamid.deny'+(++n),hash=sha(messageId),timestamp=Date.now();
+  let replies=0;
+  await runV3({hash,text,messageId,timestamp,to:'12025550123',firstReceipt},{
+   now:()=>timestamp,pepper:'c'.repeat(64),build,quota:()=>true,rpc:async()=>({state:'denied'}),
+   send:async(body,buttons)=>{replies++;assert.match(body,/acceso/);assert.equal(buttons,undefined)}
+  });
+  assert.equal(replies,Number(firstReceipt));
+ }
+}
 console.log('Validated',n,'scoped replies with fresh reads.');
