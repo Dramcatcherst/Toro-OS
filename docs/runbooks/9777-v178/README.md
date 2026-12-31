@@ -9,7 +9,7 @@ diez minutos. El código es personal. Si vence, enviá **TORO** de nuevo.
 | Escribí | Qué hace |
 | --- | --- |
 | TORO | Muestra el menú de tu puesto una vez verificada la cuenta. |
-| TORO mi horario | Busca tus turnos publicados para hoy y los seis días siguientes. Si falta el horario, confirmá con tu responsable. |
+| TORO mi horario | Busca tus turnos publicados, incluidos los confirmados, para hoy y los seis días siguientes. Si falta el horario, confirmá con tu responsable. |
 | TORO ficha habitación 1 | Muestra la ficha informativa. Confirmá disponibilidad y tarifas por separado. |
 | TORO idea Agregar señalización en la entrada | Registra la sugerencia y devuelve un comprobante. |
 
@@ -66,3 +66,13 @@ mantiene el límite total de 3500 ms. Nunca reintentar un envío incierto ni elu
   Si también se requiere retirar el cambio de base de datos, aplicar la
   [reversión](../../../supabase/drafts/20261230230626_toro_9777_work_scoped_evidence_v1_rollback.sql).
   Comprobar la versión, privilegios y conservación de los comprobantes. Ante otra revisión, conciliar primero.
+
+## Turnos confirmados
+
+La migración `20261231041043` conserva los turnos publicados tras la confirmación.
+La [prueba de horario](../../../tests/sql/toro_9777_own_shifts.sql) ejecuta la consulta del 9777
+con datos sintéticos en una tabla temporal. Verifica los límites de los siete días, la fecha
+de publicación, las bajas y el aislamiento entre empleados y organizaciones.
+La [reversión del filtro](../../../supabase/drafts/20261231041043_toro_9777_include_confirmed_own_shifts_rollback.sql)
+requiere la revisión exacta. La restauración de v178 es histórica y no debe aplicarse sobre
+revisiones posteriores de las fichas de habitaciones.
