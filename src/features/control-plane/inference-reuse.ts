@@ -67,7 +67,7 @@ const uint = (v: unknown): v is number => typeof v === "number" && Number.isSafe
 const identityFields = ["orgId", "taskId", "actionKey", "contextAuthorizationRef", "policyRevision",
   "scopeHash", "key", "version", "inputHash", "sourceVersion", "dataClass", "kind"] as const;
 
-function validIdentity(v: unknown): v is ToroReuseIdentity {
+function validIdentity(v: unknown): v is ToroReuseIdentity & Record<string, unknown> {
   return object(v) && identityFields.every(k => nonempty(v[k])) &&
     digest(v.scopeHash) && digest(v.inputHash) &&
     ["public", "internal", "restricted"].includes(v.dataClass as string) &&
