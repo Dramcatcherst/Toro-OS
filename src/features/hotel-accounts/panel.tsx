@@ -6,6 +6,36 @@ const href = "/portal?view=money&informes=hotel#contabilidad";
 const groups = ["Estados financieros", "Resultados del hotel", "Revisión del libro", "Tesorería y cuentas", "Impuestos y patrimonio"];
 const starts = [0,4,7,9,13,16];
 
+type Report = Extract<AccountsView, {state:"ready"}>["cards"][number];
+const sections = [
+  { key:"SITUACION", prefix:"Grupo · ", title:"Avance del consolidado" },
+  { key:"SITUACION", prefix:"Sociedad · ", title:"Sociedades en revisión" },
+  { key:"ACTIVOS", prefix:"Inmueble · ", title:"Inmuebles y concesiones" },
+];
+
+function ReportRows({rows}:{rows:Report["rows"]}) {
+  return <dl>{rows.map(([label,value],j)=><div key={j}>
+    <dt>{label}</dt><dd>{typeof value==="number"?amount.format(value):value}</dd>
+  </div>)}</dl>;
+}
+
+function Portfolio({cards}:{cards:Report[]}) {
+  return <>{sections.map(({key,prefix,title},index)=>{
+    const rows = cards.find(card=>card.key===key)?.rows
+      .filter(([name])=>name.startsWith(prefix))
+      .map(([name,value]):Report["rows"][number]=>[name.slice(prefix.length),value]);
+    if (!rows?.length) return null;
+    if (index===0) return <section key={prefix} className={styles.overview}>
+      <h4>{title}</h4><ReportRows rows={rows}/>
+      <a href="#informe-bancos">Revisar BN y BAC</a> · <a href="#informe-deuda">Ver préstamos</a>
+    </section>;
+    return <details key={prefix} className={styles.inventory}>
+      <summary>{title} ({rows.length})</summary>
+      <ReportRows rows={rows}/>
+    </details>;
+  })}</>;
+}
+
 export function AccountsPanel({view}:{view:AccountsView|null}) {
   if (view?.state==="denied") return <p role="status">Tu cuenta no tiene acceso a estos informes privados.</p>;
   return <section className={styles.reports} id="contabilidad" aria-labelledby="accounts-title">
@@ -15,6 +45,7 @@ export function AccountsPanel({view}:{view:AccountsView|null}) {
       <>
         <p>16 fichas privadas · {view.edition==="2026-12-31"?"31":"30"} de diciembre de 2026</p>
         <p>{view.edition==="2026-12-31"?"Corte preliminar de Alegra. Los estados para el BAC están pendientes de conciliación y firma.":"Los estados firmados llegan a junio. Las cifras de gestión al 30 de diciembre son provisionales."} Verifica la moneda y el alcance en cada ficha.</p>
+        <Portfolio cards={view.cards}/>
         {groups.map((group,i)=><section key={group}>
           <h4>{group}</h4>
           {view.cards.slice(starts[i],starts[i+1]).map(item=>
@@ -22,9 +53,8 @@ export function AccountsPanel({view}:{view:AccountsView|null}) {
               <summary>{item.title}</summary>
               <p className={styles.scope}>{item.scope}</p>
               <p><strong>{item.lead}</strong></p>
-              <dl>{item.rows.map(([label,value],j)=><div key={j}>
-                <dt>{label}</dt><dd>{typeof value==="number"?amount.format(value):value}</dd>
-              </div>)}</dl>
+              <ReportRows rows={item.rows.filter(([name])=>!sections.some(section=>
+                section.key===item.key && name.startsWith(section.prefix)))}/>
               <h5>Comprobación</h5><p>{item.control}</p>
               <h5>Próximo paso</h5><p>{item.action}</p>
               <p className={styles.source}>Fuente · {item.src}</p>

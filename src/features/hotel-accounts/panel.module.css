@@ -27,3 +27,28 @@
 .reports dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: .6rem .8rem; }
 .reports dl div + div { border-top: 1px solid #dce9ef; }
 .reports dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 650; }
+
+.overview {
+  border-left: .25rem solid #077171;
+  background: #eef8f6;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: .5rem;
+}
+.overview h4 { margin: 0; }
+.overview dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .5rem;
+  background: transparent;
+}
+.overview dl div, .inventory dl div {
+  display: block;
+  border: 0;
+  background: white;
+  border-radius: .45rem;
+}
+.inventory dl div + div, .overview dl div + div { border: 0; }
+.inventory dl div:nth-child(odd) { background: #f3f8fb; }
+.inventory dt { font-weight: 700; color: #075a68; }
+.inventory dd { font-weight: 400; }
