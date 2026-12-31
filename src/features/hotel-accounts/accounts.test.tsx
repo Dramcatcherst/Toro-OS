@@ -37,6 +37,15 @@ describe("Private hotel reports",()=>{
     expect(html.match(/Documento de prueba/g)).toHaveLength(16);
     expect(html).toContain("Informe DEUDA");
   });
+  it("labels the preliminary edition and rejects unexpected dates",async()=>{
+    mocks.rpc.mockResolvedValueOnce({data:{...sample(),edition:"2026-12-31"},error:null});
+    const html=renderToStaticMarkup(<AccountsPanel view={await loadAccounts(admin())}/>);
+    expect(html).toContain("31 de diciembre de 2026");
+    expect(html).toContain("pendientes de conciliación y firma");
+    expect(html).not.toContain("30 de diciembre");
+    mocks.rpc.mockResolvedValueOnce({data:{...sample(),edition:"2027-01-01"},error:null});
+    expect(await loadAccounts(admin())).toEqual({state:"unavailable"});
+  });
   it("only links to the deliberate read on entry",()=>{
     const markup=renderToStaticMarkup(<AccountsPanel view={null}/>);
     expect(markup).toContain("view=money&amp;informes=hotel");
