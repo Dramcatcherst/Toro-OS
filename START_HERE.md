@@ -12,6 +12,8 @@ Para retomar un turno desde ChatGPT Work, Codex o el Portal, abre la [guía de t
 
 Para revisar una rama publicada antes de informar que está al día, usa `npm run --silent plan:verificar -- --candidata NOMBRE_DE_RAMA`. El resultado identifica los commits de GitHub, comprueba si la rama incorpora el `main` observado y compara los archivos del Plan, el catálogo y el superprompt. Una adición al Plan se informa con su recuento de líneas. La revisión de su contenido corresponde al responsable. El código 1 señala diferencias para revisar y el 2 indica verificación incompleta.
 
+Para configurar el entorno de trabajo cloud (instalación, skill de inicio y pruebas de restauración), usa el [runbook de checkout de TORO](docs/runbooks/TORO_CLOUD_CHECKOUT.md). No copies los datos de Plaza TORO a Git ni mantengas otro prompt rector.
+
 ## Read this first
 
 TORO is not a dashboard, chatbot, hotel app, or collection of agents.
