@@ -72,12 +72,11 @@ export function projectHotelTasks(input: unknown): HotelOperationsView["tasks"] 
   if (!parsed.success || new Set(parsed.data.map(row => row.id)).size !== parsed.data.length) {
     return emptyHotelOperations("unavailable").tasks;
   }
-  const batch = parsed.data.slice(0, HOTEL_TASK_READ_LIMIT);
-  const eligible = batch.filter(row => !terminal.has(row.status?.toLowerCase() ?? ""));
+  const eligible = parsed.data.filter(row => !terminal.has(row.status?.toLowerCase() ?? ""));
   eligible.sort((a, b) => rank(a.priority) - rank(b.priority) ||
     (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || b.updated_at.localeCompare(a.updated_at) || a.id.localeCompare(b.id));
-  return { state: "ready", rowsRead: batch.length, limitReached: parsed.data.length > HOTEL_TASK_READ_LIMIT,
-    total: null, items: eligible.map(row => ({
+  return { state: "ready", rowsRead: Math.min(parsed.data.length, HOTEL_TASK_READ_LIMIT), limitReached: parsed.data.length > HOTEL_TASK_READ_LIMIT,
+    total: null, items: eligible.slice(0, HOTEL_TASK_READ_LIMIT).map(row => ({
       canonicalRef: row.id, title: row.task_name, status: row.status ?? "unknown", priority: row.priority ?? "unknown",
       area: row.area ?? "Área por verificar", owner: row.assignee_name ?? row.owner_name,
       dueDate: row.due_date, sourceSystem: row.source_system ?? "TORO", updatedAt: row.updated_at,

@@ -77,7 +77,7 @@ export function AccountsPanel({view}:{view:AccountsView|null}) {
     {view===null ? <a href={href}>Consultar fichas de Dreamcatcher →</a> :
       view.state!=="ready" ? <p role="status">No se pudo verificar la colección completa. <a href={href}>Reintentar</a></p> :
       <>
-        <p>16 fichas privadas · {view.edition==="2026-12-31"?"31":"30"} de diciembre de 2026</p>
+        <p>16 fichas privadas · {view.edition==="2026-12-31"?"31":"30"} de diciembre de 2026{view.revision ? ` · Edición ${view.revision}` : " · Edición por confirmar"}</p>
         <p>{view.edition==="2026-12-31"?"Corte preliminar de Alegra. Los estados para el BAC están pendientes de conciliación y firma.":"Los estados firmados llegan a junio. Las cifras de gestión al 30 de diciembre son provisionales."} Verifica la moneda y el alcance en cada ficha.</p>
         <Portfolio cards={view.cards}/>
         <History cards={view.cards}/>
