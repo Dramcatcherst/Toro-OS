@@ -60,7 +60,7 @@ jobs:
 
       - name: Verify canonical General Plan offline
         run: |
-          node --test tests/verify-general-plan.test.mjs
+          node --test tests/verify-general-plan.test.mjs tests/toro-cloud-preflight.test.mjs
           npm run plan:verificar -- --check-tree
 
       - name: Install
