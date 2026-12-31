@@ -76,3 +76,18 @@ describe("Private hotel reports",()=>{
     expect(await loadAccounts(admin())).toEqual({state:"denied"});
   });
 });
+
+it("groups private portfolio rows once and keeps the original reports", async()=>{
+  const data=sample();
+  data.cards[0].rows.push(["Grupo · Libros","Pendientes"],["Sociedad · Uno","Revisar"]);
+  data.cards[14].rows.push(["Inmueble · Costa","Folio en revisión"]);
+  data.cards[7].rows.push(["Grupo · Otro uso","Conservar"]);
+  mocks.rpc.mockResolvedValueOnce({data,error:null});
+  const html=renderToStaticMarkup(<AccountsPanel view={await loadAccounts(admin())}/>);
+  expect(html).toContain("Avance del consolidado");
+  expect(html).toContain("Sociedades en revisión (1)");
+  expect(html).toContain("Inmuebles y concesiones (1)");
+  expect(html.match(/Folio en revisión/g)).toHaveLength(1);
+  expect(html).toContain("Grupo · Otro uso");
+  expect(html.match(/Documento de prueba/g)).toHaveLength(16);
+});
