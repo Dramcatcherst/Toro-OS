@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -13,6 +14,21 @@ function git(cwd, ...args) {
   const p = run(cwd, 'git', args);
   assert.equal(p.status, 0, p.stderr);
   return p.stdout.trim();
+}
+// Snapshot file names and bytes, not timestamps: read-only must not write Git metadata.
+function snapshotGit(work) {
+  const root = join(work, '.git');
+  const files = {};
+  function visit(dir, prefix = '') {
+    for (const entry of readdirSync(dir, {withFileTypes: true})) {
+      const name = prefix + entry.name;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) visit(path, name + '/');
+      else if (entry.isFile()) files[name] = createHash('sha256').update(readFileSync(path)).digest('hex');
+    }
+  }
+  visit(root);
+  return files;
 }
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'toro-cloud-test-'));
@@ -51,8 +67,10 @@ function fixture(t) {
 }
 test('clean current checkout verifies without moving HEAD', t => {
   const f = fixture(t);
+  const metadata = snapshotGit(f.work);
   const p = f.preflight();
-  assert.equal(p.status, 0);
+  assert.equal(p.status, 0, p.stdout + p.stderr);
+  assert.deepEqual(snapshotGit(f.work), metadata);
   assert.match(p.stdout, new RegExp(`TORO_PREFLIGHT_OK_V2 head=${f.before} main=${f.before} branch=main mode=check observed_at=\\d{4}-\\d{2}-\\d{2}T`));
   assert.equal(git(f.work, 'rev-parse', 'HEAD'), f.before);
 });
@@ -132,4 +150,26 @@ test('remote main advancing during verification cannot emit a success receipt', 
   assert.match(p.stderr, /Main cambió durante el preflight/);
   assert.doesNotMatch(p.stdout, /TORO_PREFLIGHT_OK_V2/);
   assert.equal(git(f.work, 'rev-parse', 'HEAD'), local);
+});
+
+test('stale read-only check neither downloads objects nor modifies Git metadata', t => {
+  const f = fixture(t); const next = f.advance();
+  assert.notEqual(run(f.work, 'git', ['cat-file', '-e', next + '^{commit}']).status, 0);
+  const metadata = snapshotGit(f.work);
+  const p = f.preflight();
+  assert.equal(p.status, 1, p.stdout + p.stderr);
+  assert.match(p.stderr, /Main remoto no está en los objetos locales/);
+  assert.doesNotMatch(p.stdout, /TORO_PREFLIGHT_OK_V2/);
+  assert.deepEqual(snapshotGit(f.work), metadata);
+  assert.notEqual(run(f.work, 'git', ['cat-file', '-e', next + '^{commit}']).status, 0);
+});
+test('read-only check preserves dirty work and Git metadata', t => {
+  const f = fixture(t);
+  writeFileSync(join(f.work, 'file.txt'), 'unsaved work\n');
+  const metadata = snapshotGit(f.work);
+  const p = f.preflight();
+  assert.equal(p.status, 1, p.stdout + p.stderr);
+  assert.doesNotMatch(p.stdout, /TORO_PREFLIGHT_OK_V2/);
+  assert.deepEqual(snapshotGit(f.work), metadata);
+  assert.equal(readFileSync(join(f.work, 'file.txt'), 'utf8'), 'unsaved work\n');
 });
