@@ -65,6 +65,7 @@ jobs:
       - name: Verify canonical General Plan offline
         run: |
           node --test tests/verify-general-plan.test.mjs tests/toro-cloud-preflight.test.mjs
+          python3 tests/toro-session-start.test.py -v
           npm run plan:verificar -- --check-tree
 
       - name: Check versioned migration history against the PR base

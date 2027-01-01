@@ -19,7 +19,8 @@
       "docs/toro-control-deltas-consumo-20261220": false,
       "codex/restaurant-evidence-r08": false,
       "fix/kross-breakfast-status-guard-20261220": false,
-      "codex/toro-cloud-r05": false
+      "codex/toro-cloud-r05": false,
+      "codex/toro-cloud-r11-sessionstart": false
     }
   }
 }
