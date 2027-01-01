@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Read-only by default; only explicit clean-default fast-forward may move HEAD.
 set -uo pipefail
-export GIT_TERMINAL_PROMPT=0
+export GIT_TERMINAL_PROMPT=0 GIT_OPTIONAL_LOCKS=0
 
 fail() { printf 'TORO CLOUD: %s\n' "$1" >&2; exit "${2:-2}"; }
 sync=0
@@ -11,6 +11,8 @@ case "${1:-}" in
   *) fail "Uso: bash scripts/toro-cloud-preflight.sh [--check|--sync-clean-defaults]" ;;
 esac
 [[ $# -le 1 ]] || fail "Argumentos adicionales no permitidos"
+# Prevent on-demand object downloads in partial clones during read-only checks.
+[[ "$sync" == 1 ]] || export GIT_NO_LAZY_FETCH=1
 command -v git >/dev/null && command -v node >/dev/null && command -v npm >/dev/null && command -v date >/dev/null || fail "Faltan Git, Node o npm"
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail "Checkout TORO no disponible"
 cd "$root" || fail "No se puede entrar al checkout"
@@ -24,8 +26,17 @@ branch=$(git symbolic-ref --quiet --short HEAD) || branch=DETACHED
 dirty=$(git status --porcelain --untracked-files=all) || fail "Estado del checkout desconocido"
 printf 'TORO CLOUD: rama=%s HEAD=%s estado=%s\n' "$branch" "$head" "$(if [[ -n "$dirty" ]]; then echo CAMBIOS_LOCALES; else echo LIMPIO; fi)"
 # Never reset, stash, clean, checkout another branch, push or install anything here.
-git fetch --quiet --no-tags origin refs/heads/main:refs/remotes/origin/main || fail "No se comprobó main remoto; conservar checkout y marcar vigencia desconocida"
-main=$(git rev-parse --verify refs/remotes/origin/main) || fail "No se pudo resolver main remoto"
+advertised=$(git ls-remote --exit-code origin refs/heads/main) || fail "No se comprobó main remoto; conservar checkout y marcar vigencia desconocida"
+main=${advertised%%$'\t'*}
+[[ "$main" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ && "$advertised" == "$(printf '%s\trefs/heads/main' "$main")" ]] || fail "Respuesta de main remoto inválida"
+if [[ "$sync" == 1 ]]; then
+  git fetch --quiet --no-tags origin refs/heads/main:refs/remotes/origin/main || fail "No se pudo actualizar la referencia remota; conservar HEAD"
+  fetched=$(git rev-parse --verify refs/remotes/origin/main) || fail "No se pudo resolver main descargado"
+  [[ "$fetched" == "$main" ]] || fail "Main cambió durante la descarga; conservar HEAD y comprobar otra vez" 1
+elif ! git cat-file -e "$main^{commit}" 2>/dev/null; then
+  printf 'TORO CLOUD: main_observado=%s\n' "$main"
+  fail "Main remoto no está en los objetos locales; checkout no verificado. Solo la sincronización autorizada puede descargarlo" 1
+fi
 printf 'TORO CLOUD: main_observado=%s\n' "$main"
 
 review=0
