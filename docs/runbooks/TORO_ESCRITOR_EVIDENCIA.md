@@ -114,3 +114,12 @@ en la ficha privada correspondiente. No subir el resultado a GitHub.
 Las consultas no escriben datos ni cambian permisos. La reversión del cambio
 técnico consiste en revertir el PR. Repetir las pruebas sintéticas de cobertura
 antes de modificar los criterios.
+
+### Revisión de pagos históricos por día
+
+Aplicar el [control local de FIONA](../../scripts/finance/payment_coverage.py) a dos exportaciones verificadas de una sola propiedad y una sola moneda de comparación. Comprobar antes de invocarlo el ámbito, la huella, la versión y el intervalo de cada fuente. Cargar números JSON con `parse_float=Decimal`.
+
+- `coverage(daily, ledger, stored, start, end)` recibe el resumen por medio, la proyección de movimientos, la lista de filas visibles y las dos fechas locales inclusivas de tipo `date`. Los dos informes conservan `columns` y `rows`. Cada fila visible aporta `date`, `method` y `amount_usd` convertido.
+- Revisar cada día y medio de pago. Conservar importes negativos y las monedas originales por separado. Un total convertido no prueba el efectivo físico ni la liquidación bancaria. Una celda en blanco no confirma un cero. Los importes de detalle requieren centavos exactos. Solo el resumen admite residuos de cálculo de hasta una diezmillonésima.
+- El recuento conserva repeticiones por fecha, medio y valor. Verificar folio e identificador de origen antes de enlazar. `source_only` y `stored_only` indican diferencias para revisión. No usar esa clave como orden de escritura. Si falta resumen, detalle o identificación, conservar el día pendiente. `balanced` indica concordancia aritmética entre archivos históricos.
+- Ejecutar `python3 -m unittest discover -s tests -p "test_payment_coverage.py" -v`. El control funciona sin red ni escritura. Para retirarlo, revertir el cambio técnico.
