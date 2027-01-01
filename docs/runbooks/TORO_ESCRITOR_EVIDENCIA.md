@@ -5,6 +5,22 @@ El Plan General A03 exige identidad, ámbito, recibo y reversión. El contrato d
 administrativo. La migración `20261230225012` amplía esa misma función. El comprobante
 `TORO-ESCRITOR-20261230-R01` del contrato maestro registra la verificación en destino.
 
+## Plaza TORO dentro de TORO
+
+Plaza TORO es la memoria operativa privada y compartida según permisos.
+Se apoya en Supabase y reúne las fichas de cada ámbito, sus relaciones,
+las tareas y los comprobantes. Sirve a las cinco áreas de TORO.
+Control Central coordina a los especialistas. El Portal y WhatsApp
+consultan o registran lo autorizado por medio de los lectores y escritores
+existentes. La identidad y el ámbito determinan qué puede ver cada persona.
+
+El [Plan General](../product/TORO_BRAIN_GENERAL_PLAN.md) y el código viven en
+GitHub. Cada sistema especialista conserva su autoridad. Por ejemplo, ante
+una consulta de llegada, TORO contrasta el corte y la propiedad de la ficha
+con la evidencia de Kross. Si falta confirmación, conserva esa incertidumbre.
+Una observación de un empleado queda vinculada a la ficha para revisión.
+Una reserva o un pago solo cambian al confirmar el efecto en su destino.
+
 ## Elegir el destino
 
 | Observación | Organización, propiedad nula | Hotel, propiedad exacta |

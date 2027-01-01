@@ -260,6 +260,17 @@ must evaluate:
 - freshness_status = fresh;
 - safe_for_current_state = true.
 
+### Portal arrivals consumer
+
+The organization menu has no property selector. It requires one unambiguous
+fresh, live-required, active arrivals/departures health record. Count only
+verified live rows from the safe view for that same organization, property
+and source cutoff within the 60-minute information window. Check both
+timestamps. A breakfast feed, a new import time or a different hotel cannot
+qualify arrivals. Empty, ambiguous, unavailable or older evidence keeps this
+read blocked. Other menu reads remain independent. Readiness never releases
+a room, accepts payment or confirms availability.
+
 ## Import-run evidence
 
 The first real Kross cycle must create/identify a governed import run with:
@@ -620,3 +631,14 @@ State:
 - first live read unlocked: NO.
 
 No agent may treat the draft update as provider evidence or as authorization to execute a live read.
+
+### Room coverage before reconciliation
+
+Run [the scoped read](../sql/TORO_KROSS_COBERTURA_HABITACIONES.sql) with the
+authorized organization, property and hotel-local start date. It groups
+unlinked Kross mirror rows by exact numeric match, multi-segment code, named
+product or missing/ambiguous mapping. The historical exclusion is the literal
+status Cancelada. Check other status vocabularies with the PMS before using
+the result. A folio key alone does not prove any amount. One candidate still
+requires confirmation. Never assign the first segment of a group, split a
+payment by room or use an empty result as proof of complete coverage.

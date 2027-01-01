@@ -1,3 +1,4 @@
+import { evidenceTime, krossWindow, KROSS_LIVE_CEILING_MS, KROSS_INFORMATION_MS } from "../kross/freshness";
 import {
   BRAIN_CONTRACT_VERSION,
   type BrainFreshnessState,
@@ -177,13 +178,11 @@ function governanceNode(
   const verification = governanceVerification(item);
   const nextReview = item.nextReviewAt ? Date.parse(item.nextReviewAt) : NaN;
   const projectionTime = Date.parse(generatedAt);
-  const freshness = item.nextReviewAt
-    ? !Number.isFinite(nextReview) || !Number.isFinite(projectionTime)
-      ? "unknown"
-      : nextReview < projectionTime
-        ? "stale"
-        : "current"
-    : freshnessFromDate(item.lastReviewedAt, generatedAt);
+  const lastReview = item.lastReviewedAt ? Date.parse(item.lastReviewedAt) : NaN;
+  // A quality score alone cannot establish that the review cycle is current.
+  const freshness = !(lastReview <= projectionTime && lastReview < nextReview)
+    ? "unknown"
+    : nextReview <= projectionTime ? "stale" : "current";
 
   return {
     id: item.ref,
@@ -210,32 +209,20 @@ function governanceNode(
 // Kross first-live-read gate: source and observation age must both be
 // <= six hours. The database view's safe flag is intentionally permissive for
 // non-live-required (archival/deferred) sources; it is not proof of current PMS truth.
-const KROSS_CURRENT_AGE_CEILING_MS = 6 * 60 * 60 * 1000;
 
 function krossNode(
   item: CanonicalKrossHealthSummary,
   scopeRef: string,
   generatedAt: string,
 ): BrainNode {
-  const freshness = freshnessFromSource(item.freshness);
-  const sourceAsOf = item.sourceAsOf ? Date.parse(item.sourceAsOf) : NaN;
-  const observedAt = item.observedAt ? Date.parse(item.observedAt) : NaN;
-  const now = Date.parse(generatedAt);
-
-  const timestampsCurrent =
-    Number.isFinite(sourceAsOf) &&
-    Number.isFinite(observedAt) &&
-    Number.isFinite(now) &&
-    sourceAsOf <= observedAt &&
-    observedAt <= now &&
-    now - sourceAsOf <= KROSS_CURRENT_AGE_CEILING_MS &&
-    now - observedAt <= KROSS_CURRENT_AGE_CEILING_MS;
-
-  const safe =
-    item.liveRequired &&
-    item.safeForCurrentState &&
-    freshness === "current" &&
-    timestampsCurrent;
+  const reported = freshnessFromSource(item.freshness);
+  const assisted = /(?:^|_)(?:assisted|manual|staging|deferred)(?:_|$)/i.test(item.snapshotKind ?? "");
+  const measured = krossWindow(
+    item.sourceAsOf, item.observedAt, evidenceTime(generatedAt),
+    assisted ? KROSS_INFORMATION_MS : KROSS_LIVE_CEILING_MS,
+  );
+  const freshness = reported === "current" ? measured : reported;
+  const safe = !assisted && item.liveRequired && item.safeForCurrentState && freshness === "current";
 
   return {
     id: item.ref,
