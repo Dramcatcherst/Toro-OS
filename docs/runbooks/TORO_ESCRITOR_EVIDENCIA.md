@@ -86,3 +86,31 @@ solo acepta la revisión instalada. Restaura la función anterior y conserva la 
 con RLS y todos sus recibos. Verificar la revisión y conciliar las observaciones antes de
 reanudar. Una reinstalación después de revertir requiere reutilizar la tabla conservada
 tras cotejar su esquema y permisos.
+
+## Control previo a la conciliación de FIONA
+
+Plan General, controles F02, F12, F14 y F15. Ejecutar con un lector autorizado
+en la organización y la propiedad seleccionadas. Conservar hora y cobertura
+en la ficha privada correspondiente. No subir el resultado a GitHub.
+
+1. [Calendario de cierre](../sql/TORO_COBERTURA_CIERRES.sql). Pasar a psql
+   `org_id`, `property_id`, `desde` y `hasta` con fechas hoteleras inclusivas.
+   Revisar días sin cierre visible, duplicados y falta de soportes. Una ventana
+   vacía exige verificar ámbito y acceso. Confirmar por día y moneda el corte
+   del PMS, arqueo, recibos, terminales y comprobante contable.
+2. [Detalle bancario](../sql/TORO_COBERTURA_EXTRACTOS.sql). Pasar `org_id` y
+   `property_id` exactos. Para ámbito de organización usar explícitamente
+   `SOLO_ORGANIZACION`. Los deltas representan cantidades declaradas menos
+   visibles, en número de líneas. Comparar por separado créditos y débitos,
+   incluso si coincide el saldo. Si falta detalle, comparar primero el original,
+   las páginas y los totales antes de proponer una nueva importación.
+3. Si una referencia existe en otro ámbito, conservar la separación. Un
+   responsable autorizado debe justificar la asignación antes de vincularla.
+   Una línea marcada como duplicada requiere revisión y sigue en la suma
+   del detalle visible. `aritmetica_consistente` solo describe la aritmética
+   del extracto. No acredita titularidad, cobertura del mes, liquidación
+   de facturas, conciliación ni autorización de pago.
+
+Las consultas no escriben datos ni cambian permisos. La reversión del cambio
+técnico consiste en revertir el PR. Repetir las pruebas sintéticas de cobertura
+antes de modificar los criterios.
