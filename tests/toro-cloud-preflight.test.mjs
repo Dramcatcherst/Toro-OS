@@ -51,7 +51,9 @@ function fixture(t) {
 }
 test('clean current checkout verifies without moving HEAD', t => {
   const f = fixture(t);
-  assert.equal(f.preflight().status, 0);
+  const p = f.preflight();
+  assert.equal(p.status, 0);
+  assert.match(p.stdout, new RegExp(`TORO_PREFLIGHT_OK_V2 head=${f.before} main=${f.before} branch=main mode=check observed_at=\\d{4}-\\d{2}-\\d{2}T`));
   assert.equal(git(f.work, 'rev-parse', 'HEAD'), f.before);
 });
 test('explicit sync fast-forwards clean main and preserves backup ref', t => {
@@ -60,6 +62,7 @@ test('explicit sync fast-forwards clean main and preserves backup ref', t => {
   assert.equal(p.status, 0, p.stdout + p.stderr);
   assert.equal(git(f.work, 'rev-parse', 'HEAD'), next);
   assert.equal(git(f.work, 'rev-parse', 'refs/backup/toro-cloud/' + f.before), f.before);
+  assert.match(p.stdout, new RegExp(`TORO_PREFLIGHT_OK_V2 head=${next} main=${next} branch=main mode=sync-clean-defaults`));
 });
 test('default check never fast-forwards and dirty checkout is preserved', t => {
   const f = fixture(t); f.advance();
@@ -91,4 +94,42 @@ test('document mismatch and unavailable verification remain distinct', t => {
   const f = fixture(t);
   assert.equal(f.preflight('--check', {TEST_VERIFY_EXIT: '1'}).status, 1);
   assert.equal(f.preflight('--check', {TEST_VERIFY_EXIT: '2'}).status, 2);
+});
+
+test('nonzero outcomes never emit a fresh success receipt', t => {
+  const f = fixture(t);
+  for (const code of ['1','2']) {
+    const p = f.preflight('--check', {TEST_VERIFY_EXIT: code});
+    assert.equal(p.status, Number(code));
+    assert.doesNotMatch(p.stdout, /TORO_PREFLIGHT_OK_V2/);
+  }
+  f.advance();
+  const p = f.preflight();
+  assert.equal(p.status, 1);
+  assert.doesNotMatch(p.stdout, /TORO_PREFLIGHT_OK_V2/);
+});
+test('checkout mutation during document verification cannot emit a success receipt', t => {
+  const f = fixture(t);
+  writeFileSync(join(f.work, 'scripts/verify-general-plan.mjs'), "import {writeFileSync} from 'node:fs'; writeFileSync('file.txt', 'changed during verification');\n");
+  git(f.work, 'switch', '-c', 'task');
+  git(f.work, 'add', '.'); git(f.work, 'commit', '-m', 'fixture verifier');
+  const local = git(f.work, 'rev-parse', 'HEAD');
+  const p = f.preflight();
+  assert.equal(p.status, 1, p.stdout + p.stderr);
+  assert.doesNotMatch(p.stdout, /TORO_PREFLIGHT_OK_V2/);
+  assert.equal(git(f.work, 'rev-parse', 'HEAD'), local);
+  assert.equal(readFileSync(join(f.work, 'file.txt'), 'utf8'), 'changed during verification');
+  assert.match(p.stderr, /Checkout cambió durante el preflight/);
+});
+test('remote main advancing during verification cannot emit a success receipt', t => {
+  const f = fixture(t);
+  writeFileSync(join(f.work, 'scripts/verify-general-plan.mjs'), "import {execFileSync} from 'node:child_process'; for (const args of [['-C',process.env.R05_SOURCE,'commit','--allow-empty','-m','race'], ['-C',process.env.R05_SOURCE,'push','origin','main']]) execFileSync('git',args);\n");
+  git(f.work, 'switch', '-c', 'task');
+  git(f.work, 'add', '.'); git(f.work, 'commit', '-m', 'fixture verifier');
+  const local = git(f.work, 'rev-parse', 'HEAD');
+  const p = f.preflight('--check', {R05_SOURCE:join(f.work,'..','source')});
+  assert.equal(p.status, 1, p.stdout + p.stderr);
+  assert.match(p.stderr, /Main cambió durante el preflight/);
+  assert.doesNotMatch(p.stdout, /TORO_PREFLIGHT_OK_V2/);
+  assert.equal(git(f.work, 'rev-parse', 'HEAD'), local);
 });
