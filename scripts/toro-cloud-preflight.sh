@@ -11,7 +11,7 @@ case "${1:-}" in
   *) fail "Uso: bash scripts/toro-cloud-preflight.sh [--check|--sync-clean-defaults]" ;;
 esac
 [[ $# -le 1 ]] || fail "Argumentos adicionales no permitidos"
-command -v git >/dev/null && command -v node >/dev/null && command -v npm >/dev/null || fail "Faltan Git, Node o npm"
+command -v git >/dev/null && command -v node >/dev/null && command -v npm >/dev/null && command -v date >/dev/null || fail "Faltan Git, Node o npm"
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail "Checkout TORO no disponible"
 cd "$root" || fail "No se puede entrar al checkout"
 origin=$(git config --get remote.origin.url) || fail "No existe origin"
@@ -70,4 +70,16 @@ case "$result" in
   *) fail "Verificación documental incompleta; no afirmar vigencia" ;;
 esac
 [[ "$review" == 0 ]] || fail "Revisión de checkout pendiente" 1
+# Do not certify an old marker or a checkout that changed during verification.
+# The verifier separately reads remote main, so require the same advertised main again.
+advertised=$(git ls-remote --exit-code origin refs/heads/main) || fail "No se pudo confirmar main al cierre"
+[[ "$advertised" == "$(printf '%s\trefs/heads/main' "$main")" ]] || fail "Main cambió durante el preflight; repetir por la revisión nueva" 1
+final_head=$(git rev-parse --verify HEAD) || fail "HEAD final desconocido"
+final_branch=$(git symbolic-ref --quiet --short HEAD) || fail "Rama final desconocida" 1
+final_dirty=$(git status --porcelain --untracked-files=all) || fail "Estado final desconocido"
+[[ "$final_head" == "$head" && "$final_branch" == "$branch" && -z "$final_dirty" ]] || fail "Checkout cambió durante el preflight; preservar trabajo" 1
+observed_at=$(date -u +%Y-%m-%dT%H:%M:%SZ) || fail "Fecha de comprobación no disponible"
+mode=check
+[[ "$sync" == 0 ]] || mode=sync-clean-defaults
 printf 'TORO CLOUD: preflight documental comprobado; no acredita permisos ni runtime productivo\n'
+printf 'TORO_PREFLIGHT_OK_V2 head=%s main=%s branch=%s mode=%s observed_at=%s\n' "$head" "$main" "$branch" "$mode" "$observed_at"
