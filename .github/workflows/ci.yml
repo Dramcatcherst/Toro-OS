@@ -99,6 +99,7 @@ jobs:
             tests/knowledge-review.test.mjs \
             tests/restaurant-ficha.test.mjs \
             tests/kross-room-coverage.test.mjs \
+            tests/finance-coverage.test.mjs \
             tests/portfolio-coverage.test.mjs
 
       - name: Lint
