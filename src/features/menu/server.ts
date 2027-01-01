@@ -1,3 +1,4 @@
+import { krossWindow, KROSS_INFORMATION_MS } from "../kross/freshness";
 import "server-only";
 
 import toolboxManifest from "../../../data/toro_role_toolbox_v1.json";
@@ -68,28 +69,44 @@ async function probeCount(
   };
 }
 
-async function probeFilteredCount(
+// The menu has an organization context, but no selected property. Independent
+// counts could pair a healthy breakfast feed with another hotel's reservations.
+export async function probeArrivals(
   supabase: SupabaseServerClient,
-  schema: string,
-  table: string,
   orgId: string,
-  filters: Array<{ column: string; value: string | boolean }>,
 ): Promise<ToroSourceProbe> {
-  let query = supabase
-    .schema(schema)
-    .from(table)
-    .select("id", { count: "exact", head: true })
-    .eq("org_id", orgId);
+  const blocked = { readable: false, rows: 0 };
+  try {
+    const health = await supabase.schema("integrations").from("kross_snapshot_health")
+      .select("property_id,source_as_of,observed_at", { count: "exact" })
+      .eq("org_id", orgId)
+      .eq("snapshot_kind", "arrivals_departures_snapshot")
+      .eq("live_required", true)
+      .eq("use_as_current_state", true)
+      .eq("safe_for_current_state", true)
+      .eq("freshness_status", "fresh")
+      .limit(1);
+    if (health.error || health.count !== 1 || health.data?.length !== 1) return blocked;
+    const { property_id: property, source_as_of: cutoff, observed_at: seen } = health.data[0];
+    const current = () => krossWindow(cutoff, seen, Date.now(), KROSS_INFORMATION_MS) === "current";
+    if (typeof property !== "string" || !property.trim() || !current()) return blocked;
 
-  for (const filter of filters) {
-    query = query.eq(filter.column, filter.value);
+    // Count only the same property and capture. A recent sync cannot renew old data.
+    const { count, error } = await supabase.schema("operations").from("current_reservations_safe")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId)
+      .eq("property_id", property)
+      .eq("snapshot_as_of", cutoff)
+      .eq("source_is_live", true)
+      .eq("data_quality_status", "verified")
+      .gte("last_synced_at", cutoff)
+      .lte("last_synced_at", new Date(Date.now()).toISOString());
+    if (error || count === null || !Number.isSafeInteger(count) || count < 0 || !current()) return blocked;
+    return { readable: true, rows: count, latestAt: cutoff, fresh: true };
+  } catch {
+    // A failed PMS read must not disable unrelated catalog or maintenance reads.
+    return blocked;
   }
-
-  const { count, error } = await query;
-  return {
-    readable: !error,
-    rows: error ? 0 : count ?? 0,
-  };
 }
 
 export async function probeLatest(
@@ -155,10 +172,7 @@ async function loadMenuSourceSnapshot(
     tasks,
     maintenanceEvents,
     inspectionFieldCapture,
-    reservations,
-    currentReservationsSafe,
-    krossCurrentHealth,
-    stays,
+    arrivals,
     rooms,
     villas,
     experiences,
@@ -177,13 +191,7 @@ async function loadMenuSourceSnapshot(
       24,
       "check_id",
     ),
-    probeLatest(supabase, "operations", "reservations", orgId, "snapshot_as_of", 6),
-    probeCount(supabase, "operations", "current_reservations_safe", orgId),
-    probeFilteredCount(supabase, "integrations", "kross_snapshot_health", orgId, [
-      { column: "live_required", value: true },
-      { column: "safe_for_current_state", value: true },
-    ]),
-    probeCount(supabase, "operations", "stays", orgId),
+    probeArrivals(supabase, orgId),
     probeCount(supabase, "core", "rooms", orgId),
     probeCount(supabase, "core", "villas", orgId),
     probeCount(supabase, "catalog", "experiences", orgId),
@@ -196,10 +204,7 @@ async function loadMenuSourceSnapshot(
     tasks,
     maintenanceEvents,
     inspectionFieldCapture,
-    reservations,
-    currentReservationsSafe,
-    krossCurrentHealth,
-    stays,
+    arrivals,
     rooms,
     villas,
     experiences,

@@ -8,7 +8,7 @@ vi.mock("@/features/context/resolver", () => ({
   resolveToroContext: resolveToroContextMock,
 }));
 
-import { probeLatest, resolveCurrentToroReadOnlyMenu } from "./server";
+import { probeArrivals, probeLatest, resolveCurrentToroReadOnlyMenu } from "./server";
 
 describe("resolveCurrentToroReadOnlyMenu", () => {
   beforeEach(() => {
@@ -190,4 +190,56 @@ it("uses the existing bank date index order only for the required finance date",
   expect(builder.limit).toHaveBeenCalledExactlyOnceWith(1);
   await probeLatest(client, "finance", "other_transactions", "test-org", "transaction_date");
   expect(builder.order).toHaveBeenLastCalledWith("transaction_date", { ascending: false, nullsFirst: false });
+});
+
+describe("arrival readiness stays scoped to one current PMS capture", () => {
+  const cutoff = "2026-10-05T10:00:00Z";
+  const row = { source_as_of: cutoff, observed_at: "2026-10-05T10:01:00Z", property_id: "hotel" };
+  function fixture(health = { count: 1, data: [row], error: null }) {
+    const query = {
+      schema: vi.fn().mockReturnThis(), from: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(), eq: vi.fn().mockReturnThis(),
+      gte: vi.fn().mockReturnThis(), lte: vi.fn().mockResolvedValue({ count: 2, error: null }),
+      limit: vi.fn().mockResolvedValue(health),
+    };
+    return { query, read: () => probeArrivals(query as unknown as Parameters<typeof probeArrivals>[0], "org") };
+  }
+
+  beforeEach(() => {
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-10-05T11:00:00Z"));
+    return () => { clock.mockRestore(); };
+  });
+
+  it("requires direct, fresh arrivals and counts only the matching property and cutoff at 60 min", async () => {
+    const { query, read } = fixture();
+    expect(await read()).toMatchObject({ fresh: true, rows: 2 });
+    expect(query.eq.mock.calls.filter(([k]) => k === "org_id")).toEqual([["org_id", "org"], ["org_id", "org"]]);
+    for (const [key, value] of Object.entries({
+      property_id: "hotel", snapshot_as_of: cutoff, source_is_live: true,
+      data_quality_status: "verified", snapshot_kind: "arrivals_departures_snapshot",
+      use_as_current_state: true, safe_for_current_state: true, live_required: true, freshness_status: "fresh",
+    })) expect(query.eq).toHaveBeenCalledWith(key, value);
+    expect(query.gte).toHaveBeenCalledWith("last_synced_at", cutoff);
+    expect(query.lte).toHaveBeenCalledWith("last_synced_at", "2026-10-05T11:00:00.000Z");
+    expect(query.select).toHaveBeenLastCalledWith("id", { count: "exact", head: true });
+  });
+
+  it.each([
+    { property_id: "" }, { source_as_of: "2026-10-05T09:59:59.999Z" },
+    { source_as_of: "2026-10-05T10:00:00" }, { source_as_of: "2026-02-30T10:00:00Z" },
+    { observed_at: "2026-10-05T11:00:01Z" }, { observed_at: "2026-10-05T09:59:59Z" },
+  ])("skips the reservation query for unreliable provenance %j", async (patch) => {
+    const { query, read } = fixture({ count: 1, data: [{ ...row, ...patch }], error: null });
+    expect((await read()).readable).toBe(false);
+    expect(query.from).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not pick an arbitrary property or let a failing PMS abort other probes", async () => {
+    const multiple = fixture({ count: 2, data: [row], error: null });
+    expect((await multiple.read()).readable).toBe(false);
+    expect(multiple.query.from).toHaveBeenCalledTimes(1);
+    const failed = fixture();
+    failed.query.lte.mockRejectedValueOnce(new Error("offline"));
+    expect((await failed.read()).readable).toBe(false);
+  });
 });

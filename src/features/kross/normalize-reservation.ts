@@ -1,3 +1,5 @@
+import { evidenceTime, isDateOnly, KROSS_LIVE_CEILING_MS } from "./freshness";
+
 export type KrossTransportEvidence = {
   authorizedTransport: boolean;
   directFromKross: boolean;
@@ -89,18 +91,6 @@ function clean(value: string | null | undefined) {
   return normalized ? normalized : null;
 }
 
-function isDateOnly(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const timestamp = Date.parse(`${value}T00:00:00Z`);
-  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value;
-}
-
-function evidenceTime(value: string) {
-  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.exec(value);
-  if (!match || !isDateOnly(match[1]) || Number(match[2]) > 23 || Number(match[3]) > 59 || Number(match[4]) > 59) return Number.NaN;
-  return Date.parse(value);
-}
-
 function nonNegativeInteger(value: number | null | undefined) {
   return Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : null;
 }
@@ -133,11 +123,10 @@ export function normalizeKrossReservationCandidate(
     issues.push({ code: "observation_before_source", message: "Observation cannot precede the source timestamp." });
   }
 
-  const maxAgeMs = 6 * 60 * 60 * 1000;
-  if (Number.isFinite(nowMs) && nowMs - sourceAsOfMs > maxAgeMs) {
+  if (Number.isFinite(nowMs) && nowMs - sourceAsOfMs > KROSS_LIVE_CEILING_MS) {
     issues.push({ code: "stale_source_time", message: "Source evidence exceeds the six-hour current-state ceiling." });
   }
-  if (Number.isFinite(nowMs) && nowMs - observedAtMs > maxAgeMs) {
+  if (Number.isFinite(nowMs) && nowMs - observedAtMs > KROSS_LIVE_CEILING_MS) {
     issues.push({ code: "stale_observed_time", message: "Sync evidence exceeds the six-hour current-state ceiling." });
   }
   if (candidate.mappingIssues?.length) {
