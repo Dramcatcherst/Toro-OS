@@ -13,6 +13,19 @@ const hold = status => ({ status, confirmedCount: null, cursorEligible: false })
 const kinds = ["metadata", "document", "stay", "edit"];
 const digest = value => id(value) && /^[a-f0-9]{64}$/.test(value);
 
+// The trusted parser must read the original bytes without recovery, recoding
+// or character removal. Its digest must cover the very same attachment.
+// Compare independent XML fields with the issuer and all 20 consecutive
+// digits (including the terminal), retaining leading zeroes.
+function originalInvoice(xml) {
+  return xml?.root === "FacturaElectronica" && xml.strictOriginal === true &&
+    digest(xml.sha256) && xml.parsedSha256 === xml.sha256 &&
+    id(xml.key) && /^506[0-9]{26}01[0-9]{19}$/.test(xml.key) &&
+    id(xml.issuerNumber) && /^[0-9]{9,12}$/.test(xml.issuerNumber) &&
+    xml.issuerNumber.padStart(12, "0") === xml.key.slice(9, 21) &&
+    xml.consecutive === xml.key.slice(21, 41);
+}
+
 // Bind each native identity to the actual evidence, independently on both sides.
 // Never use a header date range to infer the nights of a split stay.
 function version(kind, row, policy) {
@@ -28,9 +41,8 @@ function version(kind, row, policy) {
       if (policy.requireInvoiceXml === true) {
         const xml = row.invoiceXml;
         if (!Array.isArray(row.fiscalKeys) || row.fiscalKeys.length !== 1 ||
-            !id(row.fiscalKeys[0]) || !/^506[0-9]{26}01[0-9]{19}$/.test(row.fiscalKeys[0]) ||
-            xml?.root !== "FacturaElectronica" || xml.key !== row.fiscalKeys[0] ||
-            !id(xml.nativeId) || !digest(xml.sha256) || xml.sha256 === row.sha256 ||
+            !originalInvoice(xml) || xml.key !== row.fiscalKeys[0] ||
+            !id(xml.nativeId) || xml.sha256 === row.sha256 ||
             xml.legalEntity !== policy.legalEntity || !same(policy, xml)) return null;
         identity.push(xml.key, xml.nativeId, xml.sha256);
       }

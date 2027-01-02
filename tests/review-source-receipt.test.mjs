@@ -539,10 +539,11 @@ for (const [reason, change] of [
 
 const invoicePolicy = { kind: "document", legalEntity: "example", requireInvoiceXml: true };
 const invoices = both.map((row, i) => {
-  const key = "506" + "0".repeat(26) + "01" + String(i).repeat(19);
+  const key = "506010126" + "000123456789" + "00100001" + "01" + String(i).repeat(19);
   return { ...row, legalEntity: "example", documentId: row.parentId, sha256: "a".repeat(64),
     fiscalKeys: [key], invoiceXml: { ...row, legalEntity: "example", root: "FacturaElectronica",
-      nativeId: "xml-" + i, key, sha256: "b".repeat(64) } };
+      nativeId: "xml-" + i, key, sha256: "b".repeat(64), parsedSha256: "b".repeat(64),
+      strictOriginal: true, issuerNumber: "123456789", consecutive: key.slice(21, 41) } };
 });
 
 test("invoice XML requires one exact key and the original invoice within scope", () => {
@@ -570,8 +571,34 @@ test("missing, ambiguous or malformed fiscal evidence cannot advance the cursor"
 
 test("independent readback detects a substituted XML even for an unchanged PDF", () => {
   const [a, b] = invoices;
-  for (const patch of [{ nativeId: "replacement" }, { sha256: "c".repeat(64) }]) {
+  for (const patch of [{ nativeId: "replacement" }, { sha256: "c".repeat(64), parsedSha256: "c".repeat(64) }]) {
     const changed = { ...a, invoiceXml: { ...a.invoiceXml, ...patch } };
     assert.equal(pair(invoicePolicy, invoices, [changed, b]).cursorEligible, false);
   }
+});
+
+for (const [label, patch] of [
+  ["recovered XML", { strictOriginal: false }],
+  ["missing parsing evidence", { strictOriginal: undefined }],
+  ["parser inspected different bytes", { parsedSha256: "d".repeat(64) }],
+  ["issuer differs", { issuerNumber: "123456780" }],
+  ["numeric issuer lost leading zeroes", { issuerNumber: 123456789 }],
+  ["terminal differs", { consecutive: "00100002010000000000" }],
+  ["truncated consecutive", { consecutive: "100001010000000000" }],
+]) {
+  test("holds invoice with " + label + " on either side", () => {
+    const [a, b] = invoices;
+    const changed = [{ ...a, invoiceXml: { ...a.invoiceXml, ...patch } }, b];
+    for (const result of [pair(invoicePolicy, changed, invoices), pair(invoicePolicy, invoices, changed)]) {
+      assert.equal(result.cursorEligible, false);
+      assert.equal(result.confirmedCount, null);
+      assert.equal(JSON.stringify(result).includes(a.invoiceXml.issuerNumber), false);
+    }
+  });
+}
+
+test("issuer comparison accepts equivalent padded XML digits", () => {
+  const [a, b] = invoices;
+  const padded = { ...a, invoiceXml: { ...a.invoiceXml, issuerNumber: "000123456789" } };
+  assert.equal(pair(invoicePolicy, [padded, b], invoices).confirmedCount, 2);
 });
