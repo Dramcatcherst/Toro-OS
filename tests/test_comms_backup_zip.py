@@ -62,3 +62,40 @@ class BackupZipTest(unittest.TestCase):
                     archive.writestr("private-entry", "private-text")
                 code, receipt = self.run_check("--entries", "1")
                 self.assertEqual((code, receipt["reason"]), (1, "unsupported_compression"))
+
+    def split_check(self, change=lambda doc: None, member="private-entry"):
+        data = self.path.read_bytes()
+        parts = []
+        for i, chunk in enumerate((data[:17], data[17:-23], data[-23:]), 1):
+            name = f"{self.path.name}.part{i:03d}"
+            self.path.with_name(name).write_bytes(chunk)
+            parts.append(dict(remote_filename=name, part=i, bytes=len(chunk),
+                              sha256=hashlib.sha256(chunk).hexdigest()))
+        doc = dict(schema_version=1, archive_filename=self.path.name, archive_bytes=len(data),
+                   archive_sha256=hashlib.sha256(data).hexdigest(), parts=parts)
+        change(doc)
+        manifest = self.path.with_suffix(".json")
+        manifest.write_text(json.dumps(doc))
+        return self.run_check("--parts-manifest", str(manifest), "--require-member", member)
+
+    def test_split_crosses_headers_and_provider_blocks(self):
+        code, receipt = self.split_check()
+        self.assertEqual(code, 0)
+        self.assertEqual(receipt["parts_checked"], 3)
+        self.assertTrue(receipt["member_checked"])
+
+    def test_split_fails_closed(self):
+        for field, value in [("remote_filename", "../private-file"), ("bytes", 0),
+                             ("sha256", "0" * 64), ("part", 2)]:
+            with self.subTest(field=field):
+                code, _ = self.split_check(lambda d: d["parts"][0].update({field: value}))
+                self.assertEqual(code, 1)
+        self.assertEqual(self.split_check(member="not-found")[0], 1)
+        self.assertEqual(self.split_check(lambda d: d["parts"].reverse())[0], 1)
+        self.assertEqual(self.split_check(lambda d: d["parts"].pop())[0], 1)
+
+    def test_split_duplicate_basename_is_ambiguous(self):
+        with zipfile.ZipFile(self.path, "w") as archive:
+            archive.writestr("a/private-entry", "a")
+            archive.writestr("b/private-entry", "b")
+        self.assertEqual(self.split_check()[1]["reason"], "member_not_unique_or_empty")
