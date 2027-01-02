@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { KrossBookingAssist } from "@/features/kross/booking-assist";
 import { parseBookingAssistPrefill } from "@/features/kross/booking-assist-prefill";
+import { bookingPropertyDate } from "@/features/kross/quote-handoff";
 
 export const metadata: Metadata = {
   title: "TORO · Buscar en Kross",
@@ -22,5 +23,5 @@ export default async function BookingAssistPage({
   }
 
   const initial = parseBookingAssistPrefill(params);
-  return <KrossBookingAssist initial={initial} />;
+  return <KrossBookingAssist initial={initial} localToday={bookingPropertyDate(new Date())} />;
 }

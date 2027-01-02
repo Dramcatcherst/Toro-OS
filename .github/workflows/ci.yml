@@ -101,6 +101,9 @@ jobs:
           python3 -m unittest discover -s tests -p "test_git_backup.py" -v
           python3 -m unittest discover -s tests -p "test_comms_backup_zip.py" -v
           python3 -m unittest discover -s tests -p "test_airtable_logical_backup.py" -v
+      - name: Test Meta inbox and booking handoff using fixtures
+        run: node_modules/.bin/vitest run src/features/comms/meta-inbox.test.ts src/features/kross/meta-booking-search.test.ts
+
       - name: Check statement detail and payment coverage with synthetic data
         run: |
           python3 -m unittest discover -s tests -p "test_statement_detail.py" -v
