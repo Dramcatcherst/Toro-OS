@@ -39,7 +39,7 @@ WITH documentos AS MATERIALIZED (
   WHERE valor ~ '^[0-9]{50}$'
   GROUP BY valor
 ), control AS (
-  SELECT p.id, p.huella, p.copias,
+  SELECT p.id, p.huella, p.copias, r.valor AS clave_pdf,
          CASE
            WHEN p.claves IS NULL THEN 'estructura_desconocida'
            WHEN jsonb_array_length(p.claves) = 0 THEN 'sin_clave'
@@ -64,6 +64,13 @@ WITH documentos AS MATERIALIZED (
   FROM pdf p
   LEFT JOIN referencias r ON r.valor = p.claves->>0
   LEFT JOIN xml x ON x.clave = r.valor
+), consecutivos_cr AS (
+  -- Clave CR de 50 dígitos. Emisor en 10–21 y consecutivo en 22–41.
+  -- Agrupar primero evita multiplicar filas cuando muchos emisores usan el mismo número.
+  SELECT substring(clave,22,20) AS consecutivo,
+         min(substring(clave,10,12)) AS primero, max(substring(clave,10,12)) AS ultimo
+  FROM xml WHERE clave LIKE '506%'
+  GROUP BY 1
 ), resumen AS (
   SELECT count(*) AS registros, count(source_modified_at) AS con_fecha_modificacion,
          count(*) FILTER (WHERE content_sha256 ~* '^[0-9a-f]{64}$') AS con_huella_principal
@@ -76,6 +83,12 @@ SELECT resumen.*,
        (SELECT count(*) FROM fiscal WHERE document_type = 'fiscal_xml_index') AS xml_indexados,
        (SELECT count(*) FROM xml WHERE n = 1) AS claves_xml_unicas,
        (SELECT count(*) FROM control) AS pdf_indexados,
+       -- Subconjunto de sin_xml. La coincidencia parcial nunca acredita un enlace.
+       (SELECT count(*) FROM control c
+        JOIN consecutivos_cr x ON x.consecutivo = substring(c.clave_pdf,22,20)
+        WHERE c.resultado = 'sin_xml' AND c.clave_pdf LIKE '506%'
+          AND (x.primero <> x.ultimo OR x.primero <> substring(c.clave_pdf,10,12)))
+         AS pdf_sin_xml_con_consecutivo_de_otro_emisor,
        (SELECT count(*) FROM control WHERE huella ~* '^[a-f0-9]{64}$' AND copias = 1)
          AS pdf_huella_origen_unica,
        (SELECT jsonb_object_agg(resultado, n) FROM (

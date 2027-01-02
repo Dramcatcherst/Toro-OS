@@ -167,4 +167,29 @@ test("scope and key collisions take precedence over an existing PDF link", async
   assert.equal(Object.values(result.revision_pdf).reduce((a, b) => a + b, 0), Number(result.pdf_indexados));
   assert.equal(JSON.stringify(result).includes("Report.pdf"), false);
   assert.equal(JSON.stringify(result).includes(key(1)), false);
+
+  const cr = (issuer, serial = 1, suffix = 1, prefix = "506") =>
+    prefix + "010126" + String(issuer).padStart(12, "0") +
+    String(serial).padStart(20, "0") + String(suffix).padStart(9, "0");
+  const collisions = row => Number(row.pdf_sin_xml_con_consecutivo_de_otro_emisor);
+  await add(23, "pdf", [cr(1)]);
+  await add(24, "xml", cr(1, 1, 2)); // same issuer, different full key
+  await add(25, "xml", cr(2, 2));
+  await add(26, "xml", cr(2), {}, "test", other);
+  await add(27, "xml", cr(2), {}, "test", hotel, other);
+  await add(28, "xml", cr(2, 1, 1, "000"));
+  assert.equal(collisions(await read()), 0);
+  await add(29, "xml", cr(2));
+  await add(30, "xml", cr(3));
+  await add(31, "pdf", [cr(4, 1, 1, "000")]);
+  const flagged = await read();
+  assert.equal(collisions(flagged), 1);
+  assert.equal(flagged.revision_pdf.sin_xml, result.revision_pdf.sin_xml + 2);
+  assert.equal(JSON.stringify(flagged).includes(cr(1)), false);
+  await add(32, "xml", cr(1));
+  const recovered = await read();
+  assert.equal(collisions(recovered), 0);
+  assert.equal(recovered.revision_pdf.sin_enlace, result.revision_pdf.sin_enlace + 1);
+  await add(33, "pdf", [cr(4, 2)]);
+  assert.equal(collisions(await read()), 1);
 });
