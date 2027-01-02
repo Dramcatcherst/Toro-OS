@@ -777,3 +777,73 @@ del código disponible, no del host ni de nuevas funciones. No se añadió
 caller, endpoint, migración, permiso, servicio o dependencia. Reversión de esta
 nota: retirar solo esta sección, preservando los recibos privados y el resto
 del runbook.
+
+## Diagnóstico correlacionado y descarte — 13/12/2026
+
+**Estado: revisión de evidencia y protocolo preparado; no ejecución nueva en el host.** Continúa #170/#209 y PR568. El material del operador del 13/12 es evidencia histórica privada, no lectura independiente del runtime actual. Mantener el [diseño multiplataforma](../product/TORO_WHATSAPP_OPENCLAW_SAME_BRAIN_V1.md#16-simplificación-multiplataforma-y-conservación--13122026) subordinado al único Plan. Este repositorio público conserva el procedimiento y fuentes, no capturas, teléfonos, JIDs, credenciales, configuración cruda o detalle privado de infraestructura.
+
+### Descarte con alcance explícito
+
+| Hipótesis o interpretación | Conclusión permitida |
+| --- | --- |
+| Caída total de infraestructura durante los ensayos | Incompatible con respuesta del canal de control y salida del canal afectado recibida por el operador; disponibilidad actual requiere su propia observación |
+| Credenciales completamente inválidas | Debilitada por conexión/salida; no excluye sincronización o recepción específica |
+| Remitente ausente de la lista o inexistencia de mapeo LID | Descartada solo para el archivo, resolver, identidad y directorio consultados; todavía no para el evento vivo |
+| Versión anterior de Node como causa suficiente | Actualizar el proceso principal no recuperó el caso observado; PATH preparado no equivale a PATH consumido |
+| Agente/modelo totalmente inutilizable | CLI exit 0 y coincidencia textual debilitan la hipótesis; comprobar payload final, ruta y entrega antes de cerrar |
+| lastInbound vacío significa ningún evento recibido | Interpretación inválida: el contador se actualiza después de varias etapas de entrada |
+| Conteo de dm_policy_not_allowlisted identifica el mensaje del dueño | No probado: la línea de denegación se deduplica por razón durante 60 segundos y no identifica el evento |
+| Autochat, DM externo y comando status son el mismo ensayo | Falso: tienen filtros y rutas distintos; usar primero DM nuevo externo permitido |
+| Grupos y teléfonos del PMS fallan por la misma causa | No establecido; grupos deshabilitados explican su propia no admisión y PMS tiene un flujo independiente |
+| Otro reinicio o borrado completo está justificado | No por la evidencia actual; conservar estado y obtener el punto exacto de fallo |
+
+Los detalles y cortes de cada observación se conservan en el expediente privado existente. La actualización de este procedimiento no promueve los gates históricos a aprobados.
+
+### Frontera no cubierta por la prueba offline
+
+En el código oficial fijado a `v2026.12.8`, `resolveWhatsAppInboundPolicy` compone cuenta/políticas/listas. La recepción real llama además a `resolveWhatsAppIngressAccess` y a `channel.inbound.ingress.resolveStable`, con la identidad, conversación y cuenta del evento; después se revalida el contexto antes de una nueva ejecución. Una política correcta fuera de línea no acredita estos argumentos ni la decisión viva.
+
+Fuentes primarias: [normalización](https://github.com/openclaw/openclaw/blob/v2026.12.8/extensions/whatsapp/src/inbound/message-normalization.ts), [política/admisión](https://github.com/openclaw/openclaw/blob/v2026.12.8/extensions/whatsapp/src/inbound-policy.ts), [cola y actividad](https://github.com/openclaw/openclaw/blob/v2026.12.8/extensions/whatsapp/src/inbound/message-delivery.ts), [evaluador de remitente](https://github.com/openclaw/openclaw/blob/v2026.12.8/src/channels/message-access/sender-gates.ts) y [runtime compartido](https://github.com/openclaw/openclaw/blob/v2026.12.8/src/channels/message-access/runtime.ts). El [manifiesto](https://github.com/openclaw/openclaw/blob/v2026.12.8/extensions/whatsapp/package.json) distingue extension y setup: encontrar una función en un bundle de setup no demuestra que ese bundle sea el cargado en recepción.
+
+Comparación de fuentes `v2026.12.8` → `v2026.12.10`, realizada el 13/12/2026:
+
+| Archivo | Git blob idéntico en ambas versiones |
+| --- | --- |
+| extensions/whatsapp/src/inbound/message-normalization.ts | 3b230d39dd48471f101c78e58c8cd4726e23f9b4 |
+| extensions/whatsapp/src/inbound/message-delivery.ts | 1a4232306b90b84beb1faf0ad990060216999876 |
+| extensions/whatsapp/src/targets-runtime.ts | 6b724e6e0b68d27c8d052f03de18c71175a32531 |
+| src/channels/message-access/runtime.ts | ffcfc5ebefa75630630864b335e1a7756b63136d |
+| src/channels/message-access/sender-gates.ts | df96ec72993afebbc29a4f45703aace30b78f6cb |
+
+`inbound-policy.ts` cambia de `9896fbf3c654989a7716a77c4119f0c571ee9560` a `9e0a79af241eb353d7c0deb7f7afc7cc71b60942`; el delta inspeccionado añade normalización del noveno dígito de móviles brasileños (+55), no una corrección general para otros países. Esta comparación de seis archivos no audita toda la versión ni el artefacto instalado. No vender una actualización como reparación demostrada; evaluar por separado sus cambios de mantenimiento y compatibilidad.
+
+### Tres hipótesis y una captura inicial
+
+1. **H1 — entradas reales distintas del ensayo:** cuenta/perfil/configuración/módulo, identidad o LID distintos; evento clasificado como fromMe/histórico/eco, o log perteneciente a otro caso. Comparar argumentos del evaluador vivo con los esperados.
+2. **H2 — recepción o cola detenida:** ausencia de evento en listener, descifrado/normalización, dedupe, claim o drenaje. Conservar estado; no vaciar la cola ni recrear credenciales para obtener un verde.
+3. **H3 — admisión correcta, ruta/respuesta fallida:** binding/cola de agente, pausa, generación, destino o entrega. Investigar después de acreditar la admisión del mismo evento.
+
+**Preparación:** identificar proceso, módulo realmente cargado, versión y huella de política efectiva sin imprimir secretos. Usar diagnósticos existentes cuando cubran las fronteras. Si faltan, preparar instrumentación mínima revisada con rollback; no modificar bundles encontrados por una búsqueda genérica. Una captura propuesta de 60–90 segundos se ejecuta sin bloquear comunicación con el operador; cada subcomando tiene límite duro y terminación adicional. No repetir `plugins inspect`/`doctor` que ya se colgaron sin nueva causa que justifique el reintento.
+
+**Evento:** un DM nuevo desde una cuenta externa permitida hacia la cuenta afectada, remitente/destinatario elegidos por el propietario. No utilizar huéspedes ni autochat para la primera prueba. La observación no envía mensajes por sí misma ni amplía permisos.
+
+| Frontera | Datos mínimos protegidos |
+| --- | --- |
+| Transporte | Referencia HMAC temporal del evento, alias de cuenta, notify/append, fromMe, edad y tipo de identificador |
+| Identidad | Referencia HMAC, resolución correcta, coincide con persona esperada sí/no, clase de fuente/error |
+| Admisión | Huella de política efectiva, cuenta resuelta, tipo de política, tamaño/coincidencia de allowlist, gate y motivo |
+| Cola | Aceptado/pendiente/completado, referencia de lane, claim/drain o error, sin payload |
+| Ruta | Agente previsto/real, referencia de sesión, ejecución iniciada y causa de pausa si existe |
+| Respuesta | Salida final visible sí/no, intento, referencia privada de aceptación/entrega y destino coincidente |
+
+Las referencias de remitente, evento, lane, sesión, destino y aceptación del proveedor usan HMAC con secreto temporal custodiado fuera del log; no un hash simple de teléfonos enumerables. Una sessionKey puede contener un teléfono aunque se llame referencia. No almacenar cuerpos, nombres, tokens, números ni JIDs en la traza. Caducidad, alcance y eliminación de diagnóstico se definen antes de capturar; el expediente conserva solo evidencia mínima autorizada.
+
+**Decisión al terminar:** sin evento, solo después de comprobar unión y cobertura del observador sobre listener/cuenta reales → listener/sesión; sin esa cobertura, resultado desconocido. Evento rechazado → identidad/política; admitido sin ejecución → cola/ruta; ejecución sin envío → salida/pausa; aceptación sin recepción → destino/entrega. Parar en la primera frontera que falle y corregir una variable. Un timeout deja resultado desconocido; no autoriza repetir un efecto. Máximo tres hipótesis verificadas antes de revisar aislamiento selectivo; no reiniciar la batería entera.
+
+### Reconstrucción selectiva y aceptación
+
+Solo preparar reconstrucción cuando la evidencia apunte a configuración/artefacto de esa cuenta o el ensayo aislado aporte una comparación que no se puede obtener de otra forma. Preservar cuenta funcional, datos y sesiones; verificar respaldo/restauración privados y diff. No copiar credenciales a dos consumidores activos. Conservar la versión anterior y los permisos efectivos; la reversión afecta únicamente al cambio revisado.
+
+La aceptación exige entrada nueva identificada, admisión correcta, agente esperado, salida final, destino exacto y recibo; repetir con un pequeño conjunto explícito de casos válidos, negativos de identidad y pausa, sin duplicados. Comprobar reinicio controlado y reconexión sin respuestas antiguas. Después medir el piloto de continuidad propuesto en el contrato; cinco ensayos exitosos no acreditan disponibilidad mensual. Mantener separados enlace, admisión, modelo, entrega y resultado de negocio.
+
+**Aprendizaje operativo:** fijar versión y huella activa; no inferir por nombre de carpeta, contador o CLI exit 0; conservar pruebas previas con alcance; no mezclar grupos, autochat y DM; y correlacionar causa con evento antes de cambiar. La reversión documental retira solo esta sección y la referencia correspondiente, conservando evidencia y demás cambios concurrentes.
