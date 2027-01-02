@@ -1,5 +1,6 @@
 import "server-only";
 export { planToroWorkerInference } from "./inference-routing";
+export { planToroWorkerInferenceWithReuse } from "./inference-reuse";
 export { reserveToroInferenceBudget } from "./inference-budget";
 import { assertInternalRuntime } from "@/lib/server/public-demo";
 

@@ -133,5 +133,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Test scoped inference reuse
+        run: node_modules/.bin/vitest run src/features/control-plane/inference-reuse.test.ts
+
       - name: Build
         run: npm run build
