@@ -99,18 +99,26 @@ export function composeCandidateBalancedSuite(original, ownership, candidate) {
 // Measured-only telemetry. No estimates from text size, self-reported score, or incomplete rows.
 export function summarizeMeasuredTelemetry(results, expectedCount, acceptedCount) {
   const rows = array(Array.isArray(results) ? results : results?.results);
+  const invalid = {status:'UNKNOWN_INVALID_MEASUREMENT', expected:expectedCount};
+  const ids = rows.map(r=>text(r?.case_id) ? r.case_id.trim() : null);
+  if (!Number.isSafeInteger(expectedCount) || expectedCount <= 0 ||
+      ids.includes(null) || new Set(ids).size !== rows.length) return invalid;
   const fields = ['elapsed_ms', 'input_tokens', 'output_tokens', 'incremental_cost_usd'];
   const measured = rows.filter(r => r?.telemetry?.provenance === 'measured' && fields.every(k =>
     typeof r.telemetry[k] === 'number' && Number.isFinite(r.telemetry[k]) && r.telemetry[k] >= 0));
   const complete = expectedCount > 0 && rows.length === expectedCount && measured.length === expectedCount;
   if (!complete) return {status:'UNKNOWN_INCOMPLETE_MEASUREMENT', measured:measured.length, expected:expectedCount};
   const sum = key => measured.reduce((s, r) => s + r.telemetry[key], 0);
+  const input = sum('input_tokens'), output = sum('output_tokens'), cost = sum('incremental_cost_usd');
+  if (![input, output].every(Number.isSafeInteger) || !Number.isFinite(cost) ||
+      !measured.every(r => Number.isSafeInteger(r.telemetry.input_tokens) &&
+        Number.isSafeInteger(r.telemetry.output_tokens))) return invalid;
   const elapsed = measured.map(r => r.telemetry.elapsed_ms).sort((a,b) => a-b);
   const percentile = p => elapsed[Math.max(0, Math.ceil(p*elapsed.length)-1)];
   const accepted = Number.isInteger(acceptedCount) && acceptedCount >= 0 && acceptedCount <= expectedCount ? acceptedCount : null;
   return {status:'MEASURED_NOT_COMPARATIVE', measured:measured.length, expected:expectedCount,
-    latency_p50_ms:percentile(.5), latency_p95_ms:percentile(.95), input_tokens:sum('input_tokens'),
-    output_tokens:sum('output_tokens'), incremental_cost_usd:sum('incremental_cost_usd'),
+    latency_p50_ms:percentile(.5), latency_p95_ms:percentile(.95), input_tokens:input,
+    output_tokens:output, incremental_cost_usd:cost,
     cost_per_accepted_usd:!accepted ? null : sum('incremental_cost_usd')/accepted,
     acceptance_rate:accepted === null ? null : accepted/expectedCount, comparativeSavingsClaimed:false};
 }
@@ -118,7 +126,9 @@ export function summarizeMeasuredTelemetry(results, expectedCount, acceptedCount
 export function evaluateCandidateResults(original, ownership, candidate, results) {
   const suite = composeCandidateBalancedSuite(original, ownership, candidate);
   const summary = summarizeCandidateBalancedRun(suite, results);
-  const accepted = summary.complete ? Object.values(summary.byAgent).reduce((n,a) => n+a.passed, 0) : null;
+  const agents = Object.values(summary.byAgent);
+  const identified = summary.complete && agents.every(a=>a.identityUnresolved === 0 && a.identityCount === 1);
+  const accepted = identified ? agents.reduce((n,a) => n+a.passed, 0) : null;
   return {...summary, candidateOnly:true, runtimeVerified:false,
     telemetry:summary.complete ? summarizeMeasuredTelemetry(results, suite.cases.length, accepted) : {status:'UNKNOWN_INVALID_RUN'}};
 }

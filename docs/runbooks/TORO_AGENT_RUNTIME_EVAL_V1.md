@@ -226,3 +226,10 @@ Reutilizar el expediente #30 y PR #603. La puerta vigente de seis perfiles y 60 
 - Telemetría opcional por caso: `telemetry: {provenance: "measured", elapsed_ms, input_tokens, output_tokens, incremental_cost_usd}`. Valores no negativos observados, nunca estimados de bytes ni inventados. Solo con cobertura completa se calculan P50/P95, tokens totales, costo total y por resultado aceptado; no se afirma ahorro sin comparación pareada con la misma tarea, contexto permitido y calidad de referencia. Sin evidencia, queda desconocido.
 
 No activar LAIKA, trasladar claves, habilitar herramientas ni cambiar permisos hasta revisión profesional y pruebas independientes de aislamiento, consumo y autoridad, y autorización de la migración. Los cuatro cambios de titularidad siguen diferidos. Una skill personal guardada no acredita la configuración del plugin publicado ni de otros canales.
+
+### Controles adicionales del candidato
+
+- Las comprobaciones de 70 casos aceptan los formatos anteriores. Si se informa el lote (`run_id`), la batería (`suite_id`), el modelo por perfil (`model`) o la hora de cierre (`finished_at`), se comprueba la coherencia de esos datos. La ausencia de esos campos no acredita trazabilidad completa.
+- Cuando el evaluador proporciona `observed_route`, solo se aceptan destinos activos o el valor nulo si el caso no fija un destino. Para los cuatro casos jurídicos con relevo explícito se exige el destino previsto cuando se aporta el campo. Si se omite, la comprobación semántica sigue a cargo del revisor. Ningún caso habilita LAIKA.
+- Consultar `validationErrors` para inconsistencias, `failedCases` para fallos de respuesta en lotes completos y `byAgent` para identidad y configuración. Una medición completa con perfil ambiguo conserva sus totales y deja nulas la tasa de aceptación y el coste por aceptado. La medición rechaza casos repetidos, recuentos fraccionarios de tokens y sumas fuera de rango.
+- Los campos calculados opcionales deben coincidir con la evaluación. Ningún resultado del candidato puede acreditar por sí solo el funcionamiento en producción.

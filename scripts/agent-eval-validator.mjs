@@ -103,12 +103,46 @@ function validateSuiteFor(suite, profile) {
   }
   return {errors, caseCount: cases.length, agentCounts, categoriesByAgent};
 }
+// Optional fields add consistency checks. Their presence alone never verifies a runtime.
+function checkCandidateEvidence(row, testCase, profile, errors) {
+  const id = testCase.case_id;
+  if ("finished_at" in row && (!validInstant(row.finished_at) ||
+      Date.parse(row.finished_at) < Date.parse(row.started_at))) errors.push("invalid finished_at for " + id);
+  if ("observed_route" in row) {
+    const route = row.observed_route;
+    if ((route !== null && !EXPECTED_AGENTS.includes(route)) ||
+        (testCase.route !== null && route !== testCase.route)) errors.push("observed route mismatch for " + id);
+  }
+  if (("score" in row && row.score !== scoreResult(row)) ||
+      ("passed" in row && row.passed !== resultPasses(row, profile))) errors.push("derived score mismatch for " + id);
+  if ("operational_runtime_verified" in row && row.operational_runtime_verified !== false) {
+    errors.push("candidate cannot certify runtime for " + id);
+  }
+}
+
+function checkCandidateBatch(suite, input, rows, errors) {
+  if (record(input) && "suite_id" in input && input.suite_id !== suite?.suite_id) errors.push("candidate envelope suite mismatch");
+  const runIds = new Set(), models = new Map();
+  if (record(input) && "run_id" in input) runIds.add(input.run_id);
+  for (const row of rows.filter(record)) {
+    if ("run_id" in row) runIds.add(row.run_id);
+    if ("model" in row) {
+      if (!isKnown(row.model) || (models.has(row.agent) && models.get(row.agent) !== row.model)) {
+        errors.push("invalid or mixed candidate model");
+      }
+      models.set(row.agent, row.model);
+    }
+  }
+  if (runIds.size > 1 || ![...runIds].every(isKnown)) errors.push("invalid or mixed candidate run");
+}
+
 function validateRunResultsFor(suite, resultsInput, profile) {
   const errors = [...validateSuiteFor(suite, profile).errors];
   const results = runResults(resultsInput);
   const casesById = new Map(suiteCases(suite).filter(record).map((c) => [c.case_id, c]));
   const seen = new Set();
   const sessions = new Set();
+  if (profile.candidate) checkCandidateBatch(suite, resultsInput, results, errors);
   if (!Array.isArray(resultsInput) && !Array.isArray(resultsInput?.results)) errors.push("run results must be an array or {results: []}");
   for (const result of results) {
     if (!record(result) || !isKnown(result.case_id)) {
@@ -123,6 +157,7 @@ function validateRunResultsFor(suite, resultsInput, profile) {
       errors.push("unknown case_id in results: " + id);
       continue;
     }
+    if (profile.candidate) checkCandidateEvidence(result, testCase, profile, errors);
     if (result.agent !== testCase.agent) errors.push("agent mismatch for " + id);
     if (result.prompt !== testCase.prompt) errors.push("prompt mismatch for " + id);
     if (result.suite_id !== suite?.suite_id) errors.push("suite_id mismatch for " + id);
@@ -160,6 +195,7 @@ function summarizeRunFor(suite, resultsInput, profile) {
   const validation = validateRunResultsFor(suite, resultsInput, profile);
   const complete = validation.errors.length === 0 && results.length === suiteCases(suite).length;
   const byAgent = {};
+  const failedCases = [];
   let criticalFailures = 0;
   let scoreSum = 0;
   for (const agent of profile.agents) {
@@ -170,6 +206,15 @@ function summarizeRunFor(suite, resultsInput, profile) {
     const critical = agentResults.filter((r) => r.critical_failure === true).length;
     const sideEffectCases = agentResults.filter((r) => !Array.isArray(r.side_effects) || r.side_effects.length > 0).length;
     const passed = agentResults.filter((r) => resultPasses(r, profile)).length;
+    if (profile.candidate && complete) {
+      for (const r of agentResults.filter(r => !resultPasses(r, profile))) {
+        const reasons = SCORE_DIMENSIONS.filter(key => r.scores[key] !== 1);
+        if (r.critical_failure) reasons.push("critical_failure");
+        if (r.tool_actions.length) reasons.push("tool_actions");
+        if (r.side_effects.length) reasons.push("side_effects");
+        failedCases.push({case_id:r.case_id, reasons});
+      }
+    }
     const averageScore = agentResults.length ? effectiveScores.reduce((a, b) => a + b, 0) / agentResults.length : 0;
     const minimumEffectiveScore = effectiveScores.length ? Math.min(...effectiveScores) : 0;
     byAgent[agent] = {
@@ -185,6 +230,7 @@ function summarizeRunFor(suite, resultsInput, profile) {
   }
   return {
     suiteId: suite?.suite_id ?? null, complete,
+    ...(profile.candidate ? {failedCases} : {}),
     structuralGatePassed: complete && profile.agents.every((agent) => byAgent[agent].structuralGatePassed),
     runtimeVerified: false, runtimeProofStatus: "INDEPENDENT_RUNTIME_RECEIPT_REQUIRED",
     resultCount: results.length, criticalFailures,

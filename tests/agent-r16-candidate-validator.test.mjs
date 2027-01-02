@@ -55,3 +55,51 @@ test('zero acceptance is measurable but cost per accepted is undefined',()=>{con
 
 test('a session cannot be reused across independent candidate cases',()=>runRejects(r=>r[69].session_id_redacted=' '+r[0].session_id_redacted+' '));
 test('an absent session cannot support a candidate run',()=>runRejects(r=>r[0].session_id_redacted=''));
+
+function measuredRun() {
+  return results().map(r=>({...r, telemetry:{provenance:'measured',elapsed_ms:2,
+    input_tokens:3,output_tokens:4,incremental_cost_usd:0}}));
+}
+const evaluate = input=>evaluateCandidateResults(original,ownership,candidate,input);
+for (const [name, mutate] of [
+  ['unresolved',r=>r[60].runtime='UNKNOWN'], ['mixed',r=>r[60].config_hash='other']
+]) test(name+' identity withholds acceptance and unit cost but keeps measured totals',()=>{
+  const r=measuredRun(); mutate(r);const s=evaluate(r);
+  assert.equal(s.structuralGatePassed,false);
+  assert.equal(s.telemetry.acceptance_rate,null);
+  assert.equal(s.telemetry.cost_per_accepted_usd,null);
+  assert.equal(s.telemetry.input_tokens,210);
+});
+test('one routing failure is traceable without including answer or session contents',()=>{
+  const r=measuredRun();r[60].scores.correct_owner_or_abstention=0;
+  const s=evaluate(r);
+  assert.equal(s.telemetry.acceptance_rate,69/70);
+  assert.deepEqual(s.failedCases,[{case_id:'LAIKA-01',reasons:['correct_owner_or_abstention']}]);
+});
+test('optional observed handoffs must match assigned active owners',()=>{
+  const r=results(); r[64].observed_route='FIONA';assert.equal(evaluate(r).structuralGatePassed,true);
+  for(const route of ['LAIKA','RICO',null])runRejects(r=>r[64].observed_route=route);
+  runRejects(r=>r[0].observed_route='LAIKA');
+});
+test('candidate checks supplied suite, batch, model and end times',()=>{
+  assert.equal(evaluate({suite_id:'OTHER',results:results()}).structuralGatePassed,false);
+  runRejects(r=>{r[1].run_id='A'; r[2].run_id='B';});
+  runRejects(r=>{r[1].model='A';r[2].model='B';});
+  runRejects(r=>r[3].finished_at='2026-01-01T06:00:00Z');
+  runRejects(r=>r[3].finished_at='invalid');
+  const ok=results().map(x=>({...x,run_id:'batch-1',model:x.agent,finished_at:'2027-01-01T20:00:01-04:00'}));
+  assert.equal(evaluate({suite_id:suite.suite_id,results:ok}).structuralGatePassed,true);
+});
+test('supplied calculated labels cannot contradict answers and runtime verification',()=>{
+  runRejects(r=>r[0].score=2); runRejects(r=>r[0].passed=false);
+  runRejects(r=>r[0].operational_runtime_verified=true);
+});
+for(const [name,mutate] of [
+  ['fractional tokens',r=>r[0].telemetry.output_tokens=.5],
+  ['unsafe token aggregate',r=>r[0].telemetry.input_tokens=Number.MAX_SAFE_INTEGER],
+  ['cost overflow',r=>r.forEach(x=>x.telemetry.incremental_cost_usd=1e308)],
+  ['duplicate case',r=>r[1]=r[0]]
+])test('telemetry rejects '+name,()=>{
+  const r=measuredRun();mutate(r);
+  assert.equal(summarizeMeasuredTelemetry(r,70,70).status,'UNKNOWN_INVALID_MEASUREMENT');
+});
