@@ -849,7 +849,7 @@ Tracker: issue #33.
 ### Supabase
 
 Verified current structured runtime decision:
-- `abtyrbqlqbsastmridzp` = canonical TORO structured runtime data plane for the current Dreamcatcher reference implementation;
+- `PROJECT_REF` = canonical TORO structured runtime data plane for the current Dreamcatcher reference implementation;
 - it contains identity/people/governance anchors plus canonical `operations`, `integrations`, `finance`, `revenue`, `assets` and other governed domains;
 - `fpihshyoobzctnlerfjp` remains a specialized Kross/F&B pilot/provenance implementation, not a parallel Brain database.
 

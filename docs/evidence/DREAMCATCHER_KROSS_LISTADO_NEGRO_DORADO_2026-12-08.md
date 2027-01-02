@@ -15,6 +15,6 @@
 | #5 hasta Servicios, USD | Alojamiento USD 296,00, IVA USD 38,48, total USD 334,48. Importe exacto sin la representación duplicada en los elementos de resumen inspeccionados. |
 | Familia en CRC, ES | Referencia pública de ₡117 000 por noche en formato entero y aproximado. |
 
-Se comprobó el guardado en el campo CSS Extra. El [expediente existente](https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&filter=id%3Aeq%3A9db84311-e6a9-420d-a4be-e664bc859058) guarda el CSS de origen, el parche, el CSS resultante y las huellas. **Reversión:** comparar la versión actual y retirar únicamente el bloque acotado por el ID del recibo o restaurar la copia exacta si la revisión no se ha modificado. Guardar, actualizar la caché y releer el listado y Servicios en ES/EN.
+Se comprobó el guardado en el campo CSS Extra. El [expediente existente](https://supabase.com/dashboard/project/PROJECT_REF/editor/23607?schema=operations&filter=id%3Aeq%3A9db84311-e6a9-420d-a4be-e664bc859058) guarda el CSS de origen, el parche, el CSS resultante y las huellas. **Reversión:** comparar la versión actual y retirar únicamente el bloque acotado por el ID del recibo o restaurar la copia exacta si la revisión no se ha modificado. Guardar, actualizar la caché y releer el listado y Servicios en ES/EN.
 
 El piloto de coherencia de fechas sigue pendiente y conserva prioridad por encima de otros cambios de presentación. El efecto comercial no se midió en esta sesión.

@@ -12,7 +12,7 @@ Actúa como director técnico de ejecución de TORO y operador de OpenClaw, suje
 - Comunidad: `/los50sdecaro/comunidad` con pestañas General/Mi grupo, prototipo local de posts, fotos y likes, **sin publicación compartida ni permisos admin**.
 - GitHub: `Dramcatcherst/dreamcatcher-website-vnext`, producción `codex/website-progress-20260924`; TORO canónico `Dramcatcherst/Toro-OS`, main.
 - TORO issue #246: piloto privado OpenClaw/WhatsApp, invitaciones vinculadas y contenido compartido seguro.
-- Supabase existente `abtyrbqlqbsastmridzp`, `los50s-caro-2026`, `org_id=595801ce-2895-4d91-81ae-e8d1d5cc8593`: `los50s_registrations`, `los50s_participant_ops`, `los50s_room_assignments`, `los50s_transport_manifest`, `los50s_payment_ledger`.
+- Supabase existente `PROJECT_REF`, `los50s-caro-2026`, `org_id=ORG_ID`: `los50s_registrations`, `los50s_participant_ops`, `los50s_room_assignments`, `los50s_transport_manifest`, `los50s_payment_ledger`.
 - A fecha de revisión: 45 en lista preliminar (35 marcados confirmados, 10 preinscritos); 4 formularios recibidos; 3 perfiles materializados, 3 registros de habitación, 12 traslados, 0 pagos. Son métricas diferentes: **NO** presentarlas como 45 identidades verificadas.
 - OpenClaw se conserva en estado `CONFIGURED_UNVERIFIED` hasta auditoría real de host, prueba de WhatsApp y receipts.
 - Rama TORO ya creada: `feat/los50s-invite-identity-gates-20261007`. Incluye `src/features/event-ops/los50s-invitation-security.ts`, tests y draft SQL en `supabase/drafts/20261007_los50s_invitation_identity_review_only.sql`. No hay migración aplicada ni tokens enviados.

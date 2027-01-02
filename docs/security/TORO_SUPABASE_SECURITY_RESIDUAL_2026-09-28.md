@@ -1,7 +1,7 @@
 # TORO — Supabase Security Residual Review — 2026-09-28
 
 **Status:** RPC HARDENING APPLIED / AUTH LEAKED-PASSWORD TOGGLE PENDING  
-**Project:** `abtyrbqlqbsastmridzp`  
+**Project:** `PROJECT_REF`  
 **Canonical task:** `task-dc-timekeeping-validation-20260810`  
 **General Plan:** `docs/product/TORO_BRAIN_GENERAL_PLAN.md`
 

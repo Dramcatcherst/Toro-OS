@@ -251,7 +251,7 @@ finance_document_control:
     - docs/product/TORO_BRAIN_GENERAL_PLAN.md
     - docs/product/TORO_FINANCE_BANK_MAIL_COVERAGE_V1.md
     - docs/product/TORO_FINANCE_EXPENSE_EVIDENCE_POLICY_V1.md
-  preferred_business_statement_mailbox: admin@dreamcatcherhotel.com
+  preferred_business_statement_mailbox: mailbox-001@example.invalid
   routing_symbol: "📩"
   routing_symbol_meaning: CONFIGURAR_A_ADMIN
   routing_requires_verified_business_scope: true
@@ -911,7 +911,7 @@ cognitive_proving_ground:
     owner_hold: NO_INVITE_DISPATCH_UNTIL_IDENTITY_EXACT_DELIVERY_ROLE_AND_ROLLBACK_ARE_VERIFIED
     production_baseline:
       readback_at_local: "2026-10-20 America/Costa_Rica"
-      source: canonical_supabase_abtyrbqlqbsastmridzp_read_only
+      source: canonical_supabase_PROJECT_REF_read_only
       organization_memberships_exists: true
       canonical_membership_table: identity.organization_memberships
       legacy_public_membership_draft_canonical: false

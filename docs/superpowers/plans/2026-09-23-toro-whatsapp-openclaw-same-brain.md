@@ -284,12 +284,12 @@ OpenClaw/WhatsApp must consume TORO capabilities through the shared Brain/router
 ### Email coverage gate
 
 Owner-confirmed business addresses to reconcile:
-- `info@atrapasuenos.net`
-- `proveedores@atrapasuenos.net`
-- `accounting@atrapasuenos.net`
-- `admin@dreamcatcherhotel.com`
-- `info@dreamcatcherhotel.com`
-- `accounting@dreamcatcherhotel.com`
+- `mailbox-004@example.invalid`
+- `mailbox-006@example.invalid`
+- `mailbox-005@example.invalid`
+- `mailbox-001@example.invalid`
+- `mailbox-002@example.invalid`
+- `mailbox-003@example.invalid`
 
 Before claiming email parity:
 - [ ] Google Workspace Admin classifies each address as user / alias / group / delegated/shared mailbox / route.
@@ -301,7 +301,7 @@ Before claiming email parity:
 - [ ] Sending/reply/forward/delete/routing remain disabled until separately approved and tested.
 
 Current 2026-09-28 evidence:
-- ChatGPT Gmail connector covers only `admin@dreamcatcherhotel.com`;
+- ChatGPT Gmail connector covers only `mailbox-001@example.invalid`;
 - Supabase governed Gmail metadata index contains 6,128 rows from that mailbox only;
 - therefore multi-mailbox coverage is incomplete.
 
