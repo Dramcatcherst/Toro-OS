@@ -2,7 +2,7 @@
 
 Status: **LIVE PILOT / internal-only**  
 Date: **2026-10-02**  
-Supabase project: `abtyrbqlqbsastmridzp`
+Supabase project: `PROJECT_REF`
 
 ## Purpose
 
@@ -100,7 +100,7 @@ The pilot should later generalize to weddings, retreats, birthdays, concerts and
 All live Los 50s operational rows are scoped to:
 
 - organization: **Dreamcatcher Hotel & Villas**
-- `org_id`: `595801ce-2895-4d91-81ae-e8d1d5cc8593`
+- `org_id`: `ORG_ID`
 - event key: `los50s-caro-2026`
 
 Unique operational identities are now organization + event + participant, so future TORO businesses cannot collide with Dreamcatcher event data.

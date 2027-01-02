@@ -68,3 +68,23 @@ La definición versionada `.codex/hooks.json` cubre únicamente `startup` y `res
 El archivo es candidato técnico: **no concede confianza** ni certifica ejecución en ChatGPT Cloud. El usuario debe revisar la definición exacta mediante el control nativo de hooks (CLI: `/hooks`) en un checkout confiable; nunca usar bypass ni registrar confianza global. La definición fija las huellas del puente y sus tres componentes de ejecución; cualquier cambio requiere revisión, actualizar huellas y volver a confiar en esa definición. No instalar en otras ubicaciones ni habilitar otros permisos.
 
 Validación aislada: `python3 tests/toro-session-start.test.py -v` usa repositorios locales temporales, el preflight real, un remoto local y eventos startup/resume. La prueba confirma conservación de HEAD, referencias, índice y cambios. El descubrimiento por `hooks/list` del app-server distingue definición descubierta y confianza; no prueba ejecución. Para aceptar Cloud, comprobar una sesión nueva y otra restaurada con evidencia fresca del hook antes de comandos; si no existe control de confianza o el runtime conserva un checkout anterior, registrar bloqueo sin repetir auditorías.
+
+## Respaldo del historial y prueba de recuperación sin red
+
+En una estación autorizada, usar un espejo Git completo y actualizado. Confirmar antes su origen, fecha, ramas y etiquetas. El programa solo puede guardar las referencias disponibles localmente. Un clon de trabajo puede omitir desarrollos pendientes. Elegir una carpeta privada, fuera de cualquier repositorio y en almacenamiento independiente con espacio para el paquete y una restauración temporal.
+
+```sh
+python3 scripts/git_backup.py "$ESPEJO_LOCAL" "$DESTINO_PRIVADO/corte.bundle"
+```
+
+El comando no descarga cambios ni publica archivos. Comprueba el paquete en un repositorio vacío, verifica los objetos y compara todas las referencias. Rechaza copias superficiales o parciales, nombres ocupados y sistemas de archivos sin enlaces físicos. Conservar el recuento y la huella SHA-256 en el registro privado. El archivo puede contener datos históricos sensibles. Usar almacenamiento cifrado y restringido. Nunca subir el paquete a Git ni a los artefactos de CI.
+
+Para recuperar, cotejar primero la huella. Usar una carpeta nueva en un entorno privado desconectado de producción.
+
+```sh
+git clone --mirror "$DESTINO_PRIVADO/corte.bundle" "$RESTAURACION_NUEVA"
+git -C "$RESTAURACION_NUEVA" fsck --full --strict
+git -C "$RESTAURACION_NUEVA" show-ref | wc -l
+```
+
+Confrontar el recuento y las revisiones necesarias antes de usar la copia. Quedan fuera los cambios sin guardar, los datos de Git LFS externos, los repositorios de submódulos, las incidencias, la configuración de los proveedores y las bases operativas. Las pruebas automáticas usan únicamente un repositorio ficticio.

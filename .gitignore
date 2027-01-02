@@ -58,3 +58,4 @@ private-exports/
 *.eml
 storageState.json
 credentials.json
+*.bundle

@@ -161,7 +161,7 @@ The owner adopted the bounded R1–R3 policy through “Ejecutar superprompt” 
 `external_email_specific_approval_policy_v1`. The operational record remains
 `runtime_enabled=false` and `effective_activation_at=null` until the technical
 acceptance gates pass. This is not a request to repeat the owner's authorization.
-The initial sender target is `info@dreamcatcherhotel.com`; verify its physical
+The initial sender target is `mailbox-002@example.invalid`; verify its physical
 mailbox and send-as identity before activation. Admin and accounting remain
 restricted; labels or aliases do not establish reception access boundaries.
 
