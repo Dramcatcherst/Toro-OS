@@ -14,11 +14,11 @@ test("examines additions, tolerates redactions and reserved examples", () => {
   assert.deepEqual(inspect([], patch(["+++" + synthetic, "+a@" + "example.com.internal"])), { contact: 2 });
 });
 test("classifies sensitive material without logging it", () => {
-  const findings = inspect(["a/.env.local", "b/.vercel/project.json", "test.dump", "q.har"],
+  const findings = inspect(["a/.env.local", "b/.vercel/project.json", "test.dump", "q.har", "cut.bundle"],
     patch(["+-----BEGIN " + "PRIVATE KEY-----", "+sb_secret_" + "X".repeat(32),
       "+" + "x".repeat(20) + ".supabase.co", "+project_ref=" + "x".repeat(20),
       "+postgres:" + "//user:example@localhost/", "++506" + "20000000"]));
-  assert.deepEqual(findings, { "private-file": 4, "private-key": 1, "access-token": 1,
+  assert.deepEqual(findings, { "private-file": 5, "private-key": 1, "access-token": 1,
     "project-url": 1, "project-ref": 1, connection: 1, phone: 1 });
   assert.equal(JSON.stringify(findings).includes("localhost"), false);
 });

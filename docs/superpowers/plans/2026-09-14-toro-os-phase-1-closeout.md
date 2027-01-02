@@ -14,7 +14,7 @@
 
 - Branch: `feat/toro-os-phase-1-executive-shell-20260914`.
 - PR: `#15`, remain DRAFT until all exit gates pass.
-- Supabase project: `abtyrbqlqbsastmridzp`.
+- Supabase project: `PROJECT_REF`.
 - `ADMIN != FOUNDER`.
 - Founder decision mutation requires explicit `app_metadata.toro_role=FOUNDER` plus active `ADMIN` or `GERENCIA` membership in the decision organization.
 - Search remains limited to rooms, projects and non-private knowledge.

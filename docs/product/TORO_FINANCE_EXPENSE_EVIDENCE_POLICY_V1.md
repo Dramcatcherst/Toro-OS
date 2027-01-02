@@ -181,7 +181,7 @@ Expense completeness must also be testable from the **financial-instrument side*
 - distinguish original statement from alerts, individual vouchers, settlements, retained taxes and derived transaction tables;
 - link each material charge to the correct document type and Alegra representation without double counting;
 - keep hotel, personal and other-project scopes explicit;
-- use `CONFIGURAR_A_ADMIN` / 📩 for verified business instruments whose statements should be routed to `admin@dreamcatcherhotel.com`;
+- use `CONFIGURAR_A_ADMIN` / 📩 for verified business instruments whose statements should be routed to `mailbox-001@example.invalid`;
 - do not redirect personal-only statements;
 - close routing only after a new document proves delivery;
 - close the accounting period only after missing originals and unexplained differences are either resolved or explicitly carried as pending.
@@ -205,7 +205,7 @@ TORO should surface:
 <!-- BEGIN:SUPPLIER_INVOICE_ROUTING_20261021 -->
 ## Supplier billing mailbox — owner directive 2026-10-21
 
-For Dreamcatcher suppliers whose invoices support hotel expenses, the preferred billing destination is `admin@dreamcatcherhotel.com`. Mark the supplier 📩 / `CONFIGURAR_A_ADMIN` when billing still arrives to a personal mailbox, another hotel alias, or is only recovered manually.
+For Dreamcatcher suppliers whose invoices support hotel expenses, the preferred billing destination is `mailbox-001@example.invalid`. Mark the supplier 📩 / `CONFIGURAR_A_ADMIN` when billing still arrives to a personal mailbox, another hotel alias, or is only recovered manually.
 
 Do not treat the routing action as complete until a subsequent invoice arrives directly at admin. Where a provider cannot use admin, record the actual delivery mechanism and approved fallback instead of pretending the rule is satisfied.
 

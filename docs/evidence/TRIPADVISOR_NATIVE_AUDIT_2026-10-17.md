@@ -10,7 +10,7 @@
 - Five users have Verified owner access. Their visible masked domains are Gmail, Live, Hotmail and `atrapasuenos.net`; no user on the `dreamcatcherhotel.com` domain is visible.
 - Pre-change identity was `Dreamcatcher Hotel`; address `1 km North of the Crossroads, Santa Teresa 60111 Costa Rica`; 12 rooms/suites; business status open.
 - Pre-change description began with the legacy name `Atrapasuenos-Dreamcatcher` and did not represent the current room, apartment and villa portfolio.
-- Stored contact values are `+506 2640 0080`, `info@dreamcatcherhotel.com` and `http://www.dreamcatcherhotel.com`. Tripadvisor says these contact links are not publicly displayed without Business Advantage. The phone remains unverified in this unit; the canonical website uses HTTPS.
+- Stored contact values are `PHONE_002`, `mailbox-002@example.invalid` and `http://www.dreamcatcherhotel.com`. Tripadvisor says these contact links are not publicly displayed without Business Advantage. The phone remains unverified in this unit; the canonical website uses HTTPS.
 - Media manager contains 208 photos and zero videos. The current primary image is a daylight pool/garden view, media ID `393688627`.
 - Reputation: 4.5/5 from 210 reviews. The native `No response` filter returns 144 reviews.
 - Latest review: Barbara B, 2/5, 2026-01-04, Italian. It reports humidity and limited ventilation in ground-floor rooms, no place to dry swimwear, and breakfast not being replenished; it acknowledges the location.
@@ -33,7 +33,7 @@ Native readback showed `Your changes have been saved`, the new values in Managem
 
 ### Institutional access — invitation sent, acceptance pending
 
-- Recipient: `admin@dreamcatcherhotel.com`.
+- Recipient: `mailbox-001@example.invalid`.
 - Access level: Verified owner.
 - Affiliation: Owner.
 

@@ -18,7 +18,7 @@ export function inspect(paths, diff) {
   const counts = new Map();
   const flag = key => counts.set(key, (counts.get(key) ?? 0) + 1);
   for (const path of paths) {
-    if (/(?:^|\/)(?:\.env(?:\..*)?|\.toro-data|\.vercel|\.sessions?|\.credentials|credentials\.json|storageState\.json|private-exports?)(?:\/|$)|\.(?:pem|p12|pfx|key|dump|sqlite3?|eml|mbox|har|zip|bak)$/i.test(path)) flag("private-file");
+    if (/(?:^|\/)(?:\.env(?:\..*)?|\.toro-data|\.vercel|\.sessions?|\.credentials|credentials\.json|storageState\.json|private-exports?)(?:\/|$)|\.(?:pem|p12|pfx|key|dump|sqlite3?|eml|mbox|har|zip|bak|bundle)$/i.test(path)) flag("private-file");
   }
   let hunk = false;
   for (const line of diff.split("\n")) {

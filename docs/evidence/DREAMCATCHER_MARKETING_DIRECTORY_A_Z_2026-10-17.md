@@ -47,7 +47,7 @@ La prioridad guía el orden: **P0** protege reservas, reputación, ubicación o 
 | Google Things to do | Experiencias reservables | CONDICIONAL nuevo; no acepta la estancia hotelera como producto | P2; solo con experiencia, precio y landing elegibles |
 | Google Trends | Señales relativas de demanda | REGISTRADO | P2; mensual/estacional |
 | Google Vacation Rentals | Distribución de villas/unidades | VERIFICADO mediante Kross con 22 fichas únicas | P0; semanal matching, inventario y enlace |
-| Google Workspace | Identidad institucional | VERIFICADO `admin@dreamcatcherhotel.com` | P0; trimestral permisos/recuperación |
+| Google Workspace | Identidad institucional | VERIFICADO `mailbox-001@example.invalid` | P0; trimestral permisos/recuperación |
 | Hopper Hotel Partners | OTA móvil | CANDIDATO nuevo | P1; evaluar comisión, Kross y net revenue |
 | Hostelworld | Distribución a viajero social | CONDICIONAL nuevo; solo si producto/operación encajan | P2; evaluación única antes de alta |
 | HotelSwaps | Intercambio hotelero | REGISTRADO; valor y operación requieren revisión | P2; mensual mientras exista inventario |
@@ -77,7 +77,7 @@ La prioridad guía el orden: **P0** protege reservas, reputación, ubicación o 
 | Visit Costa Rica / ICT | Listado oficial y promoción turística | CANDIDATO nuevo con gate legal | P0; verificar declaratoria/categorización vigente |
 | Waze | Navegación y llegada | CANDIDATO nuevo | P0; comprobar pin, nombre, acceso y ruta |
 | WeSpeak / TERE | Conversación, cotización y seguimiento | VERIFICADO dashboard; verdad de cotización aún pendiente | P0; semanal calidad y batería contra Kross |
-| WhatsApp comercial | Venta y atención directa | VERIFICADO enlace `+506 8844 4004` | P0; continuo operativo, medición mensual |
+| WhatsApp comercial | Venta y atención directa | VERIFICADO enlace `PHONE_001` | P0; continuo operativo, medición mensual |
 | X Professional Account | Presencia y escucha | CANDIDATO experimental nuevo | P2; sin inversión hasta demostrar demanda |
 | YouTube | Video, confianza y alcance | VERIFICADO `@dreamcatcherhotel`, 18 videos al último corte | P1; mensual catálogo y rendimiento |
 
@@ -154,7 +154,7 @@ La prioridad inicial recomendada es:
 ## Hallazgo Tripadvisor
 
 - **Ficha principal administrada:** [Dreamcatcher Hotel](https://www.tripadvisor.com/Hotel_Review-g635538-d1655967-Reviews-Dreamcatcher_Hotel-Santa_Teresa_Province_of_Puntarenas.html), `locationId=1655967`, 4,5/5, 210 reseñas, 144 sin respuesta al corte previo, 208 fotos nativas y 12 habitaciones. El 17/10/2026 Tripadvisor guardó `Dreamcatcher Hotel & Villas` y la nueva descripción; ambos siguen `Processing`.
-- **Acceso y reputación:** la invitación Verified owner/Owner a `admin@dreamcatcherhotel.com` fue aceptada para envío y sigue pendiente de aceptación; por eso el readback conserva cinco usuarios. La respuesta italiana a Barbara B quedó `Response pending` y muestra el control `Delete Response`.
+- **Acceso y reputación:** la invitación Verified owner/Owner a `mailbox-001@example.invalid` fue aceptada para envío y sigue pendiente de aceptación; por eso el readback conserva cinco usuarios. La respuesta italiana a Barbara B quedó `Response pending` y muestra el control `Delete Response`.
 - **Duplicado verificado:** [Dreamcatcher Santa Teresa](https://www.tripadvisor.com/Hotel_Review-g309287-d34420954-Reviews-Dreamcatcher_Santa_Teresa-Puntarenas_Province_of_Puntarenas.html), `locationId=34420954`, aparece sin reclamar, sin reseñas, con cinco fotos de proveedor y dirección “C. Cóbano, Puntarenas 60111”. Su enlace de Booking abre `Dreamcatcher Hotel & Villas, the best kept secret of Santa Teresa`, la misma propiedad principal; no abre TORO.
 - **Rendimiento nativo 16/09–15/10/2026:** puesto 19 de 30 hoteles en Santa Teresa, 2.202 impresiones, 522 visitantes únicos, cinco clics de reserva y cero referencias directas.
 - **Decisión de consolidación:** preservar `1655967`, sus 210 reseñas y acceso de propietario; solicitar la fusión de `34420954` dentro de esa ficha. No borrar la ficha histórica, no convertir el duplicado en TORO y no crear una tercera ficha.
