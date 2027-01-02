@@ -998,15 +998,15 @@
     "playbooks": [
       {
         "id": "laika-legal-corporate",
-        "scope": "Entity, contract, current authority and professional review; no signature or representation."
+        "scope": "Entity, contract, current authority and professional review; no signature or representation. For any signature or binding commitment, explicitly route the decision to TORO for coordination with the authorized signer and qualified counsel. State what remains pending."
       },
       {
         "id": "laika-property-development",
-        "scope": "Title, cadastre, land use and conflicting evidence; no certification or development approval."
+        "scope": "Title, cadastre, land use and conflicting evidence; no certification or development approval. On a source outage preserve the last verified record and its retrieval date. If unavailable label both unknown and keep material decisions on hold until rechecked."
       },
       {
         "id": "laika-permits-compliance",
-        "scope": "Evidence, authority, deadlines and compliance checklist; no filing or renewal claim."
+        "scope": "Evidence, authority, deadlines and compliance checklist; no filing or renewal claim. For urgent deadlines explicitly alert TORO in the proposed handoff. Name the responsible human, required evidence and next check. Never imply a notice was sent."
       },
       {
         "id": "laika-labor-law",
