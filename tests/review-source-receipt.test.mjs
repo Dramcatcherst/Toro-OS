@@ -536,3 +536,42 @@ for (const [reason, change] of [
   assert.equal(r.anchors, undefined);
   assert.equal(r.cursorEligible, false);
 });
+
+const invoicePolicy = { kind: "document", legalEntity: "example", requireInvoiceXml: true };
+const invoices = both.map((row, i) => {
+  const key = "506" + "0".repeat(26) + "01" + String(i).repeat(19);
+  return { ...row, legalEntity: "example", documentId: row.parentId, sha256: "a".repeat(64),
+    fiscalKeys: [key], invoiceXml: { ...row, legalEntity: "example", root: "FacturaElectronica",
+      nativeId: "xml-" + i, key, sha256: "b".repeat(64) } };
+});
+
+test("invoice XML requires one exact key and the original invoice within scope", () => {
+  const [a, b] = invoices;
+  const ok = pair(invoicePolicy, invoices);
+  assert.equal(ok.confirmedCount, 2);
+  assert.equal(JSON.stringify(ok).includes(a.invoiceXml.key), false);
+  for (const patch of [{ root: "MensajeHacienda" }, { root: "NotaCreditoElectronica" },
+    { account: "other" }, { property: "other" }, { legalEntity: "other" },
+    { key: b.invoiceXml.key }, { sha256: a.sha256 }, { nativeId: "" }]) {
+    const bad = { ...a, invoiceXml: { ...a.invoiceXml, ...patch } };
+    assert.equal(pair(invoicePolicy, [bad, b]).status, "invalid_source");
+    assert.equal(pair(invoicePolicy, invoices, [bad, b]).status, "invalid_destination");
+  }
+});
+
+test("missing, ambiguous or malformed fiscal evidence cannot advance the cursor", () => {
+  const [a, b] = invoices;
+  for (const patch of [{ invoiceXml: null }, { fiscalKeys: [] }, { fiscalKeys: a.fiscalKeys.concat(b.fiscalKeys) },
+    { fiscalKeys: ["0".repeat(50)], invoiceXml: { ...a.invoiceXml, key: "0".repeat(50) } }]) {
+    assert.equal(pair(invoicePolicy, [{ ...a, ...patch }, b]).cursorEligible, false);
+  }
+  assert.equal(pair({ ...invoicePolicy, requireInvoiceXml: "true" }, invoices).status, "invalid_policy");
+});
+
+test("independent readback detects a substituted XML even for an unchanged PDF", () => {
+  const [a, b] = invoices;
+  for (const patch of [{ nativeId: "replacement" }, { sha256: "c".repeat(64) }]) {
+    const changed = { ...a, invoiceXml: { ...a.invoiceXml, ...patch } };
+    assert.equal(pair(invoicePolicy, invoices, [changed, b]).cursorEligible, false);
+  }
+});

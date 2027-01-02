@@ -21,7 +21,20 @@ function version(kind, row, policy) {
     case "document": {
       if (!id(row.legalEntity) || row.legalEntity !== policy.legalEntity ||
           !id(row.documentId) || !digest(row.sha256)) return null;
-      return JSON.stringify([row.version, row.legalEntity, row.documentId, row.sha256]);
+      const identity = [row.version, row.legalEntity, row.documentId, row.sha256];
+      // Opt-in for PDF + CR electronic invoice evidence. The trusted reader
+      // supplies independently parsed fields, never a filename or MIME sibling.
+      // This comparison proves neither ownership nor tax acceptance.
+      if (policy.requireInvoiceXml === true) {
+        const xml = row.invoiceXml;
+        if (!Array.isArray(row.fiscalKeys) || row.fiscalKeys.length !== 1 ||
+            !id(row.fiscalKeys[0]) || !/^506[0-9]{26}01[0-9]{19}$/.test(row.fiscalKeys[0]) ||
+            xml?.root !== "FacturaElectronica" || xml.key !== row.fiscalKeys[0] ||
+            !id(xml.nativeId) || !digest(xml.sha256) || xml.sha256 === row.sha256 ||
+            xml.legalEntity !== policy.legalEntity || !same(policy, xml)) return null;
+        identity.push(xml.key, xml.nativeId, xml.sha256);
+      }
+      return JSON.stringify(identity);
     }
     case "stay": {
       if (!id(row.folio) || !id(row.state) || !id(row.unit) ||
@@ -78,6 +91,8 @@ export function reviewCapture(policy, receipt, pages, destination, consumers = [
   }
   if (!kinds.includes(policy.kind) || !id(policy.schema) || !id(policy.filter) ||
       (policy.kind === "document" && !id(policy.legalEntity)) ||
+      (policy.requireInvoiceXml !== undefined &&
+        (typeof policy.requireInvoiceXml !== "boolean" || policy.kind !== "document")) ||
       (policy.kind === "edit" && !(instant(policy.from) < instant(policy.until) &&
         instant(policy.until) <= instant(receipt.observedAt)))) return hold("invalid_policy");
   if (!Array.isArray(pages) || !pages.length || pages.length !== receipt.pageCount ||
