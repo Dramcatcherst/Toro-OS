@@ -8,7 +8,8 @@ const rules = [
   ["access-token", /\b(?:gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[\w]{40,}|sb_secret_[\w-]{16,}|sk-(?:proj-|svcacct-)?[\w-]{28,})\b/],
   ["connection", /\b(?:postgres(?:ql)?|mysql):\/\/[^\s/:]+:[^@\s]+@/i],
   ["project-url", /\b[a-z0-9]{20}\.supabase\.co\b/i],
-  ["project-ref", /(?:project[_ -]?(?:ref|id)|proyecto)\s*[\x22'\x60:= ]+\b[a-z0-9]{20}\b/i],
+  ["project-ref", /(?:\bproject(?:[_ -]?(?:ref|id))?|proyecto)\s*[\x22'\x60:= ]+\b[a-z0-9]{20}\b/i],
+  ["scope-id", /\b(?:org(?:anization)?|property|tenant|hotel|p_org|p_property)(?:_?id)?\b[\x22'\x60:=,\s]+[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}\b/i],
   ["contact", /[\w.+-]+@(?!(?:[\w-]+\.)*(?:example\.(?:com|net|org)|invalid|test|localhost)\b(?!\.))[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/i],
   ["phone", /(?:^|[^\d])\+506[ -]?[2-8]\d{3}[ -]?\d{4}(?!\d)/],
 ];
@@ -24,7 +25,8 @@ export function inspect(paths, diff) {
     if (line.startsWith("diff --git ")) hunk = false;
     if (line.startsWith("@@ ")) hunk = true;
     if (!hunk || !line.startsWith("+")) continue;
-    for (const [key, rx] of rules) if (rx.test(line.slice(1))) flag(key);
+    const added = line.slice(1).replace(/\bgit@github\.com(?=[:/])/g, "git-host");
+    for (const [key, rx] of rules) if (rx.test(added)) flag(key);
   }
   return Object.fromEntries(counts);
 }

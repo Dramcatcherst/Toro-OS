@@ -42,3 +42,10 @@ test("uses the actual staging area, including paths with embedded newlines", t =
   writeFileSync(join(cwd, "notes.md"), "changed after staging");
   assert.deepEqual(scan(revisions("--staged"), cwd), { "private-file": 1, contact: 1 });
 });
+
+test("distinguishes a Git SSH remote from a contact and catches private scope literals", () => {
+  const scope = ["a".repeat(8), "bbbb", "4ccc", "8ddd", "e".repeat(12)].join("-");
+  const lines = ["+org_id = '" + scope + "'", "+const project = '" + "a".repeat(20) + "'",
+    "+git@" + "github.com:owner/repo.git", "+ssh://git@" + "github.com/owner/repo.git"];
+  assert.deepEqual(inspect([], patch(lines)), { "scope-id": 1, "project-ref": 1 });
+});
