@@ -61,10 +61,33 @@ export async function loadHotelOperationsWithClient(context: ToroResolvedContext
   const scope = HOTEL_OPERATIONS_SCOPE;
   const read = async (kind: "tasks" | "kross") => {
     try {
-      if (kind === "tasks") return await client.schema("operations").from("tasks").select(taskFields)
-        .eq("org_id", scope.orgId).eq("property_id", scope.propertyId).eq("active", true)
-        .or("status.is.null,status.not.in.(completed,cancelled,canceled,done,closed)")
-        .order("updated_at", { ascending: false }).limit(HOTEL_TASK_READ_LIMIT + 1);
+      if (kind === "tasks") {
+        const limit = HOTEL_TASK_READ_LIMIT + 1;
+        const page = (priorityFilter?: string, size = limit) => {
+          const query = client.schema("operations").from("tasks").select(taskFields)
+            .eq("org_id", scope.orgId).eq("property_id", scope.propertyId).eq("active", true)
+            .or("status.is.null,status.not.in.(completed,cancelled,canceled,done,closed)");
+          if (priorityFilter) query.or(priorityFilter);
+          return query.order("due_date", { ascending: true, nullsFirst: false })
+            .order("updated_at", { ascending: false }).order("id", { ascending: true }).limit(size);
+        };
+        const initial = await page();
+        if (initial.error || !initial.data || initial.data.length < limit) return initial;
+        // A page ordered only by date cannot prove that every critical item is in it.
+        // On overflow, refill the bounded sample in disjoint rank buckets.
+        const rows: typeof initial.data = [];
+        for (const filter of [
+          "priority.ilike.critical,priority.ilike.p0",
+          "priority.ilike.high,priority.ilike.p1,priority.ilike.urgent",
+          "priority.is.null,and(priority.not.ilike.critical,priority.not.ilike.p0,priority.not.ilike.high,priority.not.ilike.p1,priority.not.ilike.urgent)",
+        ]) {
+          const group = await page(filter, limit - rows.length);
+          if (group.error || !group.data) return group;
+          rows.push(...group.data);
+          if (rows.length >= limit) break;
+        }
+        return { data: rows, error: null };
+      }
       return await client.schema("integrations").from("kross_snapshot_health").select(healthFields)
         .eq("org_id", scope.orgId).eq("property_id", scope.propertyId)
         .order("observed_at", { ascending: false }).limit(HOTEL_KROSS_HEALTH_LIMIT + 1);

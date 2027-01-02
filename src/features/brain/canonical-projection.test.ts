@@ -293,3 +293,30 @@ describe("buildCanonicalBrainProjection", () => {
     ).toBe(true);
   });
 });
+
+describe("source evidence and review deadlines", () => {
+  it.each([
+    ["reservation_list_current_assisted", "2026-09-23T11:00:00Z", "current"],
+    ["housekeeping_daily_assisted", "2026-09-23T10:59:59.999Z", "stale"],
+    ["reservation_list_staging", "2026-09-23T11:05:00Z", "current"],
+    ["operational", "2026-09-23T11:00:00", "unknown"],
+    ["operational", "2026-09-23T05:59:59Z", "stale"],
+  ])("keeps %s from %s out of live readiness", (snapshotKind, sourceAsOf, freshness) => {
+    const slice = makeSlice();
+    Object.assign(slice.krossHealth[1], { snapshotKind, sourceAsOf });
+    expect(buildCanonicalBrainProjection(slice).nodes.find(n => n.id === "kross-health:k1"))
+      .toMatchObject({ status: "Review", verification: "unverified", freshness });
+  });
+
+  it.each([
+    [null, "2026-09-24T12:00:00Z", "unknown"],
+    ["2026-09-23T09:00:00Z", null, "unknown"],
+    ["2026-09-23T12:01:00Z", "2026-09-24T12:00:00Z", "unknown"],
+    ["2026-09-23T09:00:00Z", "2026-09-23T12:00:00Z", "stale"],
+  ])("requires a completed review and a valid next deadline (%s, %s)", (lastReviewedAt, nextReviewAt, freshness) => {
+    const slice = makeSlice();
+    Object.assign(slice.domainGovernance[1], { lastReviewedAt, nextReviewAt });
+    expect(buildCanonicalBrainProjection(slice).nodes.find(n => n.id === "governance:g1"))
+      .toMatchObject({ status: "Review", freshness });
+  });
+});

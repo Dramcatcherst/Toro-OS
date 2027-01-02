@@ -41,8 +41,9 @@ async function PortalContent(query: PortalQuery) {
   const requestedView = resolvePortalView(query, portalAvailableViews(true));
   const destination = requestedView === "today" ? "/portal" :
     `/portal?view=${requestedView}` as const;
-  const afterLogin = requestedView === "money" && query.informes === "electricidad"
-    ? "/portal?view=money&informes=electricidad" + (query.idioma === "en" ? "&idioma=en" : "") + "#electricidad" : destination;
+  const afterLogin = requestedView !== "money" ? destination
+    : query.informes === "electricidad" ? "/portal?view=money&informes=electricidad" + (query.idioma === "en" ? "&idioma=en" : "") + "#electricidad"
+    : query.informes === "hotel" ? "/portal?view=money&informes=hotel#contabilidad" : destination;
   const loginHref = `/login?next=${afterLogin === "/portal" ? afterLogin : encodeURIComponent(afterLogin)}`;
   let view;
   let missingPortalSession = false;
@@ -81,10 +82,7 @@ async function PortalContent(query: PortalQuery) {
   const modules = projectPortalModulesForNavigation(resolvePortalModules(view), navigation);
   const initialView = resolvePortalView(query, new Set(navigation.views));
   const accountsAllowed = hotelAllowed && navigation.views.includes("money") && accountsEntry(view.context);
-  const electricity = accountsAllowed && initialView === "money" && query.informes === "electricidad"
-    ? await loadElectricity(view.context) : null;
-  const accounts = accountsAllowed && initialView === "money" && query.informes === "hotel"
-    ? await loadAccounts(view.context) : null;
+  const report = accountsAllowed && initialView === "money" ? query.informes : null;
   const scopeLabel = hotelAllowed ? "Dreamcatcher Hotel" : "Organización activa";
   const attentionAllowed = management && canViewOwnerAttention(view.context);
   const knowledgeAllowed = management && navigation.views.includes("reports") && canRequestKnowledge(view.context);
@@ -95,10 +93,12 @@ async function PortalContent(query: PortalQuery) {
     try { return { state: "ready", projection: await loadOwnerAttentionProjection(view!.context) }; }
     catch { return { state: "unavailable", projection: null }; }
   }
-  const [directory, attention, operations, knowledge] = await Promise.all([
+  const [directory, attention, operations, knowledge, accounts, electricity] = await Promise.all([
     hotelAllowed ? loadHotelDirectory({includeApprovedNavigation:true,includeCompleteCatalogue:true,expectedContext:view.context}) : Promise.resolve(null),
     readAttention(), operationsAllowed ? loadHotelOperations(view.context) : Promise.resolve(null),
     knowledgeAllowed && initialView === "reports" ? (knowledgeInput.success ? loadKnowledge(view.context,knowledgeRequest) : Promise.resolve({state:"invalid_request"} as KnowledgeView)) : Promise.resolve(null),
+    report === "hotel" ? loadAccounts(view.context) : null,
+    report === "electricidad" ? loadElectricity(view.context) : null,
   ]);
   const directoryAuthorized = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true);
   const operationalLinks = directoryAuthorized ? directory.links : [];
