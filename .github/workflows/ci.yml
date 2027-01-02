@@ -9,6 +9,13 @@ on:
 permissions:
   contents: read
 
+# Prefer the setup-node npm cache. Keep clean installs and every validation gate.
+env:
+  npm_config_prefer_offline: "true"
+  npm_config_update_notifier: "false"
+  npm_config_fund: "false"
+  NEXT_TELEMETRY_DISABLED: "1"
+
 concurrency:
   # Supersede stale runs of the same event/ref; a manual check cannot cancel a PR or main push.
   group: toro-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -61,6 +68,13 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+
+      - name: Check public changes with synthetic examples
+        run: node --test tests/public-diff.test.mjs
+
+      - name: Check proposed additions against the PR base
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-public-diff.mjs --ci
 
       - name: Verify canonical General Plan offline
         run: |
