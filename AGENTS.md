@@ -8,13 +8,15 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Mandatory preflight
 
+For a new or resumed TORO session, use the [checkout runbook](docs/runbooks/TORO_CLOUD_CHECKOUT.md). On CONTINUAR, first resolve the scoped private receipt with the authorized connector, then execute the first eligible outstanding action and verify it. Keep private progress in Plaza TORO. With no checkout, pin GitHub reads to a single verified main commit and continue independent work through authorized connectors.
+
 Before substantive work:
 
 1. Read `START_HERE.md`.
 2. Read `toro-context.yaml`.
 3. Read the [canonical Plan and its verification guide](docs/product/TORO_BRAIN_GENERAL_PLAN.md#cómo-trabajar-con-el-plan-general-vigente).
-   When starting or resuming material work that depends on the Plan, Codex runs `npm run --silent plan:verificar -- --documentos` from the checkout root on the PC or in Cloud with Git, Node and npm. This compares the working copies of the Plan, catalog and execution prompt with the same revision of `main`. Reuse a successful result from this session for the same checkout and unchanged inputs, including the governance file, when its recorded revision is sufficient for the decision. Recheck after reconnecting, changing these inputs or needing the latest revision.
-   Keep the result and available `main` revision in the session. If GitHub or the tools are unavailable, record freshness as unknown and continue independent work. If the versions differ, preserve local edits and consult the guide before relying on them. A Codex session triggers this read-only check. On an older PC checkout, first fetch `main` and bring this instruction into the worktree while preserving local edits.
+   A fresh successful SessionStart preflight for this session and unchanged checkout already includes the document comparison. Otherwise follow the runbook for one preflight. Outside that flow, for material work depending on the Plan, run `npm run --silent plan:verificar -- --documentos` from the checkout root on the PC or in Cloud with Git, Node and npm. This compares the working copies of the Plan, catalog and execution prompt with the same revision of `main`. Reuse a successful result from this session for the same checkout and unchanged inputs, including the governance file, when its recorded revision is sufficient for the decision. Recheck after reconnecting, changing these inputs or needing the latest revision.
+   Keep the result and available `main` revision in the session. If GitHub or the tools are unavailable, record freshness as unknown and continue independent work. If the versions differ, preserve local edits and consult the guide before relying on them. On an older PC checkout, first fetch `main` and bring this instruction into the worktree while preserving local edits.
 4. Read `docs/product/TORO_BRAIN_CONSTITUTION.md`.
 5. Read `docs/product/TORO_BRAIN_MASTER_ARCHITECTURE.md` when scope/portfolio/product boundaries matter.
 6. Identify whether the task changes product core, Dreamcatcher reference implementation, infrastructure, data, integrations or presentation.

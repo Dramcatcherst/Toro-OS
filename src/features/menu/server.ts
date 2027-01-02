@@ -1,3 +1,4 @@
+import { krossWindow, KROSS_INFORMATION_MS } from "../kross/freshness";
 import "server-only";
 
 import toolboxManifest from "../../../data/toro_role_toolbox_v1.json";
@@ -7,6 +8,7 @@ import type { ToroResolvedContext } from "@/features/context/types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { portalReadRpcSelected } from "@/lib/server/portal-read-rpc";
 import { loadCanonicalBrainReadSliceWithClient, type CanonicalBrainReadSlice } from "@/features/brain/canonical-read";
+import { readMaintenanceRound } from "./maintenance-round";
 import { portalProjectFocus } from "./portal-projects";
 
 import { prioritizeToroMenuByAvailability, resolveToroMenu } from "./resolver";
@@ -67,31 +69,47 @@ async function probeCount(
   };
 }
 
-async function probeFilteredCount(
+// The menu has an organization context, but no selected property. Independent
+// counts could pair a healthy breakfast feed with another hotel's reservations.
+export async function probeArrivals(
   supabase: SupabaseServerClient,
-  schema: string,
-  table: string,
   orgId: string,
-  filters: Array<{ column: string; value: string | boolean }>,
 ): Promise<ToroSourceProbe> {
-  let query = supabase
-    .schema(schema)
-    .from(table)
-    .select("id", { count: "exact", head: true })
-    .eq("org_id", orgId);
+  const blocked = { readable: false, rows: 0 };
+  try {
+    const health = await supabase.schema("integrations").from("kross_snapshot_health")
+      .select("property_id,source_as_of,observed_at", { count: "exact" })
+      .eq("org_id", orgId)
+      .eq("snapshot_kind", "arrivals_departures_snapshot")
+      .eq("live_required", true)
+      .eq("use_as_current_state", true)
+      .eq("safe_for_current_state", true)
+      .eq("freshness_status", "fresh")
+      .limit(1);
+    if (health.error || health.count !== 1 || health.data?.length !== 1) return blocked;
+    const { property_id: property, source_as_of: cutoff, observed_at: seen } = health.data[0];
+    const current = () => krossWindow(cutoff, seen, Date.now(), KROSS_INFORMATION_MS) === "current";
+    if (typeof property !== "string" || !property.trim() || !current()) return blocked;
 
-  for (const filter of filters) {
-    query = query.eq(filter.column, filter.value);
+    // Count only the same property and capture. A recent sync cannot renew old data.
+    const { count, error } = await supabase.schema("operations").from("current_reservations_safe")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", orgId)
+      .eq("property_id", property)
+      .eq("snapshot_as_of", cutoff)
+      .eq("source_is_live", true)
+      .eq("data_quality_status", "verified")
+      .gte("last_synced_at", cutoff)
+      .lte("last_synced_at", new Date(Date.now()).toISOString());
+    if (error || count === null || !Number.isSafeInteger(count) || count < 0 || !current()) return blocked;
+    return { readable: true, rows: count, latestAt: cutoff, fresh: true };
+  } catch {
+    // A failed PMS read must not disable unrelated catalog or maintenance reads.
+    return blocked;
   }
-
-  const { count, error } = await query;
-  return {
-    readable: !error,
-    rows: error ? 0 : count ?? 0,
-  };
 }
 
-async function probeLatest(
+export async function probeLatest(
   supabase: SupabaseServerClient,
   schema: string,
   table: string,
@@ -100,21 +118,27 @@ async function probeLatest(
   freshnessHours?: number,
   countColumn = "id",
 ): Promise<ToroSourceProbe> {
-  const base = await probeCount(supabase, schema, table, orgId, countColumn);
-  if (!base.readable || base.rows === 0) return base;
-
-  const { data, error } = await supabase
+  // PostgREST returns the total before LIMIT in Content-Range. One request
+  // keeps the latest timestamp and count on the same database snapshot.
+  // transaction_date is NOT NULL. DESC NULLS FIRST matches a backward
+  // scan of bank_transactions_date_idx (org_id, transaction_date).
+  // Nullable snapshots must still prefer a known timestamp.
+  const nullsFirst = schema === "finance" && table === "bank_transactions" &&
+    latestColumn === "transaction_date";
+  const { data, error, count } = await supabase
     .schema(schema)
     .from(table)
-    .select(latestColumn)
+    .select([countColumn, latestColumn].join(","), { count: "exact" })
     .eq("org_id", orgId)
-    .order(latestColumn, { ascending: false })
+    .order(latestColumn, { ascending: false, nullsFirst })
     .limit(1);
 
-  if (error || !Array.isArray(data)) {
+  if (error || !Array.isArray(data) || count == null || count < 0 ||
+      data.length !== Math.min(count, 1)) {
     return { readable: false, rows: 0 };
   }
-
+  const base = { readable: true, rows: count };
+  if (count === 0) return base;
   const row = data[0] as unknown as Record<string, unknown> | undefined;
   const raw = row?.[latestColumn];
   const latestAt = typeof raw === "string" ? raw : null;
@@ -122,7 +146,7 @@ async function probeLatest(
   const fresh =
     freshnessHours === undefined
       ? undefined
-      : Number.isFinite(latestMs) &&
+      : Number.isFinite(latestMs) && latestMs <= Date.now() &&
         Date.now() - latestMs <= freshnessHours * 60 * 60 * 1000;
 
   return {
@@ -148,10 +172,7 @@ async function loadMenuSourceSnapshot(
     tasks,
     maintenanceEvents,
     inspectionFieldCapture,
-    reservations,
-    currentReservationsSafe,
-    krossCurrentHealth,
-    stays,
+    arrivals,
     rooms,
     villas,
     experiences,
@@ -170,13 +191,7 @@ async function loadMenuSourceSnapshot(
       24,
       "check_id",
     ),
-    probeLatest(supabase, "operations", "reservations", orgId, "snapshot_as_of", 6),
-    probeCount(supabase, "operations", "current_reservations_safe", orgId),
-    probeFilteredCount(supabase, "integrations", "kross_snapshot_health", orgId, [
-      { column: "live_required", value: true },
-      { column: "safe_for_current_state", value: true },
-    ]),
-    probeCount(supabase, "operations", "stays", orgId),
+    probeArrivals(supabase, orgId),
     probeCount(supabase, "core", "rooms", orgId),
     probeCount(supabase, "core", "villas", orgId),
     probeCount(supabase, "catalog", "experiences", orgId),
@@ -189,10 +204,7 @@ async function loadMenuSourceSnapshot(
     tasks,
     maintenanceEvents,
     inspectionFieldCapture,
-    reservations,
-    currentReservationsSafe,
-    krossCurrentHealth,
-    stays,
+    arrivals,
     rooms,
     villas,
     experiences,
@@ -622,65 +634,7 @@ async function loadCapabilityFocus(
   }
 
   if (capability === "maintenance.priorities") {
-    const { data: roundData, error: roundError } = await supabase
-      .schema("facilities")
-      .from("inspection_rounds")
-      .select("round_key, zone_label, status, created_at")
-      .eq("org_id", orgId)
-      .like("round_key", "MNT-DAILY-P0-P1-%")
-      .order("created_at", { ascending: false })
-      .limit(1);
-
-    if (roundError || !Array.isArray(roundData) || !roundData.length) {
-      return null;
-    }
-
-    const round = roundData[0] as unknown as Record<string, unknown>;
-    const roundKey = cleanText(round.round_key);
-    if (!roundKey) return null;
-
-    const { data, error } = await supabase
-      .schema("facilities")
-      .from("inspection_field_capture_v")
-      .select("check_order, area_label, check_text, result_status, requires_supervisor_review, closure_ready")
-      .eq("org_id", orgId)
-      .eq("round_key", roundKey)
-      .order("check_order", { ascending: true })
-      .limit(12);
-
-    if (error || !Array.isArray(data)) return null;
-
-    const pending = data.filter((raw) => {
-      const row = raw as unknown as Record<string, unknown>;
-      return cleanText(row.result_status) === "pending";
-    });
-
-    const displayRows = pending.length ? pending : data;
-
-    return {
-      capability,
-      label,
-      items: displayRows.map((raw) => {
-        const row = raw as unknown as Record<string, unknown>;
-        const area = cleanText(row.area_label);
-        const status = cleanText(row.result_status) ?? "pending";
-        const supervisor = row.requires_supervisor_review === true;
-        return {
-          title: cleanText(row.check_text) ?? "Check de mantenimiento",
-          meta: [
-            area,
-            status === "pending" ? "Pendiente" : status,
-            supervisor ? "Revisión supervisor" : null,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          detail:
-            row.closure_ready === true
-              ? "Listo para cierre según evidencia registrada."
-              : undefined,
-        };
-      }),
-    };
+    return readMaintenanceRound(supabase, orgId, label);
   }
 
   if (capability === "catalog.experiences") {
@@ -728,7 +682,7 @@ function capabilityNote(
     "operations.exceptions": "Excepciones operativas recientes disponibles.",
     "catalog.rooms_villas": "Catálogo interno de habitaciones y villas disponible.",
     "catalog.experiences": "Catálogo de experiencias disponible.",
-    "maintenance.priorities": "Ronda diaria y checks de mantenimiento disponibles.",
+    "maintenance.priorities": "Consulta de la última ronda registrada. Verifica la fecha antes de actuar.",
     "maintenance.my_tasks": "Tareas recientes de mantenimiento disponibles.",
     "operations.hotel_today": "Lectura operativa actual disponible.",
   };

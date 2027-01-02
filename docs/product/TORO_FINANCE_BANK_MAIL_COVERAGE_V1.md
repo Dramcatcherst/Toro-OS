@@ -55,7 +55,7 @@ Existing portal, no new app or navigation silo. A compact **Finanzas › Cobertu
 | PayPal USD | Partial operational evidence | Monthly exports incl. gross/fees/refunds/FX/net payout | 📩 after business validation |
 | BAC loan ••••2411 | Product observed | Contractual schedule; principal/interest/insurance split | 📩 |
 
-**📩 means:** configure verified business-use statements/documents to arrive automatically at `admin@dreamcatcherhotel.com`. It does **not** mean the routing change is already executed. Close this action only after authenticated provider change + new test document received at admin + retained receipt.
+**📩 means:** configure verified business-use statements/documents to arrive automatically at `mailbox-001@example.invalid`. It does **not** mean the routing change is already executed. Close this action only after authenticated provider change + new test document received at admin + retained receipt.
 
 ### Completeness rule
 A month/account is complete only when TORO can resolve: issuer + masked instrument + legal/business scope + period/cutoff + original statement/export + opening/closing balance when applicable + movements + payment/settlement evidence where applicable + mapped Alegra ledger + reconciliation status. Index rows, alerts, screenshots, derived spreadsheets and ZIP filenames are discovery evidence, not substitutes for the original.
@@ -77,7 +77,7 @@ TORO may inventory, compare, prepare provider-specific steps, detect missing per
 <!-- BEGIN:ADMIN_MAIL_VERIFICATION_20261021 -->
 ## Admin mailbox verification — 2026-10-21
 
-Direct search of `admin@dreamcatcherhotel.com` for 2026 found **no monthly account/card statements** for the currently tracked BAC, Banco Nacional, BCR, LAFISE, WINK or PayPal instruments.
+Direct search of `mailbox-001@example.invalid` for 2026 found **no monthly account/card statements** for the currently tracked BAC, Banco Nacional, BCR, LAFISE, WINK or PayPal instruments.
 
 Observed exceptions:
 - BAC does send some **transaction/transfer alerts** to the hotel mailbox; these are not monthly statements.
@@ -90,17 +90,27 @@ Therefore the current 📩 / `CONFIGURAR_A_ADMIN` remediation remains valid for 
 <!-- BEGIN:INVOICE_ADMIN_ROUTING_20261021 -->
 ## Supplier invoice routing verification — 2026-10-21
 
-Direct mailbox review shows that supplier invoices are **not consistently arriving at `admin@dreamcatcherhotel.com`**.
+Direct mailbox review shows that supplier invoices are **not consistently arriving at `mailbox-001@example.invalid`**.
 
 Observed patterns:
-- some Costa Rican electronic invoices arrive at `info@dreamcatcherhotel.com` instead of admin;
+- some Costa Rican electronic invoices arrive at `mailbox-002@example.invalid` instead of admin;
 - at least one ICE electronic invoice reached a personal mailbox first and was manually forwarded to admin;
 - foreign invoices/receipts may arrive to different hotel aliases and must be normalized separately;
 - arrival of one supplier's invoice does not prove the supplier list is correctly configured.
 
-**Owner rule:** extend 📩 / `CONFIGURAR_A_ADMIN` to **supplier invoices and fiscal documents** used by Dreamcatcher, not just bank/card statements. For verified hotel suppliers, configure the billing recipient to `admin@dreamcatcherhotel.com` where the provider permits it; retain `info@dreamcatcherhotel.com` only as an approved secondary copy when useful.
+**Owner rule:** extend 📩 / `CONFIGURAR_A_ADMIN` to **supplier invoices and fiscal documents** used by Dreamcatcher, not just bank/card statements. For verified hotel suppliers, configure the billing recipient to `mailbox-001@example.invalid` where the provider permits it; retain `mailbox-002@example.invalid` only as an approved secondary copy when useful.
 
 For Costa Rican electronic invoicing, the target evidence package is the fiscal document set actually issued (for example XML/PDF and response/acceptance artifacts when applicable), plus payment evidence. A forwarded copy is useful evidence but does not prove the supplier's billing destination is correctly configured.
 
 Routing is complete only after a new supplier invoice is received directly at admin and matched to the correct supplier/entity.
 <!-- END:INVOICE_ADMIN_ROUTING_20261021 -->
+
+## FIONA · Comprobación local del detalle antes de admitirlo
+
+Tras el [control de cobertura](../sql/TORO_COBERTURA_EXTRACTOS.sql), comprobar en privado la huella del PDF, titular, organización, propiedad, cuenta, moneda y corte. Comparar un solo extracto con una instantánea de ese mismo ámbito. Evitar filtrar por mes del movimiento. Conservar los originales fuera del repositorio.
+
+El [verificador local](../../scripts/finance/statement_detail.py) admite la plantilla mensual en español con moneda U.S. DOLLAR, referencia de nueve cifras y dos columnas. Usar texto de `pdftotext -layout` con saltos de página y un `Header` independiente con importes `Decimal`. Llamar a `read_statement(layout, header)` y a `compare(rows, stored)` con las filas actuales como objetos `Entry`. El resultado conserva cantidades de faltantes y sobrantes por fecha, referencia, sentido e importe. Mantener los ceros de referencia. Una repetición parcial necesita identificación por posición en el original.
+
+Detener la admisión si falla la lectura, hay diferencias o faltan comprobantes. Revisar manualmente cambios de plantilla, columnas desplazadas y fechas fuera de la ventana admitida de 62 días. Confirmar los importes con una segunda lectura. El cotejo aritmético no clasifica gastos ni confiere permiso contable. El verificador carece de escritor y de conexión a producción. Para revertir su incorporación basta revertir el cambio técnico.
+
+Prueba sintética de regresión en CI y local con `python3 -m unittest discover -s tests -p 'test_statement_detail.py' -v`.

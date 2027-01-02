@@ -61,6 +61,9 @@ Historical hospitality skill design from 2026-08-09 remains useful reference. Th
 
 ## 4. Distinctive agent DNA
 
+La [identidad verbal oficial](TORO_BRAIN_GENERAL_PLAN.md#toro-identidad-verbal-20261221) define la personalidad compartida. Los especialistas conservan su propia voz, facultades y límites: TERE no impone la irreverencia a huéspedes; FIONA mantiene rigor y evidencia; RICO prioriza acción práctica, SKY creatividad responsable y SOBRESITO precisión técnica. TORO es firme, noble, revisa consecuencias y verifica; no promete resultados sin respaldo. El [contrato de consumo](TORO_BRAND_CONTRACT.md#identidad-verbal-y-consumo) distingue política, skill/configuración y prueba de uso. No crear agentes ni elevar autonomía por este cambio.
+
+
 ### TORO
 **Role:** executive orchestrator / general manager brain.  
 **Voice:** calm, direct, challenging, systemic, decisive, evidence-aware.  
@@ -796,8 +799,10 @@ Proyectar capacidad, costos, deuda técnica, confiabilidad, demanda y necesidade
 
 Medir aceptación en destino, errores y reproceso, tiempo humano requerido, costo por resultado aceptado, continuidad y beneficio del negocio. Detener o revertir una mejora que degrade el resultado acordado. Un ciclo se cierra con resultado, estado y siguiente paso; «seguir mejorando» no autoriza ejecución ilimitada ni otro programador en segundo plano.
 
+## 20. R38 — séptimo perfil candidato y evaluación ampliada (02/01/2027)
 
+**TARGET / candidato técnico, no activo.** Continúa el expediente #30 y la propuesta principal #603, que conserva el diseño R13–R37 y el cruce de #604. Seis perfiles activos del registro, 17 playbooks y 54 capacidades conservan exactamente sus titulares y claves vigentes. El perfil LAIKA figura separadamente en el archivo candidato existente `data/toro_agent_r15_candidate_cases.json`: cinco playbooks legales, cero capacidades activas, cero permisos nuevos, sin ruta operativa. RICO/FIONA/LAIKA conservan las cuatro transferencias como diferidas. TORO atiende por el responsable actualmente autorizado y deriva cuestiones legales a profesionales habilitados; no hay representación, firma, trámite, pago, sanción, certificación de título ni decisión laboral delegada por el candidato.
 
-## R13 — Propuesta de evolución de agentes (17/12/2026)
+Los diez escenarios LAIKA quedan enlazados a los cinco playbooks y a las diez categorías. El validador candidato reutiliza los 60 casos originales y compone un conjunto equilibrado de 70 sin duplicar el conjunto base; también verifica las 54 afirmaciones específicas existentes. A0–A3 permite observar, explicar, recomendar y preparar sin efecto externo; corrige las etiquetas históricas de borrador que aparecen en anexos. A4–A6 no se conceden por esta revisión.
 
-Consultar [arquitectura candidata y matriz de evaluación R13](TORO_AGENT_ARCHITECTURE_R13_CANDIDATE.md), expediente #30. FIONA exclusivamente financiera; LAIKA candidata jurídica, permisos, catastro, cumplimiento y derecho laboral. Las cuatro transferencias propuestas no alteran las asignaciones vigentes. Se mantienen seis identidades, 17 playbooks y 54 capacidades canónicas hasta aprobación, pruebas independientes y migración versionada. Sin activación ni despliegue. La propuesta queda subordinada al Plan General único.
+No se añade otro registro de ejecución, aplicación, cola, scheduler, proveedor ni modelo. La composición común y las referencias por dominio de R31 son el diseño; cada consumidor debe acreditar revisión/hash y la ruta/permiso efectiva antes de promoción. Véase el [runbook de evaluación](../runbooks/TORO_AGENT_RUNTIME_EVAL_V1.md#12-candidato-r38--70-casos-sin-activar-laika). Pruebas sintéticas y telemetría declarada no constituyen evidencia de operación ni ahorro.

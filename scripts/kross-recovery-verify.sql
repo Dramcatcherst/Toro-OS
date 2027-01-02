@@ -4,13 +4,16 @@
 begin;
 create temporary table kross_recovery_check on commit drop as
 with manifest as (
-  select convert_from(contents,'UTF8')::jsonb as body from private.kross_recovery_objects
+  select convert_from(contents,'UTF8')::jsonb as body, record_count from private.kross_recovery_objects
   where property_id=:'property_id'::uuid and source_key='manifest/verified-inputs-v1'
+    and source_kind='hotel_reference' and media_type='application/json'
     and digest_sha256=decode(:'manifest_sha256','hex') and digest_sha256=sha256(contents)
 ), requested as (
-  select e.* from manifest m cross join lateral jsonb_to_recordset(m.body->'entries')
-    as e(key text,sha256 text,bytes integer,rows integer,kind text,source_as_of timestamptz)
+  select e.*, jsonb_typeof(item->'bytes')='number' and jsonb_typeof(item->'rows')='number' as numeric_counts
+  from manifest m cross join lateral jsonb_array_elements(m.body->'entries') as entries(item)
+  cross join lateral jsonb_to_record(item) as e(key text,sha256 text,bytes integer,rows integer,kind text,source_as_of timestamptz)
   where m.body->>'format'='toro-kross-manifest-v1' and m.body->>'property_id'=(:'property_id'::uuid)::text
+    and jsonb_array_length(m.body->'entries')=m.record_count
 ), loaded as (
   select r.*,o.source_kind,o.contents, o.record_count as stored_rows, o.source_as_of as stored_source_as_of,
     case when o.media_type='application/json' then convert_from(o.contents,'UTF8')::jsonb end as restored
@@ -23,8 +26,12 @@ select *, case when restored->>'format'='toro-kross-rows-v1' then jsonb_array_le
 from loaded;
 
 do $$ begin
-  if not exists(select 1 from kross_recovery_check) or exists(
-    select 1 from kross_recovery_check where contents is null or octet_length(contents) is distinct from bytes
+  if not exists(select 1 from kross_recovery_check)
+    or exists(select 1 from kross_recovery_check group by key having count(*)>1)
+    or exists(
+    select 1 from kross_recovery_check where contents is null or numeric_counts is not true
+      or rows is null or restored_rows is null or key like 'manifest/%'
+      or octet_length(contents) is distinct from bytes
       or encode(sha256(contents),'hex') is distinct from sha256 or source_kind is distinct from kind
       or stored_source_as_of is distinct from source_as_of or stored_rows is distinct from rows
       or restored_rows is distinct from rows

@@ -6,6 +6,9 @@
 
 ## Decision
 
+La [identidad verbal oficial](TORO_BRAIN_GENERAL_PLAN.md#toro-identidad-verbal-20261221) gobierna la voz y presentación de TORO en ChatGPT, agentes y material generado. Consumir por referencia el [contrato de marca](TORO_BRAND_CONTRACT.md#identidad-verbal-y-consumo), no multiplicar perfiles, instrucciones maestras ni fuentes. Una actualización de memoria conversacional no acredita cambios de skill/plugin publicado ni del runtime.
+
+
 TORO uses OpenAI/ChatGPT capabilities as **surfaces, workers, runtimes and distribution channels** over the same TORO Brain and Control Plane.
 
 None of these becomes a competing source of truth, backlog, memory authority, permission system or approval universe.

@@ -99,7 +99,7 @@ it.each([
   const rows = completeCatalogueRows(); rows[0].url = url;
   expect(projectCompleteCatalogueRows(context, rows)).toEqual([]);
 });
-it.each(["https://example.test/#/open?view=x", "mailto:hotel@example.test?subject=Hello%20there&body=Good%20morning", "tel:+50626401234"])("retains safe contact and hash-route destinations: %s", url => {
+it.each(["https://example.test/#/open?view=x", "mailto:hotel@example.test?subject=Hello%20there&body=Good%20morning", "tel:+12025550147"])("retains safe contact and hash-route destinations: %s", url => {
   const rows = completeCatalogueRows(); rows[0].url = url;
   expect(projectCompleteCatalogueRows(context, rows)).toHaveLength(244);
 });

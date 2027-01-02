@@ -25,6 +25,15 @@ operating_configuration:
     status: adopted_governance_runtime_controls_require_receipts
     registration_does_not_prove_coverage_savings_or_activation: true
   cloud_autonomy:
+    codex_checkout:
+      state: versioned_candidate_runtime_acceptance_pending
+      runbook: docs/runbooks/TORO_CLOUD_CHECKOUT.md
+      preflight: scripts/toro-cloud-preflight.sh
+      base_branch: main
+      synchronize_only_clean_ancestor_defaults: true
+      preserve_branch_and_local_work: true
+      private_execution_receipts_in_plaza_toro: true
+      runtime_activation_applied_here: false
     directive_date: "2026-11-11"
     authority: docs/product/TORO_BRAIN_GENERAL_PLAN.md
     section_marker: CLOUD_AUTONOMY_OWNER_DIRECTIVE_20261111
@@ -135,6 +144,12 @@ operating_configuration:
     cross_task_grouping_uses_correlation_not_synthetic_parent_task: true
     current_inference_reservation_is_not_cross_task_or_global_budget: true
     incremental_extraction_requires_coverage_checkpoint_and_custody: true
+    reuse_checked_source_revision_before_reading_again: true
+    shared_review_statuses: [verified, pending, blocked]
+    reopen_on: [source_revision, correction, freshness_expiry, material_signal]
+    checkpoint_records: [scope, source, object_id, revision_or_cursor, source_as_of, coverage, evidence_ref, owner, next_trigger]
+    quota_exhaustion_stops_provider_retries_until_verified_recovery: true
+    usage_observed_once_per_window_and_shared_by_integration_owner: true
     unknown_effect_requires_destination_reconciliation_before_retry: true
     planning_is_not_claim_or_provider_dispatch: true
     automatic_tool_grouping_and_consumer_ack: unverified
@@ -236,7 +251,8 @@ finance_document_control:
     - docs/product/TORO_BRAIN_GENERAL_PLAN.md
     - docs/product/TORO_FINANCE_BANK_MAIL_COVERAGE_V1.md
     - docs/product/TORO_FINANCE_EXPENSE_EVIDENCE_POLICY_V1.md
-  preferred_business_statement_mailbox: admin@dreamcatcherhotel.com
+  # El alias es ilustrativo. Resolver el buzón vigente en el registro privado antes de operar.
+  preferred_business_statement_mailbox: mailbox-001@example.invalid
   routing_symbol: "📩"
   routing_symbol_meaning: CONFIGURAR_A_ADMIN
   routing_requires_verified_business_scope: true
@@ -707,6 +723,13 @@ brand:
   canonical_name: TORO
   visible_brand: TORO
   identity: blue_bull_brain_chip
+  verbal_identity:
+    decision_date: "2026-12-21"
+    authority: "docs/product/TORO_BRAIN_GENERAL_PLAN.md#toro-identidad-verbal-20261221"
+    consumer_contract: "docs/product/TORO_BRAND_CONTRACT.md#identidad-verbal-y-consumo"
+    runtime_projection: operations.knowledge_items/toro_brand_identity_v2
+    status: owner_approved_runtime_sync_requires_evidence
+    changes_permissions_or_capabilities: false
   metaphor:
     bull: business_or_living_organization
     brain_chip: biological_intelligence_plus_ai_computation
@@ -889,7 +912,7 @@ cognitive_proving_ground:
     owner_hold: NO_INVITE_DISPATCH_UNTIL_IDENTITY_EXACT_DELIVERY_ROLE_AND_ROLLBACK_ARE_VERIFIED
     production_baseline:
       readback_at_local: "2026-10-20 America/Costa_Rica"
-      source: canonical_supabase_abtyrbqlqbsastmridzp_read_only
+      source: canonical_supabase_read_only
       organization_memberships_exists: true
       canonical_membership_table: identity.organization_memberships
       legacy_public_membership_draft_canonical: false

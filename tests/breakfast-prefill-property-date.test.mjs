@@ -7,6 +7,8 @@ if (!runtime?.startsWith("file:")) throw new Error("Local PostgreSQL QA runtime 
 const { PGlite } = await import(runtime);
 const forward = readFileSync(new URL("../supabase/migrations/20261208200617_breakfast_prefill_property_date.sql", import.meta.url), "utf8");
 const rollback = readFileSync(new URL("../supabase/drafts/20261208200617_breakfast_prefill_property_date_rollback.sql", import.meta.url), "utf8");
+const statusForward = readFileSync(new URL("../supabase/migrations/20261213041407_kross_breakfast_status_guard_r147.sql", import.meta.url), "utf8");
+const statusRollback = readFileSync(new URL("../supabase/drafts/20261213041407_kross_breakfast_status_guard_r147_rollback.sql", import.meta.url), "utf8");
 const database = await PGlite.create();
 const originalClock = Date.now;
 const org = "00000000-0000-4000-8000-000000000001";
@@ -60,6 +62,7 @@ before(async () => {
   await database.exec("GRANT SELECT ON operations.breakfast_prefill_candidates TO breakfast_qa_reader");
   const initial = await signature();
   await database.exec(forward);
+  await database.exec(statusForward);
   assert.deepEqual(await signature(), initial);
 });
 beforeEach(async () => {
@@ -146,7 +149,57 @@ test("rollback and reapplication preserve the view identity, columns, invoker op
   assert.deepEqual(await signature(),originalSignature);
   assert.deepEqual((await candidates()).map(r => [r.kross_reference,r.service_date]),[["next_morning","2026-12-10"]]);
   await database.exec(forward);
+  await database.exec(statusForward);
   assert.deepEqual(await signature(),originalSignature);
   assert.deepEqual((await candidates()).map(r => [r.kross_reference,r.service_date]),[["local_morning","2026-12-09"]]);
   assert.deepEqual((await database.query("SELECT count(*)::int AS n FROM operations.reservations")).rows,[{n:2}]);
+});
+
+test("native cancellations, checkout and review states cannot authorize breakfast prefill", async () => {
+  const blocked = ["Cancelada", "CANC", "Check-out", "OUT", "CHECKI",
+    "Reserva Nueva (Revisar)", "WAIT", "PAY", "PAGAAL", "NOCOBR",
+    "Pendiente de Pago", "Pendiente de pago", "Paga al Check-In", "NO COBRAR (paga ota)",
+    "custom_unknown", "", null];
+  for (const [index, status] of blocked.entries()) await add(`blocked-${index}`, { status });
+  const rows = (await database.query(`SELECT reservation_status, source_fresh_and_eligible, prefill_state
+    FROM operations.breakfast_prefill_candidates ORDER BY kross_reference`)).rows;
+  assert.equal(rows.length, blocked.length);
+  for (const row of rows) {
+    assert.equal(row.source_fresh_and_eligible, false, `Status ${row.reservation_status} must stay on hold`);
+    assert.equal(row.prefill_state, "BLOCKED_RESERVATION_STATUS");
+  }
+  assert.deepEqual(rows.map(r => r.reservation_status).sort(), [...blocked].sort());
+});
+
+test("confirmed and checked-in native statuses remain candidates without rewriting source status", async () => {
+  const allowed = ["confirmed", "CONF", "IN", "Check-in", "Confirmada (Lista para Check In)"];
+  for (const [index, status] of allowed.entries()) await add(`eligible-${index}`, { status });
+  assert.deepEqual((await database.query(`SELECT reservation_status, source_fresh_and_eligible, prefill_state
+    FROM operations.breakfast_prefill_candidates ORDER BY kross_reference`)).rows,
+    allowed.map(status => ({reservation_status: status, source_fresh_and_eligible: true, prefill_state: "READY_FOR_PREFILL"})));
+});
+
+test("fresh manual snapshots remain excluded even with a confirmed status", async () => {
+  await add("manual");
+  await database.exec("UPDATE operations.reservations SET source_is_live=false, data_quality_status='review'");
+  assert.deepEqual(await candidates(), []);
+});
+
+test("status rollback restores its exact preimage without changing grants, data or view identity", async () => {
+  await add("cancelled-native", { status: "Cancelada" });
+  const protectedSignature = await signature();
+  await database.exec(statusRollback);
+  assert.deepEqual(await signature(), protectedSignature);
+  assert.equal((await candidates())[0].source_fresh_and_eligible, true);
+  await database.exec(statusForward);
+  assert.deepEqual(await signature(), protectedSignature);
+  assert.equal((await candidates())[0].source_fresh_and_eligible, false);
+  assert.deepEqual((await database.query("SELECT status FROM operations.reservations")).rows,[{status:"Cancelada"}]);
+});
+
+test("a repeated status migration rejects a changed definition instead of overwriting it", async () => {
+  const protectedSignature = await signature();
+  await assert.rejects(database.exec(statusForward), /breakfast view changed since reviewed preimage/);
+  await database.exec("ROLLBACK");
+  assert.deepEqual(await signature(), protectedSignature);
 });

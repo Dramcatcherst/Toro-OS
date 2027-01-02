@@ -51,6 +51,9 @@ For Dreamcatcher:
 
 ## 2. Naming
 
+Para lenguaje visible, aplicar la [identidad verbal oficial](TORO_BRAIN_GENERAL_PLAN.md#toro-identidad-verbal-20261221) y el [contrato de consumo](TORO_BRAND_CONTRACT.md#identidad-verbal-y-consumo). Usar lema solo cuando ayude a identificar la marca; no añadir ruido a flujos de trabajo ni modificar identidad de huéspedes/tenant. La regla de evidencia prevalece sobre el eslogan.
+
+
 Visible product brand: **TORO**.
 
 Allowed module names:
