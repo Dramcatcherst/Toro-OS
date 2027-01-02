@@ -126,6 +126,9 @@ jobs:
             tests/finance-coverage.test.mjs \
             tests/portfolio-coverage.test.mjs
 
+      - name: Revenue rate comparison and local pilot (synthetic)
+        run: node --test tests/revenue-rate-comparison.test.mjs tests/rate-pilot.test.mjs
+
       - name: Lint
         run: npm run lint
 
