@@ -9,7 +9,7 @@ const rules = [
   ["connection", /\b(?:postgres(?:ql)?|mysql):\/\/[^\s/:]+:[^@\s]+@/i],
   ["project-url", /\b[a-z0-9]{20}\.supabase\.co\b/i],
   ["project-ref", /(?:\bproject(?:[_ -]?(?:ref|id))?|proyecto)\s*[\x22'\x60:= ]+\b[a-z0-9]{20}\b/i],
-  ["scope-id", /\b(?:org(?:anization)?|property|tenant|hotel|p_org|p_property)(?:_?id)?\b[\x22'\x60:=,\s]+[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}\b/i],
+  ["scope-id", /\b(?:org(?:anization)?|property|tenant|hotel|p_org|p_property)(?:_?id)?\b[\x22'\x60:=,\s]+(?![01]0000000-0000-4000-8000-000000000\d{3}\b)[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}\b/i],
   ["contact", /[\w.+-]+@(?!(?:[\w-]+\.)*(?:example\.(?:com|net|org)|invalid|test|localhost)\b(?!\.))[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/i],
   ["phone", /(?:^|[^\d])\+506[ -]?[2-8]\d{3}[ -]?\d{4}(?!\d)/],
 ];

@@ -49,3 +49,10 @@ test("distinguishes a Git SSH remote from a contact and catches private scope li
     "+git@" + "github.com:owner/repo.git", "+ssh://git@" + "github.com/owner/repo.git"];
   assert.deepEqual(inspect([], patch(lines)), { "scope-id": 1, "project-ref": 1 });
 });
+
+test("permits only the narrow numeric fixture range used by the task tests", () => {
+  const marker = "10000000-0000-4000-8000-000000000";
+  const lines = ["+org = " + marker + "001", "+p_org: " + marker + "002",
+    "+property = " + marker + "902", "+property = " + marker + "abc"];
+  assert.deepEqual(inspect([], patch(lines)), { "scope-id": 1 });
+});
