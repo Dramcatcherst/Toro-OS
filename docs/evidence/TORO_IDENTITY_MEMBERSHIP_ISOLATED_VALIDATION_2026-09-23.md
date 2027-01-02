@@ -3,7 +3,7 @@
 **Date:** 2026-09-23  
 **Status:** ISOLATED VALIDATION PASS / PRODUCTION NOT APPLIED  
 **Canonical target:** `identity.organization_memberships`  
-**Canonical Supabase:** `abtyrbqlqbsastmridzp`
+**Canonical Supabase:** `PROJECT_REF`
 
 ## Architecture decision
 

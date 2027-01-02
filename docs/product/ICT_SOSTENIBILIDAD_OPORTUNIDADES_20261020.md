@@ -12,7 +12,7 @@ Mejorar contribución neta, calidad del huésped, cumplimiento y tiempo del prop
 - No presentar solicitudes, hacer gastos, publicar declaraciones ambientales ni alterar datos oficiales sin autorización.
 
 ## Calendario y automatización
-- Evento confirmado 2026-10-23, todo el día: `Dreamcatcher · Revisión ICT y sostenibilidad`, calendario `admin@dreamcatcherhotel.com`.
+- Evento confirmado 2026-10-23, todo el día: `Dreamcatcher · Revisión ICT y sostenibilidad`, calendario `mailbox-001@example.invalid`.
 - Automatización ICT diaria previamente creada. No duplicar.
 - Responsables funcionales propuestos: Administración (expediente), Finanzas (incentivos), Operaciones (CST), Recepción (RED SOFIA), Comercial (promoción), TORO (medición y evidencia).
 
