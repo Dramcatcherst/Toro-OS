@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { ToroResolvedContext } from "@/features/context/types";
 
@@ -308,4 +308,39 @@ describe("C50-07 coherent internal-work membership", () => {
     expect(canCreateToroInternalWork({ ...actor, allowedDataScopes: [] })).toBe(false);
     expect(canCreateToroInternalWork({ ...actor, membership: { ...actor.membership!, orgId: "other" } })).toBe(false);
   });
+});
+
+vi.mock("@/features/context/resolver", () => ({ resolveToroContext: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createServerSupabaseClient: vi.fn() }));
+
+it("denies a staff task even with writes enabled and an owner role claimed in the payload", async () => {
+  const { POST } = await import("@/app/api/brain/internal-work/route");
+  const { resolveToroContext } = await import("@/features/context/resolver");
+  const { createServerSupabaseClient } = await import("@/lib/supabase/server");
+  const staff = context(["EMPLEADO"], "Recepción");
+  staff.membership = {
+    ...staff.membership!,
+    membershipType: "employee",
+    positionCode: "RECEPTION",
+    positionName: "Recepción",
+  };
+  vi.mocked(resolveToroContext).mockResolvedValueOnce(staff);
+  vi.stubEnv("TORO_INTERNAL_WORK_WRITE_ENABLED", "true");
+  try {
+    const response = await POST(new Request("https://example.invalid/api/brain/internal-work", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "maintenance.task",
+        title: "Revisar luminaria",
+        idempotencyKey: "wa:pilot_test_001",
+        roles: ["ADMIN"],
+        membershipType: "owner",
+      }),
+    }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ state: "forbidden" });
+    expect(createServerSupabaseClient).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

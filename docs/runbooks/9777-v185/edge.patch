@@ -1,0 +1,114 @@
+diff --git a/v184/index.js b/next/index.js
+index 48b29ad..f3bc2a1 100644
+--- a/v184/index.js
++++ b/next/index.js
+@@ -6 +6 @@ import {isPhoneLinkCommand,receivePhoneLink} from './phone-link.mjs';
+-const v3Build='7a1599d0aa804f7fc2fc6d7db907c55fb775ef359096fe9a3206db5e4aae3d28';
++const v3Build='d23b12b843ba4d0df22722617accf36210cbff0de91dcbbc69f9e6c3a5f76e9a';
+diff --git a/v184/v3-bridge.mjs b/next/v3-bridge.mjs
+index 5341846..66a148a 100644
+--- a/v184/v3-bridge.mjs
++++ b/next/v3-bridge.mjs
+@@ -45,0 +46,14 @@ for(const [i,[,label]] of workCommands.entries())names.set(label,11+i);
++// Stable across phones. Each selection is a fresh scoped room_read, never cached hotel data.
++const villaMenus={TO:[7,30,31],MK:[8,32,33],DC:[10,34,35]};
++const cardLinks=new Map();
++for(const [key,[,beds,extras]] of Object.entries(villaMenus)){
++ cardLinks.set(beds,{key,page:'beds'});
++ cardLinks.set(extras,{key,page:'extras'});
++ options.set(beds,'Ver camas');
++ options.set(extras,'Servicios');
++}
++for(const key of Object.keys(units).filter(k=>/^\d+$/.test(k))){
++ const n=100+Number(key);
++ cardLinks.set(n,{key,page:'detail'});
++ options.set(n,'Ver detalles');
++}
+@@ -53 +67 @@ export function buttonCommand(m){
+- const n=/^toro3:(0|[1-9]\d?)$/.exec(id)?.[1];
++ const n=/^toro3:(0|[1-9]\d{0,2})$/.exec(id)?.[1];
+@@ -66 +80 @@ function workIntent(text){
+- const digits=/^(?:0|[1-9]\d?)$/.test(normalized);
++ const digits=/^(?:0|[1-9]\d{0,2})$/.test(normalized);
+@@ -68,0 +83,4 @@ function workIntent(text){
++ if(cardLinks.has(n)){
++  const {key,page}=cardLinks.get(n);
++  return {kind:'room_read',key,page,roomId:units[key],plain};
++ }
+@@ -126 +144 @@ function workReply(intent,data,owner){
+-  if(!data.shifts.length)return screen('No veo turnos publicados para vos en los próximos 7 días. Confirmá con tu responsable antes de asumir que tenés libre.',[0,19]);
++  if(!data.shifts.length)return screen('No encuentro turnos publicados para vos entre hoy y los próximos 6 días.\n\nConfirmá tu horario con Gerencia o Recepción antes de asumir que tenés libre.',[0,19]);
+@@ -154,0 +173,5 @@ export function v3Intent(text,owner=false){
++ const full=/^(?:\/?toro\s+)?(?:ficha completa|detalles?|amenidades)(?:\s+de)?\s+(?:la\s+)?(?:habitaci[oó]n\s*)?#?\s*(\d{1,2})[.!?]?$/iu.exec(t);
++ if(full){
++  const key=String(Number(full[1])),plain=!/^\/?toro\s/iu.test(t);
++  return Object.hasOwn(units,key)?{kind:'room_read',key,roomId:units[key],page:'detail',plain}:{kind:'menu.show',page:2,unknownRoom:true,plain};
++ }
+@@ -159,0 +183 @@ export function v3Intent(text,owner=false){
++ if(room?.kind==='room_read'&&/(?:complet[ao]|detalles|todo sobre|todos los datos|toda la info)/iu.test(t))return {...room,page:'detail'};
+@@ -210 +234 @@ export async function runV3(job,deps){
+-   answer=detalleDireccion(r,intent.key);
++   answer=detalleDireccion(r,intent.key,intent.page,true);
+@@ -219 +243 @@ export async function runV3(job,deps){
+-  answer=publica(r,title,villa,intent.key);
++  answer=publica(r,title,villa,intent.key,intent.page);
+@@ -223 +247,4 @@ export async function runV3(job,deps){
+- if(intent.kind==='room_read'&&typeof answer==='string')answer=screen(answer,[2,19,0]);
++ if(intent.kind==='room_read'&&data?.state==='read'&&typeof answer==='string'){
++  const detail=100+Number(intent.key);
++  answer=screen(answer,cardLinks.has(detail)&&!intent.page&&data.room.kind!=='pending'?[detail,2,0]:[2,19,0]);
++ }
+@@ -270 +297 @@ function ficha(titulo,bloques,pie){
+-function publica(r,title,villa,key){
++function publica(r,title,villa,key,page){
+@@ -298 +325 @@ function publica(r,title,villa,key){
+- if(extras.length)bloques.push('*Incluye*\n'+extras.join(' · '));
++ if(page==='detail'&&extras.length)bloques.push('*Incluye*\n'+extras.join(' · '));
+@@ -301 +328 @@ function publica(r,title,villa,key){
+-function detalleDireccion(r,key){
++function detalleDireccion(r,key,page,interactive=false){
+@@ -305,2 +332,2 @@ function detalleDireccion(r,key){
+- const blocks=[],warn=[];
+- if(v)blocks.push(lineas([habitaciones(r.room_count),personas(r.max_capacity)+' en configuración base',clean(d.descripcion)]));
++ const blocks=[],warn=[],bedLines=[],checks=new Map();
++
+@@ -318 +345,12 @@ function detalleDireccion(r,key){
+-  blocks.push((v?'*#'+x.room_number+(x.optional?' opcional fuera de la base':'')+'*\n':'')+lineas([cap,...avisos(x.por_confirmar),camasLinea(beds),cocina,x.floor_level!=null?'Nivel '+x.floor_level:'',vista,terraza]));
++  const level=x.floor_level!=null?'Nivel '+x.floor_level:'';
++  if(v){
++   const label='#'+x.room_number+(x.optional?' (opcional)':'');
++   const bedText=beds.filter(Boolean).map(cama).join(' + ')||'Camas por confirmar';
++   bedLines.push('*'+label+'* · '+cap+'\n'+bedText);
++   for(const flag of avisos(x.por_confirmar)){
++    if(!checks.has(flag))checks.set(flag,[]);
++    checks.get(flag).push('#'+x.room_number);
++   }
++  }else{
++   blocks.push(lineas([cap,...avisos(x.por_confirmar),camasLinea(beds),cocina,level,vista,terraza]));
++  }
+@@ -319,0 +358 @@ function detalleDireccion(r,key){
++ if(v)for(const [notice,numbers] of checks)warn.push(numbers.join(', ')+' · '+notice);
+@@ -322 +361 @@ function detalleDireccion(r,key){
+- if(links.every(Number.isInteger))blocks.push('*Registros'+(v?' con extras':'')+'*\nFotos · '+links[0]+'   Activos · '+links[1]+'   Mantenimiento · '+links[2]);
++ const records=links.every(Number.isInteger)?'*Registros'+(v?' con extras':'')+'*\nFotos · '+links[0]+'   Activos · '+links[1]+'   Mantenimiento · '+links[2]:'';
+@@ -324,2 +363,18 @@ function detalleDireccion(r,key){
+- if(amenidades)blocks.push('*Incluye*\n'+[...new Set(amenidades.split(' · '))].join(' · '));
+- return ficha((v?clean(r.name_es):encabezado(clean(r.name_es||u.name_es),key)),blocks,(!v&&u.last_reviewed?'Ficha revisada el '+clean(u.last_reviewed)+'.\n':'')+'Confirmá disponibilidad en Kross.');
++ const amenities=amenidades?'*Incluye*\n'+[...new Set(amenidades.split(' · '))].join(' · '):'';
++ if(v){
++  const [home,beds,extras]=villaMenus[key];
++  const base=habitaciones(r.room_count)+' · '+personas(r.max_capacity)+' en configuración base';
++  const optional=us.filter(x=>x.optional).map(x=>'#'+x.room_number);
++  const rooms=us.filter(x=>!x.optional).map(x=>'#'+x.room_number).join(', ');
++  blocks.unshift([base,optional.length?'Fuera de la base · '+optional.join(', ')+' opcional':''].filter(Boolean).join('\n'));
++  const showBeds=page==='beds'||page==='detail',showExtras=page==='extras';
++  const actions=showBeds?[extras,home,0]:showExtras?[beds,home,0]:[beds,extras,0];
++  if(showBeds)blocks.push('*Camas por habitación*\n'+bedLines.join('\n'));
++  else if(showExtras)blocks.push(amenities,records,clean(d.descripcion));
++  else blocks.push('*Habitaciones*\n'+rooms);
++  const footer='Para ver una habitación, escribí su número con #. Confirmá disponibilidad en Kross.';
++  const card=ficha(clean(r.name_es),blocks,footer);
++  return interactive?screen(card,actions):card;
++ }
++ if(page==='detail')blocks.push(amenities,records);
++ return ficha((v?clean(r.name_es):encabezado(clean(r.name_es||u.name_es),key)),blocks,(page==='detail'&&u.last_reviewed?'Ficha revisada el '+clean(u.last_reviewed)+'.\n':'')+'Confirmá disponibilidad en Kross.');

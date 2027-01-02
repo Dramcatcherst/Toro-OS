@@ -1,3 +1,7 @@
+import { loadElectricity } from "@/features/hotel-accounts/electricity-server";
+import { ElectricityPanel } from "@/features/hotel-accounts/electricity";
+import { accountsEntry, loadAccounts } from "@/features/hotel-accounts/server";
+import { AccountsPanel } from "@/features/hotel-accounts/panel";
 import { PrivateViewGuard } from "@/features/auth/private-view-guard";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -29,7 +33,7 @@ import { KnowledgePanel } from "@/features/knowledge/knowledge-panel";
 
 export const dynamic = "force-dynamic";
 
-type PortalQuery = { view?: string | string[]; tab?: string | string[]; checkBooking?: string | string[];
+type PortalQuery = { idioma?: string | string[]; informes?: string | string[]; view?: string | string[]; tab?: string | string[]; checkBooking?: string | string[];
   knowledgeQuery?: string | string[]; knowledgeProperty?: string | string[]; knowledgeKey?: string | string[] };
 
 async function PortalContent(query: PortalQuery) {
@@ -37,7 +41,10 @@ async function PortalContent(query: PortalQuery) {
   const requestedView = resolvePortalView(query, portalAvailableViews(true));
   const destination = requestedView === "today" ? "/portal" :
     `/portal?view=${requestedView}` as const;
-  const loginHref = `/login?next=${destination === "/portal" ? destination : encodeURIComponent(destination)}`;
+  const afterLogin = requestedView !== "money" ? destination
+    : query.informes === "electricidad" ? "/portal?view=money&informes=electricidad" + (query.idioma === "en" ? "&idioma=en" : "") + "#electricidad"
+    : query.informes === "hotel" ? "/portal?view=money&informes=hotel#contabilidad" : destination;
+  const loginHref = `/login?next=${afterLogin === "/portal" ? afterLogin : encodeURIComponent(afterLogin)}`;
   let view;
   let missingPortalSession = false;
   try {
@@ -74,6 +81,8 @@ async function PortalContent(query: PortalQuery) {
   const operationsAllowed = management && canReadHotelOperations(view.context);
   const modules = projectPortalModulesForNavigation(resolvePortalModules(view), navigation);
   const initialView = resolvePortalView(query, new Set(navigation.views));
+  const accountsAllowed = hotelAllowed && navigation.views.includes("money") && accountsEntry(view.context);
+  const report = accountsAllowed && initialView === "money" ? query.informes : null;
   const scopeLabel = hotelAllowed ? "Dreamcatcher Hotel" : "Organización activa";
   const attentionAllowed = management && canViewOwnerAttention(view.context);
   const knowledgeAllowed = management && navigation.views.includes("reports") && canRequestKnowledge(view.context);
@@ -84,10 +93,12 @@ async function PortalContent(query: PortalQuery) {
     try { return { state: "ready", projection: await loadOwnerAttentionProjection(view!.context) }; }
     catch { return { state: "unavailable", projection: null }; }
   }
-  const [directory, attention, operations, knowledge] = await Promise.all([
+  const [directory, attention, operations, knowledge, accounts, electricity] = await Promise.all([
     hotelAllowed ? loadHotelDirectory({includeApprovedNavigation:true,includeCompleteCatalogue:true,expectedContext:view.context}) : Promise.resolve(null),
     readAttention(), operationsAllowed ? loadHotelOperations(view.context) : Promise.resolve(null),
     knowledgeAllowed && initialView === "reports" ? (knowledgeInput.success ? loadKnowledge(view.context,knowledgeRequest) : Promise.resolve({state:"invalid_request"} as KnowledgeView)) : Promise.resolve(null),
+    report === "hotel" ? loadAccounts(view.context) : null,
+    report === "electricidad" ? loadElectricity(view.context) : null,
   ]);
   const directoryAuthorized = directory?.state === "ready" || (directory?.state === "unavailable" && directory.navigationAuthorized === true);
   const operationalLinks = directoryAuthorized ? directory.links : [];
@@ -102,6 +113,10 @@ async function PortalContent(query: PortalQuery) {
       <PortalWorkspace key={`${view.context.userId}:${view.context.orgId}`} modules={modules} links={operationalLinks} catalogueItems={catalogueItems}
         catalogueMode={directoryAuthorized ? directory.catalogueMode : "fallback"} hotelAllowed={hotelAllowed}
         initialView={initialView} navigation={navigation} scopeLabel={scopeLabel}
+        accountsPanel={accountsAllowed ? <>
+          <ElectricityPanel view={electricity} en={query.idioma === "en"} />
+          <AccountsPanel view={accounts} />
+        </> : undefined}
         planLink={hotelAllowed && navigation.views.includes("reports") ? {label:"Abrir Plan General",href:"https://github.com/Dramcatcherst/Toro-OS/blob/main/docs/product/TORO_BRAIN_GENERAL_PLAN.md"} : undefined}
         knowledgePanel={knowledgeAllowed ? <KnowledgePanel view={knowledge} request={knowledgeRequest} /> : undefined}
         hotelOperations={operations ? <HotelOperationsPanel view={operations} bookingStatus={bookingStatus} includeTasks={false} /> : null}
