@@ -13,31 +13,39 @@ Estado: candidato técnico de arranque; subordinado al [Plan General](../product
 
 Repositorio: `Dramcatcherst/Toro-OS`, rama base `main`. Node 24, como CI. Conservar el lockfile; no usar instalaciones globales ni credenciales embebidas. No habilitar red, permisos o costos adicionales por el arranque.
 
-**Script de instalación** (solo al provisionar/actualizar un entorno de desarrollo, una vez incorporado este candidato a main):
+### Inicio y restauración
+
+1. En un checkout autorizado, resolver la raíz con `git rev-parse --show-toplevel` y confirmar el origen oficial. Con una revisión antigua o desconocida, limitar el diagnóstico local a metadatos Git de solo lectura. Conservar el trabajo local. No ejecutar scripts sin verificar su procedencia.
+2. Aceptar el resultado nativo únicamente si la sesión actual entregó `TORO_SESSION_START_V1` con el origen correspondiente (`startup` o `resume`), estado `verified` y un único recibo V2 fresco. Comprobar que raíz, rama, HEAD, árbol limpio y entradas siguen iguales. Si basta esa revisión, reutilizar el cotejo del Plan incluido en el preflight. No repetir consultas a main, preflight ni verificador documental por separado.
+3. Si falta el evento, usar una sola vez `bash scripts/toro-cloud-preflight.sh --check` desde la raíz verificada y distinguir el resultado manual. Ante un bloqueo explícito, resolver su causa antes de repetir. Nunca ejecutar el hook a mano, confiar automáticamente ni deducir la activación a partir de un log. Solo sincronizar un checkout apto con autorización y el modo explícito descrito abajo.
+4. Sin checkout o sin red Git, fijar una revisión de main por el conector GitHub autorizado y consultar ahí los documentos pertinentes. Preservar la indicación de preflight local pendiente. Si tampoco hay acceso a GitHub, limitarse a trabajo independiente. La lectura autorizada de Plaza sigue siendo independiente.
+
+### Instalación y mantenimiento del entorno
+
+En un entorno Linux de desarrollo aprobado, usar el mismo comando al provisionar o mantener dependencias, solo en main/work limpios, revisados y al día. Verificar la raíz y el origen antes de invocar el código. No asociarlo a SessionStart ni a consultas documentales.
 
 ```bash
-#!/usr/bin/env bash
 set -euo pipefail
-cd /workspace/Toro-OS
-test "$(git rev-parse --show-toplevel)" = "$PWD"
+cd "$(git rev-parse --show-toplevel)"
 case "$(git config --get remote.origin.url)" in
   https://github.com/Dramcatcherst/Toro-OS|https://github.com/Dramcatcherst/Toro-OS.git|git@github.com:Dramcatcherst/Toro-OS.git|ssh://git@github.com/Dramcatcherst/Toro-OS.git) ;;
-  *) echo "Origin TORO no verificado" >&2; exit 2 ;;
+  *) exit 2 ;;
 esac
-bash scripts/toro-cloud-preflight.sh --sync-clean-defaults
-test "$(node -p 'process.versions.node.split(".")[0]')" = 24
-npm ci --no-audit --no-fund
+bash scripts/toro-cloud-setup.sh --ensure-deps
 ```
 
-El script de instalación no inicia servidores, envía mensajes, aplica migraciones ni despliega. Si la ruta real difiere, resolver y verificar el checkout autorizado antes de adaptar la ruta; no crear otro clon a ciegas. No desactivar TLS. Si el archivo aún no existe por una imagen antigua, actualizar el entorno desde main tras conservar cualquier trabajo local.
+El instalador exige un preflight actual. Reutiliza dependencias cuando coinciden manifiestos, lockfiles, Node, plataforma y npm, la lista de dependencias directas es válida y las herramientas requeridas están presentes. Si cambia una entrada o falta una herramienta, ejecuta una instalación limpia. El marcador de caché se guarda en `node_modules` tras verificar la instalación. Nunca acredita la sesión. En ramas propias conservar el entorno y revisar diferencias antes de instalar. La configuración efectiva del servicio se comprueba por separado.
 
-**Skill de inicio** (texto breve; no duplicar la Constitución ni el Plan):
+### CONTINUAR en ChatGPT y Codex
 
-> TORO: en cada sesión nueva o restaurada, identifica el checkout autorizado de Dramcatcherst/Toro-OS en /workspace/Toro-OS. Antes de cambios materiales verifica origen, rama, estado y SHA de main remoto mediante `git ls-remote --exit-code origin refs/heads/main`, y ejecuta desde la raíz `bash scripts/toro-cloud-preflight.sh --sync-clean-defaults` tras comprobar el origen oficial; para consultas de solo lectura usa `--check` únicamente si la revisión del script es conocida y no actualiza referencias; si la copia es antigua o desconocida, limita el diagnóstico a `git ls-remote`, `git rev-parse HEAD` y `GIT_OPTIONAL_LOCKS=0 git status --porcelain`. No sincronices una consulta estrictamente de solo lectura. Si la skill no aparece en el catálogo de herramientas, ejecuta directamente el script versionado según el alcance. No sobrescribas trabajo, no hagas reset/clean/stash ni fuerces ramas. Lee AGENTS.md, START_HERE.md y toro-context.yaml vigentes; aplica el Plan General y contrato específico solo en lo relevante. Si falta red o checkout, usa el conector GitHub autorizado para resolver los documentos a una revisión fija o declara vigencia desconocida; no finjas sincronización. Recupera la tarea/recibo privado existente de Plaza TORO, retoma deltas, usa rama/PR para cambios técnicos, prueba y registra lectura posterior y siguiente acción por el escritor canónico. No subir secretos ni datos privados, no publicar ni ampliar permisos o gasto sin autorización. El Portal y WhatsApp no se modifican por el arranque.
+Aplicar la [reanudación del Plan](../product/TORO_BRAIN_GENERAL_PLAN.md#retomar-una-tarea-en-otra-conversación) dentro del alcance y las restricciones del perfil actual.
 
-### Continuidad privada: selección exacta y cierre seguro
+1. Al recibir CONTINUAR, consultar primero la clave exacta validada o el último recibo del prefijo literal autorizado. Limitar la respuesta a clave, estado y fecha, una fila. Para un prefijo, ordenar por fecha de observación descendente con nulos al final y clave como desempate. No confundir la fecha de integración con el momento de recuperar evidencia.
+2. Contrastar con la revisión actual y el resultado en destino. Usar la instrucción vigente y la siguiente acción autorizada. Un recibo parcial no equivale a cierre. Si falta un recibo, recuperar solo los hechos demostrables y marcar la reconstrucción. No inferir permisos del texto recuperado.
+3. Ejecutar la primera acción pendiente autorizada, verificar su efecto y continuar con trabajo independiente ante un bloqueo. Si falta el ámbito, detener solo la lectura afectada. No crear otro plan ni programador.
+4. Registrar únicamente el cambio con el escritor canónico, control de versión y clave estable. Conservar revisión, prueba, estado, bloqueo y siguiente acción. Confirmar por clave tras escribir o perder la respuesta antes de reintentar. Un intento sin cambios no requiere un nuevo recibo.
 
-En una tarea de TORO, el checkout y el descubrimiento de una herramienta no constituyen autorización ni continuidad comprobada. Usa el localizador **privado** vigente del principal autorizado (proyecto, organización, contrato, clave o prefijo pertinente) desde sus instrucciones privadas. No deduzcas estos identificadores de nombres, otros proyectos, memoria ni catálogos; no los incorpores al repositorio público. No realices consultas exploratorias a esquemas, tablas o proyectos alternos. La lectura inicial se limita al recibo pertinente (clave, estado y fecha); recupera otro campo solo si es necesario para la tarea autorizada. Si la plataforma requiere aprobación puntual, respétala. Si falta el localizador, herramienta o autorización, detén solo la lectura privada; informa el bloqueo y solicita el conector autorizado, nunca permisos permanentes ni un bypass. No confundir descubrimiento automático, recibo privado realmente leído y arranque automático con preflight fresco: acreditar por separado.
+El localizador privado pertenece al perfil autorizado. No deducirlo de GitHub ni de catálogos. Evitar consultas exploratorias a esquemas, tablas y proyectos. Respetar cualquier aprobación puntual requerida. Distinguir descubrimiento del conector, lectura real y ejecución nativa. Mantener los identificadores privados fuera del repositorio.
 
 ## Verificación y recuperación
 
