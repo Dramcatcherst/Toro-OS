@@ -9,6 +9,10 @@ import { pathToFileURL } from 'node:url';
 
 export const DOCUMENT_NAME = 'TORO-OpenClaw-ServiceRead-v1';
 const DOCUMENT = JSON.parse(readFileSync(new URL('../data/openclaw_ssm_service_document_v1.json', import.meta.url), 'utf8'));
+export const CHANNEL_DOCUMENT_NAME = 'TORO-OpenClaw-ChannelRead-v1';
+const CHANNEL_DOCUMENT = JSON.parse(readFileSync(new URL('../data/openclaw_ssm_channel_document_v1.json', import.meta.url), 'utf8'));
+const SERVICE_READ = Object.freeze({ name: DOCUMENT_NAME, document: DOCUMENT, plugin: 'ServiceSnapshot', timeoutSeconds: 30 });
+const CHANNEL_READ = Object.freeze({ name: CHANNEL_DOCUMENT_NAME, document: CHANNEL_DOCUMENT, plugin: 'ChannelSummary', timeoutSeconds: 60 });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const KEYS = ['region', 'accountId', 'nodeId', 'roleName', 'documentVersion', 'documentHash', 'executionRunId'];
 const ENUMS = {
@@ -49,6 +53,35 @@ function safePacket(p, now) {
   return { observedAt: new Date(stamp).toISOString(), matchedCount: p.matchedCount, inspectedCount: p.inspectedCount, services };
 }
 
+// Separate schema: a transport probe is not a message receipt or proof of AI quota.
+function safeChannelPacket(p, now) {
+  requireCheck(p && p.schemaVersion === 1 && p.source === 'openclaw_channel_read' && p.privacy === 'summary_only', 'packet_invalid');
+  const stamp = typeof p.observedAt === 'string' ? Date.parse(p.observedAt) : NaN;
+  requireCheck(Number.isFinite(now) && Number.isFinite(stamp) && now - stamp <= 60_000 && stamp - now <= 5_000, 'packet_stale');
+  const services = ['unverified', 'systemctl_unavailable', 'unit_ambiguous_or_missing', 'unit_metadata_unavailable', 'not_running', 'running', 'diagnostic_inconclusive'];
+  const cliStates = ['unverified', 'service_identity_unverified', 'service_launcher_unverified', 'version_observed', 'version_unverified', 'version_unavailable'];
+  const reasons = ['cli_version_mismatch', 'service_changed', 'probe_timeout_or_unavailable', 'probe_command_failed', 'config_only', 'stale_probe', 'accounts_unknown', 'probe_result_unverified', 'invalid_probe_response'];
+  const w = p.whatsapp;
+  requireCheck(services.includes(p.service) && cliStates.includes(p.cli) && w && typeof w === 'object' &&
+    ['unknown', 'connected', 'disconnected', 'degraded'].includes(w.state) && typeof w.liveProbe === 'boolean' &&
+    (w.accountCount === null || (Number.isInteger(w.accountCount) && w.accountCount >= 0 && w.accountCount <= 100)) &&
+    (w.reason === undefined || reasons.includes(w.reason)), 'packet_invalid');
+  const version = p.runtimeVersion;
+  requireCheck(version === undefined || (typeof version === 'string' && /^20\d{2}\.\d{1,2}\.\d{1,3}$/.test(version) &&
+    p.service === 'running' && p.cli === 'version_observed'), 'packet_invalid');
+  if (w.liveProbe) {
+    requireCheck(w.state !== 'unknown' && Number.isInteger(w.accountCount) && w.accountCount > 0 &&
+      p.service === 'running' && p.cli === 'version_observed' && typeof version === 'string' &&
+      w.reason === undefined && (w.state !== 'degraded' || w.accountCount >= 2), 'packet_invalid');
+  } else {
+    requireCheck(w.state === 'unknown', 'packet_invalid');
+  }
+  return { observedAt: new Date(stamp).toISOString(), service: p.service, cli: p.cli,
+    ...(version === undefined ? {} : { runtimeVersion: version }),
+    whatsapp: { state: w.state, liveProbe: w.liveProbe, accountCount: w.accountCount,
+      ...(w.reason === undefined ? {} : { reason: w.reason }) } };
+}
+
 export function invokeAws(service, operation, input, region) {
   // Arguments, endpoint, output bounds and retries are not configurable by a
   // model request. AWS credentials use only the operator's normal secure flow.
@@ -68,14 +101,17 @@ export function invokeAws(service, operation, input, region) {
   });
 }
 
-export async function runSsmDiagnostics(config, { aws = invokeAws, now = Date.now, execute = false, commandId } = {}) {
+// The profile is private to this module. A caller cannot supply a document,
+// shell, parameters, alternate validator or arbitrary target through config/options.
+async function runFixedRead(profile, config, { aws = invokeAws, now = Date.now, execute = false, commandId } = {}) {
+  const isChannel = profile === CHANNEL_READ;
   if (!validConfig(config) || (commandId !== undefined && (typeof commandId !== 'string' || !UUID.test(commandId))))
     return { state: 'blocked', reason: 'configuration_invalid', whatsapp: 'not_checked' };
-  const base = { executionRunId: config.executionRunId, whatsapp: 'not_checked' };
+  const base = { executionRunId: config.executionRunId, whatsapp: 'not_checked', ...(isChannel ? { capability: 'channel_read' } : {}) };
   if (execute !== true) return { ...base, state: 'prepared', reason: 'explicit_execution_required' };
-  const documentArn = `arn:aws:ssm:${config.region}:${config.accountId}:document/${DOCUMENT_NAME}`;
+  const documentArn = `arn:aws:ssm:${config.region}:${config.accountId}:document/${profile.name}`;
   const call = (service, action, input) => aws(service, action, input, config.region);
-  const documentNameMatches = value => value === DOCUMENT_NAME || value === documentArn;
+  const documentNameMatches = value => value === profile.name || value === documentArn;
   try {
     const identity = await call('sts', 'get-caller-identity', {});
     const rolePrefix = `arn:aws:sts::${config.accountId}:assumed-role/${config.roleName}/`;
@@ -93,7 +129,7 @@ export async function runSsmDiagnostics(config, { aws = invokeAws, now = Date.no
     requireCheck(remote && documentNameMatches(remote.Name) && remote.DocumentVersion === config.documentVersion &&
       remote.DocumentType === 'Command' && remote.Status === 'Active' && typeof remote.Content === 'string' && remote.Content.length <= 32_768, 'document_unverified');
     let content; try { content = JSON.parse(remote.Content); } catch { requireCheck(false, 'document_unverified'); }
-    requireCheck(JSON.stringify(canonical(content)) === JSON.stringify(canonical(DOCUMENT)), 'document_unverified');
+    requireCheck(JSON.stringify(canonical(content)) === JSON.stringify(canonical(profile.document)), 'document_unverified');
   } catch (error) {
     const allowed = ['identity_mismatch', 'node_unverified', 'document_unverified'];
     return { ...base, state: 'blocked', reason: allowed.includes(error.code) ? error.code : 'aws_unavailable' };
@@ -103,7 +139,7 @@ export async function runSsmDiagnostics(config, { aws = invokeAws, now = Date.no
     try {
       const sent = (await call('ssm', 'send-command', { InstanceIds: [config.nodeId], DocumentName: documentArn,
         DocumentVersion: config.documentVersion, DocumentHash: config.documentHash, DocumentHashType: 'Sha256',
-        Comment: `TORO:${config.executionRunId}`, TimeoutSeconds: 30, MaxConcurrency: '1', MaxErrors: '0',
+        Comment: `TORO:${config.executionRunId}`, TimeoutSeconds: profile.timeoutSeconds, MaxConcurrency: '1', MaxErrors: '0',
         CloudWatchOutputConfig: { CloudWatchOutputEnabled: false } }))?.Command;
       observedCommandId = sent && typeof sent.CommandId === 'string' && UUID.test(sent.CommandId) ? sent.CommandId : undefined;
       requireCheck(sent && observedCommandId && sent.Comment === `TORO:${config.executionRunId}` && documentNameMatches(sent.DocumentName) &&
@@ -118,7 +154,7 @@ export async function runSsmDiagnostics(config, { aws = invokeAws, now = Date.no
   }
   const receipt = { ...base, commandId };
   let invocation;
-  try { invocation = await call('ssm', 'get-command-invocation', { CommandId: commandId, InstanceId: config.nodeId, PluginName: 'ServiceSnapshot' }); }
+  try { invocation = await call('ssm', 'get-command-invocation', { CommandId: commandId, InstanceId: config.nodeId, PluginName: profile.plugin }); }
   catch (error) { return { ...receipt, state: 'pending', reason: error.code === 'invocation_pending' ? 'eventual_consistency' : 'read_unavailable' }; }
   try {
     requireCheck(invocation && invocation.CommandId === commandId && invocation.InstanceId === config.nodeId &&
@@ -128,11 +164,27 @@ export async function runSsmDiagnostics(config, { aws = invokeAws, now = Date.no
     requireCheck(invocation.Status === 'Success' && invocation.ResponseCode === 0 &&
       typeof invocation.StandardOutputContent === 'string' && invocation.StandardOutputContent.length <= 8_192, 'probe_failed');
     const parsed = JSON.parse(invocation.StandardOutputContent);
-    return { ...receipt, state: 'service_observed', probe: safePacket(parsed, now()) };
+    if (!isChannel) return { ...receipt, state: 'service_observed', probe: safePacket(parsed, now()) };
+    const probe = safeChannelPacket(parsed, now());
+    return { ...receipt, state: probe.whatsapp.liveProbe ? 'channel_observed' : 'unverified',
+      whatsapp: probe.whatsapp.state, probe,
+      ...(probe.whatsapp.liveProbe ? {} : { reason: 'channel_not_verified' }) };
   } catch (error) {
     const allowed = ['invocation_mismatch', 'packet_invalid', 'packet_stale', 'packet_incomplete', 'no_matching_services'];
     return { ...receipt, state: 'unverified', reason: allowed.includes(error.code) ? error.code : 'probe_failed' };
   }
+}
+
+export async function runSsmDiagnostics(config, options = {}) {
+  return runFixedRead(SERVICE_READ, config, options);
+}
+
+// Candidate entrypoint for a trusted, separately authorized server-side caller.
+// Existing operator CLI still exposes only ServiceRead; no new CLI switch.
+// The caller must provide the CHANNEL document's own reviewed version/hash,
+// a separate canonical execution run and the appropriate restricted role.
+export async function runSsmChannelDiagnostics(config, options = {}) {
+  return runFixedRead(CHANNEL_READ, config, options);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

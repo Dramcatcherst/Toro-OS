@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { runSsmDiagnostics, DOCUMENT_NAME } from '../scripts/openclaw-ssm-diagnostics.mjs';
+import { runSsmDiagnostics, runSsmChannelDiagnostics, DOCUMENT_NAME, CHANNEL_DOCUMENT_NAME } from '../scripts/openclaw-ssm-diagnostics.mjs';
 
 const document = JSON.parse(readFileSync(new URL('../data/openclaw_ssm_service_document_v1.json', import.meta.url)));
 const time = Date.parse('2026-11-11T08:30:00Z');
@@ -194,4 +194,109 @@ test('malformed send receipt preserves a usable command reference without redisp
   assert.equal(r.commandId, commandId);
   assert.equal(f.calls.filter(c => c.operation === 'send-command').length, 1);
   assert.equal(f.calls.some(c => c.operation === 'get-command-invocation'), false);
+});
+
+const channelDocument = JSON.parse(readFileSync(new URL('../data/openclaw_ssm_channel_document_v1.json', import.meta.url)));
+const channelConfig = { ...config, roleName: 'TOROChannelReader', documentHash: 'c'.repeat(64) };
+const channelPacket = { schemaVersion: 1, source: 'openclaw_channel_read', privacy: 'summary_only', observedAt: new Date(time).toISOString(),
+  service: 'running', cli: 'version_observed', runtimeVersion: '2026.10.1',
+  whatsapp: { state: 'connected', liveProbe: true, accountCount: 2 } };
+function channelFixture(overrides = {}) {
+  return fixture({
+    'get-caller-identity': { Account: channelConfig.accountId, Arn: `arn:aws:sts::${channelConfig.accountId}:assumed-role/${channelConfig.roleName}/worker` },
+    'describe-document': { Document: { Name: CHANNEL_DOCUMENT_NAME, DocumentVersion: '1', DocumentType: 'Command', Status: 'Active', HashType: 'Sha256', Hash: channelConfig.documentHash } },
+    'get-document': { Name: CHANNEL_DOCUMENT_NAME, DocumentVersion: '1', DocumentType: 'Command', Status: 'Active', Content: JSON.stringify(channelDocument) },
+    'send-command': { Command: { CommandId: commandId, Comment: `TORO:${runId}`, DocumentName: CHANNEL_DOCUMENT_NAME, DocumentVersion: '1', InstanceIds: [channelConfig.nodeId] } },
+    'get-command-invocation': { CommandId: commandId, Comment: `TORO:${runId}`, InstanceId: channelConfig.nodeId, DocumentName: CHANNEL_DOCUMENT_NAME, DocumentVersion: '1', Status: 'Success', ResponseCode: 0, StandardOutputContent: JSON.stringify(channelPacket) },
+    ...overrides,
+  });
+}
+test('channel preparation is inactive by default and cannot switch service document through options', async () => {
+  const f = channelFixture();
+  assert.equal((await runSsmChannelDiagnostics(channelConfig, f)).state, 'prepared');
+  assert.equal(f.calls.length, 0);
+  const s = fixture();
+  const result = await runSsmDiagnostics(config, { ...s, execute: true, documentName: CHANNEL_DOCUMENT_NAME, profile: 'channel' });
+  assert.equal(result.state, 'service_observed');
+  assert.ok(s.calls.find(c => c.operation === 'send-command').input.DocumentName.endsWith('/'+DOCUMENT_NAME));
+});
+test('channel reader sends one fixed hash-pinned document and uses its own plugin', async () => {
+  const f = channelFixture();
+  const r = await runSsmChannelDiagnostics(channelConfig, { ...f, execute: true });
+  assert.equal(r.state, 'channel_observed');
+  assert.equal(r.whatsapp, 'connected');
+  assert.equal(r.probe.runtimeVersion, '2026.10.1');
+  assert.equal(f.calls.length, 6);
+  const send = f.calls.filter(c => c.operation === 'send-command');
+  assert.equal(send.length, 1);
+  assert.ok(send[0].input.DocumentName.endsWith('/'+CHANNEL_DOCUMENT_NAME));
+  assert.deepEqual(send[0].input.InstanceIds, [channelConfig.nodeId]);
+  assert.equal(send[0].input.DocumentVersion, channelConfig.documentVersion);
+  assert.equal(send[0].input.DocumentHash, channelConfig.documentHash);
+  assert.equal(send[0].input.TimeoutSeconds, 60);
+  assert.equal(send[0].input.Parameters, undefined);
+  assert.equal(send[0].input.Targets, undefined);
+  assert.equal(send[0].input.CloudWatchOutputConfig.CloudWatchOutputEnabled, false);
+  assert.equal(f.calls.find(c => c.operation === 'get-command-invocation').input.PluginName, 'ChannelSummary');
+});
+test('channel reader rejects different role, wrong document and raw parameters before dispatch', async () => {
+  for (const [c, f] of [
+    [channelConfig, fixture()],
+    [channelConfig, channelFixture({ 'get-document': { Name: CHANNEL_DOCUMENT_NAME, DocumentVersion: '1', DocumentType: 'Command', Status: 'Active', Content: JSON.stringify(document) } })],
+    [channelConfig, channelFixture({ 'describe-document': { Document: { Name: DOCUMENT_NAME, DocumentVersion: '1', DocumentType: 'Command', Status: 'Active', HashType: 'Sha256', Hash: channelConfig.documentHash } } })],
+    [{ ...channelConfig, documentName: 'AWS-RunShellScript' }, channelFixture()],
+  ]) {
+    assert.equal((await runSsmChannelDiagnostics(c, { ...f, execute: true })).state, 'blocked');
+    assert.equal(f.calls.some(x => x.operation === 'send-command'), false);
+  }
+});
+test('channel receipt cannot be resumed as another document or dispatched twice', async () => {
+  const service = fixture();
+  const serviceResult = await service.aws('ssm', 'get-command-invocation', {}, config.region);
+  const cross = channelFixture({ 'get-command-invocation': serviceResult });
+  const r = await runSsmChannelDiagnostics(channelConfig, { ...cross, execute: true, commandId });
+  assert.equal(r.state, 'unverified');
+  assert.equal(r.reason, 'invocation_mismatch');
+  assert.equal(cross.calls.some(c => c.operation === 'send-command'), false);
+  const f = channelFixture({ 'send-command': new Error('timeout PRIVATE') });
+  assert.equal((await runSsmChannelDiagnostics(channelConfig, { ...f, execute: true })).state, 'dispatch_unknown');
+  assert.equal(f.calls.filter(c => c.operation === 'send-command').length, 1);
+  const resumed = channelFixture();
+  assert.equal((await runSsmChannelDiagnostics(channelConfig, { ...resumed, execute: true, commandId })).state, 'channel_observed');
+  assert.equal(resumed.calls.some(c => c.operation === 'send-command'), false);
+});
+test('channel packet preserves explicit unknown and refuses misleading or stale observations', async () => {
+  const f0 = channelFixture();
+  const source = await f0.aws('ssm', 'get-command-invocation', {}, channelConfig.region);
+  const read = async packet => {
+    const f = channelFixture({ 'get-command-invocation': { ...source, StandardOutputContent: JSON.stringify(packet) } });
+    return runSsmChannelDiagnostics(channelConfig, { ...f, execute: true });
+  };
+  const unknown = await read({ ...channelPacket, service: 'unverified', cli: 'service_launcher_unverified', runtimeVersion: undefined,
+    whatsapp: { state: 'unknown', liveProbe: false, accountCount: null, reason: 'service_changed' } });
+  assert.equal(unknown.state, 'unverified');
+  assert.equal(unknown.whatsapp, 'unknown');
+  assert.equal(unknown.probe.whatsapp.reason, 'service_changed');
+  for (const bad of [
+    packet, { ...channelPacket, observedAt: new Date(time-61_000).toISOString() },
+    { ...channelPacket, observedAt: new Date(time+6_000).toISOString() },
+    { ...channelPacket, runtimeVersion: undefined }, { ...channelPacket, runtimeVersion: 'PRIVATE' },
+    { ...channelPacket, cli: 'version_unverified' }, { ...channelPacket, service: 'not_running' },
+    { ...channelPacket, whatsapp: { ...channelPacket.whatsapp, liveProbe: false } },
+    { ...channelPacket, whatsapp: { ...channelPacket.whatsapp, accountCount: 0 } },
+    { ...channelPacket, whatsapp: { ...channelPacket.whatsapp, reason: 'PRIVATE' } },
+    { ...channelPacket, whatsapp: { ...channelPacket.whatsapp, state: 'degraded', accountCount: 1 } },
+  ]) {
+    const result = await read(bad);
+    assert.equal(result.state, 'unverified');
+    assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
+  }
+  for (const state of ['disconnected','degraded']) {
+    const result = await read({ ...channelPacket, whatsapp: { ...channelPacket.whatsapp, state } });
+    assert.equal(result.state, 'channel_observed');
+    assert.equal(result.whatsapp, state);
+  }
+  const sanitized = await read({ ...channelPacket, secret: 'PRIVATE', whatsapp: { ...channelPacket.whatsapp, jid: 'PRIVATE' } });
+  assert.equal(sanitized.state, 'channel_observed');
+  assert.equal(JSON.stringify(sanitized).includes('PRIVATE'), false);
 });

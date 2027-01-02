@@ -547,3 +547,173 @@ export function validateToroMailAlertDeliveryReceipt(
   }
   return validateAlertDeliveryReceipt(attempt ?? candidate, receipt, nowMs);
 }
+
+
+/** A private, evidence-first query. No phone number or provider address belongs here. */
+export type DirectOperationalQuery = {
+  orgId: string;
+  objectKey: string;
+  periodKey: string;
+  version: string;
+  purpose: string;
+  recipientUserId: string;
+  recipientEmployeeId: string;
+  privacy: AlertPrivacy;
+  title: string;
+  observedFact: string;
+  sourceRef: string;
+  sourceCutoff: string;
+  missingDecision: string;
+  dueLabel: string;
+  options: string[];
+};
+
+/**
+ * Server-only projection of the existing People identity, membership and channel
+ * binding records. It is not a new identity store. The trusted caller must
+ * resolve the actual destination inside the transport's protected boundary.
+ */
+export type DirectQueryBinding = {
+  id: string;
+  orgId: string;
+  userId: string;
+  employeeId: string;
+  accountBindingId: string;
+  scope: "organization" | "private" | "shared";
+  privacy: AlertPrivacy;
+  channel: string;
+  provider: string;
+  endpointKind: string;
+  verificationStatus: string;
+  membershipStatus: string;
+  employmentStatus: string;
+  revokedAt: string | null;
+  verifiedAt: string | null;
+  healthCheckedAt: string | null;
+  authStatus: string;
+  sendEnabled: boolean;
+  active: boolean;
+};
+
+/** Trusted policy/readback inputs, never assertions accepted from chat JSON. */
+export type DirectQueryContext = AlertDeliveryContext & {
+  accountBindingId: string;
+  maxSourceAgeMs: number;
+  currentObjectVersion: string;
+  approvedContentDigest: string;
+  authorizationRef: string;
+  actorAuthorized: boolean;
+  decisionStillOpen: boolean;
+  humanTakeover: boolean;
+  priorAttemptState: "none" | "exists" | "unknown";
+  runtimeAccepted: boolean;
+};
+
+const DIRECT_QUERY_FIELDS = [
+  "orgId", "objectKey", "periodKey", "version", "purpose",
+  "recipientUserId", "recipientEmployeeId", "privacy", "title",
+  "observedFact", "sourceRef", "sourceCutoff", "missingDecision", "dueLabel",
+] as const;
+
+function validDirectQuery(query: unknown, budget: AlertMessageBudget): query is DirectOperationalQuery {
+  if (!record(query) || !validMessageBudget(budget)) return false;
+  const allowed = [...DIRECT_QUERY_FIELDS, "options"];
+  if (Object.keys(query).some((key) => !allowed.some((field) => field === key))) return false;
+  const bounded = (value: unknown) => typeof value === "string" &&
+    value === value.trim() && value.length > 0 &&
+    !/[\u0000-\u001f\u007f]/.test(value) &&
+    Buffer.byteLength(value, "utf8") <= budget.maxFieldBytes;
+  return DIRECT_QUERY_FIELDS.every((field) => bounded(query[field])) &&
+    (query.privacy === "internal" || query.privacy === "restricted") &&
+    Array.isArray(query.options) && query.options.length >= 2 && query.options.length <= 5 &&
+    Array.from(query.options).every(bounded) &&
+    new Set(query.options.map((option: string) => clean(option).toLowerCase())).size === query.options.length;
+}
+
+/** Digest binds an existing approval to the exact content, purpose and recipient. */
+export function directOperationalQueryDigest(query: DirectOperationalQuery) {
+  return createHash("sha256").update(JSON.stringify([
+    ...DIRECT_QUERY_FIELDS.map((field) => query[field]), query.options,
+  ])).digest("hex");
+}
+
+/**
+ * Pure preparation only. Never dispatches, claims a run, creates an identity,
+ * grants permission or returns an AlertDeliveryAttempt marked ready. The
+ * protected caller must independently verify every projection, acquire the
+ * existing fenced claim, revalidate at dispatch, and reconcile provider receipts.
+ */
+export function prepareDirectOperationalQuery(
+  query: DirectOperationalQuery,
+  bindings: readonly DirectQueryBinding[],
+  context: DirectQueryContext,
+) {
+  const blocked = (reason: string) => ({
+    status: "blocked" as const, destinationBindingId: null, dedupeKey: null,
+    contentDigest: null, message: "", blockers: [reason],
+  });
+  if (!record(context) || !validMessageBudget(context.messageBudget) ||
+      !Number.isSafeInteger(context.nowMs) ||
+      !Number.isSafeInteger(context.maxHealthAgeMs) || context.maxHealthAgeMs <= 0 ||
+      !Number.isSafeInteger(context.maxSourceAgeMs) || context.maxSourceAgeMs <= 0 ||
+      typeof context.orgId !== "string" || !context.orgId.trim() ||
+      typeof context.accountBindingId !== "string" || !context.accountBindingId.trim() ||
+      typeof context.authorizationRef !== "string" || !context.authorizationRef.trim()) {
+    return blocked("direct_query_context_invalid");
+  }
+  if (!validDirectQuery(query, context.messageBudget)) return blocked("direct_query_invalid");
+  if (query.orgId !== context.orgId) return blocked("direct_query_scope_mismatch");
+  const contentDigest = directOperationalQueryDigest(query);
+  if (context.actorAuthorized !== true || context.approvedContentDigest !== contentDigest) {
+    return blocked("direct_query_authorization_missing");
+  }
+  if (context.currentObjectVersion !== query.version || context.decisionStillOpen !== true) {
+    return blocked("direct_query_source_changed_or_resolved");
+  }
+  const fresh = (value: unknown, maxAge: number) => {
+    const ms = timestampMs(value);
+    return Number.isFinite(ms) && ms <= context.nowMs && context.nowMs - ms <= maxAge;
+  };
+  if (!fresh(query.sourceCutoff, context.maxSourceAgeMs)) return blocked("direct_query_source_stale");
+  if (context.humanTakeover !== false) return blocked("direct_query_human_takeover");
+  if (context.priorAttemptState !== "none") return blocked("direct_query_prior_attempt_reconcile");
+  if (context.runtimeAccepted !== true) return blocked("direct_query_runtime_unverified");
+  if (!Array.isArray(bindings) || !Array.from(bindings).every(record)) return blocked("direct_query_bindings_invalid");
+  const matches = bindings.filter((binding) =>
+    binding.orgId === query.orgId && binding.userId === query.recipientUserId &&
+    binding.employeeId === query.recipientEmployeeId && binding.accountBindingId === context.accountBindingId &&
+    binding.active === true);
+  if (matches.length !== 1) return blocked(matches.length ? "direct_query_binding_ambiguous" : "direct_query_binding_missing");
+  const binding = matches[0];
+  const verifiedAt = timestampMs(binding.verifiedAt);
+  if (typeof binding.id !== "string" || !binding.id.trim() || binding.id !== binding.id.trim() ||
+      binding.scope !== "organization" || binding.channel !== "whatsapp" || binding.provider !== "openclaw" ||
+      binding.endpointKind !== "direct" || binding.verificationStatus !== "verified" ||
+      binding.membershipStatus !== "active" || binding.employmentStatus !== "active" ||
+      binding.revokedAt !== null || !Number.isFinite(verifiedAt) || verifiedAt > context.nowMs ||
+      binding.authStatus !== "connected" || binding.sendEnabled !== true ||
+      (binding.privacy !== "restricted" && binding.privacy !== "internal") ||
+      (query.privacy === "restricted" && binding.privacy !== "restricted") ||
+      !fresh(binding.healthCheckedAt, context.maxHealthAgeMs)) {
+    return blocked("direct_query_binding_unverified");
+  }
+  const message = [
+    query.title, query.observedFact,
+    "Fuente/corte: " + query.sourceRef + " · " + query.sourceCutoff,
+    "Plazo: " + query.dueLabel, query.missingDecision,
+    ...query.options.map((option, index) => (index + 1) + ". " + option),
+    "Responde con el número o con una aclaración.",
+  ].join("\n");
+  if (Buffer.byteLength(message, "utf8") > context.messageBudget.maxMessageBytes) {
+    return blocked("direct_query_message_budget_exceeded");
+  }
+  // A reconnect or binding replacement must not create a new logical question.
+  // Material changes require a new version and approval; reconcile earlier attempts first.
+  const dedupeKey = "direct-query-v1:" + createHash("sha256").update(JSON.stringify([
+    query.orgId, query.objectKey, query.periodKey, query.purpose, query.recipientUserId, query.version,
+  ])).digest("hex");
+  return {
+    status: "prepared" as const, destinationBindingId: binding.id, dedupeKey,
+    contentDigest, message, blockers: [] as string[],
+  };
+}
