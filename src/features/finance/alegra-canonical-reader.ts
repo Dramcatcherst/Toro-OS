@@ -113,7 +113,8 @@ function validatePolicy(raw: unknown, reference: unknown, orgId: string, clock: 
   else assert(content.version === "TORO-ALEGRA-CORRECTION-POLICY-v1" && content.status === "approved" && content.mode === "manual_reconciliation_no_repost");
 }
 
-function dedupeFrom(raw: unknown, intent: AlegraWriteIntent, clock: number) {
+function dedupeFrom(raw: unknown, intent: AlegraWriteIntent, now: string) {
+  const clock = date(now);
   const input = object(raw);
   assert(Array.isArray(input.candidates) && input.candidates.length <= 100 && Array.isArray(input.sourceStates) && input.sourceStates.length <= 3);
   const sources = ["toro", "alegra", "receipt"];
@@ -130,7 +131,7 @@ function dedupeFrom(raw: unknown, intent: AlegraWriteIntent, clock: number) {
     const fresh = matching.length === 1 && state.coverage === "complete" && Number.isFinite(checked) && checked <= clock && clock - checked <= 60_000;
     return { source: source as AlegraDuplicateSourceState["source"], coverage: fresh ? "complete" : "unavailable", checkedAt: fresh ? text(state.checkedAt) : null };
   });
-  return evaluateAlegraDuplicatePreflight({ intent, candidates, sourceStates, now: new Date(clock).toISOString(), maxAgeMs: 60_000 });
+  return evaluateAlegraDuplicatePreflight({ intent, candidates, sourceStates, now, maxAgeMs: 60_000 });
 }
 
 function material(raw: Row, target: Readonly<CanonicalAlegraReaderTarget>, checkedAt: string, recovery = false): AlegraCallerContext {
@@ -219,7 +220,7 @@ function material(raw: Row, target: Readonly<CanonicalAlegraReaderTarget>, check
       (observed.verified ? final.status === "verified" && final.verification_status === "passed" && observed.verificationState === "VERIFIED" : final.status === "blocked" && final.verification_status === "partial"));
     priorReceipt = { ...observed, durableReceiptId: text(final.id) } as AlegraWriterReceipt;
   } else assert(raw.final_receipt === null);
-  return { flags, run, intent, approval, binding, duplicateDecision: dedupeFrom(envelope.dedupe, intent, clock), preparedReceipt, priorReceipt };
+  return { flags, run, intent, approval, binding, duplicateDecision: dedupeFrom(envelope.dedupe, intent, checkedAt), preparedReceipt, priorReceipt };
 }
 
 /**

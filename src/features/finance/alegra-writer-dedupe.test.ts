@@ -39,6 +39,15 @@ const completeCoverage = [
 ];
 
 describe("Alegra writer duplicate preflight", () => {
+  it.each([
+    ["2026-10-11T09:00:00.000000002Z", false],
+    ["2026-10-11T08:59:00Z", false],
+    ["2026-10-11T02:59:00.000000001-06:00", true],
+  ] as const)("preserves fractional coverage boundaries at %s", (observed, clear) => {
+    expect(evaluate({ ...window, now: "2026-10-11T09:00:00.000000001Z", intent, candidates: [],
+      sourceStates: completeCoverage.map(state => ({ ...state, checkedAt: observed })),
+    }).clear).toBe(clear);
+  });
   it.each([undefined, "invalid", "2026-10-11T09:00:01Z", "2026-10-11T08:58:59Z"])("rejects missing, malformed, future or expired complete observations: %s", observed => {
     const result = evaluateAlegraDuplicatePreflight({ intent, candidates: [], sourceStates: completeCoverage.map(state => ({ ...state, checkedAt: observed })) });
     expect(result.state).toBe("COVERAGE_INSUFFICIENT");

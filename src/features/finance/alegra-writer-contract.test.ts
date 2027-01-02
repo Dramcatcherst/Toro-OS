@@ -248,6 +248,16 @@ describe("Finance approval boundary regressions", () => {
     expect(validateAlegraWriteApproval(prepared, { approvalId: "a", approvalReceiptId: "r", actorId: "h", decisionId: "d", state: "approved", payloadHash: prepared.payloadHash,
       approvedAt, decisionRevision: approvedAt, expiresAt: "2026-03-02T08:15:00Z" }, "2026-03-02T08:05:00Z").ok).toBe(false);
   });
+  it.each([
+    ["2026-10-09T08:00:00.000002Z", "2026-10-09T08:15:00.000001Z", "APPROVAL_BINDING_INVALID"],
+    ["2026-10-09T08:00:00.000001Z", "2026-10-09T08:15:00.000002Z", "APPROVAL_TTL_INVALID"],
+  ])("checks fractional approval revision and lifetime %#", (decisionRevision, expiresAt, reason) => {
+    const prepared = prepareAlegraWriteIntent(baseInput);
+    expect(validateAlegraWriteApproval(prepared, {
+      approvalId: "a", approvalReceiptId: "r", actorId: "h", decisionId: "d", state: "approved",
+      payloadHash: prepared.payloadHash, approvedAt: "2026-10-09T08:00:00.000001Z", decisionRevision, expiresAt,
+    }, "2026-10-09T08:05:00Z")).toEqual({ ok: false, reason });
+  });
   it("keeps exact valid leap-day timezone approval semantics", () => {
     const prepared = prepareAlegraWriteIntent(baseInput);
     expect(validateAlegraWriteApproval(prepared, { approvalId: "a", approvalReceiptId: "r", actorId: "h", decisionId: "d", state: "approved", payloadHash: prepared.payloadHash,
