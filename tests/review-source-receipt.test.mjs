@@ -346,3 +346,34 @@ test("a terminal page alone cannot certify a date-limited capture", () => {
   assert.equal(emptyReview({}, [{ ...firstWindow, next: "p2" },
     { ...secondWindow, after: "p2" }]).status, "window_gap");
 });
+
+test("an inactive measurement cannot confirm zero even with successful access", () => {
+  const p = { ...automated, requiresCollection: true };
+  const zero = { ...captured, collectionEnabled: true, unique: 0, expected: 0, pageCount: 1,
+    readback: { ...captured.readback, unique: 0 } };
+  const empty = { ...page, rows: [], next: null, hasMore: false };
+  const check = (patch, lastPage = empty) => reviewRefresh(p, {
+    receipt: { ...zero, ...patch }, pages: [lastPage], destination: []
+  }, { ...captured, collectionEnabled: true, revision: "prior",
+    readback: { ...captured.readback, revision: "prior" } });
+  assert.equal(check({}).confirmedCount, 0);
+  for (const patch of [{ status: "disabled" }, { collectionEnabled: false },
+    { collectionEnabled: null }, { collectionEnabled: undefined }]) {
+    const result = check(patch);
+    assert.equal(result.action, "hold");
+    assert.equal(result.cursorEligible, false);
+    assert.equal(result.confirmedCount, null);
+    assert.equal(result.lastGoodAsOf, captured.sourceAsOf);
+  }
+  assert.equal(check({}, { ...empty, status: "disabled" }).status, "collection_disabled");
+});
+
+test("provider continuation overrides terminal flags and matching totals", () => {
+  for (const patch of [{ hasMore: true }, { nextCursor: "opaque" }, { hasMore: "false" }]) {
+    assert.equal(run(patch).status, "partial");
+    assert.equal(run({}, [page, { ...last, ...patch }]).status, "page_gap");
+  }
+  assert.equal(run({}, [{ ...page, hasMore: false }, last]).status, "page_gap");
+  assert.equal(run({ hasMore: false, nextCursor: null },
+    [{ ...page, hasMore: true }, { ...last, hasMore: false }]).status, "verified");
+});

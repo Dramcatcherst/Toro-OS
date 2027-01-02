@@ -95,6 +95,9 @@ export function reviewCapture(policy, receipt, pages, destination, consumers = [
     if (!same(policy, page) || page.revision !== receipt.revision ||
         page.runId !== receipt.runId || page.number !== i + 1 ||
         page.after !== next || !Array.isArray(page.rows)) return hold("page_mismatch");
+    if (page.status === "disabled" || page.collectionEnabled === false) return hold("collection_disabled");
+    if (page.hasMore !== undefined && page.hasMore !== (page.next !== null)) return hold("page_gap");
+    if (page.nextCursor != null && page.next === null) return hold("page_gap");
     if (page.schema !== policy.schema) return hold("schema_changed");
     if (page.filter !== policy.filter || page.filtersApplied !== true ||
         (page.omissions !== undefined && (!Array.isArray(page.omissions) || page.omissions.length))) {

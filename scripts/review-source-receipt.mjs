@@ -28,6 +28,18 @@ export function reviewSourceReceipt(policy, receipt) {
   if (receipt.access === "denied" || receipt.access === "expired") return reject("blocked");
   if (receipt.access !== "verified") return reject("access_unverified");
 
+  // A working connection can return a disabled collector with a count of zero.
+  // For optional instrumentation the adapter must explicitly attest collection.
+  if (receipt.status === "disabled" || receipt.collectionEnabled === false) {
+    return reject("collection_disabled");
+  }
+  if (policy.requiresCollection === true && receipt.collectionEnabled !== true) {
+    return reject("collection_unproven");
+  }
+  // Preserve negative provider evidence even when an adapter says "allPages".
+  if ((receipt.hasMore !== undefined && receipt.hasMore !== false) ||
+      receipt.nextCursor != null) return reject("partial");
+
   const cutoff = time(receipt.sourceAsOf);
   const seen = time(receipt.observedAt);
   const now = time(policy.now);

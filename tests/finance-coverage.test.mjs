@@ -104,3 +104,67 @@ test("unknown properties and invalid or oversized windows produce no report", as
   assert.deepEqual(await days(hotel, "2026-02-28"), []);
   assert.deepEqual(await days(hotel, "2028-01-01"), []);
 });
+
+const documentQuery = () => db.query(control("DOCUMENTOS"), [org, hotel]);
+test("scope and key collisions take precedence over an existing PDF link", async () => {
+  await db.exec(`CREATE SCHEMA integrations;
+    CREATE TABLE integrations.document_manifest (
+      id int primary key, org_id uuid, property_id uuid, source_system text, document_type text,
+      legal_entity_label text, filename text, source_modified_at timestamptz, content_sha256 text, metadata jsonb
+    )`);
+  assert.deepEqual((await documentQuery()).rows, []);
+  const key = i => String(i).padStart(50, "0");
+  async function add(id, kind, details, extra = {}, entity = "test", site = hotel, tenant = org) {
+    const pdf = kind === "pdf";
+    const archive = pdf ? { source_original_pdf_sha256: id.toString(16).padStart(64, "0"),
+      fiscal_keys: details } : { document_key: details, ownership_verified: true };
+    const metadata = { alltime_accounting_archive_v1: archive, ...extra };
+    await db.query(`INSERT INTO integrations.document_manifest
+      VALUES ($1,$2,$3,'toro_accounting_archive_index',$4,$5,$6,null,null,$7)`,
+      [id, tenant, site, pdf ? "pdf_document_index" : "fiscal_xml_index", entity,
+        pdf ? (id % 2 ? "Report.pdf" : " report.PDF ") : "item-" + id, JSON.stringify(metadata)]);
+  }
+  const link = id => ({ plaza_fiscal_index_link_v1: {
+    relation: "unique_fiscal_key_index_only", xml_manifest_id: String(id) } });
+  await add(1, "xml", key(1));
+  await add(2, "pdf", [key(1)], link(1));
+  await add(3, "xml", key(1), {}, "test", other);
+  await add(4, "xml", key(1), {}, "test", hotel, other);
+  const read = async () => (await documentQuery()).rows[0];
+  const initial = await read();
+  assert.equal(Number(initial.registros), 2);
+  assert.equal(Number(initial.con_huella_principal), 0);
+  assert.equal(Number(initial.pdf_huella_origen_unica), 1);
+  assert.deepEqual(initial.revision_pdf, { enlace_cotejado: 1 });
+  await add(5, "pdf", [key(1), key(2)], {}, "another");
+  const shared = await read();
+  assert.equal(Number(shared.nombres_entre_entidades), 1);
+  assert.deepEqual(shared.revision_pdf, { clave_compartida: 1, varias_claves: 1 });
+  await add(6, "pdf", [key(3)], link(3));
+  await add(7, "pdf", []);
+  await add(8, "pdf", "unexpected");
+  await add(9, "pdf", ["short"]);
+  await add(10, "xml", key(4));
+  await add(11, "pdf", [key(4)], link(1));
+  await add(12, "xml", key(5));
+  await add(13, "pdf", [key(5)], link(12), "another");
+  await add(14, "xml", key(6));
+  await add(15, "xml", key(6));
+  await add(16, "pdf", [key(6)], link(14));
+  await add(17, "xml", key(7), { alltime_accounting_archive_v1: {
+    ownership_verified: "true", document_key: key(7) } });
+  await add(18, "pdf", [key(7)], link(17));
+  await add(19, "xml", key(8));
+  await add(20, "pdf", [key(8)]);
+  await add(21, "xml", key(9));
+  await add(22, "pdf", [key(9)], { ...link(21), alltime_accounting_archive_v1: {
+    source_original_pdf_sha256: "invalid", fiscal_keys: [key(9)] } });
+  const result = await read();
+  assert.deepEqual(result.revision_pdf, {
+    clave_compartida: 1, varias_claves: 1, sin_xml: 1, sin_clave: 1, estructura_desconocida: 1,
+    clave_invalida: 1, revisar_enlace: 1, revisar_entidad: 1, xml_ambiguo: 1,
+    titular_pendiente: 1, sin_enlace: 1, revisar_huella: 1 });
+  assert.equal(Object.values(result.revision_pdf).reduce((a, b) => a + b, 0), Number(result.pdf_indexados));
+  assert.equal(JSON.stringify(result).includes("Report.pdf"), false);
+  assert.equal(JSON.stringify(result).includes(key(1)), false);
+});
