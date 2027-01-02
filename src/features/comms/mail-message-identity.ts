@@ -23,11 +23,16 @@ export function toroMailMessageKey(identity: ToroMailMessageIdentity): string | 
 
 /** Conservative parser for exactly one mailbox. This is NOT sender authentication. */
 export function parseSingleMailAddress(value: unknown): string | null {
-  if (typeof value !== "string" || value.length > 512 || /[\r\n,;]/.test(value)) return null;
-  const match = value.trim().match(/^(?:[^<>]*<([^<>]+)>|([^<>]+))$/);
+  if (typeof value !== "string" || value.length > 512 || /[\p{Cc}\p{Zl}\p{Zp},;]/u.test(value)) return null;
+  const match = value.trim().match(/^(?:[^<>@]*<([^<>]+)>|([^<>]+))$/);
   const address = (match?.[1] ?? match?.[2] ?? "").trim();
   const at = address.lastIndexOf("@");
-  const normalized = address.slice(0, at) + "@" + address.slice(at + 1).toLowerCase();
-  return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i.test(address) &&
-    !address.includes("..") && address.length <= 320 ? normalized : null;
+  const local = address.slice(0, at);
+  const domain = address.slice(at + 1);
+  if (at < 1 || local.length > 64 || domain.length > 253 || address.length > 254 ||
+      local.startsWith(".") || local.endsWith(".") || local.includes("..") ||
+      !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local)) return null;
+  const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+  if (!domain.split(".").every(label => validLabel.test(label))) return null;
+  return local + "@" + domain.toLowerCase();
 }

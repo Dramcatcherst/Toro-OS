@@ -227,8 +227,8 @@ export function prepareToroMailReply(input: ToroMailReplyPreparationInput): Toro
       sender.toLowerCase() === parseSingleMailAddress(binding.normalizedEndpoint)?.toLowerCase() ||
       message.senderAuthentication !== "verified" ||
       (message.replyTo !== null && parseSingleMailAddress(message.replyTo) !== sender)) blockers.push("recipient_identity_unverified");
-  if (message.origin !== "direct_email" || sender === "notifications@wespeak.news" ||
-      /^(?:no-?reply|do-?not-?reply|mailer-daemon|postmaster)@/.test(sender ?? "")) review.push("notification_requires_original_channel_resolution");
+  if (message.origin !== "direct_email" || sender?.toLowerCase() === "notifications@wespeak.news" ||
+      /^(?:no-?reply|do-?not-?reply|mailer-daemon|postmaster)@/i.test(sender ?? "")) review.push("notification_requires_original_channel_resolution");
   if (!absentOrHeader(message.autoSubmitted, "no") ||
       message.listId !== null || message.autoResponseSuppress !== null || message.deliveryReport !== false ||
       !absentOrHeader(message.precedence, "normal")) blockers.push("automatic_or_unknown_message_headers");
