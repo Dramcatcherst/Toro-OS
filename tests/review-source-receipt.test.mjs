@@ -161,7 +161,7 @@ test("a restricted request never inspects the batch", () => {
   assert.equal(batch({ ...policy, canRead: false }, record, [trap], []).status, "restricted");
 });
 
-import { reviewCapture, reviewAlegraReadback, reviewRefresh, summarizeRefresh } from "../scripts/review-source-capture.mjs";
+import { reviewDailyMovements, reviewCapture, reviewAlegraReadback, reviewRefresh, summarizeRefresh } from "../scripts/review-source-capture.mjs";
 import { normalizeAlegraInvoiceEvidence } from "../scripts/finance/alegra-evidence-preflight.mjs";
 
 const shape = { schema: "rev-1", filter: "approved-window" };
@@ -376,4 +376,47 @@ test("provider continuation overrides terminal flags and matching totals", () =>
   assert.equal(run({}, [{ ...page, hasMore: false }, last]).status, "page_gap");
   assert.equal(run({ hasMore: false, nextCursor: null },
     [{ ...page, hasMore: true }, { ...last, hasMore: false }]).status, "verified");
+});
+
+const dailyPolicy = { ...policy, runId: "batch", serviceDay: "2026-01-02", maxSpreadMs: 120000 };
+function dailyParts(groups = [1, 0, 1], units = [2, 0, 1]) {
+  return Object.fromEntries(["groups", "assignments", "detail"].map((role, i) => {
+    const movements = role === "groups" ? groups : units;
+    const identity = { role, runId: dailyPolicy.runId, serviceDay: dailyPolicy.serviceDay };
+    return [role, { ...record, ...identity, sourceAsOf: "2026-01-02T03:0" + i + ":00Z",
+      movements: [...movements], readback: { ...readback, ...identity, movements: [...movements] } }];
+  }));
+}
+test("separate cuts of one run retain zeros, distinguish units and never release a cursor", () => {
+  for (const [g, u] of [[[0, 1, 1], [0, 2, 1]], [[1, 0, 1], [2, 0, 1]], [[1, 1, 0], [2, 1, 0]]]) {
+    assert.deepEqual(reviewDailyMovements(dailyPolicy, dailyParts(g, u)), {
+      status: "consistent_aggregates", cursorEligible: false, confirmedCount: null, spreadMs: 120000,
+    });
+  }
+});
+for (const [reason, change] of [
+  ["mixed runs", p => { p.groups.runId = "other"; }],
+  ["wrong property", p => { p.assignments.property = "other"; }],
+  ["wrong date", p => { p.detail.readback.serviceDay = "2026-01-03"; }],
+  ["replayed part", p => { p.detail = p.assignments; }],
+  ["unknown count", p => { p.assignments.movements[1] = null; }],
+  ["partial page", p => { p.groups.allPages = false; }],
+  ["stale cut", p => { p.groups.sourceAsOf = "2026-01-02T02:59:59Z"; }],
+  ["absent run proof", p => { delete p.assignments.readback.runId; }],
+  ["wrong readback", p => { p.detail.readback.movements[0] = 3; }],
+  ["different units", p => { p.detail.movements[0] = p.detail.readback.movements[0] = 3; }],
+]) {
+  test("daily report holds on " + reason, () => {
+    const p = dailyParts();
+    change(p);
+    const r = reviewDailyMovements(dailyPolicy, p);
+    assert.notEqual(r.status, "consistent_aggregates");
+    assert.equal(r.cursorEligible, false);
+  });
+}
+test("a phantom group or excessive spread fails even on complete reports", () => {
+  for (const groups of [[1, 1, 1], [0, 0, 1], [3, 0, 1]]) {
+    assert.equal(reviewDailyMovements(dailyPolicy, dailyParts(groups)).status, "group_mismatch");
+  }
+  assert.equal(reviewDailyMovements({ ...dailyPolicy, maxSpreadMs: 119999 }, dailyParts()).status, "capture_spread");
 });

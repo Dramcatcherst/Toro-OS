@@ -234,3 +234,38 @@ export function summarizeRefresh(entries, universe) {
   }
   return totals;
 }
+
+// Read-only cross-check for three independently timestamped parts of one
+// daily report. A matching clock cannot prove common provenance. Aggregate
+// agreement never certifies a folio, an individual assignment or a payment.
+export function reviewDailyMovements(policy, receipts) {
+  const roles = ["groups", "assignments", "detail"];
+  if (!id(policy?.runId) || !day(policy.serviceDay) ||
+      !Number.isSafeInteger(policy.maxSpreadMs) || policy.maxSpreadMs < 0 ||
+      policy.maxSpreadMs > policy.maxAgeMs) return hold("invalid_policy");
+  const times = [];
+  const vector = v => Array.isArray(v) && v.length === 3 &&
+    [0, 1, 2].every(i => Number.isSafeInteger(v[i]) && v[i] >= 0);
+  const equal = (a, b) => a.every((v, i) => v === b[i]);
+  for (const role of roles) {
+    const part = receipts?.[role];
+    const verdict = reviewSourceReceipt(policy, part);
+    if (verdict.status !== "verified") return hold(verdict.status);
+    for (const side of [part, part.readback]) {
+      if (side.runId !== policy.runId || side.role !== role ||
+          side.serviceDay !== policy.serviceDay) return hold("run_mismatch");
+      if (!vector(side.movements)) return hold("invalid_movements");
+    }
+    if (!equal(part.movements, part.readback.movements)) return hold("unverified_readback");
+    times.push(instant(part.sourceAsOf));
+  }
+  const spreadMs = Math.max(...times) - Math.min(...times);
+  if (spreadMs > policy.maxSpreadMs) return hold("capture_spread");
+  const units = receipts.assignments.movements;
+  if (!equal(units, receipts.detail.movements)) return hold("unit_mismatch");
+  // The order is arrivals, continuing stays, departures. A group may span
+  // multiple units, but zero groups and nonzero units cannot both be right.
+  if (receipts.groups.movements.some((groups, i) =>
+    groups > units[i] || (groups === 0 && units[i] !== 0))) return hold("group_mismatch");
+  return { ...hold("consistent_aggregates"), spreadMs };
+}
