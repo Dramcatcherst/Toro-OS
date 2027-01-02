@@ -15,7 +15,7 @@
 
 ## Matriz y prioridad
 
-Se reutiliza la matriz 101–200 del [mismo expediente Kross](https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&filter=id%3Aeq%3A9db84311-e6a9-420d-a4be-e664bc859058). Contiene la actuación 1–100 más cercana, el problema distinto y la prueba de cada propuesta. [Matriz XLSX canónica](https://chatgpt.com/library?file_id=libfile_fde3_f-60ea0ead7e6881919355081f44bd18d0_9187889a6bbc81919b4a5afd33a8070b&account_id=personal). El 104 de la #3 conserva el estado publicado ya verificado en Kross y la prueba de comprensión pendiente. El corte actual refuerza 124, 126 y 150; 116 y 117 se mantienen condicionadas a dos planes vendibles de una unidad. La diferencia entre #5 y #7 es una comparación entre estancias.
+Se reutiliza la matriz 101–200 del [mismo expediente Kross](https://supabase.com/dashboard/project/PROJECT_REF/editor/23607?schema=operations&filter=id%3Aeq%3A9db84311-e6a9-420d-a4be-e664bc859058). Contiene la actuación 1–100 más cercana, el problema distinto y la prueba de cada propuesta. [Matriz XLSX canónica](https://chatgpt.com/library?file_id=libfile_fde3_f-60ea0ead7e6881919355081f44bd18d0_9187889a6bbc81919b4a5afd33a8070b&account_id=personal). El 104 de la #3 conserva el estado publicado ya verificado en Kross y la prueba de comprensión pendiente. El corte actual refuerza 124, 126 y 150; 116 y 117 se mantienen condicionadas a dos planes vendibles de una unidad. La diferencia entre #5 y #7 es una comparación entre estancias.
 
 ## Primer piloto · fechas de la oferta y del resumen
 

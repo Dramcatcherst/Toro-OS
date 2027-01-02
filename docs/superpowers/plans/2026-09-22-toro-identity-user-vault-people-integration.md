@@ -3,7 +3,7 @@
 **Date:** 2026-09-22
 **Status:** READY FOR IMPLEMENTATION PLANNING / NOT AUTHORIZED FOR PRODUCTION DDL
 **Canonical repository:** `Dramcatcherst/Toro-OS`
-**Canonical database:** Supabase `abtyrbqlqbsastmridzp`
+**Canonical database:** Supabase `PROJECT_REF`
 
 ## Continuación vigente — 11/12/2026
 
@@ -370,7 +370,7 @@ La secuencia actual está en [Continuación vigente](#continuación-vigente--111
 
 #### Global Constraints
 
-- Mauricio único humano usuario actual; admin@dreamcatcherhotel.com solo suyo. Cada persona futura tendrá cuenta propia.
+- Mauricio único humano usuario actual; mailbox-001@example.invalid solo suyo. Cada persona futura tendrá cuenta propia.
 - No invitaciones, grants, fusiones, migraciones productivas, agentes activos o cambios de dispositivo mientras se investiga.
 - No production identity auto-link by name.
 - No personal User Vault data visible to organization ADMIN/RRHH/GERENCIA by default.

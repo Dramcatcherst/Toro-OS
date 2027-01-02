@@ -59,7 +59,7 @@ The following are non-negotiable.
 
 Current approved target database for Identity + User Vault + TORO People foundation:
 
-`Supabase abtyrbqlqbsastmridzp`
+`Supabase PROJECT_REF`
 
 Existing reusable public-domain structures include:
 - `organizations`
