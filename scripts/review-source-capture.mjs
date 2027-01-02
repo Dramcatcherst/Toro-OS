@@ -1,0 +1,198 @@
+// Offline adapter for one authorized producer. No I/O, cursor mutations or raw
+// payloads in the result. Callers own access, redaction and atomic persistence.
+import { evidenceTime, isDateOnly } from "../src/features/kross/freshness.ts";
+import { reviewSourceBatch, reviewSourceReceipt } from "./review-source-receipt.mjs";
+import { planEvidenceImport } from "./finance/alegra-evidence-preflight.mjs";
+
+const id = v => typeof v === "string" && v.length > 0 && v.trim() === v;
+const instant = v => id(v) ? evidenceTime(v) : NaN;
+const scope = ["source", "account", "tenant", "property", "purpose", "window", "surface"];
+const fields = p => Object.fromEntries(scope.map(k => [k, p[k]]));
+const same = (p, row) => row && scope.every(k => row[k] === p[k]);
+const hold = status => ({ status, confirmedCount: null, cursorEligible: false });
+const kinds = ["metadata", "document", "stay", "edit"];
+const digest = value => id(value) && /^[a-f0-9]{64}$/.test(value);
+
+// Bind each native identity to the actual evidence, independently on both sides.
+// Never use a header date range to infer the nights of a split stay.
+function version(kind, row, policy) {
+  if (!id(row.version)) return null;
+  switch (kind) {
+    case "document": {
+      if (!id(row.legalEntity) || row.legalEntity !== policy.legalEntity ||
+          !id(row.documentId) || !digest(row.sha256)) return null;
+      return JSON.stringify([row.version, row.legalEntity, row.documentId, row.sha256]);
+    }
+    case "stay": {
+      if (!id(row.folio) || !id(row.state) || !id(row.unit) ||
+          !id(row.arrival) || !isDateOnly(row.arrival) ||
+          !id(row.departure) || !isDateOnly(row.departure) ||
+          row.arrival >= row.departure || !digest(row.projectionHash)) return null;
+      return JSON.stringify([row.version, row.folio, row.state, row.unit,
+        row.arrival, row.departure, row.projectionHash]);
+    }
+    case "edit": {
+      const at = instant(row.editedAt);
+      if (!(instant(policy.from) <= at && at < instant(policy.until))) return null;
+      return JSON.stringify([row.version, at]);
+    }
+    default: return row.version;
+  }
+}
+
+function project(rows, policy) {
+  const items = [];
+  const binding = fields(policy);
+  for (const row of rows) {
+    if (!same(policy, row)) return null;
+    const revision = version(policy.kind, row, policy);
+    if (!revision) return null;
+    items.push({ ...binding, parentId: row.parentId, itemId: row.itemId, version: revision });
+  }
+  return items;
+}
+
+// Page numbers are one-based. Continuations are opaque non-secret references
+// supplied by the reader. A provider must attest its actual terminal horizon,
+// even for zero records. expected counts unique child identities (segments).
+export function reviewCapture(policy, receipt, pages, destination, consumers = []) {
+  const verdict = reviewSourceReceipt(policy, receipt);
+  if (verdict.status !== "verified") return hold(verdict.status);
+  if (receipt.unattended === true && (!id(receipt.runId) || receipt.readback.runId !== receipt.runId)) {
+    return hold("run_mismatch");
+  }
+  if (!kinds.includes(policy.kind) || !id(policy.schema) || !id(policy.filter) ||
+      (policy.kind === "document" && !id(policy.legalEntity)) ||
+      (policy.kind === "edit" && !(instant(policy.from) < instant(policy.until) &&
+        instant(policy.until) <= instant(receipt.observedAt)))) return hold("invalid_policy");
+  if (!Array.isArray(pages) || !pages.length || pages.length !== receipt.pageCount ||
+      receipt.providerEnd !== true || receipt.readback.schema !== policy.schema ||
+      receipt.readback.filter !== policy.filter) return hold("partial");
+  const seen = new Set();
+  const origin = [];
+  let next = null;
+  for (const [i, page] of pages.entries()) {
+    if (!same(policy, page) || page.revision !== receipt.revision ||
+        page.runId !== receipt.runId || page.number !== i + 1 ||
+        page.after !== next || !Array.isArray(page.rows)) return hold("page_mismatch");
+    if (page.schema !== policy.schema) return hold("schema_changed");
+    if (page.filter !== policy.filter || page.filtersApplied !== true ||
+        (page.omissions !== undefined && (!Array.isArray(page.omissions) || page.omissions.length))) {
+      return hold("scope_unproven");
+    }
+    next = page.next;
+    if (i === pages.length - 1 ? next !== null : !id(next) || seen.has(next)) return hold("page_gap");
+    seen.add(next);
+    const items = project(page.rows, policy);
+    if (!items) return hold("invalid_source");
+    for (const item of items) origin.push(item);
+  }
+  if (!Array.isArray(destination)) return hold("missing_batch");
+  const read = project(destination, policy);
+  if (!read) return hold("invalid_destination");
+  const match = reviewSourceBatch(policy, receipt, origin, read);
+  if (match.status !== "verified") return hold(match.status);
+
+  // Delivery evidence is distinct from durable ingestion. A downstream delay
+  // must not force a second capture or authorize another consumer.
+  const expected = policy.consumers ?? [];
+  if (!Array.isArray(expected) || !Array.from(expected).every(id) || new Set(expected).size !== expected.length ||
+      !Array.isArray(consumers)) return hold("invalid_policy");
+  const allowed = new Set(expected);
+  const confirmed = new Set();
+  for (const c of consumers) {
+    if (same(policy, c) && allowed.has(c.consumer) && c.authorized === true &&
+        c.revision === receipt.revision && c.runId === receipt.runId && c.matches === true &&
+        instant(receipt.readback.at) <= instant(c.at) && instant(c.at) <= instant(policy.now)) {
+      confirmed.add(c.consumer);
+    }
+  }
+  return { ...match, cursorEligible: true, duplicatesAvoided: origin.length - match.confirmedCount,
+    consumersVerified: confirmed.size, consumersExpected: expected.length };
+}
+
+// The existing invoice planner validates and recomputes projection hashes.
+// A readback must be the exact scoped batch, never a proposed insert list.
+export function reviewAlegraReadback(policy, receipt, incoming, stored) {
+  const verdict = reviewSourceReceipt(policy, receipt);
+  if (verdict.status !== "verified") return verdict;
+  const reject = status => ({ status, confirmedCount: null });
+  if (policy.source !== "alegra" || !id(policy.costCenterId) ||
+      ![incoming, stored].every(rows => Array.isArray(rows) && rows.every(row =>
+        row?.org_id === policy.tenant && row.source_system === policy.source &&
+        row.metadata?.source_account_key === policy.account &&
+        row.metadata.cost_center_id === policy.costCenterId))) return reject("scope_mismatch");
+  try {
+    const plan = planEvidenceImport(incoming, stored);
+    if (plan.conflicts.length || plan.insert.length) return reject("unverified_readback");
+    const projectInvoice = row => ({ ...fields(policy),
+      parentId: row.source_key, itemId: row.metadata.native_id, version: row.metadata.projection_sha256 });
+    return reviewSourceBatch(policy, receipt, incoming.map(projectInvoice), stored.map(projectInvoice));
+  } catch {
+    return reject("invalid_projection");
+  }
+}
+
+// Advisory decision for the existing scheduler. The caller controls the
+// cadence, dependencies, provider budget, backoff and single-writer lease.
+// Never return stale values, only the date of a prior verified scoped receipt.
+export function reviewRefresh(policy, capture, previous = null) {
+  const invalid = status => ({ ...hold(status), action: "hold", lastGoodAsOf: null });
+  if (policy?.canRead !== true) return invalid("restricted");
+  const cadence = ["event", "immediate", "hourly", "daily", "weekly", "monthly", "on_demand"];
+  if (!cadence.includes(policy.cadence)) return invalid("invalid_policy");
+  const { receipt, pages, destination, consumers } = capture ?? {};
+  const result = reviewCapture(policy, receipt, pages, destination, consumers);
+  if (result.status === "invalid_policy") return invalid(result.status);
+  let lastGoodAsOf = null;
+  if (previous?.providerEnd === true && same(policy, previous) && previous.readback?.schema === policy.schema &&
+      previous.readback.filter === policy.filter &&
+      reviewSourceReceipt({ ...policy, maxAgeMs: Number.MAX_SAFE_INTEGER }, previous).status === "verified") {
+    lastGoodAsOf = previous.sourceAsOf;
+  }
+  if (result.cursorEligible && lastGoodAsOf && previous.revision === receipt.revision &&
+      previous.unique !== receipt.unique) {
+    return { ...hold("revision_conflict"), action: "reconcile", lastGoodAsOf };
+  }
+  if (result.cursorEligible && lastGoodAsOf && instant(receipt.sourceAsOf) < instant(lastGoodAsOf)) {
+    return { ...hold("regression"), action: "reconcile", lastGoodAsOf };
+  }
+  if (!result.cursorEligible) {
+    const action = {
+      stale: "refresh", access_recheck: "check_access", blocked: "check_access",
+      unknown: "check_source", needs_recheck: "check_source", unverified_readback: "reconcile"
+    }[result.status] ?? "hold";
+    return { ...result, action, lastGoodAsOf };
+  }
+  // A renewed timestamp alone cannot attest recovery from an expired session.
+  const unattended = reviewSourceReceipt({ ...policy, mode: "unattended" }, receipt).status === "verified";
+  const recovered = unattended && reviewSourceReceipt({ ...policy, mode: "renewed" }, receipt).status === "verified" &&
+    instant(receipt.previousExpiredAt) <= instant(receipt.renewedAt) &&
+    instant(receipt.renewedAt) < instant(receipt.observedAt) &&
+    instant(receipt.expiresAt) > instant(policy.now) && receipt.renewalWasAutomatic === true;
+  return { ...result, action: "reuse", lastGoodAsOf: receipt.sourceAsOf, unattended, recovered,
+    unchanged: lastGoodAsOf === null ? null : previous.revision === receipt.revision };
+}
+
+// Only count one verified assessment per authorized directory entry.
+// An absent denominator or incomplete inventory cannot yield a success rate.
+export function summarizeRefresh(entries, universe) {
+  if (!Array.isArray(entries) || !Number.isSafeInteger(universe) || universe <= 0 ||
+      entries.length !== universe) return null;
+  const ids = new Set();
+  const totals = { universe, verified: 0, unattended: 0, recovered: 0, unchanged: 0,
+    held: 0, duplicatesAvoided: 0 };
+  for (const entry of entries) {
+    if (!id(entry?.id) || ids.has(entry.id)) return null;
+    ids.add(entry.id);
+    const result = reviewRefresh(entry.policy, entry.capture, entry.previous);
+    if (result.status === "verified") {
+      totals.verified++;
+      if (result.unattended) totals.unattended++;
+      if (result.recovered) totals.recovered++;
+      if (result.unchanged) totals.unchanged++;
+      totals.duplicatesAvoided += result.duplicatesAvoided;
+    } else totals.held++;
+  }
+  return totals;
+}

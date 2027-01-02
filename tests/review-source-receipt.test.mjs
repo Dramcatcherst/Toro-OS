@@ -160,3 +160,141 @@ test("a restricted request never inspects the batch", () => {
   const trap = { get parentId() { throw new Error("unexpected access"); } };
   assert.equal(batch({ ...policy, canRead: false }, record, [trap], []).status, "restricted");
 });
+
+import { reviewCapture, reviewAlegraReadback, reviewRefresh, summarizeRefresh } from "../scripts/review-source-capture.mjs";
+import { normalizeAlegraInvoiceEvidence } from "../scripts/finance/alegra-evidence-preflight.mjs";
+
+const shape = { schema: "rev-1", filter: "approved-window" };
+const rules = { ...policy, ...shape, kind: "metadata", consumers: ["one", "two"] };
+const captured = { ...record, pageCount: 2, providerEnd: true, readback: { ...readback, ...shape } };
+const page = { ...scope, ...shape, revision: "v1", filtersApplied: true,
+  after: null, next: "page-b", number: 1, rows: [first] };
+const last = { ...page, number: 2, after: page.next, next: null, rows: both };
+const pages = [page, last];
+const run = (patch, input = pages, rows = both) => reviewCapture(rules, { ...captured, ...patch }, input, rows);
+
+test("one capture, one replay, consumer proof is individually scoped", () => {
+  const c = { ...scope, consumer: "one", authorized: true, revision: "v1", matches: true, at: policy.now };
+  const invalid = { ...c, consumer: "two" };
+  const result = reviewCapture(rules, captured, pages, both, [c, c,
+    { ...invalid, account: "foreign" }, { ...invalid, authorized: false },
+    { ...invalid, revision: "other" }, { ...invalid, at: record.observedAt }]);
+  assert.deepEqual(result, { status: "verified", confirmedCount: 2, cursorEligible: true,
+    duplicatesAvoided: 1, consumersVerified: 1, consumersExpected: 2 });
+});
+for (const [label, patch] of Object.entries({
+  omitted: { omissions: ["date"] }, malformed: { omissions: "date" },
+  missing: { number: 3 }, cycle: { next: "page-b" }, continuation: { after: "other" },
+  filter: { filter: "other" }, schema: { schema: "v2" }, ignored: { filtersApplied: false },
+  revision: { revision: "v2" }, run: { runId: "different" }, scope: { tenant: "different" }
+})) {
+  test("hold cursor on page defect " + label, () => {
+    const result = run({}, [page, { ...last, ...patch }]);
+    assert.equal(result.cursorEligible, false);
+    assert.equal(result.confirmedCount, null);
+  });
+}
+test("terminal page and provider horizon required even on empty responses", () => {
+  const empty = { ...captured, pageCount: 1, unique: 0, expected: 0,
+    readback: { ...captured.readback, unique: 0 } };
+  const data = [{ ...page, next: null, rows: [] }];
+  assert.equal(run(empty, data, []).confirmedCount, 0);
+  assert.equal(run({ ...empty, providerEnd: false }, data, []).confirmedCount, null);
+  assert.equal(run(empty, [], []).confirmedCount, null);
+  assert.equal(run({ pageCount: 1 }, [page]).cursorEligible, false);
+});
+test("a restricted operation never visits pages", () => {
+  const trap = { get rows() { throw Error("unexpected access"); } };
+  assert.equal(reviewCapture({ ...rules, canRead: false }, captured, [trap], []).status, "restricted");
+});
+function pair(params, rows, stored = rows) {
+  return reviewCapture({ ...rules, ...params }, captured,
+    [{ ...page, rows: rows.slice(0, 1) }, { ...last, rows: rows.slice(1) }], stored);
+}
+test("half-open edit window catches silently ignored filters", () => {
+  const params = { kind: "edit", from: record.sourceAsOf, until: record.observedAt };
+  const rows = both.map(r => ({ ...r, editedAt: params.from }));
+  assert.equal(pair(params, rows).cursorEligible, true);
+  for (const editedAt of [params.until, undefined, "2025-01-01T01:00:00Z"]) {
+    assert.equal(pair(params, [rows[0], { ...rows[1], editedAt }]).cursorEligible, false);
+  }
+});
+test("same file name never substitutes for legal entity, document or bytes", () => {
+  const params = { kind: "document", legalEntity: "example-company" };
+  const rows = both.map(r => ({ ...r, legalEntity: params.legalEntity, documentId: r.parentId,
+    sha256: "a".repeat(64), name: "statement.pdf" }));
+  assert.equal(pair(params, rows).confirmedCount, 2);
+  for (const patch of [{ legalEntity: "other" }, { sha256: "b".repeat(64) },
+    { sha256: undefined }, { documentId: "another" }, { account: "foreign" }]) {
+    assert.equal(pair(params, rows, [rows[0], { ...rows[1], ...patch }]).cursorEligible, false);
+  }
+});
+test("a discontinuous stay has two children, no inferred gap and no silent cancellation", () => {
+  const stay = { ...first, folio: "synthetic", unit: "example", state: "confirmed",
+    projectionHash: "c".repeat(64), arrival: "2026-03-02", departure: "2026-03-04" };
+  const later = { ...stay, itemId: "other", arrival: "2026-03-05", departure: "2026-03-07" };
+  const rows = [stay, later];
+  const params = { kind: "stay" };
+  assert.equal(pair(params, rows).confirmedCount, 2);
+  for (const patch of [{ state: "cancelled" }, { arrival: stay.departure },
+    { departure: later.arrival }, { itemId: stay.itemId }, { folio: null }]) {
+    assert.equal(pair(params, rows, [stay, { ...later, ...patch }]).cursorEligible, false);
+  }
+  assert.equal(pair(params, rows, [stay]).cursorEligible, false);
+});
+test("real invoice normalizer and immutable planner check scoped destination", () => {
+  const a = { ...scope, source: "alegra" };
+  const p = { ...policy, ...a, costCenterId: "test-center" };
+  const r = { ...record, ...a, readback: { ...readback, ...a } };
+  const rows = ["x", "y"].map(id => normalizeAlegraInvoiceEvidence({
+    id, date: "2026-01-01", status: "closed", subtotal: 10, tax: 0, total: 10, totalPaid: 0,
+    balance: 10, currency: { code: "USD" }, costCenter: { id: p.costCenterId },
+    numberTemplate: { fullNumber: id }, items: [], payments: []
+  }, { orgId: p.tenant, sourceAccountKey: p.account, expectedCostCenterId: p.costCenterId,
+    observedAt: record.observedAt, accountBindingVerified: true }));
+  assert.equal(reviewAlegraReadback(p, r, rows, structuredClone(rows)).confirmedCount, 2);
+  assert.equal(reviewAlegraReadback(p, r, rows, []).confirmedCount, null);
+  assert.equal(reviewAlegraReadback({ ...p, costCenterId: "other" }, r, rows, rows).status, "scope_mismatch");
+  const changed = structuredClone(rows);
+  changed[1].metadata.total = "99.00";
+  assert.equal(reviewAlegraReadback(p, r, rows, changed).status, "invalid_projection");
+});
+
+const automated = { ...rules, cadence: "hourly" };
+const data = { receipt: captured, pages, destination: both };
+test("stale, restricted and expired reads cannot silently replace prior evidence", () => {
+  const expired = { ...data, receipt: { ...captured, access: "expired" } };
+  const stale = reviewRefresh({ ...automated, maxAgeMs: 1 }, data, captured);
+  assert.equal(stale.action, "refresh");
+  assert.equal(stale.lastGoodAsOf, captured.sourceAsOf);
+  assert.equal(stale.confirmedCount, null);
+  assert.equal(reviewRefresh(automated, expired, captured).action, "check_access");
+  assert.equal(reviewRefresh(automated, expired, { ...captured, tenant: "other" }).lastGoodAsOf, null);
+  assert.equal(reviewRefresh({ ...automated, canRead: false }, data, captured).lastGoodAsOf, null);
+  assert.equal(reviewRefresh(automated, data, { ...captured, sourceAsOf: captured.observedAt }).status, "regression");
+  assert.equal(reviewRefresh(automated, data, captured).unchanged, true);
+});
+test("an automated read does not establish recovery from expiry", () => {
+  const auto = { ...captured, ...job, readback: { ...job.readback, ...shape },
+    renewedAt: "2026-01-02T03:09:00Z", previousExpiredAt: "2026-01-02T03:06:00Z",
+    expiresAt: "2026-01-02T05:00:00Z", renewalWasAutomatic: true };
+  const check = patch => reviewRefresh(automated, { ...data, receipt: { ...auto, ...patch },
+    pages: pages.map(p => ({ ...p, runId: auto.runId })) });
+  assert.equal(check({}).recovered, true);
+  for (const patch of [{ renewalWasAutomatic: false }, { previousExpiredAt: undefined },
+    { expiresAt: null }, { renewedAt: auto.observedAt }, { previousExpiredAt: auto.observedAt }]) {
+    assert.equal(check(patch).recovered, false);
+  }
+});
+test("universe must be known and unique before aggregation", () => {
+  const entry = { id: "resource", policy: automated, capture: data };
+  for (const size of [null, 0, -1, 2]) assert.equal(summarizeRefresh([entry], size), null);
+  assert.equal(summarizeRefresh([entry, entry], 2), null);
+  assert.deepEqual(summarizeRefresh([entry, { id: "missing", policy: automated }], 2),
+    { universe: 2, verified: 1, unattended: 0, recovered: 0, unchanged: 0, held: 1, duplicatesAvoided: 1 });
+});
+test("no mixed runs or contradictory totals for a single immutable revision", () => {
+  assert.equal(run({ unattended: true, runId: "other" }).status, "run_mismatch");
+  const previous = { ...captured, expected: 1, unique: 1, readback: { ...captured.readback, unique: 1 } };
+  assert.equal(reviewRefresh(automated, data, previous).status, "revision_conflict");
+});
