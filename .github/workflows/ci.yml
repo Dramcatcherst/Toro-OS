@@ -62,6 +62,13 @@ jobs:
           node-version: "24"
           cache: npm
 
+      - name: Check public changes with synthetic examples
+        run: node --test tests/public-diff.test.mjs
+
+      - name: Check proposed additions against the PR base
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-public-diff.mjs --ci
+
       - name: Verify canonical General Plan offline
         run: |
           node --test tests/verify-general-plan.test.mjs tests/toro-cloud-preflight.test.mjs
