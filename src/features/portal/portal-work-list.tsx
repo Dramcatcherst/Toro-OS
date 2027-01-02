@@ -27,7 +27,7 @@ export function PortalWorkList({ work }: { work: PortalWorkProjection }) {
   const list = useRef<HTMLOListElement>(null);
   const page = selectPortalWorkPage(work.items, filters);
   const readable = work.sources.some(source => source.state === "ready");
-  const hasFilter = Boolean(filters.query || filters.state || filters.kind || filters.unassigned);
+  const hasFilter = Boolean(filters.query || filters.state || filters.kind || filters.unassigned || filters.focus);
   const states = [...new Map(work.items.map(item => [workStateKey(item.workState), workLabel(item.workState)]))];
   function filter(next: Partial<Omit<PortalWorkFilters, "page">>) { setFilters(current => ({ ...current, ...next, page: 1 })); }
   function changePage(next: number) {
@@ -46,6 +46,12 @@ export function PortalWorkList({ work }: { work: PortalWorkProjection }) {
       {work.sources.length > 1 ? <label htmlFor={`${id}-kind`}>Origen<select id={`${id}-kind`} value={filters.kind} onChange={event => filter({ kind: event.target.value as PortalWorkFilters["kind"] })}>
         <option value="">Todos</option>{work.sources.map(source => <option key={source.kind} value={source.kind}>{source.kind === "task" ? "Tareas" : "Seguimientos"}</option>)}
       </select></label> : null}
+      <label htmlFor={`${id}-focus`}>Priorizar<select id={`${id}-focus`} value={filters.focus ?? ""} onChange={event => filter({ focus: event.target.value as PortalWorkFilters["focus"] })}>
+        <option value="">Todos los asuntos</option>
+        <option value="critical">Prioridad crítica o P0</option>
+        <option value="overdue">Fecha vencida al consultar (CR)</option>
+        <option value="revalidate">Tareas por revalidar</option>
+      </select></label>
       <label className={styles.unassigned}><input type="checkbox" checked={filters.unassigned} onChange={event => filter({ unassigned: event.target.checked })} />Sin responsable</label>
     </div>
     <p className={styles.result} role="status" aria-live="polite">{readable ? <>{page.items.length ? `${page.start}–${page.end} de ${page.matched} coincidencias` : "No encontramos coincidencias en esta consulta"}{" · "}{page.available} asuntos disponibles</> : "No pudimos consultar los asuntos. Revisa qué fuentes están disponibles."}</p>

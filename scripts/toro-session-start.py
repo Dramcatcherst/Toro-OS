@@ -19,7 +19,7 @@ ORIGINS = {
 PINNED = {
     "scripts/toro-cloud-preflight.sh": "2201229d1307533a5f0bc3a818036bee6368fc86a112796f7f2809e462eb2c62",
     "scripts/verify-general-plan.mjs": "ea018a0d0c0554b9cfd7d54c585e79c43b61c8490ef6ef51296d8f82ee39be83",
-    "package.json": "54f1e06184209421d8c5c5ff011f1f726bbe53aab3d1edaba0e82fe385835861",
+    "package.json": "10f4f345e437def2ecabe0149606895bb8c07d61fc94c5ec2247a6f3166fe870",
 }
 MARK = re.compile(r"^TORO_PREFLIGHT_OK_V2 head=([0-9a-f]{40,64}) main=([0-9a-f]{40,64}) branch=(main|work) mode=check observed_at=(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$")
 

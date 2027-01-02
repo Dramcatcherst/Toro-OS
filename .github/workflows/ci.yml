@@ -45,14 +45,14 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - name: Test Control Plane and 9777 with concurrent PostgreSQL sessions
+      - name: Test Control Plane, task transitions and 9777 with concurrent PostgreSQL sessions
         env:
           TORO_SQL_TEST_ISOLATED_POSTGRES: "1"
           TORO_SQL_TEST_PG_USER: postgres
           TORO_SQL_TEST_PG_PASSWORD: toro-fixture-only
         run: |
           npm install --prefix "$RUNNER_TEMP/toro-native-postgres-qa" --ignore-scripts --no-audit --no-fund pg@8.16.3
-          TORO_SQL_TEST_PG_MODULE="file:$RUNNER_TEMP/toro-native-postgres-qa/node_modules/pg/lib/index.js" node --test tests/control-plane-postgres-concurrency.test.mjs tests/pilot-9777-postgres.test.mjs
+          TORO_SQL_TEST_PG_MODULE="file:$RUNNER_TEMP/toro-native-postgres-qa/node_modules/pg/lib/index.js" node --test --test-concurrency=1 tests/control-plane-postgres-concurrency.test.mjs tests/internal-task-transition.test.mjs tests/pilot-9777-postgres.test.mjs
 
   validate:
     runs-on: ubuntu-latest
@@ -90,6 +90,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Check internal task contracts using isolated fixtures
+        run: node_modules/.bin/vitest run src/app/api/brain/internal-work/route.test.ts src/lib/supabase/internal-task-writer.test.ts
+
       - name: Tests
         run: npm test
 
@@ -122,6 +125,7 @@ jobs:
             tests/breakfast-prefill-property-date.test.mjs \
             tests/portal-narrow-read-sql.test.mjs \
             tests/knowledge-review.test.mjs \
+            tests/task-reconciliation.test.mjs \
             tests/restaurant-ficha.test.mjs \
             tests/kross-room-coverage.test.mjs \
             tests/finance-coverage.test.mjs \

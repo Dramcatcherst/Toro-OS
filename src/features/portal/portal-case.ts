@@ -40,6 +40,7 @@ export type PortalCase = {
   owner: string | null;
   area: string | null;
   dueDate: string | null;
+  needsRevalidation?: boolean;
   confidence: DataConfidence;
   confidenceNote: string;
   sourceSystem: string;
@@ -76,6 +77,7 @@ export function portalCaseFromTask(task: HotelTask, readAt: string | null): Port
     ref: `task:${task.canonicalRef}`, kind: "task", canonicalRef: task.canonicalRef,
     title: task.title, workState: task.status, priority: task.priority, owner: task.owner,
     area: task.area, dueDate: task.dueDate, confidence: "unknown",
+    needsRevalidation: task.needsRevalidation,
     confidenceNote: task.needsRevalidation
       ? "Hace falta comprobar el estado actual de este asunto."
       : "Este es el estado registrado. Aquí no se comprueba si el trabajo se hizo.",

@@ -433,3 +433,119 @@ La aceptación documental se distingue de implementación, deployment, runtime y
 **Investigación oficial consultada el 10/12/2026.** [OpenClaw WhatsApp](https://docs.openclaw.ai/channels/whatsapp) documenta transporte WhatsApp Web/Baileys y plugin separado. Distingue QR de cuenta y admisión de remitentes, y exige ID de salida del proveedor para considerar enviada una respuesta automática. Su [modelo de confianza](https://docs.openclaw.ai/gateway/security/trust-model) asigna una frontera de confianza a cada Gateway: separar sesiones o especialistas no establece aislamiento entre usuarios no confiables. Aplicar solo las opciones compatibles con la versión instalada; la lectura de documentación no identifica esa versión ni acredita su estado en TORO.
 
 La ficha y los pasos de comprobación del [runbook](../runbooks/TORO_OPENCLAW_RUNTIME_AUDIT.md#configuración-de-toro-con-especialistas-y-evolución--10122026) preparan la activación revisable. Los recibos de su ejecución pertenecen al checkpoint privado ya existente.
+
+## Continuidad de tareas internas · candidato 27/12/2026
+
+El contrato de `/api/brain/internal-work` se amplía exclusivamente en el entorno
+`internal` con sesión de organización activa, ámbito de trabajo y rol ADMIN o
+GERENCIA. Ningún canal puede proporcionar la identidad ni sustituir la sesión.
+Portal público, MCP y demo siguen sin acceso a esta ruta. No se habilita un
+transporte desde 9777 o Chrome por registrar este contrato.
+
+| Método | Entrada | Condición adicional |
+| --- | --- | --- |
+| GET | `?id=<uuid>` | `TORO_BRAIN_CANONICAL_READ_ENABLED`. Solo registros de `brain.internal-work` en la organización de la sesión. |
+| POST | `action=task.createExecutive`, `title`, `requestId` UUID estable | `TORO_INTERNAL_WORK_EXECUTIVE_ENABLED`. Usa la RPC de Dirección existente en su organización fija. La RPC comprueba el actor autorizado. |
+| PATCH | `action=task.revalidate`, `id`, `expectedVersion`, `reviewedTitle` y `reviewReference` | Requiere además `TORO_INTERNAL_WORK_REVALIDATION_ENABLED` y `TORO_INTERNAL_WORK_TRANSITIONS_ENABLED`. |
+| PATCH | `action=task.claim`, `task.start` o `task.complete`, `id` y `expectedVersion` | `TORO_INTERNAL_WORK_TRANSITIONS_ENABLED`. Requiere empleado identificado y tarea validada. Para completar, enviar también `evidence`. |
+
+Las capacidades de escritura están apagadas por defecto y requieren además
+`TORO_INTERNAL_WORK_WRITE_ENABLED`. El resto de acciones POST conserva su contrato.
+No activar con este cambio. El rol autenticado observado carece de UPDATE directo.
+Las políticas por fila no sustituyen los privilegios de tabla. No usar una clave de
+servicio, conceder permisos ni cambiar RLS para forzar la prueba.
+
+El borrador `20261227_internal_task_transition_v1.sql` sustituye el intento de
+actualización directa de PATCH. Solo admite tareas de organización procedentes
+de la entrada ejecutiva. La tarea debe carecer de propiedad y bloqueo, con
+revalidación resuelta. El proyecto de Dirección debe seguir activo, sin fusionar
+y vinculado a la propiedad de referencia. La API comprueba el proyecto antes
+de crear y coteja su ID al volver a leer la tarea. Si la sesión pierde visibilidad
+del proyecto, la lectura falla. Las transiciones y sus reintentos comprueban
+ambos ámbitos con las filas bloqueadas. El empleado principal debe pertenecer
+a la organización sin restricción de propiedad o a la propiedad de referencia.
+La función conserva esos límites. El actor
+de sesión debe conservar rol, membresía y vínculo activo con el empleado principal.
+El nombre se usa para presentación y comprobación de cambios. La identidad que
+permite continuar proviene del recibo previo, del usuario y del ID de empleado.
+
+Crear y ejecutar pueden corresponder a personas distintas. La creación deja
+pendiente la revalidación por defecto. Un empleado habilitado podrá tomar la
+tarea tras una revisión independiente. El recibo de creación por sí solo no
+autoriza a saltarse ese paso.
+
+La revisión inicial es una acción explícita del empleado autorizado. Comparar el
+título y la versión exactos del expediente antes de confirmar. Registrar en
+`reviewReference` una referencia interna de 3 a 120 caracteres sin datos personales
+ni credenciales. La función registra la declaración del revisor y la referencia.
+La verificación del contenido citado corresponde al revisor.
+
+Solo se admite una tarea planificada, activa, pendiente de revalidación, sin bloqueo,
+responsable asignado ni notas de cierre. La revisión actualiza la versión y retira
+la marca pendiente. Conserva la tarea sin asignar. La cola existente refleja ese
+cambio. Usar la nueva versión en una acción separada para tomarla. Si se vuelve
+a marcar una tarea tras la revisión inicial, conciliar el caso antes de continuar.
+El recibo anterior no permite levantar una nueva advertencia.
+
+La función bloquea la fila y comprueba la versión antes de cambiarla. Registra
+el cambio verificado en `public.employee_action_receipts` dentro de la misma
+transacción. Después de insertar el recibo, la función vuelve a leer su destino,
+acción, referencia de tarea, empleado, identidad, estado y versiones. Si un
+disparador cambia el resultado, se revierten la tarea y el recibo. Los reintentos
+y el paso siguiente también comprueban la correspondencia del recibo anterior.
+La función devuelve `receiptId` y la nueva versión.
+Un reintento idéntico mientras el resultado sigue vigente devuelve el recibo
+original. Una versión anterior, un responsable distinto o evidencia diferente
+no producen un segundo efecto. Enviar la versión textual sin redondear los
+microsegundos. La API vuelve a leer la fila con la sesión del usuario aunque
+el disparador ya la haya retirado de la cola activa.
+
+El borrador SQL revoca ejecución a los roles cliente. No se ha aplicado a la base
+vinculada. Antes de promoverlo se necesita revisar el propietario de la función,
+su invocación restringida y la recuperación del interruptor de emergencia en
+el destino. No habilitar ejecución directa desde el cliente para resolverlo.
+El [ensayo de permisos](../../tests/internal-task-transition.test.mjs) usa una base
+PostgreSQL desechable, un propietario de función sin inicio de sesión y dos
+conexiones independientes. Una invoca la función y la otra coteja el registro
+y el recibo mediante políticas de fila. Ninguna puede modificar directamente
+las tareas ni insertar recibos. La suspensión de la ejecución detiene cambios
+y repeticiones en la conexión abierta. Al restaurarla, el reintento idéntico
+recupera el recibo previo.
+
+En PATCH, el [servidor interno](../../src/lib/supabase/internal-task-writer.ts)
+vuelve a consultar la identidad con `auth.getUser()` antes de abrir una conexión
+TLS exclusiva. Si el usuario cambió, requiere cambio de contraseña o faltan la
+configuración y los permisos, la operación se detiene. La sesión ordinaria del
+usuario conserva la lectura posterior bajo las políticas de fila.
+
+La [transacción](../../src/lib/supabase/internal-task-transaction.ts) verifica la
+base, el usuario de conexión y el rol efectivo. Rechaza superusuarios y roles
+que omiten RLS. El servidor vincula el identificador autenticado solo durante
+esa transacción y coteja `auth.uid()` antes de invocar la función parametrizada.
+No reenvía tokens al escritor. El rol dedicado es de confianza y puede declarar
+el sujeto de la transacción. Su credencial debe permanecer únicamente en el
+servidor interno y su acceso debe limitarse a la comprobación de identidad
+y a la función autorizada. La base revalida por separado empleado, membresía,
+organización, rol, proyecto y tarea.
+
+El ensayo local ejecuta esa misma transacción con sesiones PostgreSQL y
+actores sintéticos. Comprueba que el sujeto se borra al confirmar o revertir.
+Las pruebas de aplicación simulan Auth y el transporte. Falta acreditar el
+recorrido con Auth, TLS y políticas reales del destino. No se provisionan
+credenciales, cuentas ni permisos con esta propuesta.
+
+Ante 409, leer el expediente y conciliar. Ante 503 o pérdida de respuesta, comprobar
+el destino antes de repetir y conservar el mismo UUID de creación. Un resultado
+`unverified` puede haber producido efecto. La lectura posterior acredita el registro,
+no la realización física del trabajo. Antes de cualquier promoción, comprobar en el
+destino el alcance de propiedad, la revalidación y la visibilidad del mismo ID en los
+tres canales. Una tarea de organización sin propiedad no entra en la vista del hotel.
+No ampliar esa vista para simular paridad.
+
+Para revertir, deshabilitar la capacidad afectada y revertir el cambio de aplicación.
+Si se instalara el borrador, su archivo de reversión retira solo la función.
+Conservar expedientes y recibos. No se aplican migraciones ni ajustes de acceso.
+
+### Configuración privada previa
+
+El escritor queda deshabilitado si la referencia privada del proyecto (`TORO_INTERNAL_TASK_PROJECT_REF`) falta o no coincide con la URL admitida. La plantilla SQL solo acepta una organización y una propiedad verificadas por administración. Los dos marcadores deben sustituirse en el entorno privado antes de preparar una migración. Las pruebas de CI usan identificadores sintéticos y una base aislada. No habilitar ni migrar desde el borrador.

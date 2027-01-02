@@ -129,3 +129,12 @@ it("links each of the 23 stays to bilingual pages, its own source record and its
   expect(html).not.toContain("reserve?action=stay&amp;unit=DC-VILLA-MKZ");
   expect(businessObjects.find(item => item.id === "mkz")?.details).toContain("up to 17");
 });
+
+it.each([["2026-11-06T12:00:00.000Z", "Dentro de"], ["2026-11-06T11:59:59.999Z", "Supera"]])(
+  "separates the manual 24 h reference from live freshness at %s", (source_as_of, label) => {
+    const kross = projectHotelKrossHealth([healthFixture({ source_as_of })], cut);
+    const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("ready"), readAt: cut, kross }} />);
+    expect(html).toContain(label + " la referencia manual de 24 h");
+    expect(kross.items[0].freshness).toBe("stale");
+    expect(kross.occupancy).toBeNull();
+  });

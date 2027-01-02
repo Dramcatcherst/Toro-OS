@@ -55,3 +55,16 @@ it("keeps empty matches explicit and bounds invalid page inputs", () => {
   expect(selectPortalWorkPage(items, { ...emptyWorkFilters, query: "no existe", page: 20 }, 5)).toMatchObject({ items: [], matched: 0, start: 0, end: 0, page: 1 });
   expect(selectPortalWorkPage(items, { ...emptyWorkFilters, page: Number.NaN }, Number.NaN).items).toHaveLength(1);
 });
+
+it("prioritizes the scoped batch at each source's Costa Rica cutoff", () => {
+  const items = [
+    caseAt(1, { readAt: "2026-12-27T05:59:59Z", dueDate: "2026-12-26", priority: "P0" }),
+    caseAt(2, { readAt: "2026-12-27T06:00:00Z", dueDate: "2026-12-26", needsRevalidation: true }),
+    caseAt(3, { dueDate: "2026-12-01", priority: "critical", kind: "attention" }),
+  ];
+  const refs = (focus: "overdue" | "critical" | "revalidate") =>
+    selectPortalWorkPage(items, { ...emptyWorkFilters, focus }).items.map(item => item.canonicalRef);
+  expect(refs("overdue")).toEqual(["2"]);
+  expect(refs("revalidate")).toEqual(["2"]);
+  expect(refs("critical")).toEqual(["3", "1"]);
+});
