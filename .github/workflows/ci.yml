@@ -93,6 +93,9 @@ jobs:
       - name: Tests
         run: npm test
 
+      - name: Verify Kross notifications and native action boundaries
+        run: node_modules/.bin/vitest run src/features/kross/notification-signal.test.ts src/features/kross/native-operations-preflight.test.ts
+
       - name: Verify communications and Airtable recovery using fixtures
         run: |
           python3 -m unittest discover -s tests -p "test_comms_backup_zip.py" -v
