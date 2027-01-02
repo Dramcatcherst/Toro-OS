@@ -34,6 +34,7 @@ export function HotelStaySources({ matches, stale }: { matches?: number; stale?:
     <p>Compara las fichas en español e inglés con los registros de Supabase. Cada villa muestra las unidades que incluye. La ocupación se cuenta una sola vez.</p>
     <details className={hotel.coverage}>
       <summary>Alojamiento independiente</summary>
+      <ul><StaySources name="Loft 0" slug="room-0" recordKey="DC-ROOM-0" reviewKey="0" kind="room" /></ul>
       <article id="DC-ROOM-0">
         <h3>Loft 0 · 3 personas · Queen + individual</h3>
         <img alt="Loft 0 con escalera" style={{width:"100%",height:"auto",objectFit:"contain"}} loading="eager" src="https://dreamcatcherhotel.com/assets/rooms-master-clean/0/01-final-web-v2-room-00-01-room-0-bedroom-loft-stairs.jpg.jpg" />
@@ -46,19 +47,18 @@ export function HotelStaySources({ matches, stale }: { matches?: number; stale?:
         <details><summary>Recepción · recomendación</summary>Si el huésped busca tranquilidad, explica la orientación del balcón y consulta alternativas para los lunes.</details>
         <details><summary>Operación · señales de la consulta</summary>
           <p>{matches==null ? "Sin lectura de tareas." : matches ? matches+" posibles menciones del loft en la muestra. Verifica cada tarea antes de intervenir." : "Sin menciones en la muestra. Confirma limpieza e inspección."}</p>
-          <p>{stale==null ? "Sin lectura de fuentes." : stale ? "Hay fuentes caducadas. Comprueba fechas en Kross." : "Confirma disponibilidad en Kross."}</p>
+          <p>{stale==null ? "Vigencia de fuentes sin confirmar. Verifica en Kross." : stale ? "Hay fuentes caducadas. Comprueba fechas en Kross." : "Confirma disponibilidad en Kross."}</p>
         </details>
         <details><summary>Mejorar la ficha</summary>Contrasta el equipo audiovisual y la superficie con el inventario antes de publicarlos.</details>
       </article>
-      <ul><StaySources name="Loft 0" slug="room-0" recordKey="DC-ROOM-0" reviewKey="0" kind="room" /></ul>
     </details>
     {villas.map(villa => <details key={villa.key} id={"villa-"+villa.code} className={hotel.coverage}>
       <summary>{villa.name}</summary>
+      {villa.key === "DC-VILLA-DCV" && <p>Dreamcatcher Villa incluye las unidades 1 a 6 y la Mini Room.</p>}
       <ul>
         <StaySources name={villa.name} slug={villa.slug} recordKey={villa.key} reviewKey={villa.code} kind="villa" />
         {villa.rooms.map(number => <StaySources key={number} name={`Unidad #${number}`} slug={`room-${number}`} recordKey={`DC-ROOM-${number}`} reviewKey={String(number)} kind="room" />)}
       </ul>
-      {villa.key === "DC-VILLA-DCV" && <p>Dreamcatcher Villa incluye las unidades 1 a 6 y la Mini Room.</p>}
       {villa.key === "DC-VILLA-MKZ" && <>
         <p>Para Villa Makaiza, recepción confirma las fechas, la distribución del grupo, la exclusividad, los servicios y las condiciones de la propuesta.</p>
         <a className={hotel.manualLink} href={`${hotelWeb}/es/groups-retreats-weddings#group-request?villa=villa-makaiza`}>Planificar una consulta en español</a>{" · "}

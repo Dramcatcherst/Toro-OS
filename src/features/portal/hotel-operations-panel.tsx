@@ -10,6 +10,10 @@ import { HotelStaySources } from "./hotel-stay-sources";
 export function HotelOperationsPanel({ view, bookingStatus, includeTasks = true }: { view: HotelOperationsView; bookingStatus?: WebsiteBookingStatus; includeTasks?: boolean }) {
   const allowed = view.state !== "denied";
   if (!allowed) return null;
+  const sources = view.kross.state === "ready" ? view.kross.items : [];
+  const expired = sources.filter(source => source.freshness === "stale").length;
+  const staleSources = expired || (view.kross.state === "ready" && sources.length > 0 &&
+    !view.kross.limitReached && sources.every(source => source.freshness === "fresh") ? 0 : null);
   return <section className={hotel.panel} aria-labelledby="hotel-operations-heading">
     <div className={styles.sectionHeading}><h2 id="hotel-operations-heading"><ClipboardList size={18} aria-hidden="true" />Operación · Dreamcatcher</h2>
       <span>Consulta de TORO · sin escrituras</span></div>
