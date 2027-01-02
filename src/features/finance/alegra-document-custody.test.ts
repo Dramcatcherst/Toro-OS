@@ -21,6 +21,24 @@ async function storage(name: string): Promise<AlegraCustodyStorage> {
 }
 
 describe("Alegra original document custody", () => {
+  it.each(["application/xml", "text/xml"])("writes one immutable XML per role across MIME aliases, first %s", async mime => {
+    const original = { ...assets[2], role: "original_xml" as const, mime };
+    const alias = { ...original, mime: mime === "text/xml" ? "application/xml" : "text/xml", sourceRef: "fixture:alternate" };
+    const response = { ...alias, role: "fiscal_response" as const };
+    const plan = prepareAlegraDocumentCustody({ scope, documentKey: "fixture-document", assets: [original, alias, alias, response] });
+    expect(plan.assets).toHaveLength(2);
+    expect(plan.assets[0].mime).toBe(mime);
+    expect(plan.assets[0].sourceRefs).toEqual(["fixture:alternate", "fixture:xml"]);
+    expect(plan.assets[1].sourceRefs).toEqual(["fixture:alternate"]);
+    const source = await storage("xml-alias");
+    const write = vi.spyOn(source, "putImmutable");
+    const manifest = await materializeAlegraDocumentCustody(plan, scope, source);
+    expect(write).toHaveBeenCalledTimes(3); // Original, fiscal response and manifest.
+    const destination = await storage("xml-restore");
+    const restored = await restoreAlegraDocumentCustody(manifest, scope, source, destination);
+    expect(restored.assets.map(asset => asset.sourceRefs)).toEqual(plan.assets.map(asset => asset.sourceRefs));
+  });
+
   it.each(invalidProvenanceCases)("rejects %s in a prepared package before storage I/O", async (_label, error, mutate) => {
     const plan = prepareAlegraDocumentCustody({ scope, documentKey: "fixture-document", assets: [...assets, preview] });
     mutate(plan.assets);

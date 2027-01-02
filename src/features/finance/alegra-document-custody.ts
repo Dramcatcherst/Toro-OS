@@ -65,13 +65,16 @@ export function prepareAlegraDocumentCustody(input: CustodyInput): AlegraCustody
   const scoped = scopeKey(input.scope);
   if (!input.assets.length) throw new Error("CUSTODY_ASSETS_REQUIRED");
   if (input.attachmentLimitBytes !== undefined && (!Number.isSafeInteger(input.attachmentLimitBytes) || input.attachmentLimitBytes <= 0)) throw new Error("CUSTODY_ATTACHMENT_LIMIT_INVALID");
-  const assets: AlegraPlannedAsset[] = [];
+  const byPath = new Map<string, AlegraPlannedAsset>();
   for (const original of input.assets) {
     if (!original.sourceRef.trim()) throw new Error("CUSTODY_SOURCE_REQUIRED");
     const ext = extension(original);
     if (original.role === "derived_preview" && !original.parentSha256) throw new Error("CUSTODY_DERIVATIVE_PARENT_REQUIRED");
     const hash = digest(original.bytes);
-    const duplicate = assets.find(a => a.sha256 === hash && a.role === original.role && a.mime === original.mime);
+    // XML MIME aliases share an immutable path. Keep the first verified MIME
+    // and all sources, while preserving independent roles for identical bytes.
+    const path = `${scoped}/${input.documentKey}/${original.role}/${hash}.${ext}`;
+    const duplicate = byPath.get(path);
     if (duplicate) {
       // Identical preview bytes can be derived from distinct fiscal/source
       // documents. Merging them would silently discard one parent hash and
@@ -83,13 +86,14 @@ export function prepareAlegraDocumentCustody(input: CustodyInput): AlegraCustody
       duplicate.sourceRefs = [...new Set([...duplicate.sourceRefs, original.sourceRef.trim()])].sort();
       continue;
     }
-    assets.push({ role: original.role, mime: original.mime, sha256: hash, sizeBytes: original.bytes.byteLength,
+    byPath.set(path, { role: original.role, mime: original.mime, sha256: hash, sizeBytes: original.bytes.byteLength,
       sourceRefs: [original.sourceRef.trim()], parentSha256: original.parentSha256,
-      path: `${scoped}/${input.documentKey}/${original.role}/${hash}.${ext}`,
+      path,
       attachmentState: input.attachmentLimitBytes === undefined ? "ALEGRA_ATTACHMENT_UNSUPPORTED"
         : original.bytes.byteLength > input.attachmentLimitBytes ? "ALEGRA_ATTACH_OVER_LIMIT" : "ALEGRA_ATTACH_PENDING",
       bytes: new Uint8Array(original.bytes) });
   }
+  const assets = [...byPath.values()];
   validateProvenance(assets);
   return { scopeKey: scoped, documentKey: input.documentKey, state: "PREPARED", externalUpload: false, assets };
 }
