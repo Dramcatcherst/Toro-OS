@@ -22,6 +22,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # Supersede stale runs of the same event/ref; a manual check cannot cancel a PR or main push.
+  group: toro-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -44,7 +49,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/toro_portability_test
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Verify partial and complete recovery outside the database
         run: python -m unittest discover -s tests -p 'test_kross_verify_offline.py' -v
