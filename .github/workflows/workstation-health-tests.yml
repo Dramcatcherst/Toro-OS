@@ -34,25 +34,32 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # Supersede stale runs of the same event/ref; a manual check cannot cancel a PR or main push.
+  group: toro-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   classifier:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
+          package-manager-cache: false
       - run: npm run test:workstation-health
 
   windows-smoke:
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
+          package-manager-cache: false
       - shell: pwsh
         run: ./tests/pc-health-powershell-smoke.ps1
       - name: Verify plan comparison and folder inventory on Windows

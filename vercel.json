@@ -3,10 +3,31 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/issue-33-publication-guard-r01": false,
+      "codex/revenue-rate-comparison-20261016-0514": false,
+      "docs/kross-housekeeping-payments-continuity-20261024": false,
+      "toro/comms-meta-inbox-20261221": false,
+      "toro/eficiencia-r11": false,
+      "codex/ficha-electrica-plaza-20261231": false,
+      "feat/toro-task-continuity-63835f5": false,
+      "toro11/r160-purchase-price-preflight": false,
+      "fix/openclaw-gateway-evidence-r01-20261220": false,
+      "codex/restaurant-r07": false,
+      "codex/9777-fichas-breves": false,
+      "codex/9777-acceso-y-respuestas": false,
+      "codex/9777-guia-interactiva": false,
+      "codex/9777-sin-revision-rutinaria": false,
+      "codex/verificar-escritor-autorizado": false,
+      "codex/9777-trabajo-plaza": false,
+      "toro/principios-continuidad": false,
+      "toro/ciclo-aprendizaje-verificado": false,
+      "codex/toro-auditoria-cartera-20261230": false,
       "docs/toro-admision-kross-alegra-20261220": false,
       "docs/toro-admision-historica-20261220": false,
       "docs/toro-control-deltas-consumo-20261220": false,
-      "fix/kross-breakfast-status-guard-20261220": false
+      "codex/restaurant-evidence-r08": false,
+      "fix/kross-breakfast-status-guard-20261220": false,
+      "codex/toro-cloud-r[0-9]*": false
     }
   }
 }

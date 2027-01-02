@@ -104,3 +104,13 @@ For Costa Rican electronic invoicing, the target evidence package is the fiscal 
 
 Routing is complete only after a new supplier invoice is received directly at admin and matched to the correct supplier/entity.
 <!-- END:INVOICE_ADMIN_ROUTING_20261021 -->
+
+## FIONA · Comprobación local del detalle antes de admitirlo
+
+Tras el [control de cobertura](../sql/TORO_COBERTURA_EXTRACTOS.sql), comprobar en privado la huella del PDF, titular, organización, propiedad, cuenta, moneda y corte. Comparar un solo extracto con una instantánea de ese mismo ámbito. Evitar filtrar por mes del movimiento. Conservar los originales fuera del repositorio.
+
+El [verificador local](../../scripts/finance/statement_detail.py) admite la plantilla mensual en español con moneda U.S. DOLLAR, referencia de nueve cifras y dos columnas. Usar texto de `pdftotext -layout` con saltos de página y un `Header` independiente con importes `Decimal`. Llamar a `read_statement(layout, header)` y a `compare(rows, stored)` con las filas actuales como objetos `Entry`. El resultado conserva cantidades de faltantes y sobrantes por fecha, referencia, sentido e importe. Mantener los ceros de referencia. Una repetición parcial necesita identificación por posición en el original.
+
+Detener la admisión si falla la lectura, hay diferencias o faltan comprobantes. Revisar manualmente cambios de plantilla, columnas desplazadas y fechas fuera de la ventana admitida de 62 días. Confirmar los importes con una segunda lectura. El cotejo aritmético no clasifica gastos ni confiere permiso contable. El verificador carece de escritor y de conexión a producción. Para revertir su incorporación basta revertir el cambio técnico.
+
+Prueba sintética de regresión en CI y local con `python3 -m unittest discover -s tests -p 'test_statement_detail.py' -v`.

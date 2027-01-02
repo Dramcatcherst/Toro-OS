@@ -15,6 +15,9 @@ const COUNTERS = [
   "tareas_con_nota_de_cierre", "cerradas_con_nota", "cerradas_sin_nota",
 ];
 
+// Historical reports have neither column. Never infer that missing reasons equal zero.
+const REASONS = ["sin_marca_con_motivo_de_bloqueo", "sin_marca_sin_motivo_de_bloqueo"];
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function scopeKey(scope) {
@@ -56,6 +59,10 @@ function checkCounts(n) {
       + n.activas_no_bloqueadas_sin_marca_de_revalidacion + n.activas_no_bloqueadas_revalidacion_desconocida) {
     throw new Error("Las tres marcas de revalidación no cuadran con las activas sin bloqueo.");
   }
+  if (Object.hasOwn(n, REASONS[0]) && n.activas_no_bloqueadas_sin_marca_de_revalidacion !==
+      n.sin_marca_con_motivo_de_bloqueo + n.sin_marca_sin_motivo_de_bloqueo) {
+    throw new Error("Los motivos de bloqueo no cuadran con las activas sin marca de revalidación.");
+  }
   if (n.cerradas_por_estado !== n.cerradas_con_nota + n.cerradas_sin_nota
       || n.cerradas_con_nota > n.tareas_con_nota_de_cierre) {
     throw new Error("Los estados de cierre y las notas no cuadran.");
@@ -72,7 +79,9 @@ export function verifyHourlyQueueTotals({ scopes, rows }) {
   const expected = new Set(scopes.map(scopeKey));
   if (expected.size !== scopes.length) throw new Error("Ámbito repetido en la selección.");
   const received = new Set();
-  const totals = Object.fromEntries(COUNTERS.map(key => [key, 0]));
+  const hasReasons = rows.some(row => row?.es_total === true && REASONS.some(key => Object.hasOwn(row, key)));
+  const columns = hasReasons ? [...COUNTERS, ...REASONS] : COUNTERS;
+  const totals = Object.fromEntries(columns.map(key => [key, 0]));
   const start = instantMicros(rows[0]?.desde);
   const end = instantMicros(rows[0]?.hasta);
   if (end - start !== 3_600_000_000n) throw new Error("La ventana debe durar exactamente una hora.");
@@ -86,9 +95,9 @@ export function verifyHourlyQueueTotals({ scopes, rows }) {
     if (!row.es_total) continue;
     if (received.has(key)) throw new Error("Total repetido para un ámbito.");
     received.add(key);
-    const counters = Object.fromEntries(COUNTERS.map(column => [column, count(row[column], column)]));
+    const counters = Object.fromEntries(columns.map(column => [column, count(row[column], column)]));
     checkCounts(counters);
-    for (const column of COUNTERS) totals[column] = count(totals[column] + counters[column], column);
+    for (const column of columns) totals[column] = count(totals[column] + counters[column], column);
   }
   if (received.size !== expected.size) throw new Error("Falta el total de al menos un ámbito esperado.");
   checkCounts(totals);

@@ -1,0 +1,129 @@
+diff --git a/v183/index.js b/next/index.js
+index b431ae9..48b29ad 100644
+--- a/v183/index.js
++++ b/next/index.js
+@@ -6 +6 @@ import {isPhoneLinkCommand,receivePhoneLink} from './phone-link.mjs';
+-const v3Build='de088fdc35ed772ab03cb193dd71803b1decf81f19778ff2bef564c64fa9fd30';
++const v3Build='7a1599d0aa804f7fc2fc6d7db907c55fb775ef359096fe9a3206db5e4aae3d28';
+@@ -131,0 +132,4 @@ async function submitMetaText9777(route,to,body,messageId=null,buttons=null){
++ if(buttons&&r.status===400&&!data?.messages&&(data?.error?.code===131009||
++    (data?.error?.code===100&&/interactive|button/i.test(data.error.message??'')))){
++  return {j:null,submission:{result:'buttons_rejected',reason}};
++ }
+@@ -172 +176,9 @@ const staleClaimMs=15*60*1000; // deliberately longer than the runtime's bounded
+-async function read9777Receipts(filters,k){
++// Read one sample plus PostgREST's exact count. Never infer a total from a truncated page.
++function exactTotal(range,rows){
++ if(!Array.isArray(rows)||rows.length>1)return null;
++ if(!rows.length)return range==='*/0'?0:null;
++ if(!receiptHash.test(rows[0]?.event_hash))return null;
++ const total=/^0-0\/([1-9]\d*)$/.exec(range??'')?.[1];
++ return total&&Number.isSafeInteger(Number(total))?Number(total):null;
++}
++async function read9777Receipts(filters,k,exact=false){
+@@ -186 +198,3 @@ async function read9777Receipts(filters,k){
+-   const r=await fetch(url,{method:'GET',redirect:'error',headers:{apikey:k,Authorization:'Bearer '+k},signal});
++   // One slow read must leave time to recover within the original 3.5 s deadline.
++   const attemptSignal=attempt===1?AbortSignal.any([signal,AbortSignal.timeout(1900)]):signal;
++   const r=await fetch(url,{method:'GET',redirect:'error',headers:{apikey:k,Authorization:'Bearer '+k,...(exact?{Prefer:'count=exact'}:{})},signal:attemptSignal});
+@@ -197,0 +212,2 @@ async function read9777Receipts(filters,k){
++   const value=exact?exactTotal(r.headers.get('Content-Range'),rows):rows;
++   if(value===null){failure='invalid_count';throw Error();}
+@@ -199 +215 @@ async function read9777Receipts(filters,k){
+-   return rows;
++   return value;
+@@ -221,2 +237,2 @@ async function publicQuotaGuard(k,owner=false){
+-   read9777Receipts({select:'event_hash',event_kind:'eq.inbound',event_status:'eq.RESPOND_PUBLIC',employee_subject_hash:'is.null',received_at:'gte.'+start,limit:'301'},k),
+-   read9777Receipts({select:'event_hash',event_kind:'eq.inbound',event_detail:'eq.OWNER_STATUS',received_at:'gte.'+start,limit:'501'},k),
++   read9777Receipts({select:'event_hash',event_kind:'eq.inbound',event_status:'eq.RESPOND_PUBLIC',employee_subject_hash:'is.null',received_at:'gte.'+start,limit:'1'},k,true),
++   read9777Receipts({select:'event_hash',event_kind:'eq.inbound',event_detail:'eq.OWNER_STATUS',received_at:'gte.'+start,limit:'1'},k,true),
+@@ -226 +242 @@ async function publicQuotaGuard(k,owner=false){
+-  const ok=valid(guest)&&valid(ownerRows)&&valid(billed)&&guest.length<=300&&guest.length+ownerRows.length<=500&&!billed.length;
++  const ok=valid(billed)&&guest<=300&&guest+ownerRows<=500&&!billed.length;
+@@ -442,2 +458,6 @@ async function processJob(job,k){
+-   send:async (answer,buttons)=>{
+-    const {j,submission}=await submit9777({mode:'meta',key:token},job,answer,buttons);
++   send:async (answer,buttons,fallback)=>{
++    const route={mode:'meta',key:token};
++    let {j,submission}=await submit9777(route,job,answer,buttons);
++    if(submission.result==='buttons_rejected'&&fallback&&await publicQuotaGuard(k,false)){
++     ({j,submission}=await submit9777(route,job,fallback));
++    }
+@@ -520 +540,2 @@ export function assessInbound(m,valid,owner,forwarded){
+- const text=valid&&!!guardInput(body)&&(owner||body.length<=2400);
++ const activation=typeof body==='string'&&/^TORO activar [a-f0-9]{64}$/i.test(body.trim());
++ const text=valid&&(activation||!!guardInput(body))&&(owner||body.length<=2400);
+@@ -580,0 +602 @@ async function collectEvents(data){
++     const checkFirst=!!workKind&&workKind!=='invalid';
+@@ -582 +604 @@ async function collectEvents(data){
+-     if(process&&!jobs.has(hash))jobs.set(hash,{hash,to:m.from,owner,text:text?inputText:null,guestShortcut,attachment:audio?m:null,forwarded,timestamp:stamp*1000,messageId:m.id});
++     if(process&&!jobs.has(hash))jobs.set(hash,{hash,to:m.from,owner,text:text?inputText:null,guestShortcut,checkFirst,attachment:audio?m:null,forwarded,timestamp:stamp*1000,messageId:m.id});
+@@ -705 +727,4 @@ export async function handle(req) {
+-  if(!await persist9777Receipts(batch.receipts,k))return reply(503);
++  const needsHint=batch.jobs.some(job=>job.checkFirst)&&!batch.receipts.some(r=>r.event_detail==='RECEPTION_4004_WINDOW');
++  const stored=await persist9777Receipts(batch.receipts,k,needsHint);
++  if(!stored)return reply(503);
++  if(needsHint)for(const job of batch.jobs)if(job.checkFirst)job.firstReceipt=stored.has(job.hash);
+diff --git a/v183/v3-bridge.mjs b/next/v3-bridge.mjs
+index de5a6f3..5341846 100644
+--- a/v183/v3-bridge.mjs
++++ b/next/v3-bridge.mjs
+@@ -39,3 +39,3 @@ for(const [n,words] of [
+- [1,['horario','turno','turnos','mis turnos','mi turno']],
+- [2,['habitacion','villas','habitaciones y villas']],[3,['mas','otras opciones']],
+- [4,['reporte','reportes','solicitudes']],[5,['ayuda','guia','capacitacion','como funciona','que es toro']],
++ [1,['horario','horarios','mi horario de trabajo','ver mi horario','turno','turnos','mis turnos','mi turno','mis horarios']],
++ [2,['habitacion','villas','habitaciones y villas','ver habitaciones','ficha','ficha habitacion']],[3,['mas','otras opciones']],
++ [4,['reporte','reportes','solicitudes','quiero reportar','hacer un reporte']],[5,['ayuda','guia','capacitacion','como funciona','como funciona toro','que es toro','como se usa','como te uso','que podes hacer']],
+@@ -63 +63,3 @@ function workIntent(text){
+- const normalized=shortName(value);
++ const normalized=shortName(value).replace(/^[¿¡]+/,'').replace(/^(?:opcion|numero)\s+(?=\d+$)/,'');
++ if(/^(?:hola toro|hola, toro|buenas toro)$/.test(normalized))return {kind:'menu.show',page:0,plain:true};
++ if(explicit&&/^(?:hola|buenas|empezar|comenzar)$/.test(normalized))return {kind:'menu.show',page:0,start:true};
+@@ -97,0 +100 @@ function menuPage(intent,allowed,owner){
++  if(intent.wrongNumber)return screen('No reconozco esa opción. Para consultar una habitación, agregá *#* antes del número, por ejemplo *#9*.',[1,2,3].filter(can));
+@@ -99 +102 @@ function menuPage(intent,allowed,owner){
+-  return screen(intro+'\n\n'+(owner?'¿Qué necesitás hoy? También podés preguntarme por el hotel con tus palabras.':'Te ayudo a consultar información del hotel y a enviar solicitudes según tu puesto.')+'\n\nTocá un botón o respondé con su número. Para practicar, escribí *ayuda*.',[1,2,3].filter(can));
++  return screen(intro+'\n\n'+(owner?'¿Qué necesitás hoy? También podés preguntarme por el hotel con tus palabras.':'Te ayudo a consultar información del hotel y a enviar solicitudes según tu puesto.')+'\n\nTocá un botón o enviá su número. Para ver la guía, escribí *5*.',[1,2,3].filter(can));
+@@ -101 +104 @@ function menuPage(intent,allowed,owner){
+- if(n===2)return screen('*Habitaciones y villas*\n\nPara ver una habitación, escribí su número con #. Probá con *#9*.\n\nPara una villa, elegí abajo. Volvés al menú con *0*.',[7,8,10]);
++ if(n===2)return screen((intent.unknownRoom?'No encuentro esa habitación en el catálogo. Revisá el número.\n\n':'')+'*Habitaciones y villas*\n\nPara ver una habitación, escribí su número con #. Probá con *#9*.\n\nPara una villa, elegí abajo. Volvés al menú con *0*.',[7,8,10]);
+@@ -112 +115 @@ function menuPage(intent,allowed,owner){
+-  return screen((intent.help?'No se guardó nada. Usá de 3 a 600 caracteres y evitá datos privados.\n\n':'')+'*'+options.get(n)+'*\n\nEscribí *TORO '+cmd+'* y lo que pasó, en un solo mensaje.\n\nEjemplo\nTORO '+cmd+' '+examples[n-11]+'\n\nAl enviarlo, queda para revisión. No incluyás datos personales.'+(n===17?' Si hay peligro, avisá al responsable ahora.':''),[shifts.includes(n)?6:4,0]);
++  return screen((intent.help?'No se guardó nada. Usá de 3 a 600 caracteres.\n\n':'')+'*'+options.get(n)+'*\n\nEscribí *TORO '+cmd+'* y lo que pasó, en un solo mensaje.\n\nEjemplo\nTORO '+cmd+' '+examples[n-11]+'\n\nAl enviarlo, queda para revisión. No incluyás datos personales.'+(n===17?' Si hay peligro, avisá al responsable ahora.':''),[shifts.includes(n)?6:4,0]);
+@@ -132 +135 @@ function workReply(intent,data,owner){
+-  return screen('✅ *Reporte recibido*\n\nLo guardé en Plaza TORO para revisión. Guardá este comprobante\n*'+data.ref+'*'+
++  return screen('✅ *Reporte recibido*\n\nQuedó pendiente de revisión en Plaza TORO.\nComprobante *'+data.ref+'*'+
+@@ -139,0 +143,2 @@ export function v3Intent(text,owner=false){
++ // Never pass malformed activation secrets or a failed room command to free chat.
++ if(/^\/?(?:toro\s+activar|activar\s+toro)(?:\s|$)/iu.test(t)&&!/^\/?(?:toro\s+activar|activar\s+toro)\s+[a-f0-9]{64}$/iu.test(t))return {kind:'menu.show',page:0,start:true};
+@@ -150,2 +155,7 @@ export function v3Intent(text,owner=false){
+- if(/^#\s*\d{1,2}$/.test(t))return {...lodging('TORO '+t,false),plain:true};
+- return lodging(t,owner);
++ const plainRoom=/^(?:#\s*|(?:habitaci[oó]n|cuarto|hab\.?)\s*#?\s*)\d{1,3}$/iu.test(t);
++ const room=plainRoom?lodging('TORO '+t,false):lodging(t,owner);
++ if(room?.kind==='invalid'||(plainRoom&&!room)||/^\/?toro\s+(?:habitaci[oó]n|hab|cuarto)\s*#?\s*\d{3,}$/iu.test(t))
++  return {kind:'menu.show',page:2,unknownRoom:true,plain:plainRoom};
++ if(plainRoom)return {...room,plain:true};
++ if(!room&&/^\d{1,2}$/.test(t))return {kind:'menu.show',page:0,wrongNumber:true,plain:true};
++ return room;
+@@ -183,0 +194,6 @@ export async function runV3(job,deps){
++ // A generic hint is safe only for the first signed receipt. Never reveal whether a phone exists.
++ if(job.firstReceipt===true&&['duplicate_or_denied','denied'].includes(data?.state)){
++  if(intent.kind==='enroll')answer='No pude confirmar la activación. Enviá *TORO* para abrir el menú o iniciar de nuevo. Usá tu WhatsApp registrado.';
++  else if(intent.start||intent.kind==='issue')answer='¿Te llegó el botón de activación? Tocalo en este chat antes de 10 minutos.\n\nSi no aparece, enviá *TORO acceso* después de ese plazo. Si sigue sin funcionar, pedí que revisen tu número.';
++  else if(data.state==='denied')answer='No pude verificar el acceso a esa opción. Enviá *TORO* desde tu WhatsApp registrado. Si ya lo activaste, consultá con tu responsable.';
++ }
+@@ -187 +203,2 @@ export async function runV3(job,deps){
+-   {body,buttons:[{id:'toro3:activate:'+code,title:'Activar mi acceso'}]};
++   {body,buttons:[{id:'toro3:activate:'+code,title:'Activar mi acceso'}],
++    fallback:'👋 Soy *TORO*, el asistente de Dreamcatcher. Te ayudo con horarios, habitaciones y reportes.\n\nPara activar tu acceso, copiá y enviá la última línea en este chat. Vence en 10 minutos. No la compartás.\n\nTORO activar '+code};
+@@ -189 +206 @@ export async function runV3(job,deps){
+- if(intent.kind==='enroll'&&data?.state==='enrolled')answer=screen('✅ *Ya estás en TORO*\n\nPara practicar, escribí *#9* y te muestro la habitación. Para aprender a enviar un reporte, elegí la guía rápida.\n\nTocá un botón o respondé con su número.',[5,0,19]);
++ if(intent.kind==='enroll'&&data?.state==='enrolled')answer=screen('✅ *Ya estás en TORO*\n\nProbá con *#9* para conocer una habitación o elegí *5* para aprender a consultar y reportar.\n\nTocá un botón o respondé con su número.',[5,0,19]);
+@@ -212 +229,4 @@ export async function runV3(job,deps){
+- else await deps.send(answer.body,answer.buttons);
++ else {
++  const fallback=answer.fallback??[answer.body,'','Respondé con un número',...answer.buttons.map(b=>b.title)].join('\n');
++  await deps.send(answer.body,answer.buttons,fallback);
++ }
