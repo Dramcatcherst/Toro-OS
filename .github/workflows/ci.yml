@@ -9,6 +9,13 @@ on:
 permissions:
   contents: read
 
+# Prefer the setup-node npm cache. Keep clean installs and every validation gate.
+env:
+  npm_config_prefer_offline: "true"
+  npm_config_update_notifier: "false"
+  npm_config_fund: "false"
+  NEXT_TELEMETRY_DISABLED: "1"
+
 concurrency:
   # Supersede stale runs of the same event/ref; a manual check cannot cancel a PR or main push.
   group: toro-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -62,6 +69,13 @@ jobs:
           node-version: "24"
           cache: npm
 
+      - name: Check public changes with synthetic examples
+        run: node --test tests/public-diff.test.mjs
+
+      - name: Check proposed additions against the PR base
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-public-diff.mjs --ci
+
       - name: Verify canonical General Plan offline
         run: |
           node --test tests/verify-general-plan.test.mjs tests/toro-cloud-preflight.test.mjs
@@ -78,6 +92,9 @@ jobs:
 
       - name: Tests
         run: npm test
+
+      - name: Verify Kross notifications and native action boundaries
+        run: node_modules/.bin/vitest run src/features/kross/notification-signal.test.ts src/features/kross/native-operations-preflight.test.ts
 
       - name: Verify communications and Airtable recovery using fixtures
         run: |
@@ -108,6 +125,9 @@ jobs:
             tests/kross-room-coverage.test.mjs \
             tests/finance-coverage.test.mjs \
             tests/portfolio-coverage.test.mjs
+
+      - name: Revenue rate comparison and local pilot (synthetic)
+        run: node --test tests/revenue-rate-comparison.test.mjs tests/rate-pilot.test.mjs
 
       - name: Lint
         run: npm run lint

@@ -96,3 +96,17 @@ test('un informe completo no otorga autoridad de ejecución',()=>{
   pilot.canExecute=true;
   assert.deepEqual(monitor({distribution,pilot}).holds,['PILOT_UNVERIFIED']);
 });
+test('evita consultas de otras cuentas con mapa vigente sin ocultar faltantes',()=>{
+  const x=fixture();const c=x.campaigns[0];c.units.push('V');
+  assert.equal(reconcile(x).expected,2);
+  Object.assign(c.targets[0],{units:['U'],mappingRevision:x.revision,mappedAt:c.readAt});
+  const r=reconcile(x);
+  assert.equal(r.expected,1);
+  assert.deepEqual(r.issues,[]);
+  c.targets[0].mappingRevision='previous';
+  assert.ok(reconcile(x).issues.includes('MAPPING_UNVERIFIED'));
+  for(const units of [[],['U','U'],['X']]){
+    c.targets[0].units=units;
+    assert.throws(()=>reconcile(x));
+  }
+});

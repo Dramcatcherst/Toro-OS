@@ -6,7 +6,7 @@
   "secrets_policy": "No passwords, OAuth tokens, API keys, recovery codes, cookies or secret values.",
   "endpoints": [
     {
-      "endpoint": "admin@dreamcatcherhotel.com",
+      "endpoint": "mailbox-001@example.invalid",
       "owner_confirmed": true,
       "domain_scope": "dreamcatcherhotel.com",
       "provider_status": "google_workspace_verified",
@@ -31,7 +31,7 @@
       }
     },
     {
-      "endpoint": "info@dreamcatcherhotel.com",
+      "endpoint": "mailbox-002@example.invalid",
       "owner_confirmed": true,
       "domain_scope": "dreamcatcherhotel.com",
       "provider_status": "google_workspace_relationship_unresolved",
@@ -41,9 +41,9 @@
       "observed_activity": "active_send_receive_high",
       "business_role": "info",
       "evidence": [
-        "Current Gmail corpus receives mail addressed to info@dreamcatcherhotel.com",
-        "Current Gmail corpus sends with From info@dreamcatcherhotel.com",
-        "Google Admin migration report references IMAP source info@dreamcatcherhotel.com"
+        "Current Gmail corpus receives mail addressed to mailbox-002@example.invalid",
+        "Current Gmail corpus sends with From mailbox-002@example.invalid",
+        "Google Admin migration report references IMAP source mailbox-002@example.invalid"
       ],
       "next_gate": "Classify user vs alias vs send-as/delegation/routing in Workspace Admin",
       "current_corpus_evidence": {
@@ -55,7 +55,7 @@
       }
     },
     {
-      "endpoint": "accounting@dreamcatcherhotel.com",
+      "endpoint": "mailbox-003@example.invalid",
       "owner_confirmed": true,
       "domain_scope": "dreamcatcherhotel.com",
       "provider_status": "unverified",
@@ -75,7 +75,7 @@
       }
     },
     {
-      "endpoint": "info@atrapasuenos.net",
+      "endpoint": "mailbox-004@example.invalid",
       "owner_confirmed": true,
       "domain_scope": "atrapasuenos.net",
       "provider_status": "external_provider_unverified",
@@ -97,7 +97,7 @@
       }
     },
     {
-      "endpoint": "accounting@atrapasuenos.net",
+      "endpoint": "mailbox-005@example.invalid",
       "owner_confirmed": true,
       "domain_scope": "atrapasuenos.net",
       "provider_status": "external_provider_siteground_observed",
@@ -120,7 +120,7 @@
       }
     },
     {
-      "endpoint": "proveedores@atrapasuenos.net",
+      "endpoint": "mailbox-006@example.invalid",
       "owner_confirmed": true,
       "domain_scope": "atrapasuenos.net",
       "provider_status": "external_provider_unverified",
@@ -140,7 +140,7 @@
       }
     },
     {
-      "endpoint": "atrapasuenoshotel@gmail.com",
+      "endpoint": "mailbox-007@example.invalid",
       "owner_confirmed": false,
       "domain_scope": "legacy_google_identity",
       "provider_status": "gmail_verified",
@@ -150,7 +150,7 @@
       "observed_activity": "critical_dependency_current",
       "business_role": "legacy_system",
       "evidence": [
-        "Raw MIME Delivered-To atrapasuenoshotel@gmail.com",
+        "Raw MIME Delivered-To mailbox-007@example.invalid",
         "Google Workspace setup/trial emails",
         "Google data migration authorization request",
         "Recent GitHub/Vercel/Kross/Alegra traffic"
@@ -171,26 +171,26 @@
       "date": "2026-08-14",
       "event": "workspace_custom_email_ready",
       "subject": "dreamcatcherhotel.com",
-      "detail": "Business Starter; administrator username admin@dreamcatcherhotel.com"
+      "detail": "Business Starter; administrator username mailbox-001@example.invalid"
     },
     {
       "date": "2026-08-14",
       "event": "google_admin_imap_migration_activity",
-      "source": "info@dreamcatcherhotel.com",
-      "target": "atrapasuenoshotel@gmail.com",
+      "source": "mailbox-002@example.invalid",
+      "target": "mailbox-007@example.invalid",
       "completion": "not_proven"
     },
     {
       "date": "2026-08-18",
       "event": "legacy_gmail_transfer_authorization_requested",
-      "requestor": "admin@dreamcatcherhotel.com",
-      "source": "atrapasuenoshotel@gmail.com",
+      "requestor": "mailbox-001@example.invalid",
+      "source": "mailbox-007@example.invalid",
       "target": "dreamcatcherhotel.com"
     },
     {
       "date": "2026-09-25",
       "event": "legacy_gmail_delivery_still_observed",
-      "target": "atrapasuenoshotel@gmail.com"
+      "target": "mailbox-007@example.invalid"
     }
   ],
   "evidence_note": "Counts are bounded by connector max_results=100; '100+' means at least 100 observed, not an exact mailbox total. Traffic evidence classifies observed use only; endpoint kind and provider ownership still require Workspace/provider readback."

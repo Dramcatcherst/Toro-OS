@@ -2,7 +2,7 @@
 
 **Status:** IMPLEMENTATION SPEC — do not apply production DDL from this document directly
 **Date:** 2026-09-22
-**Canonical runtime:** Supabase project `abtyrbqlqbsastmridzp`
+**Canonical runtime:** Supabase project `PROJECT_REF`
 **Depends on:** `TORO_SUBSYSTEMS_AND_USER_VAULT.md`, TORO Product Constitution
 
 **Continuación vigente:** [administración de usuarios y accesos, §15](#15-administración-de-usuarios-y-accesos-desde-el-portal--11122026), 11/12/2026. Los conteos y propuestas de creación de las secciones anteriores son cortes históricos; comprobar el esquema actual antes de implementar.
@@ -372,7 +372,7 @@ Por ello se establece OWNER_ONLY_PROOF como dirección de esta entrega: probar r
 
 ### Alcance y fuentes consultadas
 
-Investigación directa de código TORO en main `090bc54227c8f58895920ac5680f878250f12062`; Constitución, Plan General, Identity/User Vault, People/DreamTeam, Scope Graph y mapa de migración. Lectura de código DreamTeam en el árbol resuelto durante este corte: authorize, accounts e invitations. Supabase `abtyrbqlqbsastmridzp`: catálogo, agregados de datos, funciones, políticas e índices. Airtable: esquema hotel, Knowledge y Central, y las doce filas minimizadas de perfiles laborales; sin cursor pendiente y total declarado12. No se leyeron salarios, cuentas bancarias, diagnósticos médicos, contraseñas o tokens.
+Investigación directa de código TORO en main `090bc54227c8f58895920ac5680f878250f12062`; Constitución, Plan General, Identity/User Vault, People/DreamTeam, Scope Graph y mapa de migración. Lectura de código DreamTeam en el árbol resuelto durante este corte: authorize, accounts e invitations. Supabase `PROJECT_REF`: catálogo, agregados de datos, funciones, políticas e índices. Airtable: esquema hotel, Knowledge y Central, y las doce filas minimizadas de perfiles laborales; sin cursor pendiente y total declarado12. No se leyeron salarios, cuentas bancarias, diagnósticos médicos, contraseñas o tokens.
 
 La revisión no comprende todos los repositorios, cada RPC/trigger, cada tabla/RLS o cada servicio externo. No hubo pruebas autenticadas con dos personas, pruebas de carga, sesión común entre superficies o worker de alta. Es evidencia parcial suficiente para secuenciar trabajo; no certificado integral de seguridad ni rendimiento. Las fechas históricas del documento se conservan como antecedentes.
 

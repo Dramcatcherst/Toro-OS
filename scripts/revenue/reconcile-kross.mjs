@@ -66,9 +66,14 @@ export function reconcile(input) {
         references.add(ref);
         if(t.previousReference && t.previousReference!==a.reference) issues.add('REFERENCE_CHANGED');
       } else issues.add('MISSING_ACK');
+      const units=t.units===undefined?c.units:t.units;
+      distinct(units,'Falta el alcance de la cuenta');
+      valid(units.every(u=>c.units.includes(u)),'Unidad ajena a la campaña');
+      if(t.units!==undefined && (t.mappingRevision!==input.revision || !fresh(t.mappedAt)))
+        issues.add('MAPPING_UNVERIFIED');
       const days=(Date.parse(c.to)-Date.parse(c.from))/86400000+1;
       valid(days<=366 && days*c.units.length*t.meals.length*t.profiles.length<=100000,'Alcance excesivo');
-      for(let k=0;k<days;k++) for(const unit of c.units) for(const meal of t.meals) for(const profile of t.profiles) {
+      for(let k=0;k<days;k++) for(const unit of units) for(const meal of t.meals) for(const profile of t.profiles) {
         const arrival = new Date(Date.parse(c.from)+k*86400000).toISOString().slice(0,10);
         const id=key(c.name,t.channel,t.account,unit,meal,profile,arrival);
         expected.set(id,{c,record}); record.expected++;

@@ -1,5 +1,6 @@
 // Optional local evaluator for the existing revenue project. Pure analysis. No network or persistence.
 import {reconcile} from './reconcile-kross.mjs';
+import {compareBands,planReads} from './channel-alignment.mjs';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
@@ -53,6 +54,13 @@ export function audit(input) {
     check(Array.isArray(rows)&&rows.every(q=>text(q.profile)),'Cotizaciones inválidas');
     if(!unique(rows.map(q=>q.profile))||rows.some(q=>!expected.includes(q.profile))) add('PERFILES_AMBIGUOS');
     const web=rows.find(q=>q.profile==='web');
+    if(policy.bands && web && rows.length===expected.length && unique(rows.map(q=>q.profile))) {
+      const offers=rows.filter(q=>q.profile!=='web').map(q=>({
+        slot:q.profile,total:q.total,audience:policy.audiences?.[q.profile]
+      }));
+      const result=compareBands(web.total,offers,policy.bands);
+      for(const issue of result.issues) add(meal+'/'+issue);
+    }
     for(const name of expected) {
       const q=rows.find(r=>r.profile===name), key=meal+'/'+name;
       if(!q){add(key+'/FALTA');continue;}
@@ -98,7 +106,10 @@ export function recommend(states) {
         if(!ref||q.current!==ref.total)report.issues.push('BASE_DIFERENTE');
       }
     }
-    rows.push({id:s.id,issues:report.issues,expected:report.issues.length?null:score(s,report)});
+    // The baseline may be outside the target band. Score it only as a reference
+    // if all hard checks passed. Candidates must resolve every deviation.
+    const hard=report.issues.filter(i=>s!==first || !/^(room|breakfast)\/(OTA_SPREAD|DIRECT_OUTSIDE_BAND)$/.test(i));
+    rows.push({id:s.id,issues:report.issues,expected:hard.length?null:score(s,report)});
   }
   let best=rows[0];
   for(const x of rows.slice(1))if(best.expected!=null&&x.expected!=null&&x.expected>best.expected)best=x;
@@ -132,7 +143,7 @@ export function forecastError(rows){
   return Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,{n:v.length,bias:v.reduce((a,b)=>a+b,0)/v.length,mae:v.reduce((a,b)=>a+Math.abs(b),0)/v.length}]));
 }
 export function monitor(p){
-  check(p&&['pilot','distribution','pairs','receipts','days','forecasts','market','occupancy','sales','scenarios'].some(k=>p[k]),'Sin datos de evaluación');
+  check(p&&['alignment','pilot','distribution','pairs','receipts','days','forecasts','market','occupancy','sales','scenarios'].some(k=>p[k]),'Sin datos de evaluación');
   const seen=new Set();
   const pairs=(p.pairs??[]).map(q=>{
     check(text(q.unit)&&positive(q.room)&&positive(q.breakfast),'Par inválido');
@@ -141,11 +152,17 @@ export function monitor(p){
     return {date:q.date,unit:q.unit,room:q.room,breakfast:q.breakfast,extra:q.breakfast-q.room};
   });
   const alerts=pairs.filter(p=>p.extra<=0).map(p=>({date:p.date,unit:p.unit,code:'BREAKFAST_PRICE'}));
-  const summary=[...new Set(pairs.map(p=>p.date))].sort().map(date=>{
-    const group=pairs.filter(x=>x.date===date);
-    const min=k=>Math.min(...group.map(x=>x[k]));
-    return {date,count:group.length,room:min('room'),breakfast:min('breakfast'),minExtra:min('extra'),maxExtra:Math.max(...group.map(x=>x.extra))};
-  });
+  const days=new Map();
+  for(const x of pairs) {
+    const d=days.get(x.date)??{date:x.date,count:0,room:x.room,breakfast:x.breakfast,minExtra:x.extra,maxExtra:x.extra};
+    d.count++;
+    d.room=Math.min(d.room,x.room);
+    d.breakfast=Math.min(d.breakfast,x.breakfast);
+    d.minExtra=Math.min(d.minExtra,x.extra);
+    d.maxExtra=Math.max(d.maxExtra,x.extra);
+    days.set(x.date,d);
+  }
+  const summary=[...days.values()].sort((a,b)=>a.date.localeCompare(b.date));
   const out={summary,alerts,canPublish:false,canPersist:false,canExecute:false,mode:'READ_ONLY',pairs,receipts:(p.receipts??[]).map(r=>({key:r.key,status:receipt(r)}))};
   if(p.days)out.metrics=metrics(p.days);
   if(p.forecasts)out.forecasts=forecastError(p.forecasts);
@@ -153,10 +170,14 @@ export function monitor(p){
   if(p.occupancy)out.occupancy=loadExisting('./compare-occupancy.mjs').compareOccupancy(p.occupancy);
   if(p.sales)out.sales=loadExisting('./review-sales.mjs').reviewSales(p.sales.baseline,p.sales.current);
   if(p.distribution) out.distribution=reconcile(p.distribution);
-  const properties=[p.distribution?.property,out.occupancy?.property,out.sales?.base?.propiedad,
+  if(p.alignment) out.alignment=planReads(p.alignment);
+  const properties=[p.alignment?.property,p.distribution?.property,out.occupancy?.property,out.sales?.base?.propiedad,
     p.scenarios?.[0]?.scope?.hotel].filter(Boolean);
   check(new Set(properties).size<=1,'No se pueden mezclar propiedades');
   const holds=new Set(out.distribution?.issues??[]);
+  for(const issue of out.alignment?.issues??[])holds.add(issue);
+  if(p.alignment && p.distribution && (p.alignment.revision!==p.distribution.revision ||
+    p.alignment.asOf!==p.distribution.asOf))holds.add('INCONSISTENT_CAPTURE');
   // A local comparison report can only add a hold. It never grants authority.
   if (p.pilot) {
     const report = p.pilot;
@@ -181,11 +202,43 @@ export function monitor(p){
   if(alerts.length) holds.add('BREAKFAST_PRICE');
   if(p.scenarios){
     const scope=p.scenarios[0]?.scope;
+    const policy=p.scenarios[0]?.policy;
+    if(!policy?.bands || !p.alignment)holds.add('MISSING_ALIGNMENT');
+    else {
+      const a=p.alignment;
+      if(a.revision!==scope?.revision || a.asOf!==p.scenarios[0].at ||
+          ['minLeadBps','maxLeadBps','maxSpreadBps'].some(k=>policy.bands[k]!==a.policy?.[k]))
+        holds.add('ALIGNMENT_SCOPE');
+      for(const meal of ['room','breakfast']){
+        const same=x=>x.meal===meal && ['unit','currency','party','arrive','depart','terms'].every(k=>x[k]===scope?.[k]);
+        const product=a.products.find(same);
+        const prices=p.scenarios[0].plans?.[meal]?.quotes??[];
+        // An acknowledgement for some other account, unit or audience cannot
+        // stand in for this price. Monitoring-only sources still need quotes.
+        for (const s of product?.sources??[]) {
+          if (s.slot==='web' || !['booking','expedia','airbnb'].includes(s.channel)) continue;
+          const matches=p.distribution?.quotes?.filter(q=>q.channel===s.channel && q.account===s.account &&
+            q.unit===scope.unit && q.arrival===scope.arrive && q.departure===scope.depart &&
+            q.meal===meal && q.profile===s.audience);
+          if (matches?.length!==1 || matches[0].webTotal!==prices.find(q=>q.profile==='web')?.total ||
+             matches[0].channelTotal!==prices.find(q=>q.profile===s.slot)?.total)
+            holds.add('DISTRIBUTION_SCOPE');
+        }
+        if(!product || product.sources.length!==prices.length || product.sources.some(s=>{
+          const current=prices.find(q=>q.profile===s.slot);
+          return !current || (s.slot!=='web' && s.audience!==policy.audiences?.[s.slot]) ||
+            !a.quotes?.some(q=>same(q)&&q.property===a.property&&q.revision===a.revision&&
+              q.slot===s.slot&&q.channel===s.channel&&q.account===s.account&&q.audience===s.audience&&
+              q.at===current.at&&q.total===current.total&&q.evidenceRef===current.evidenceRef&&text(q.evidenceRef));
+        }))holds.add('ALIGNMENT_SCOPE');
+      }
+    }
     if(!p.distribution) holds.add('NO_DISTRIBUTION');
     else if(!scope || p.distribution.revision!==scope?.revision || p.distribution.asOf!==p.scenarios[0]?.at ||
       !p.distribution.campaigns.some(c=>c.units.includes(scope.unit)&&c.from<=scope.arrive&&c.to>=scope.arrive)
       || Date.parse(scope.depart)-Date.parse(scope.arrive)!==86400000) holds.add('SCOPE');
-    out.recommendation=holds.size?{mode:'READ_ONLY',decision:'HOLD',id:'current',issues:[...holds]}:recommend(p.scenarios);
+    const blockers=[...holds].filter(i=>!['DIRECT_OUTSIDE_BAND','OTA_SPREAD'].includes(i));
+    out.recommendation=blockers.length?{mode:'READ_ONLY',decision:'HOLD',id:'current',issues:blockers}:recommend(p.scenarios);
   }
   out.holds=[...holds];
   return out;
@@ -198,6 +251,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     console.log(JSON.stringify({
       mode: result.mode, canExecute: false, canPublish: false, holds: result.holds,
       pairs: result.pairs.length, dates: result.summary.length,
+      required:result.alignment?.required, reused:result.alignment?.reused,
+      batches:result.alignment?.batches.length, deferred:result.alignment?.deferred,
       accounts: result.distribution?.targets, acknowledged: result.distribution?.acknowledged,
       verified: result.distribution?.verified, selection: result.distribution?.checkout,
       decision: result.recommendation?.decision

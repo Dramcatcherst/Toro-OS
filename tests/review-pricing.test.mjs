@@ -58,3 +58,18 @@ test('fechas pasadas se bloquean y nunca se autoriza un envío',()=>{
  const s=fixture();s.scope.arrive='2031-01-31';assert.ok(audit(s).issues.includes('FECHA_PASADA'));assert.throws(()=>monitor({}));
 });
 test('acusa solo si la confirmación es explícita',()=>{assert.equal(receipt({acknowledged:'false',reference:'x'}),'PENDING')});
+test('solo permite corregir una diferencia si mejora el neto y conserva el margen',()=>{
+  const x=fixture();
+  x.policy.bands={minLeadBps:300,maxLeadBps:500,maxSpreadBps:300};
+  x.policy.maxMoveBps=2000;
+  x.policy.audiences={a:'public',b:'public',e:'public'};
+  const y=structuredClone(x);y.id='aligned';
+  for(const plan of Object.values(y.plans))plan.quotes[0].total=plan.quotes[1].total*0.96;
+  assert.equal(recommend([x,y]).id,'aligned');
+  y.plans.room.quotes[1].total+=400;
+  assert.equal(recommend([x,y]).id,'current');
+  y.plans.room.quotes[1].total-=400;
+  y.realizedBps['room/web']=1;
+  assert.equal(recommend([x,y]).id,'current');
+  assert.ok(monitor({scenarios:[x,y]}).holds.includes('MISSING_ALIGNMENT'));
+});

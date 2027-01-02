@@ -3,7 +3,7 @@
 Date: 2026-09-14
 Status: Approved architecture, specification pending final user review
 Repository: `Dramcatcherst/Toro-OS`
-Canonical data platform: Supabase project `abtyrbqlqbsastmridzp`
+Canonical data platform: Supabase project `PROJECT_REF`
 
 ## 1. Objective
 
