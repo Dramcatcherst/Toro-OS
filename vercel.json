@@ -20,7 +20,8 @@
       "codex/restaurant-evidence-r08": false,
       "fix/kross-breakfast-status-guard-20261220": false,
       "codex/toro-cloud-r05": false,
-      "codex/toro-cloud-r11-sessionstart": false
+      "codex/toro-cloud-r11-sessionstart": false,
+      "codex/toro-cloud-r14-continuity-skill": false
     }
   }
 }
