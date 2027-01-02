@@ -207,7 +207,17 @@ test("a restricted operation never visits pages", () => {
   const trap = { get rows() { throw Error("unexpected access"); } };
   assert.equal(reviewCapture({ ...rules, canRead: false }, captured, [trap], []).status, "restricted");
 });
+const businessDate = "2026-01-02";
+const horizon = { from: businessDate, kind: "unbounded_list", until: null, evidenceRef: "proof",
+  revision: "v1", includesInHouse: true, includesModifications: true, includesCancellations: true };
+const stays = { ...rules, kind: "stay", businessDate };
+const stayReceipt = { ...captured, horizon, readback: { ...captured.readback, horizonRef: "proof" } };
 function pair(params, rows, stored = rows) {
+  if (params.kind === "stay") {
+    const range = { from: businessDate, until: null };
+    return reviewCapture(stays, stayReceipt,
+      [{ ...page, ...range, rows: rows.slice(0, 1) }, { ...last, ...range, rows: rows.slice(1) }], stored);
+  }
   return reviewCapture({ ...rules, ...params }, captured,
     [{ ...page, rows: rows.slice(0, 1) }, { ...last, rows: rows.slice(1) }], stored);
 }
@@ -297,4 +307,42 @@ test("no mixed runs or contradictory totals for a single immutable revision", ()
   assert.equal(run({ unattended: true, runId: "other" }).status, "run_mismatch");
   const previous = { ...captured, expected: 1, unique: 1, readback: { ...captured.readback, unique: 1 } };
   assert.equal(reviewRefresh(automated, data, previous).status, "revision_conflict");
+});
+
+const emptyStay = { ...stayReceipt, expected: 0, unique: 0,
+  readback: { ...stayReceipt.readback, unique: 0 } };
+const split = "2026-01-04";
+const firstWindow = { ...page, from: businessDate, until: split, rows: [], next: null };
+const secondWindow = { ...last, from: split, until: null, rows: [], after: null };
+const windows = [firstWindow, secondWindow];
+const emptyReview = (patch, pages = windows) => reviewCapture(stays, { ...emptyStay, ...patch }, pages, []);
+
+test("independent provider horizon with paged, contiguous windows certifies zero", () => {
+  const until = "2033-08-16";
+  const receipt = { ...horizon, kind: "provider_limit", until };
+  const data = [{ ...firstWindow, next: "next" }, { ...firstWindow, after: "next", number: 2 },
+    { ...secondWindow, number: 3, until }];
+  assert.equal(emptyReview({ horizon: receipt, pageCount: 3 }, data).confirmedCount, 0);
+  assert.equal(emptyReview({}).confirmedCount, 0);
+});
+for (const [label, patch] of Object.entries({
+  cancellations: { includesCancellations: false }, inHouse: { includesInHouse: false },
+  modifications: { includesModifications: false }, evidence: { evidenceRef: "other" },
+  revision: { revision: "other" }, start: { from: split }, provider: { kind: "manual_limit" },
+  horizon: { kind: "provider_limit", until: null }
+})) {
+  test("stay coverage requires " + label, () => {
+    assert.equal(emptyReview({ horizon: { ...horizon, ...patch } }).status, "unknown_horizon");
+  });
+}
+test("a terminal page alone cannot certify a date-limited capture", () => {
+  for (const patch of [{ from: "2026-01-05" }, { from: businessDate }, { until: "2027-01-02" },
+    { from: "invalid" }, { after: "unfinished" }, { next: "more" }]) {
+    const result = emptyReview({}, [firstWindow, { ...secondWindow, ...patch }]);
+    assert.equal(result.cursorEligible, false);
+    assert.equal(result.confirmedCount, null);
+  }
+  assert.equal(emptyReview({ horizon: undefined }).status, "unknown_horizon");
+  assert.equal(emptyReview({}, [{ ...firstWindow, next: "p2" },
+    { ...secondWindow, after: "p2" }]).status, "window_gap");
 });

@@ -52,6 +52,21 @@ function project(rows, policy) {
   return items;
 }
 
+// A terminal page for a date filter says nothing about later dates. The
+// trusted reader supplies evidence of the provider boundary, independently
+// of the requested ranges. Ranges are half-open in property-local dates.
+// A null upper bound means a native, unbounded listing exhausted its pages.
+const day = value => id(value) && isDateOnly(value);
+function stayBoundary(policy, receipt) {
+  const h = receipt.horizon;
+  return h && id(h.evidenceRef) && h.revision === receipt.revision &&
+    h.from === policy.businessDate && h.includesInHouse === true &&
+    h.includesModifications === true && h.includesCancellations === true &&
+    receipt.readback.horizonRef === h.evidenceRef &&
+    ((h.kind === "provider_limit" && day(h.until) && h.from < h.until) ||
+     (h.kind === "unbounded_list" && h.until === null));
+}
+
 // Page numbers are one-based. Continuations are opaque non-secret references
 // supplied by the reader. A provider must attest its actual terminal horizon,
 // even for zero records. expected counts unique child identities (segments).
@@ -68,6 +83,11 @@ export function reviewCapture(policy, receipt, pages, destination, consumers = [
   if (!Array.isArray(pages) || !pages.length || pages.length !== receipt.pageCount ||
       receipt.providerEnd !== true || receipt.readback.schema !== policy.schema ||
       receipt.readback.filter !== policy.filter) return hold("partial");
+  const stays = policy.kind === "stay";
+  if (stays && !day(policy.businessDate)) return hold("invalid_policy");
+  if (stays && !stayBoundary(policy, receipt)) return hold("unknown_horizon");
+  let start = policy.businessDate;
+  let end;
   const seen = new Set();
   const origin = [];
   let next = null;
@@ -80,9 +100,23 @@ export function reviewCapture(policy, receipt, pages, destination, consumers = [
         (page.omissions !== undefined && (!Array.isArray(page.omissions) || page.omissions.length))) {
       return hold("scope_unproven");
     }
+    if (stays) {
+      if (next === null) end = page.until;
+      if (!day(start) || page.from !== start || page.until !== end ||
+          (end !== null && (!day(end) || end <= start))) return hold("window_gap");
+    }
     next = page.next;
-    if (i === pages.length - 1 ? next !== null : !id(next) || seen.has(next)) return hold("page_gap");
-    seen.add(next);
+    const final = i === pages.length - 1;
+    if (next === null) {
+      if (stays) {
+        if (final ? end !== receipt.horizon.until : end === null) return hold("window_gap");
+        start = end;
+        seen.clear();
+      } else if (!final) return hold("page_gap");
+    } else {
+      if (final || !id(next) || seen.has(next)) return hold("page_gap");
+      seen.add(next);
+    }
     const items = project(page.rows, policy);
     if (!items) return hold("invalid_source");
     for (const item of items) origin.push(item);
@@ -145,7 +179,8 @@ export function reviewRefresh(policy, capture, previous = null) {
   const result = reviewCapture(policy, receipt, pages, destination, consumers);
   if (result.status === "invalid_policy") return invalid(result.status);
   let lastGoodAsOf = null;
-  if (previous?.providerEnd === true && same(policy, previous) && previous.readback?.schema === policy.schema &&
+  if (previous?.providerEnd === true && same(policy, previous) &&
+      (policy.kind !== "stay" || (previous.readback && stayBoundary(policy, previous))) && previous.readback?.schema === policy.schema &&
       previous.readback.filter === policy.filter &&
       reviewSourceReceipt({ ...policy, maxAgeMs: Number.MAX_SAFE_INTEGER }, previous).status === "verified") {
     lastGoodAsOf = previous.sourceAsOf;
