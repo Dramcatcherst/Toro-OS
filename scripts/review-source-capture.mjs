@@ -269,3 +269,54 @@ export function reviewDailyMovements(policy, receipts) {
     groups > units[i] || (groups === 0 && units[i] !== 0))) return hold("group_mismatch");
   return { ...hold("consistent_aggregates"), spreadMs };
 }
+
+// Native assignment projections contain only room, ci, co and pax. Never
+// include names, free text or reservation notes. A checkout followed by an
+// arrival in the same unit on the same day is valid, a double stay is not.
+function projectDay(rows, date) {
+  if (!Array.isArray(rows)) return null;
+  const units = [0, 0, 0], people = [0, 0, 0];
+  const active = new Set(), leaving = new Set(), identities = new Set();
+  for (const row of rows) {
+    if (!row || Object.keys(row).some(k => !["room", "ci", "co", "pax"].includes(k)) ||
+        !id(row.room) || !day(row.ci) || !day(row.co) || row.ci >= row.co ||
+        !Number.isSafeInteger(row.pax) || row.pax <= 0) return null;
+    const identity = JSON.stringify([row.room, row.ci, row.co, row.pax]);
+    if (identities.has(identity)) return null;
+    identities.add(identity);
+    if (date < row.ci || date > row.co) continue;
+    const index = date === row.ci ? 0 : date === row.co ? 2 : 1;
+    const occupied = index === 2 ? leaving : active;
+    if (occupied.has(row.room)) return null;
+    occupied.add(row.room);
+    units[index]++;
+    people[index] += row.pax;
+    if (!Number.isSafeInteger(people[index])) return null;
+  }
+  return { units, people, identities };
+}
+
+// Do not infer run identity from a time window. The authorized producer must
+// attest each cut and the corresponding destination receipt independently.
+export function reviewDailyAssignments(policy, parts) {
+  const review = reviewDailyMovements(policy, parts);
+  if (review.status !== "consistent_aggregates") return review;
+  const from = instant(policy.runStartedAt), until = instant(policy.runEndedAt);
+  if (!(from <= until && until <= instant(policy.now))) return hold("invalid_run");
+  for (const part of [parts.groups, parts.assignments, parts.detail]) {
+    const cut = instant(part.sourceAsOf);
+    if (!(from <= cut && instant(part.observedAt) <= until &&
+        cut === instant(part.readback.sourceAsOf))) return hold("unbound_cut");
+  }
+  const a = projectDay(parts.assignments.rows, policy.serviceDay);
+  const b = projectDay(parts.assignments.readback.rows, policy.serviceDay);
+  if (!a || !b || a.identities.size !== parts.assignments.unique ||
+      a.identities.size !== b.identities.size ||
+      !Array.from(a.identities).every(k => b.identities.has(k))) return hold("assignment_mismatch");
+  if (!a.units.every((n, i) => n === parts.assignments.movements[i])) return hold("unit_mismatch");
+  for (const detail of [parts.detail, parts.detail.readback]) {
+    if (!Array.isArray(detail.people) || detail.people.length !== 3 ||
+        !a.people.every((n, i) => n === detail.people[i])) return hold("people_mismatch");
+  }
+  return { ...hold("consistent_assignments"), spreadMs: review.spreadMs };
+}

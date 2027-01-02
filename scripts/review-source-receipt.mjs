@@ -115,3 +115,26 @@ export function reviewSourceBatch(policy, receipt, origin, destination) {
   }
   return verdict;
 }
+
+// Explicit allow-list supplied by the trusted reader. Never call a provider
+// that could fall back to its default channel when a selector is missing.
+export async function readChannelPage(policy, request, fetchPage) {
+  const channelId = request?.channelId;
+  if (!present(channelId) || !/^[a-zA-Z0-9_-]+$/.test(channelId) ||
+      !present(policy?.account) || policy.canRead !== true ||
+      !alignment.every(k => present(policy[k]) && policy[k] === request[k]) ||
+      !Array.isArray(policy.allowedChannels) || !Array.isArray(policy.protectedChannels) ||
+      !policy.allowedChannels.includes(channelId) || policy.protectedChannels.includes(channelId) ||
+      !Number.isSafeInteger(request.page) || request.page < 0) return null;
+  const page = request.page;
+  let result;
+  try {
+    result = await fetchPage({ channelId, page });
+  } catch {
+    // A provider error can contain raw request details. Leave the count unknown.
+    return null;
+  }
+  if (result?.number?.channelId !== channelId || result.page !== page ||
+      !Array.isArray(result.templates) || typeof result.hasNextPage !== "boolean") return null;
+  return { count: result.templates.length, hasNextPage: result.hasNextPage };
+}

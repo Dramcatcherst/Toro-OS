@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reviewSourceReceipt as review, reviewSourceBatch as batch } from "../scripts/review-source-receipt.mjs";
+import { readChannelPage, reviewSourceReceipt as review, reviewSourceBatch as batch } from "../scripts/review-source-receipt.mjs";
 
 const scope = { source: "example", account: "a", tenant: "one",
   property: "unit", purpose: "daily", window: "day-1", surface: "example-reader" };
@@ -161,7 +161,7 @@ test("a restricted request never inspects the batch", () => {
   assert.equal(batch({ ...policy, canRead: false }, record, [trap], []).status, "restricted");
 });
 
-import { reviewDailyMovements, reviewCapture, reviewAlegraReadback, reviewRefresh, summarizeRefresh } from "../scripts/review-source-capture.mjs";
+import { reviewDailyAssignments, reviewDailyMovements, reviewCapture, reviewAlegraReadback, reviewRefresh, summarizeRefresh } from "../scripts/review-source-capture.mjs";
 import { normalizeAlegraInvoiceEvidence } from "../scripts/finance/alegra-evidence-preflight.mjs";
 
 const shape = { schema: "rev-1", filter: "approved-window" };
@@ -419,4 +419,72 @@ test("a phantom group or excessive spread fails even on complete reports", () =>
     assert.equal(reviewDailyMovements(dailyPolicy, dailyParts(groups)).status, "group_mismatch");
   }
   assert.equal(reviewDailyMovements({ ...dailyPolicy, maxSpreadMs: 119999 }, dailyParts()).status, "capture_spread");
+});
+
+const windowPolicy = { ...dailyPolicy, runStartedAt: "2026-01-02T03:00:00Z",
+  runEndedAt: "2026-01-02T03:25:00Z" };
+function assigned() {
+  const p = dailyParts([1, 0, 1], [1, 0, 1]);
+  for (const part of Object.values(p)) part.readback.sourceAsOf = part.sourceAsOf;
+  p.assignments.rows = [
+    { room: "A", ci: "2026-01-01", co: "2026-01-02", pax: 3 },
+    { room: "A", ci: "2026-01-02", co: "2026-01-04", pax: 2 },
+  ];
+  p.assignments.readback.rows = structuredClone(p.assignments.rows).reverse();
+  p.detail.people = [2, 0, 3];
+  p.detail.readback.people = [2, 0, 3];
+  return p;
+}
+test("one departure and one arrival can share a unit without duplicating a stay", () => {
+  const r = reviewDailyAssignments(windowPolicy, assigned());
+  assert.deepEqual(r, { status: "consistent_assignments", spreadMs: 120000,
+    confirmedCount: null, cursorEligible: false });
+});
+for (const [reason, change] of [
+  ["different unit at destination", p => { p.assignments.readback.rows[0].room = "B"; }],
+  ["partial projection", p => { p.assignments.rows.pop(); }],
+  ["missing cut", p => { delete p.groups.readback.sourceAsOf; }],
+  ["changed cut", p => { p.detail.readback.sourceAsOf = p.groups.sourceAsOf; }],
+  ["missing guests", p => { p.assignments.rows[0].pax = null; }],
+  ["zero guests", p => { p.assignments.rows[0].pax = 0; }],
+  ["different headcount", p => { p.detail.readback.people[0]++; }],
+  ["unexpected field", p => { p.assignments.rows[0].extra = "discard"; }],
+  ["impossible dates", p => { p.assignments.rows[0].co = "2026-02-30"; }],
+  ["overlapping stays", p => { p.assignments.rows[0].co = "2026-01-04"; }],
+  ["duplicate slot", p => { p.assignments.rows[0] = p.assignments.rows[1]; }],
+  ["inflated movement", p => {
+    p.assignments.movements = p.assignments.readback.movements = [2, 0, 1];
+    p.detail.movements = p.detail.readback.movements = [2, 0, 1];
+  }],
+]) test("holds assignments with " + reason, () => {
+  const p = assigned();
+  change(p);
+  const result = reviewDailyAssignments(windowPolicy, p);
+  assert.notEqual(result.status, "consistent_assignments");
+  assert.equal(result.cursorEligible, false);
+});
+test("a valid cut outside the trusted execution is insufficient", () => {
+  assert.equal(reviewDailyAssignments({ ...windowPolicy, runStartedAt: "2026-01-02T03:00:01Z" },
+    assigned()).status, "unbound_cut");
+  assert.equal(reviewDailyAssignments(dailyPolicy, assigned()).status, "invalid_run");
+});
+test("missing or protected channel and foreign scope cannot initiate a read", async () => {
+  const access = { ...policy, allowedChannels: ["allowed", "blocked"], protectedChannels: ["blocked"] };
+  const request = { ...scope, channelId: "allowed", page: 0 };
+  let calls = 0;
+  const blocked = async () => { calls++; };
+  for (const patch of [{ channelId: undefined }, { channelId: "blocked" }, { channelId: "other" },
+    { channelId: " allowed" }, { property: "foreign" }, { page: -1 }]) {
+    assert.equal(await readChannelPage(access, { ...request, ...patch }, blocked), null);
+  }
+  assert.equal(await readChannelPage({ ...access, protectedChannels: undefined }, request, blocked), null);
+  assert.equal(calls, 0);
+  assert.equal(await readChannelPage(access, request, async () => { throw new Error("provider"); }), null);
+  const response = { number: { channelId: "allowed" }, page: 0, templates: [{}], hasNextPage: true };
+  assert.equal(await readChannelPage(access, request, async () => ({ ...response, number: {} })), null);
+  assert.equal(await readChannelPage(access, request, async () => ({ ...response, page: 1 })), null);
+  assert.deepEqual(await readChannelPage(access, request, async params => {
+    assert.deepEqual(params, { channelId: "allowed", page: 0 });
+    return response;
+  }), { count: 1, hasNextPage: true });
 });
