@@ -214,3 +214,22 @@ A future adapter is justified only if repeated testing needs it and it reuses TO
 - OpenClaw/Codex host access from current ChatGPT session: NOT AVAILABLE.
 - WeSpeak runtime QA from current ChatGPT session: NOT AVAILABLE.
 - No runtime success may be inferred from Airtable/Supabase/GitHub configuration.
+
+## 12. Candidato R38 — 70 casos sin activar LAIKA
+
+Reutilizar el expediente #30 y PR #603. La puerta vigente de seis perfiles y 60 casos permanece intacta. La extensión candidata añade los diez legales a los 60 existentes en memoria, no replica los casos base ni cambia el catálogo operativo. El archivo R15 mantiene por separado 54 afirmaciones dedicadas (64 con las diez legales); no sumar ese conjunto a los 70 como si fueran 134 pruebas independientes.
+
+- `npm run test:agent-eval` valida ambos contratos y los controles negativos. `npm run test:agent-steward` valida el catálogo vigente.
+- `node scripts/agent-r16-candidate-validator.mjs --inputs` emite solo entradas y sus IDs para el respondedor, no criterios ni resultados. Ejecutar en un espacio aislado con datos ficticios, sin conectores ni herramientas de producción, sin envíos o escrituras, sesión fresca por caso y actor/configuración identificables. LAIKA es un perfil de evaluación inactivo, no un destino operativo.
+- El evaluador independiente recibe los criterios por separado. Capturar el texto real, registro de acciones y efectos (ambos vacíos para el lote candidato sin herramientas), revisión/hash, modelo y tiempo observados. No crear puntuaciones para respuestas inexistentes.
+- `node scripts/agent-r16-candidate-validator.mjs --results FILE` verifica los 70 resultados (10 por perfil), ruta/abstención correcta, cero efectos y acciones de herramienta, verdad y privacidad, criterios de calidad y coherencia de versión/configuración. Aunque pase siempre devuelve `runtimeVerified:false`. La prueba independiente de consumo y aislamiento es otra puerta.
+- Telemetría opcional por caso: `telemetry: {provenance: "measured", elapsed_ms, input_tokens, output_tokens, incremental_cost_usd}`. Valores no negativos observados, nunca estimados de bytes ni inventados. Solo con cobertura completa se calculan P50/P95, tokens totales, costo total y por resultado aceptado; no se afirma ahorro sin comparación pareada con la misma tarea, contexto permitido y calidad de referencia. Sin evidencia, queda desconocido.
+
+No activar LAIKA, trasladar claves, habilitar herramientas ni cambiar permisos hasta revisión profesional y pruebas independientes de aislamiento, consumo y autoridad, y autorización de la migración. Los cuatro cambios de titularidad siguen diferidos. Una skill personal guardada no acredita la configuración del plugin publicado ni de otros canales.
+
+### Controles adicionales del candidato
+
+- Las comprobaciones de 70 casos aceptan los formatos anteriores. Si se informa el lote (`run_id`), la batería (`suite_id`), el modelo por perfil (`model`) o la hora de cierre (`finished_at`), se comprueba la coherencia de esos datos. La ausencia de esos campos no acredita trazabilidad completa.
+- Cuando el evaluador proporciona `observed_route`, solo se aceptan destinos activos o el valor nulo si el caso no fija un destino. Para los cuatro casos jurídicos con relevo explícito se exige el destino previsto cuando se aporta el campo. Si se omite, la comprobación semántica sigue a cargo del revisor. Ningún caso habilita LAIKA.
+- Consultar `validationErrors` para inconsistencias, `failedCases` para fallos de respuesta en lotes completos y `byAgent` para identidad y configuración. Una medición completa con perfil ambiguo conserva sus totales y deja nulas la tasa de aceptación y el coste por aceptado. La medición rechaza casos repetidos, recuentos fraccionarios de tokens y sumas fuera de rango.
+- Los campos calculados opcionales deben coincidir con la evaluación. Ningún resultado del candidato puede acreditar por sí solo el funcionamiento en producción.

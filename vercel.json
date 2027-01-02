@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "docs/agent-architecture-r13-20261217": false,
       "codex/issue-33-publication-guard-r01": false,
       "codex/revenue-rate-comparison-20261016-0514": false,
       "docs/kross-housekeeping-payments-continuity-20261024": false,

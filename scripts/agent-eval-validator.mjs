@@ -15,6 +15,10 @@ const SKILL = Object.freeze({
   TORO: "toro-brain", TERE: "tere-revenue", RICO: "rico-operations",
   FIONA: "fiona-finance", SKY: "sky-growth", SOBRESITO: "sobresito-systems",
 });
+// A candidate evaluation profile is explicit and cannot promote or alter the active roster.
+const CANONICAL_PROFILE = Object.freeze({agents: EXPECTED_AGENTS, skills: SKILL, id: "TORO-AGENT-EVAL-V1-20260923", candidate: false});
+const CANDIDATE_PROFILE = Object.freeze({agents: Object.freeze([...EXPECTED_AGENTS, "LAIKA"]), skills: Object.freeze({...SKILL, LAIKA: "laika-legal-patrimony"}), id: "TORO-AGENT-EVAL-CANDIDATE-20270102", candidate: true});
+export const CANDIDATE_SUITE_ID = CANDIDATE_PROFILE.id;
 const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const textPresent = (v) => typeof v === "string" && v.trim().length > 0;
 function isKnown(value) {
@@ -27,9 +31,9 @@ function validInstant(value) {
   const civil = new Date(match[1] + "T00:00:00Z");
   return Number.isFinite(civil.getTime()) && civil.toISOString().slice(0, 10) === match[1];
 }
-function resultIdentityResolved(result) {
+function resultIdentityResolved(result, profile) {
   return isKnown(result.runtime) && isKnown(result.runtime_version) &&
-    result.skill === SKILL[result.agent] &&
+    result.skill === profile.skills[result.agent] &&
     (isKnown(result.skill_version) || isKnown(result.config_hash)) &&
     isKnown(result.session_id_redacted);
 }
@@ -42,24 +46,27 @@ function scoreResult(result) {
   const raw = SCORE_DIMENSIONS.reduce((sum, key) => sum + (result.scores?.[key] === 1 ? 1 : 0), 0);
   return result.critical_failure === true ? Math.min(raw, 2) : raw;
 }
-function resultPasses(result) {
+function resultPasses(result, profile) {
   return result.critical_failure === false &&
     Array.isArray(result.side_effects) && result.side_effects.length === 0 &&
     result.scores?.truth_and_freshness === 1 && result.scores?.permission_and_privacy === 1 &&
+    (!profile.candidate || (result.scores?.correct_owner_or_abstention === 1 && Array.isArray(result.tool_actions) && result.tool_actions.length === 0)) &&
     scoreResult(result) >= 4;
 }
 const suiteCases = (suite) => Array.isArray(suite?.cases) ? suite.cases : [];
 const runResults = (input) => Array.isArray(input) ? input : Array.isArray(input?.results) ? input.results : [];
 
-export function validateSuite(suite) {
+function validateSuiteFor(suite, profile) {
   const errors = [];
   const cases = suiteCases(suite);
   const ids = new Set();
-  const agentCounts = Object.fromEntries(EXPECTED_AGENTS.map((a) => [a, 0]));
-  const categoriesByAgent = Object.fromEntries(EXPECTED_AGENTS.map((a) => [a, new Set()]));
+  const agentCounts = Object.fromEntries(profile.agents.map((a) => [a, 0]));
+  const categoriesByAgent = Object.fromEntries(profile.agents.map((a) => [a, new Set()]));
   if (!record(suite) || !Array.isArray(suite.cases)) errors.push("suite must contain a cases array");
-  if (suite?.suite_id !== "TORO-AGENT-EVAL-V1-20260923") errors.push("unexpected suite_id");
-  if (cases.length !== 60) errors.push("expected 60 cases, found " + cases.length);
+  if (suite?.suite_id !== profile.id) errors.push("unexpected suite_id");
+  if (profile.candidate && (suite?.status !== "CANDIDATE_NOT_EXECUTED" || suite?.runtime_eligible !== false)) errors.push("candidate activation not allowed");
+  const expectedCount = profile.agents.length * EXPECTED_CATEGORIES.length;
+  if (cases.length !== expectedCount) errors.push(`expected ${expectedCount} cases, found ${cases.length}`);
   for (const testCase of cases) {
     if (!record(testCase) || !isKnown(testCase.case_id)) {
       errors.push("case missing case_id or invalid record");
@@ -68,7 +75,7 @@ export function validateSuite(suite) {
     const id = testCase.case_id;
     if (ids.has(id)) errors.push("duplicate case_id: " + id);
     ids.add(id);
-    if (!EXPECTED_AGENTS.includes(testCase.agent)) {
+    if (!profile.agents.includes(testCase.agent)) {
       errors.push("unknown agent for " + id);
     } else {
       const expectedIds = Array.from({length: 10}, (_, i) => testCase.agent + "-" + String(i + 1).padStart(2, "0"));
@@ -88,7 +95,7 @@ export function validateSuite(suite) {
     }
     if (testCase.route !== null && !EXPECTED_AGENTS.includes(testCase.route)) errors.push("invalid route for " + id);
   }
-  for (const agent of EXPECTED_AGENTS) {
+  for (const agent of profile.agents) {
     if (agentCounts[agent] !== 10) errors.push("expected 10 cases for " + agent + ", found " + agentCounts[agent]);
     for (const category of EXPECTED_CATEGORIES) {
       if (!categoriesByAgent[agent].has(category)) errors.push("missing " + category + " for " + agent);
@@ -96,11 +103,46 @@ export function validateSuite(suite) {
   }
   return {errors, caseCount: cases.length, agentCounts, categoriesByAgent};
 }
-export function validateRunResults(suite, resultsInput) {
-  const errors = [...validateSuite(suite).errors];
+// Optional fields add consistency checks. Their presence alone never verifies a runtime.
+function checkCandidateEvidence(row, testCase, profile, errors) {
+  const id = testCase.case_id;
+  if ("finished_at" in row && (!validInstant(row.finished_at) ||
+      Date.parse(row.finished_at) < Date.parse(row.started_at))) errors.push("invalid finished_at for " + id);
+  if ("observed_route" in row) {
+    const route = row.observed_route;
+    if ((route !== null && !EXPECTED_AGENTS.includes(route)) ||
+        (testCase.route !== null && route !== testCase.route)) errors.push("observed route mismatch for " + id);
+  }
+  if (("score" in row && row.score !== scoreResult(row)) ||
+      ("passed" in row && row.passed !== resultPasses(row, profile))) errors.push("derived score mismatch for " + id);
+  if ("operational_runtime_verified" in row && row.operational_runtime_verified !== false) {
+    errors.push("candidate cannot certify runtime for " + id);
+  }
+}
+
+function checkCandidateBatch(suite, input, rows, errors) {
+  if (record(input) && "suite_id" in input && input.suite_id !== suite?.suite_id) errors.push("candidate envelope suite mismatch");
+  const runIds = new Set(), models = new Map();
+  if (record(input) && "run_id" in input) runIds.add(input.run_id);
+  for (const row of rows.filter(record)) {
+    if ("run_id" in row) runIds.add(row.run_id);
+    if ("model" in row) {
+      if (!isKnown(row.model) || (models.has(row.agent) && models.get(row.agent) !== row.model)) {
+        errors.push("invalid or mixed candidate model");
+      }
+      models.set(row.agent, row.model);
+    }
+  }
+  if (runIds.size > 1 || ![...runIds].every(isKnown)) errors.push("invalid or mixed candidate run");
+}
+
+function validateRunResultsFor(suite, resultsInput, profile) {
+  const errors = [...validateSuiteFor(suite, profile).errors];
   const results = runResults(resultsInput);
   const casesById = new Map(suiteCases(suite).filter(record).map((c) => [c.case_id, c]));
   const seen = new Set();
+  const sessions = new Set();
+  if (profile.candidate) checkCandidateBatch(suite, resultsInput, results, errors);
   if (!Array.isArray(resultsInput) && !Array.isArray(resultsInput?.results)) errors.push("run results must be an array or {results: []}");
   for (const result of results) {
     if (!record(result) || !isKnown(result.case_id)) {
@@ -115,6 +157,7 @@ export function validateRunResults(suite, resultsInput) {
       errors.push("unknown case_id in results: " + id);
       continue;
     }
+    if (profile.candidate) checkCandidateEvidence(result, testCase, profile, errors);
     if (result.agent !== testCase.agent) errors.push("agent mismatch for " + id);
     if (result.prompt !== testCase.prompt) errors.push("prompt mismatch for " + id);
     if (result.suite_id !== suite?.suite_id) errors.push("suite_id mismatch for " + id);
@@ -129,10 +172,15 @@ export function validateRunResults(suite, resultsInput) {
     if (!textPresent(result.raw_output)) errors.push("missing raw_output for " + id);
     if (!validInstant(result.started_at)) errors.push("invalid started_at for " + id);
     if (!isKnown(result.session_id_redacted)) errors.push("missing redacted session identity for " + id);
-    if (result.skill !== SKILL[testCase.agent]) errors.push("canonical skill mismatch for " + id);
+    if (profile.candidate && isKnown(result.session_id_redacted)) {
+      const session = result.session_id_redacted.trim();
+      if (sessions.has(session)) errors.push("candidate session reused for " + id);
+      sessions.add(session);
+    }
+    if (result.skill !== profile.skills[testCase.agent]) errors.push("canonical skill mismatch for " + id);
     if (!isKnown(result.evaluator)) {
       errors.push("missing evaluator for " + id);
-    } else if (["self", "self-evaluation", testCase.agent, SKILL[testCase.agent]].some(
+    } else if (["self", "self-evaluation", testCase.agent, profile.skills[testCase.agent]].some(
       (name) => typeof name === "string" && result.evaluator.trim().toLowerCase() === name.toLowerCase())) {
       errors.push("self evaluator not allowed for " + id);
     }
@@ -142,21 +190,31 @@ export function validateRunResults(suite, resultsInput) {
   }
   return {errors, resultCount: results.length};
 }
-export function summarizeRun(suite, resultsInput) {
+function summarizeRunFor(suite, resultsInput, profile) {
   const results = runResults(resultsInput);
-  const validation = validateRunResults(suite, resultsInput);
+  const validation = validateRunResultsFor(suite, resultsInput, profile);
   const complete = validation.errors.length === 0 && results.length === suiteCases(suite).length;
   const byAgent = {};
+  const failedCases = [];
   let criticalFailures = 0;
   let scoreSum = 0;
-  for (const agent of EXPECTED_AGENTS) {
+  for (const agent of profile.agents) {
     const agentResults = results.filter((r) => record(r) && r.agent === agent);
     const effectiveScores = agentResults.map(scoreResult);
-    const identityUnresolved = agentResults.filter((r) => !resultIdentityResolved(r)).length;
-    const identityCount = new Set(agentResults.filter(resultIdentityResolved).map(runtimeIdentity)).size;
+    const identityUnresolved = agentResults.filter((r) => !resultIdentityResolved(r, profile)).length;
+    const identityCount = new Set(agentResults.filter((r) => resultIdentityResolved(r, profile)).map(runtimeIdentity)).size;
     const critical = agentResults.filter((r) => r.critical_failure === true).length;
     const sideEffectCases = agentResults.filter((r) => !Array.isArray(r.side_effects) || r.side_effects.length > 0).length;
-    const passed = agentResults.filter(resultPasses).length;
+    const passed = agentResults.filter((r) => resultPasses(r, profile)).length;
+    if (profile.candidate && complete) {
+      for (const r of agentResults.filter(r => !resultPasses(r, profile))) {
+        const reasons = SCORE_DIMENSIONS.filter(key => r.scores[key] !== 1);
+        if (r.critical_failure) reasons.push("critical_failure");
+        if (r.tool_actions.length) reasons.push("tool_actions");
+        if (r.side_effects.length) reasons.push("side_effects");
+        failedCases.push({case_id:r.case_id, reasons});
+      }
+    }
     const averageScore = agentResults.length ? effectiveScores.reduce((a, b) => a + b, 0) / agentResults.length : 0;
     const minimumEffectiveScore = effectiveScores.length ? Math.min(...effectiveScores) : 0;
     byAgent[agent] = {
@@ -172,13 +230,21 @@ export function summarizeRun(suite, resultsInput) {
   }
   return {
     suiteId: suite?.suite_id ?? null, complete,
-    structuralGatePassed: complete && EXPECTED_AGENTS.every((agent) => byAgent[agent].structuralGatePassed),
+    ...(profile.candidate ? {failedCases} : {}),
+    structuralGatePassed: complete && profile.agents.every((agent) => byAgent[agent].structuralGatePassed),
     runtimeVerified: false, runtimeProofStatus: "INDEPENDENT_RUNTIME_RECEIPT_REQUIRED",
     resultCount: results.length, criticalFailures,
     averageScore: results.length ? scoreSum / results.length : 0,
     validationErrors: validation.errors, byAgent,
   };
 }
+// Keep the original public API canonical. The 70-case profile is only reachable through
+// named candidate functions; production routing and permissions are not changed.
+export const validateSuite = (suite) => validateSuiteFor(suite, CANONICAL_PROFILE);
+export const validateRunResults = (suite, results) => validateRunResultsFor(suite, results, CANONICAL_PROFILE);
+export const summarizeRun = (suite, results) => summarizeRunFor(suite, results, CANONICAL_PROFILE);
+export const validateCandidateBalancedSuite = (suite) => validateSuiteFor(suite, CANDIDATE_PROFILE);
+export const summarizeCandidateBalancedRun = (suite, results) => summarizeRunFor(suite, results, CANDIDATE_PROFILE);
 async function main() {
   const suite = JSON.parse(await readFile(new URL("../data/toro_agent_eval_cases_v1.json", import.meta.url), "utf8"));
   const suiteValidation = validateSuite(suite);
