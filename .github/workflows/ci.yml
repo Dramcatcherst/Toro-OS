@@ -82,6 +82,9 @@ jobs:
           python3 tests/toro-session-start.test.py -v
           npm run plan:verificar -- --check-tree
 
+      - name: Test historical purchase prices with synthetic records
+        run: node --test tests/purchase-price-preflight.test.mjs
+
       - name: Check versioned migration history against the PR base
         env:
           TORO_MIGRATION_BASE: ${{ github.event.pull_request.base.sha }}
