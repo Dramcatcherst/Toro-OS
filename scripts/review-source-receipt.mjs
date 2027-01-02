@@ -46,6 +46,8 @@ export function reviewSourceReceipt(policy, receipt) {
     }
   }
   if (receipt.failedSinceCapture !== false) return reject("needs_recheck");
+  // A provider may silently omit a requested date or resource filter.
+  if (receipt.scopeApplied !== true) return reject("scope_unproven");
   if (receipt.complete !== true || receipt.allPages !== true ||
       !count(receipt.expected) || !count(receipt.unique) ||
       receipt.expected !== receipt.unique) return reject("partial");
@@ -60,4 +62,44 @@ export function reviewSourceReceipt(policy, receipt) {
     return reject("unverified_readback");
   }
   return { status: "verified", confirmedCount: receipt.unique };
+}
+
+/**
+ * Compare scoped metadata from one source and its destination. The adapter
+ * provides native parent and child IDs, plus an immutable version of the
+ * child. A page or message without children can use its own ID for both.
+ * Never use a display name, file size or subject as an identity.
+ * Distinct messages remain distinct evidence, not separate business events.
+ */
+export function reviewSourceBatch(policy, receipt, origin, destination) {
+  const verdict = reviewSourceReceipt(policy, receipt);
+  if (verdict.status !== "verified") return verdict;
+  const reject = status => ({ status, confirmedCount: null });
+
+  function index(rows) {
+    if (!Array.isArray(rows)) return { error: "missing_batch" };
+    const versions = new Map();
+    for (const row of rows) {
+      if (!row || alignment.some(k => row[k] !== policy[k])) return { error: "scope_mismatch" };
+      const parts = [row.parentId, row.itemId, row.version];
+      if (!parts.every(v => present(v) && v === v.trim())) return { error: "missing_identity" };
+      const key = JSON.stringify([row.parentId, row.itemId]);
+      if (versions.has(key) && versions.get(key) !== row.version) return { error: "revision_conflict" };
+      versions.set(key, row.version);
+    }
+    return { versions };
+  }
+
+  const from = index(origin);
+  if (from.error) return reject(from.error);
+  const to = index(destination);
+  if (to.error) return reject(to.error);
+  if (from.versions.size !== verdict.confirmedCount) return reject("partial");
+  // Overlapping source pages are normal. A repeated destination is not.
+  if (to.versions.size !== destination.length) return reject("duplicate_destination");
+  if (to.versions.size !== from.versions.size) return reject("unverified_readback");
+  for (const [key, version] of from.versions) {
+    if (to.versions.get(key) !== version) return reject("unverified_readback");
+  }
+  return verdict;
 }
