@@ -4,7 +4,6 @@
     "deploymentEnabled": {
       "main": false,
       "codex/issue-33-publication-guard-r01": false,
-      "codex/toro-cloud-r06": false,
       "codex/restaurant-r07": false,
       "codex/9777-fichas-breves": false,
       "codex/9777-acceso-y-respuestas": false,
@@ -20,9 +19,7 @@
       "docs/toro-control-deltas-consumo-20261220": false,
       "codex/restaurant-evidence-r08": false,
       "fix/kross-breakfast-status-guard-20261220": false,
-      "codex/toro-cloud-r05": false,
-      "codex/toro-cloud-r11-sessionstart": false,
-      "codex/toro-cloud-r14-continuity-skill": false
+      "codex/toro-cloud-r[0-9]*": false
     }
   }
 }
