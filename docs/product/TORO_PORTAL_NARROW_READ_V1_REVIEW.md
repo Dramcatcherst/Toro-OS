@@ -1,6 +1,6 @@
 # Portal TORO: propuesta de lectura revisada
 
-**Estado actual: SQL APLICADO con autorización humana; QA local de sesión real VERIFICADA — 11/10/2026, 19:45 Costa Rica.** Proyecto `abtyrbqlqbsastmridzp`. Este documento corrige y sustituye la propuesta anterior sobre Kross. Mi TORO conserva el Portal único, su Plan y la presentación corporativa.
+**Estado actual: SQL APLICADO con autorización humana; QA local de sesión real VERIFICADA — 11/10/2026, 19:45 Costa Rica.** Proyecto `PROJECT_REF`. Este documento corrige y sustituye la propuesta anterior sobre Kross. Mi TORO conserva el Portal único, su Plan y la presentación corporativa.
 
 ## Cierre autorizado vigente
 

@@ -4,9 +4,9 @@
   "purpose": "Rollback snapshot before TERE personality/tone/runtime-config consolidation v2.",
   "rows": [
     {
-      "id": "aa1aeedb-953b-4914-b040-2c1dbebf338b",
-      "org_id": "595801ce-2895-4d91-81ae-e8d1d5cc8593",
-      "property_id": "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b",
+      "id": "RECORD_001",
+      "org_id": "ORG_ID",
+      "property_id": "PROPERTY_ID",
       "config_key": "tere_directrices_presentacion_valor_2026_04_16",
       "section": "Tono y personalidad",
       "title": "Directrices de comunicación, presentación y propuesta de valor",
@@ -30,9 +30,9 @@
       "updated_at": "2026-09-12 17:30:13.175995+00"
     },
     {
-      "id": "75d16131-8c88-40ee-9ecf-252e88666c3b",
-      "org_id": "595801ce-2895-4d91-81ae-e8d1d5cc8593",
-      "property_id": "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b",
+      "id": "RECORD_002",
+      "org_id": "ORG_ID",
+      "property_id": "PROPERTY_ID",
       "config_key": "tere-20-suggestions-dream-state",
       "section": "Tone of Voice",
       "title": "20 Strategic Suggestions — Dreamcatcher Dream State",
@@ -58,9 +58,9 @@
       "updated_at": "2026-09-12 17:30:13.175995+00"
     },
     {
-      "id": "02b43e81-84a4-408c-9e46-49422af7ef31",
-      "org_id": "595801ce-2895-4d91-81ae-e8d1d5cc8593",
-      "property_id": "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b",
+      "id": "RECORD_003",
+      "org_id": "ORG_ID",
+      "property_id": "PROPERTY_ID",
       "config_key": "tere-brand-core-dream-state",
       "section": "Identity",
       "title": "Dreamcatcher Concept — Living Inside a Dream",
@@ -87,9 +87,9 @@
       "updated_at": "2026-09-12 17:30:13.175995+00"
     },
     {
-      "id": "0d322ee4-1c04-4ce9-ba82-90861e0f3db7",
-      "org_id": "595801ce-2895-4d91-81ae-e8d1d5cc8593",
-      "property_id": "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b",
+      "id": "RECORD_004",
+      "org_id": "ORG_ID",
+      "property_id": "PROPERTY_ID",
       "config_key": "tere-dream-language-guideline",
       "section": "Tone of Voice",
       "title": "Dream Language Guideline",
@@ -114,9 +114,9 @@
       "updated_at": "2026-09-12 17:30:13.175995+00"
     },
     {
-      "id": "bc7812aa-3fd5-4e50-8a59-5bededcf18b9",
-      "org_id": "595801ce-2895-4d91-81ae-e8d1d5cc8593",
-      "property_id": "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b",
+      "id": "RECORD_005",
+      "org_id": "ORG_ID",
+      "property_id": "PROPERTY_ID",
       "config_key": "tere-identity-short-core",
       "section": "Identity",
       "title": "Tere Identity — Boutique Dream Concierge",
@@ -141,9 +141,9 @@
       "updated_at": "2026-09-12 17:30:13.175995+00"
     },
     {
-      "id": "126b6293-c618-45c4-96ce-383725b5211c",
-      "org_id": "595801ce-2895-4d91-81ae-e8d1d5cc8593",
-      "property_id": "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b",
+      "id": "RECORD_006",
+      "org_id": "ORG_ID",
+      "property_id": "PROPERTY_ID",
       "config_key": "tere-real-responses-20-pack",
       "section": "Guest Messaging",
       "title": "20 Real Dreamcatcher Responses Pack",
@@ -169,9 +169,9 @@
       "updated_at": "2026-09-12 17:30:13.175995+00"
     },
     {
-      "id": "40aacaae-4ea4-4e03-934c-82281b954edd",
-      "org_id": "595801ce-2895-4d91-81ae-e8d1d5cc8593",
-      "property_id": "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b",
+      "id": "RECORD_007",
+      "org_id": "ORG_ID",
+      "property_id": "PROPERTY_ID",
       "config_key": "tere-real-responses-concept-next-step",
       "section": "Guest Messaging",
       "title": "Next Step — Real Dreamcatcher Responses",
@@ -196,9 +196,9 @@
       "updated_at": "2026-09-12 17:30:13.175995+00"
     },
     {
-      "id": "9b4765f7-20c9-4298-8719-6258f1e7f560",
-      "org_id": "595801ce-2895-4d91-81ae-e8d1d5cc8593",
-      "property_id": "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b",
+      "id": "RECORD_008",
+      "org_id": "ORG_ID",
+      "property_id": "PROPERTY_ID",
       "config_key": "tere-tone-dream-experience",
       "section": "Tone of Voice",
       "title": "Dreamcatcher Communication Style",

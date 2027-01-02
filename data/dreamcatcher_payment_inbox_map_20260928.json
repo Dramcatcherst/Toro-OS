@@ -3,7 +3,7 @@
   "generated_on": "2026-09-28",
   "canonical_knowledge_key": "payment_inbox_map_2026_09_v1",
   "mailboxes": {
-    "info@dreamcatcherhotel.com": {
+    "mailbox-002@example.invalid": {
       "status": "ACTIVE",
       "flows": [
         "wespeak_guest_payments",
@@ -16,7 +16,7 @@
         "kross_support"
       ]
     },
-    "admin@dreamcatcherhotel.com": {
+    "mailbox-001@example.invalid": {
       "status": "ACTIVE_CONNECTED",
       "flows": [
         "google_workspace_billing",
@@ -25,7 +25,7 @@
         "google_admin_notices"
       ]
     },
-    "atrapasuenoshotel@gmail.com": {
+    "mailbox-007@example.invalid": {
       "status": "LEGACY_CRITICAL_DO_NOT_RETIRE",
       "flows": [
         "alegra",
@@ -38,37 +38,37 @@
         "github_vercel_security"
       ]
     },
-    "accounting@atrapasuenos.net": {
+    "mailbox-005@example.invalid": {
       "status": "ACTIVE_EXTERNAL_PROVIDER",
       "flows": [
         "lafise_retention_certificates",
         "finance_correspondence"
       ]
     },
-    "info@atrapasuenos.net": {
+    "mailbox-004@example.invalid": {
       "status": "DIRECT_ACCESS_MISSING",
       "flows": [
         "legacy_commercial",
         "bcr_evertec_expected"
       ]
     },
-    "proveedores@atrapasuenos.net": {
+    "mailbox-006@example.invalid": {
       "status": "DIRECT_ACCESS_MISSING",
       "flows": [
         "supplier_mail_expected"
       ]
     },
-    "accounting@dreamcatcherhotel.com": {
+    "mailbox-003@example.invalid": {
       "status": "OWNER_CONFIRMED_NO_2026_CORPUS_EVIDENCE",
       "flows": []
     }
   },
   "external_dependencies": {
-    "mauferto@live.com": [
+    "mailbox-008@example.invalid": [
       "INS_policy_copies",
       "owner_legacy_admin"
     ],
-    "anacarolinaf92@gmail.com": [
+    "mailbox-009@example.invalid": [
       "requested_document_handoff_only"
     ]
   },

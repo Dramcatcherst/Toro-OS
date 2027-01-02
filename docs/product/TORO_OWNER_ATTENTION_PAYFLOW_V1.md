@@ -150,30 +150,30 @@ Observed operational payment/billing routes on 2026-09-28:
 
 | Provider / flow | Verified receiving mailbox | TORO treatment |
 | --- | --- | --- |
-| WeSpeak vendor billing | `info@dreamcatcherhotel.com` | subscription + dispute evidence |
-| WeSpeak guest payment requests | `info@dreamcatcherhotel.com` | TERE/FIONA follow-up, not processor proof |
-| Alegra | `atrapasuenoshotel@gmail.com` | Finance / subscription |
-| Booking invoices | `info@dreamcatcherhotel.com` | FIONA + official Extranet authority |
-| Booking agreements/GDT | `admin@dreamcatcherhotel.com` | contract review |
-| Google Workspace | `admin@dreamcatcherhotel.com` + legacy Gmail duplicate | Workspace obligation |
-| Vercel | `atrapasuenoshotel@gmail.com` | TORO systems/finance |
-| Airtable | `atrapasuenoshotel@gmail.com` | system dependency; current evidence says downgraded Free |
-| Starlink fiscal invoice | `info@dreamcatcherhotel.com` | invoice + bank/Alegra reconciliation |
-| ICE invoices | `atrapasuenoshotel@gmail.com` | utilities |
-| INS | `admin@dreamcatcherhotel.com` + owner legacy Outlook | policy evidence |
-| Meta Ads | `info@dreamcatcherhotel.com` | variable usage billing |
-| WhatsApp Business | `info@dreamcatcherhotel.com` | variable usage billing |
-| BAC transfer alerts | `info@dreamcatcherhotel.com` | bank evidence |
-| LAFISE retention certificates | `accounting@atrapasuenos.net` -> legacy Gmail | tax/acquirer retention evidence |
-| Kross support | `info@dreamcatcherhotel.com` | systems/revenue |
+| WeSpeak vendor billing | `mailbox-002@example.invalid` | subscription + dispute evidence |
+| WeSpeak guest payment requests | `mailbox-002@example.invalid` | TERE/FIONA follow-up, not processor proof |
+| Alegra | `mailbox-007@example.invalid` | Finance / subscription |
+| Booking invoices | `mailbox-002@example.invalid` | FIONA + official Extranet authority |
+| Booking agreements/GDT | `mailbox-001@example.invalid` | contract review |
+| Google Workspace | `mailbox-001@example.invalid` + legacy Gmail duplicate | Workspace obligation |
+| Vercel | `mailbox-007@example.invalid` | TORO systems/finance |
+| Airtable | `mailbox-007@example.invalid` | system dependency; current evidence says downgraded Free |
+| Starlink fiscal invoice | `mailbox-002@example.invalid` | invoice + bank/Alegra reconciliation |
+| ICE invoices | `mailbox-007@example.invalid` | utilities |
+| INS | `mailbox-001@example.invalid` + owner legacy Outlook | policy evidence |
+| Meta Ads | `mailbox-002@example.invalid` | variable usage billing |
+| WhatsApp Business | `mailbox-002@example.invalid` | variable usage billing |
+| BAC transfer alerts | `mailbox-002@example.invalid` | bank evidence |
+| LAFISE retention certificates | `mailbox-005@example.invalid` -> legacy Gmail | tax/acquirer retention evidence |
+| Kross support | `mailbox-002@example.invalid` | systems/revenue |
 | Liberty / Telecable / AyA | not verified in connected Gmail | keep SOURCE_UNKNOWN |
 
 ## Corporate mailbox migration priority
 
-1. Keep `admin@dreamcatcherhotel.com` connected.
-2. Preserve/bind `atrapasuenoshotel@gmail.com` until dependency parity is proven.
-3. Classify `info@dreamcatcherhotel.com` and `accounting@dreamcatcherhotel.com` in Workspace Admin.
-4. Connect `info@atrapasuenos.net`, `accounting@atrapasuenos.net`, and `proveedores@atrapasuenos.net` through their real provider before deciding migration.
+1. Keep `mailbox-001@example.invalid` connected.
+2. Preserve/bind `mailbox-007@example.invalid` until dependency parity is proven.
+3. Classify `mailbox-002@example.invalid` and `mailbox-003@example.invalid` in Workspace Admin.
+4. Connect `mailbox-004@example.invalid`, `mailbox-005@example.invalid`, and `mailbox-006@example.invalid` through their real provider before deciding migration.
 5. Personal/legacy owner or collaborator addresses remain external dependencies unless intentionally migrated; they never silently become corporate truth.
 
 ## Payment evidence rule
@@ -215,7 +215,7 @@ Canonical task:
 
 Current connected evidence proves:
 - WeSpeak generates many guest payment-information/proof handoffs;
-- SINPE/payment proof workflows currently reach `info@dreamcatcherhotel.com`.
+- SINPE/payment proof workflows currently reach `mailbox-002@example.invalid`.
 
 It does **not** prove a native WeSpeak payment processor is enabled.
 
