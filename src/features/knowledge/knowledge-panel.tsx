@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { knowledgeVerification, type KnowledgeRequest, type KnowledgeView } from "./contract";
+import { knowledgeVerification, type KnowledgeRow, type KnowledgeRequest, type KnowledgeView } from "./contract";
 import styles from "./knowledge.module.css";
 
 function destination(request: KnowledgeRequest, knowledgeKey?: string) {
@@ -7,6 +7,20 @@ function destination(request: KnowledgeRequest, knowledgeKey?: string) {
   if(request.propertyId) params.set("knowledgeProperty",request.propertyId);
   if(knowledgeKey) params.set("knowledgeKey",knowledgeKey);
   return `/portal?${params}`;
+}
+
+function reviewLabel(row: KnowledgeRow, generatedAt: string) {
+  // Use the calendar day of this hotel's report, never UTC midnight for DATE.
+  const day = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Costa_Rica", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date(generatedAt));
+  if (row.verifiedStatus === "conflict") return "Fuentes en conflicto · confirmar antes de usar";
+  if (row.effectiveFrom && row.effectiveFrom > day) return "Aún no aplica";
+  if (row.effectiveTo && row.effectiveTo < day) return "Fuera del periodo declarado";
+  if (row.nextReview && row.nextReview < day) return "Fecha de revisión superada";
+  if (knowledgeVerification(row) !== "verified") return "Requiere revisión";
+  if (!row.lastVerified || row.lastVerified > day) return "Fecha de verificación por confirmar";
+  return row.nextReview ? "Verificado" : "Verificado · próxima revisión sin definir";
 }
 
 export function KnowledgePanel({view,request={}}:{view:KnowledgeView|null;request?:KnowledgeRequest}) {
@@ -32,7 +46,7 @@ export function KnowledgePanel({view,request={}}:{view:KnowledgeView|null;reques
     {!data.rows.length ? <p role="status">Sin coincidencias en el ámbito seleccionado.</p> : null}
     {data.rows.map(row=><article key={row.id} className={styles.row}>
       <h3>{data.mode==="detail" ? row.title : <Link href={destination(request,row.knowledgeKey)} prefetch={false}>{row.title}</Link>}</h3>
-      <p className={styles.meta}>Estado del registro: {knowledgeVerification(row)==="verified" ? "verificado" : "requiere revisión"} · Vigencia por comprobar</p>
+      <p className={styles.meta}>{reviewLabel(row,data.generatedAt)} · Vigencia por comprobar</p>
       <p className={styles.meta}>Fuente: {row.source.system ?? "Por identificar"} · Actualizado: {row.updatedAt.slice(0,10)}{row.lastVerified ? ` · Revisado: ${row.lastVerified.slice(0,10)}` : ""}{row.nextReview ? ` · Próxima revisión: ${row.nextReview.slice(0,10)}` : ""}</p>
       {row.effectiveFrom || row.effectiveTo ? <p className={styles.meta}>Fechas declaradas: {row.effectiveFrom ?? "inicio por registrar"} — {row.effectiveTo ?? "fin por registrar"}</p> : null}
       {data.mode==="catalog" ? <>

@@ -35,3 +35,17 @@ it("explains bounded descriptive metadata and keeps document navigation on its c
   expect(html).toContain("Su integridad y la identidad exacta del original no están garantizadas");
   expect(html).toContain("knowledgeKey=synthetic_handover");expect(html).not.toContain('href="https://source.invalid/');
 });
+
+it.each([
+  [{verifiedStatus:"conflict"},"Fuentes en conflicto"],
+  [{nextReview:"2026-12-09"},"Fecha de revisión superada"],
+  [{effectiveTo:"2026-12-09"},"Fuera del periodo declarado"],
+  [{effectiveFrom:"2026-12-11"},"Aún no aplica"],
+  [{lastVerified:"2026-12-10",nextReview:"2026-12-10"},"Verificado"],
+])("shows actionable review context for %o", (patch, label) => {
+  const envelope = data();
+  envelope.generatedAt = "2026-12-11T04:30:00Z"; // 10 de diciembre in Costa Rica
+  Object.assign(envelope.rows[0],patch);
+  const html = renderToStaticMarkup(<KnowledgePanel view={{state:"ready",data:envelope}} />);
+  expect(html).toContain(label);
+});

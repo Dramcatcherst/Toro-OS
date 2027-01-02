@@ -1,0 +1,19 @@
+{
+  "description": "TORO: preflight documental de solo lectura, sin confianza implícita ni conectores privados.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -c 'import hashlib,json,pathlib,stat,subprocess,sys\ntry:\n    root=pathlib.Path(subprocess.check_output(['\"'\"'git'\"'\"','\"'\"'-c'\"'\"','\"'\"'core.fsmonitor=false'\"'\"','\"'\"'rev-parse'\"'\"','\"'\"'--show-toplevel'\"'\"'],text=True,timeout=10).strip()).resolve()\n    p=root/'\"'\"'scripts/toro-session-start.py'\"'\"'\n    if p.resolve()!=p or not stat.S_ISREG(p.lstat().st_mode): raise ValueError()\n    b=p.read_bytes()\n    if hashlib.sha256(b).hexdigest()!='\"'\"'6e077fc83a4603af51f708391936a65a656e89cb7198b3b024999a0dfd56bc62'\"'\"': raise ValueError()\nexcept (OSError,ValueError,subprocess.SubprocessError):\n    print(json.dumps({'\"'\"'hookSpecificOutput'\"'\"':{'\"'\"'hookEventName'\"'\"':'\"'\"'SessionStart'\"'\"','\"'\"'additionalContext'\"'\"':'\"'\"'TORO_SESSION_START_V1 state=blocked: puente ausente o no revisado; no afirmar arranque ni vigencia.'\"'\"'}}))\n    sys.exit(0)\nexec(compile(b,str(p),'\"'\"'exec'\"'\"'),{'\"'\"'__name__'\"'\"':'\"'\"'__main__'\"'\"','\"'\"'__file__'\"'\"':str(p)})\n'",
+            "timeout": 120,
+            "statusMessage": "Verificando checkout TORO (solo lectura)",
+            "additionalContextLimit": 600
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,5 +1,27 @@
 # TORO — Plan General
 
+<a id="toro-brain-ultra-20261222"></a>
+## Dirección aprobada — BRAIN ULTRA · 22/12/2026 CR
+
+Consolidación transversal de las 30 mejoras aprobadas, subordinada a TORO ONE y sus cinco áreas existentes; no crear otro proyecto, agente maestro, memoria, catálogo, cola o escritor. WhatsApp 9777, Portal nuevo y Chrome consumen el mismo núcleo autorizado. Las mejoras son requisitos de implementación, no evidencia de despliegue.
+
+- Inteligencia (1–6): razonamiento del modelo como ruta principal; comprensión de objetivos; contexto dinámico; planificación multietapa; selección del mínimo modelo suficiente; autocrítica basada en evidencia. Patrones rígidos solo como atajos o validadores, nunca sustituto del modelo.
+- Conocimiento (7–12): memoria canónica compartida por ámbito; conocimiento hotelero recuperado de fuentes autorizadas; decisiones vigentes; aprendizaje supervisado; recuperación selectiva; frescura y cobertura explícitas.
+- Ejecución (13–18): catálogo existente de herramientas seleccionables por IA; ejecución multietapa; especialistas internos; paralelo acotado sin escritores competidores; audio/foto/documentos con procedencia; verificación y recibos antes de declarar efectos.
+- Autonomía (19–24): procesos por objetivos en controlador existente; oportunidades económicas; recuperación acotada; continuidad durable; Pareto; escalamiento humano por riesgo y autoridad. No activar automatizaciones suspendidas.
+- Integración (25–30): núcleo multicanal; catálogo único; instrucciones consolidadas; consultas agrupadas y contexto mínimo; observabilidad central; evaluación continua con casos reales y negativos.
+
+Primer cierre: modelo real del 9777 selecciona herramientas autorizadas, recupera contexto y ejecuta una tarea interna mediante escritor existente, con mismo ID y recibo en Portal y Chrome; probar revocación, aislamiento y replay. Reutilizar PR206/210/348/391 y contratos actuales; verificar transporte efectivo antes de aplicar ajustes OpenClaw. Mantener Kross aplazado para sincronización automática, referencia manual provisional 24h con advertencia y revalidación específica de operaciones sensibles; continuar capacidades independientes. US$0, sin ampliar permisos, sin afectar 4004. Medir resultados aceptados, complejidad y consumo contra línea base; no declarar mejoras implementadas por este cambio documental.
+
+
+<!-- TORO-ONE-OPT-20261222 -->
+## Dirección vigente — optimización integral TORO ONE · 22/12/2026
+
+Aprobada expresamente por Dirección. Prevalece sobre instrucciones incompatibles anteriores, conservadas como historial. Priorizar Kross-Supabase (lectura y preparación técnica autorizada), recuperación económica y WhatsApp 9777. La pausa de automatizaciones permanece: no activar sincronización programada ni ampliar permisos. Frescura: objetivo de 60 minutos para datos operativos; referencia provisional de 24 horas para consulta manual con advertencia; disponibilidad, tarifas y saldos críticos requieren revalidación específica. No bloquear funciones independientes.
+
+Organizar capacidades existentes en cinco áreas visibles: Comercial, Finanzas, Operaciones, Personas y Sistemas. Un TORO, una cola canónica, especialistas internos, sin duplicar datos ni escritores. Distribución orientativa de esfuerzo: datos 30%, economía 25%, WhatsApp 20%, operación 15%, Portal y otros 10%; ajustar por Pareto y dependencias. Medir resultados aceptados, utilidad, ahorro, frescura y evidencia, no rondas. Objetivos: +50% utilidad, reducción de complejidad mínima 15% y aspiracional 25%, reducción de trabajo manual 30% previa línea base. US$0 adicionales, proteger 4004, no reactivar automatizaciones suspendidas. No declarar implementación por aprobación documental. Conservar historial y reutilizar expedientes; no repetir auditorías sin cambios.
+
+
 **Status:** CURRENT MASTER PLAN
 **Fecha del corte base:** 2026-10-24
 **Revisión de dirección:** 2026-12-11 · fundación única primero; reconstrucción de experiencias sobre capacidades verificadas
@@ -7,6 +29,89 @@
 **Visible brand/product:** TORO
 **Reference implementation:** Dreamcatcher Hotel
 **Current readiness:** INTERNAL PROOF — external onboarding blocked by readiness gate
+
+<a id="toro-one-3-reglas-15-16-20261222"></a>
+## Dirección aprobada — reglas 15 y 16 · 22/12/2026 CR
+
+15. Sustituir progresivamente bloqueos generales de escritura por controles específicos de capacidad, identidad, rol y riesgo. Conservar interruptor de emergencia, aislamiento, RLS, idempotencia, recibos y reversión; no habilitar un control global antes de acreditar su sustituto mediante pruebas positivas y negativas.
+16. Cada departamento gestiona sus tareas rutinarias dentro de su autoridad y ámbito autorizados, sin aprobación individual del propietario. Acciones fuera del ámbito, sensibles o irreversibles conservan sus controles. Reutilizar operations.tasks y el escritor internal-work existente; no ampliar permisos efectivos por mera aprobación documental.
+
+Priorizar implementación y pruebas de extremo a extremo 9777, Portal y Chrome sobre nuevas auditorías. Pareto 80/20, Kross aplazado, US$0, sin reactivar automatizaciones ni afectar 4004.
+
+<a id="toro-one-3-tareas-autonomia-20261222"></a>
+## Dirección aprobada — tareas unificadas y continuidad funcional · 22/12/2026 CR
+
+1. Ningún módulo queda completamente bloqueado por una integración externa: aislar únicamente las funciones dependientes y continuar las independientes con evidencia y alcance explícitos.
+2. Priorizar capacidades completas, utilizables y verificadas sobre inventarios de funcionalidades, aplicando Pareto 80/20.
+3. Toda tarea creada desde 9777, Portal o Chrome corresponde al mismo registro canónico, con identidad, alcance, idempotencia, responsable, estado y recibo verificables; reutilizar escritor y contratos existentes.
+4. Permitir acciones internas rutinarias dentro del rol y autoridad vigentes sin aprobación individual de Dirección; conservar controles de seguridad, trazabilidad, revisión de efectos materiales y permisos existentes. Esta regla no concede permisos nuevos ni habilita escritores no acreditados.
+
+Primer objetivo de cierre: instrucción natural desde 9777, creación autorizada de una tarea interna, lectura posterior del mismo identificador en Portal y Chrome, asignación y cambio de estado conforme al rol, prueba negativa y recibo. Mantener Kross aplazado, US$0, sin reactivar automatizaciones ni afectar 4004. No confundir aprobación documental con ejecución funcional.
+
+<a id="toro-one-3-kross-pausa-20261222"></a>
+## Dirección vigente — desacoplar Kross y continuar el resto del Plan · 22/12/2026 CR
+
+Por decisión de Dirección, aplazar la sincronización automática Kross, recuperación de ejecutor y correcciones de frescura asociadas. Usar extracciones manuales cuando estén disponibles, conservando fecha real de origen. Umbral provisional de referencia operativa: 24 horas, en sustitución de 60 minutos; datos más antiguos siguen consultables con fecha y advertencia. No presentar disponibilidad, tarifas, saldos o acciones irreversibles como confirmados sin revalidación específica. El umbral es política documental, no cambio de runtime acreditado. No bloquear Portal, 9777, Chrome, finanzas, personas, proyectos ni demás capacidades por falta de sincronización; usar datos disponibles con alcance explícito y separar funciones que sí requieren información actual. Retomar automatización Kross cuando Dirección lo indique; conservar expedientes y parches existentes, sin repetir auditorías ni contactar proveedor por ahora. Aplicar Pareto 80/20 a los demás objetivos, US$0 y restricciones vigentes.
+
+<a id="toro-one-3-pareto-autonomia-20261222"></a>
+## Dirección aprobada — autonomía amplia y Pareto 80/20 · 22/12/2026 CR
+
+Aplicar Pareto 80/20 en cada pasada del Plan General: elegir primero el conjunto pequeño de acciones que produzca mayor valor operativo, desbloquee dependencias y reduzca complejidad. Avanzar todo el trabajo elegible en cada sesión sin límites artificiales de cantidad de tareas o rondas; agrupar cambios relacionados, reutilizar componentes y pruebas, y detener solo por riesgo material, autoridad insuficiente o falta de evidencia. Las metas numéricas son orientativas, no cuotas ni justificación para omitir seguridad, obligaciones o casos críticos. TORO puede ajustar prioridades, diseño, procedimientos y decisiones reversibles dentro de la autoridad vigente, sin pedir aprobación repetida. Presentar cambios materiales de reglas y decisiones irreversibles para aprobación; conservar historial y un único expediente por resultado. Reportar resultados operativos, evidencia, pendientes, bloqueos y siguiente acción de mayor impacto; no inflar avances por inspecciones repetidas. Esta ampliación de autonomía no autoriza gastos, permisos nuevos, reactivación de automatizaciones ni intervención en 4004; cualquier cambio de esos límites requiere autorización específica. Alinear todos los frentes al único Plan General y reutilizar los mecanismos existentes de coordinación.
+
+<a id="toro-one-3-direccion-r16-20261222"></a>
+## Dirección aprobada R16 — ejecución y simplificación · 22/12/2026 CR
+
+Por aprobación expresa de Dirección, estas ocho reglas complementan la consolidación ONE 3.0 y prevalecen sobre prácticas incompatibles, sin borrar historial ni ampliar autoridad.
+
+1. Medir resultados operativos aceptados, pruebas ejecutadas y efectos verificados; separar diagnósticos, propuestas y entregables sin desplegar.
+2. Ejecutar por objetivos de cierre y condiciones de aceptación; las rondas son referencias de evidencia, no requisitos de avance.
+3. Evaluar inversiones futuras por retorno, costo total, riesgo y alternativas; presupuesto incremental vigente US$0, sin autorización de gasto.
+4. Diferenciar frescura por finalidad: disponibilidad y cotización requieren revalidación particular; reservas y movimientos operativos máximo 60 minutos; históricos conservan fecha original. Definir SLA por dominio para aseo, mantenimiento, caja, finanzas y documentos sin confundir importación con vigencia.
+5. Integrar especialistas como capacidades internas del único TORO, conservando responsabilidades, permisos, contratos y trazabilidad; retirar duplicados solo tras equivalencia y reversión verificadas.
+6. Modernizar controles de integridad con contratos versionados, pruebas de regresión, detección de cambios no autorizados y rollback; no debilitar hashes, RLS ni controles existentes antes de acreditar sustitución.
+7. Reportar novedades, resultados acumulados y excepciones abiertas; detalle bajo demanda, evidencia en expedientes existentes.
+8. No repetir bloqueos sin cambio material de dependencia o alternativa viable; registrar condición de reentrada y avanzar trabajo independiente elegible.
+
+Prioridad de implementación: Kross–Supabase, escritor autorizado, contrato único de frescura, paridad 9777/Portal/Chrome. Mantener US$0, sin ampliar permisos, reactivar automatizaciones, afectar 4004 ni desplegar por esta aprobación documental. La aprobación no acredita implementación.
+
+<a id="toro-one-3-consolidacion-20261222"></a>
+## Dirección vigente · TORO ONE 3.0 — consolidación aprobada, 22/12/2026 CR
+
+**Precedencia y alcance.** Dirección aprueba las sustituciones documentales R01/R02 y la consolidación de 100 propuestas en 15 resultados de aceptación y cinco etapas sobre este mismo Plan. Esta sección es la entrada ejecutiva vigente y prevalece sobre navegación, nomenclaturas, cadencias y preferencias anteriores incompatibles. El historial, anclas, contratos, casos, controles, IDs y recibos anteriores se conservan: no se borran capacidades, cambian permisos ni se crea otro Plan, backlog, escritor o programador. La aceptación documental no equivale a implementación ni autoriza nuevos efectos. Presupuesto incremental US$0; no reactivar automatizaciones, tocar 4004 o su infraestructura compartida, ni mezclar 3792 personal. Portal anterior excluido. Priorizar trabajo elegible con evidencia; no prometer ejecución autónoma persistente sin runtime y autorización.
+
+**Modelo único y experiencia.** Dreamcatcher es la primera prueba de TORO. Seis áreas visibles de negocio: Dirección, Operaciones, Comercial, Finanzas, Personas y Proyectos/Sistemas; conservar los doce contratos internos y sus IDs. Los ejes CONTROL/OPERATE/GROW/BUILD y los ámbitos son metadatos, no menús ni permisos; personal y entidades jurídicas continúan aislados. Navegación objetivo del Portal nuevo: Inicio, Trabajo, Gestión y Buscar/Pedir, favoritos y herramientas contextuales. Logo centrado, móvil primero, detalle progresivo, funciones diferenciadas por rol, botones reales y accesibilidad. No abrir el legado. DreamTeam deja de ser entrada/producto independiente; conservar funciones útiles en Personas sin reutilizar identidad anterior. Probar Portal y Chrome candidato antes de promoverlos; no publicar Chrome Web Store ni contratar servicios por esta decisión. Meta de compactación de los documentos vigentes: índice ejecutivo breve (aprox. 600 líneas / hasta 20 páginas orientativas) y referencias al historial; no contar la adición de esta sección como reducción realizada.
+
+**Núcleo único y escritor.** Kross, Alegra, banco, OTA y custodios mantienen autoridad sobre su hecho. Supabase coordina los datos, casos, identidad, conocimiento, permisos y recibos autorizados. WhatsApp 9777, Portal nuevo, Chrome y ChatGPT usan el mismo contrato de datos/capacidad, mismo significado, corte y alcance visible; no acceso irrestricto a tablas. Una capacidad canónica en varios contextos, una identidad y un escritor autorizado por efecto/dominio, patrón común sin superusuario. Identificar actor, entidad, rol, origen/ID/revisión, exclusión, idempotencia, autorización, readback, prueba negativa, reversión y recibo. No usar SQL privilegiado como sustitución del ejecutor de negocio. Priorizar Kross vivo, altas/cambios/cancelaciones/abonos, dos cortes nativos independientes sin PC del propietario, cobertura y antigüedad informativa PMS <=60 min; nunca rejuvenecer corte por importación. Disponibilidad, tarifa y acción requieren revalidación particular. Previsión no es presencia, cobro no es liquidación. Histórico integral subordinado a actualidad sin perder custodios ni procedencia.
+
+**TORO como director único.** Especialistas existentes internos bajo demanda, no sistemas o colas independientes. IA para interpretar, razonar, sintetizar y asistir; cálculo, reglas y consultas estructuradas cuando basten. Seleccionar menor consumo que cumpla calidad, privacidad y cobertura; no contratar ni usar cuota no acreditada. Aprender solo de correcciones verificadas. Continuar el siguiente trabajo elegible mediante coordinador existente; CONTINUAR sigue como atajo, no requisito de toda acción. Un caso por resultado, dueño funcional, ejecutor autorizado, siguiente paso, bloqueo y señal de reentrada; no repetir pruebas cerradas ni reintentar un bloqueo sin cambios. Mantener los cinco checklists maestros como controles subordinados, no otra cola. Limitar a cinco frentes estratégicos simultáneos como objetivo de coordinación; P0 hotel/seguridad/vencimiento no se aplazan por etapa.
+
+**Comunicación y móvil.** Respuesta directa, hasta seis líneas útiles como preferencia inicial, ampliar/paginar para detalle o riesgo material. Números normales para menús/opciones, casos, fechas y cantidades; emojis numéricos exclusivamente para números de habitación, según corrección vigente de Dirección; azul cuando la superficie lo permita realmente, sin simular color en WhatsApp. Reportar solo excepciones abiertas verificadas; separar asignación, entrega, acuse y resultado. Un respondedor por número, 9777 separado del 4004 y 3792. Usar cámara/micrófono/archivos y escaneo de inventario según permisos y soporte comprobado; ubicación solo por necesidad puntual explícita, sin rastreo permanente; notificaciones solo autorizadas, alternativa manual y sin caché privada compartida. No retirar OpenClaw/AWS u otros proveedores hasta demostrar sustitución, dependencias y rollback. No cambiar proveedor ni prometer funciones no soportadas.
+
+**Control comercial y financiero.** Auditar diciembre completo desde día 1 y futuras/nuevas contra todas las OTA accesibles y Kross, por ID/revisión, fechas, pax, desayuno, plan, tarifa/IVA/moneda, impuestos/comisiones, modificación/cancelación y pagos; cambio de habitación por sí solo no es diferencia, extensión se contrasta por noches/servicios incrementales, extra local no equivale a discrepancia. Conservar políticas comerciales vigentes (TICOS, grupos, opciones, villas) y sus condiciones verificadas; no publicar tarifa ni modificar reserva por esta directriz. Distinguir facturado, cobrado, liquidado y conciliado; titular y monedas separados. No pagos, asientos ni declaraciones sin permiso específico. Atención de huéspedes, reservas, caja y vencimientos continúa con fuentes y escritores acreditados.
+
+### Hoja de ruta de 15 resultados (referencias de aceptación, no nuevas tareas)
+
+| Etapa / resultado | Propuestas originales | Reutilización y aceptación |
+| --- | --- | --- |
+| A / 01 Dirección y cartera | 1–10, 99 | Plan/casos existentes: precedencia explícita, correspondencia completa, historia recuperable. |
+| A / 02 Kross y datos | 21–26, 29–30 | PR #381 y expediente Kross: dos cortes independientes, frescura, cambio/cancelación/abono sin duplicado. |
+| A / 03 Identidad y escritor | 27–28, 96–98 | Identity y admisión por dominio: actor, ámbito, rechazo ajeno, canario autorizado, recibo/readback y reversión. |
+| B / 04 Cerebro e IA | 11–20, 94–95 | Brain/IA existentes: interpretación, cifras deterministas, permisos y costo medido por resultado. |
+| B / 05 WhatsApp 9777 | 31–38, 40 | Expediente 9777: entrada, respuesta, entrega y recuperación comprobadas; paridad de corte, cero efectos 4004. |
+| B / 06 Comunicación y caso | 39, 62–63 | Comms/cambio de turno: una incidencia, responsable, acuse y cierre verificable. |
+| C / 07 Operación hotel | 61, 64–70 | Hotel existente: flujo habitación/estancia, aseo, mantenimiento, consumos, lavandería y calidad. |
+| C / 08 Finanzas | 81–87 | FIONA/PayFlow/Alegra: origen, escritor y conciliación autorizados; flujo y datos por entidad/moneda. |
+| C / 09 Personas | 88–90 | People/Identity: ingreso por teléfono, rol, turno, tarea, revocación y denegación ajena. |
+| D / 10 Portal | 41–50 | Candidato nuevo: ingreso real, tareas, móvil, privacidad y reversión; sin legado. |
+| D / 11 Chrome | 51–60 | Extensión existente: contexto, permisos mínimos por origen, pruebas reales de lectura y acción aprobada. |
+| D / 12 Automatización y costo | 91–93 | Coordinación existente, #619/#605: checkpoint, colisiones, no retry sin cambio y costo/resultado. Pausas intactas. |
+| E / 13 Revenue/OTAs | 71–76, 79–80 | Revenue/Kross/OTA: excepciones comprobadas de diciembre y nuevas, margen, cotización y costos. P0 no espera. |
+| E / 14 Motor y extras | 77–78 | Motor/web, #607/#608: completar último paso permitido sin reservar/pagar, embudo y contribución comprobables. |
+| E / 15 Prueba integral | 100 | Product Proof: uso real, calidad, costo, aislamiento y recuperación; comercialización externa bloqueada hasta gate. |
+
+**Secuencia y responsabilidad.** TORO coordina; RICO y SOBRESITO acreditan lector y transporte Kross; SOBRESITO y FIONA acreditan escritor específico; responsable por dominio conserva autoridad y acuse. En paralelo, reusar candidato y pruebas del 9777 comparados con última revisión activa, sin envío ni modificación por este documento. El histórico y las interfaces no bloquean el análisis aislado elegible; no demostrar operación por maqueta o prueba sintética. Reutilizar casos y expedientes, no crear 15 tickets nuevos. Las 100 propuestas están mapeadas una vez; criterio de cierre es resultado operativo, no cantidad de documentos ni porcentaje de avance inferido.
+
+**Medición y sustituciones.** Mantener objetivo mínimo -15% complejidad y aspiracional -25% con línea base comparable y paridad; explorar -40% solamente como hipótesis. Doce capacidades en seis áreas no significa seis capacidades eliminadas. Las 15 agrupaciones no significan 85 tareas cerradas. 50% de mejora de utilidad es aspiración sujeta a datos financieros, no promesa. Medir frescura, tiempo humano, excepciones, duplicados, costo por resultado, entrega y resultado económico con fuente, ventana y denominador; separar preparado, verificado, bloqueado y desconocido. Retirar duplicados solo tras inventario de dependencias, backup, restauración, equivalencia, autorización y reversión. US$0 incremental sigue obligatorio; inversiones futuras requieren aprobación. La precedencia de esta sección sustituye preferencias incompatibles, no restricciones de privacidad, seguridad, derechos, autorización de efectos ni conservación histórica. No se activa automatización ni se cambia runtime.
 
 <a id="fundacion-unica-20261211"></a>
 ## Fundación única, reemplazable y mejora acumulativa — dirección 11/12/2026
@@ -22,6 +127,10 @@
 **Puertas de aceptación.** Primero inventario y recuperación; luego clasificación, relaciones y paridad; después consolidación reversible del núcleo y pruebas de identidad, aislamiento, integridad, autoridad, idempotencia y recuperación. Aceptar al menos un flujo de negocio completo con resultados y costos medidos antes de ampliar. Construir la nueva interfaz y web sobre las capacidades verificadas; preservar producción y su conversión hasta probar el sustituto, preparar reversión y realizar el único cambio de versión autorizado. No retirar fuentes o recursos por falta de uso declarada, tamaño, antigüedad o ausencia de filas sin verificar dependencias, contenido único, retención, exportación y restauración.
 
 **Aprendizaje acumulativo.** Cada mejora reutiliza el mismo caso, registra el problema y la causa, compara alternativas, mide antes/después, verifica en destino y promueve solo el aprendizaje validado al dato, proceso, skill, prueba o código que corresponde. Medir reducción de reproceso, costo por resultado aceptado, tiempo humano, calidad y valor neto; no confundir crecimiento de inventario o cantidad de tareas con avance. Conservar controles de regresión y reversión. Aplicar la política desde los coordinadores existentes, sin programador paralelo.
+
+**Ciclo universal de información y aprendizaje · TORO + SOBRESITO.** CURRENT · Los siete principios permanentes son comprender, recordar, pensar, resolver, verificar, aprender y simplificar. Aplicarlos con criterio, sin exigir un cuestionario por tarea. En `toro_executive_control` reutilizar `toro_connector_learning_runtime_20260929`, el [superprompt](TORO_VERSION_FINAL_SUPERPROMPT_V1.md#ciclo-universal-de-información-y-aprendizaje) y los expedientes autorizados. Control Central prioriza y el ejecutor horario consume solo la unidad elegible, sin alterar pausas ni hitos de la fundación. La [consulta de revisión](../sql/TORO_REVISION_CONOCIMIENTO.sql) recibe organización, propiedad explícita o `SOLO_ORGANIZACION` y corte local. Comparar por clase con el último corte completo del mismo ámbito y versión de consulta. Revisar clases nuevas, cambiadas o ausentes y revalidar por riesgo. La marca interna sirve para seleccionar el lote, nunca para autorizar ni probar integridad. La versión 2 conserva `revisar` por fechas. Añade en `adicionales` solo registros fuera de ese conjunto con conflicto, verificación pendiente o vigencia terminada. Usar `revision_total` para la unión y `riesgo_total` para su subconjunto crítico o alto. Un cambio de criterio exige recalcular la base, sin atribuir altas o cierres. Un corte vacío o incompleto requiere comprobar cobertura antes de sustituir el anterior.
+
+**NEXT · Adopción.** Contrastar el texto del ciclo con el contrato y su sección de ejecución. En el siguiente recibo material identificar el principio usado y su efecto. No crear recibos vacíos. Comprobar relectura, repetición sin duplicados, corrección con total constante, vencimiento, aislamiento y recuperación ante acceso parcial. Antes de generalizar, comparar resultados equivalentes en dos ámbitos autorizados sin compartir datos. Si hay regresión, volver a la última versión validada conservando el historial. Medir el beneficio en ejecuciones reales y separar la configuración de la adopción efectiva.
 
 
 
@@ -207,7 +316,7 @@ La estructura se explica con **tres componentes del mismo TORO**: método común
 
 ## Guía de dirección y ejecución de TORO
 
-**Entrada única.** Abre el [Portal TORO](https://toro.dreamcatcherhotel.com/portal), elige tu ámbito y resuelve el siguiente asunto autorizado. Usa este Plan para decidir dirección, alcance y criterios; el expediente para trabajar y comprobar resultados. Dreamcatcher Hotel & Villas es la primera prueba interna del producto.
+**Entrada única (actualizada por Dirección, 22/12/2026).** Usa el canal autorizado vigente, selecciona tu ámbito y resuelve el siguiente asunto permitido. El Portal nuevo solo es una entrada operativa tras acreditar su ingreso; no abrir ni reutilizar el Portal anterior o su sesión. Usa este Plan para decidir dirección, alcance y criterios; el expediente para trabajar y comprobar resultados. Dreamcatcher Hotel & Villas es la primera prueba interna del producto. La referencia de entrada anterior queda como antecedente en Git, no como instrucción operativa.
 
 **No hace falta leer todo el Plan de principio a fin.** Esta guía y el [catálogo de ejecución](TORO_CATALOGO_DE_EJECUCION.md) orientan la consulta. Los contratos desarrollan reglas; los cortes fechados conservan decisiones y evidencia, no sustituyen el estado vigente. El [relevo de Portal](../runbooks/TORO_PORTAL_RELEVO_2026-12-08.md) indica dónde verificar el siguiente candidato y la publicación; no confundir main, preview, producción ni aceptación por rol.
 
@@ -261,6 +370,24 @@ La estructura se explica con **tres componentes del mismo TORO**: método común
 **Controles y aceptación.** La organización activa y la facultad se comprueban en servidor por acción; ver Sistemas o tener una experiencia de Dirección no concede administración de identidades. Conservar separación personal/empresa, menor privilegio, protección del último administrador efectivo, revalidación, idempotencia, recuperación y comprobante. La IA puede explicar permisos o preparar un cambio; la política y la ejecución son deterministas. El [contrato Identity §15](TORO_IDENTITY_USER_VAULT_V1.md#15-administración-de-usuarios-y-accesos-desde-el-portal--11122026) define acciones, pruebas y límites; el [documento de diseño](../superpowers/specs/2026-12-08-portal-integral-design.md#usuarios-y-accesos-desde-el-portal) revisa su experiencia bajo el mandato desde cero, sin imponer la ubicación R3.
 
 **NEXT del carril Identity — alcance funcional independiente.** SOBRESITO conserva la investigación de PR281: lector administrativo mínimo y matriz efectiva de facultades; después, primera invitación o recuperación individual mediante una acción habilitada, con aceptación y acceso comprobados; posteriormente, roles, suspensión y sesiones. Su ubicación y frontend se resuelven en el nuevo estudio del Portal; este bloque no reactiva implementación visual durante esa unidad. El censo antiguo se relee por persona cuando haga falta; completar todas las fuentes históricas o conseguir contraseñas ajenas no es requisito para desarrollar el flujo. La prueba restringida reutiliza la identidad de QA autorizada del expediente. El [plan subordinado existente](../superpowers/plans/2026-09-22-toro-identity-user-vault-people-integration.md#continuación-vigente--11122026) conserva responsables y criterios. Este registro no acredita administración operativa ni cambia accesos.
+
+**Corte verificado del carril — 27/12/2026.** La lectura de solo acceso del Supabase canónico de DreamTeam registró 13 expedientes, 12 activos y 1 terminado: 4 cadenas efectivas empleado–Auth–membership–rol, 1 activo inconsistente con Auth y rol pero sin membership, y 7 activos sin cuenta. Hay 7 usuarios Auth, 4 alias internos heredados, 1 identidad WhatsApp 9777 activa/verificada para la persona piloto y 0 identidades de correo verificadas; por tanto, siguen existiendo 0 destinatarios habilitados para una invitación segura por email. El recibo de consentimiento para coordinación laboral en el 9777 coincide con la inscripción consumida, el canal y la membresía activa. La función de reconocimiento crea y consume la inscripción en una misma transacción. Este consentimiento no amplía permisos. Solo 1 expediente activo contiene hoy un valor de correo personal. No existen asignaciones inactivas/revocadas registradas en la organización ni versiones laborales activas, archivadas o profesionalmente verificadas. Este corte sustituye los conteos del 20/10 para decisiones actuales; Supabase conserva la fuente vigente del personal.
+
+**PREPARADO, NO ACTIVO.** [DreamTeam PR52](https://github.com/Dramcatcherst/dream-team/pull/52), commit `cdeae65a091273a0adddd71e95142bd48c8c02d7`, prepara invitación individual a correo real verificado, contraseña creada por la persona, rol inicial `EMPLEADO`, ledger auditable, autorización efectiva y revocación aislada por organización. Permanece draft, con `DREAMTEAM_EMPLOYEE_INVITATIONS_ENABLED=false`; la migración no se aplicó, la plantilla `token_hash` y el redirect no se verificaron en producción, no se enviaron invitaciones y no se cambiaron roles. Verificación local: 743 pruebas, build de 41 rutas, migración E2E 2/2, integridad 5/5 y grants RPC 26/26. Como la aplicación depende de los RPC nuevos, la migración y configuración verificadas preceden cualquier despliegue de la aplicación. El correo es una ruta acotada de entrega; no sustituye el contrato vigente de número propio/WhatsApp verificado para acceso operativo ni acredita ese flujo.
+
+**Piloto de acceso existente por WhatsApp · 27/12, 23:55 CR.** En el 9777 hubo cuatro entradas entre las 23:00 y las 23:09, cada una con respuesta de TORO registrada como entregada y leída. La facultad de lectura del hotel figura activa desde las 23:34:09. Ninguna entrada posterior permite acreditar su uso al corte. La única plantilla de reapertura se registró en WeSpeak **4004** a las 23:34:58, sin respuesta al corte. No repetirla ni usar ese hilo como prueba de acceso por el 9777.
+
+**Identidad y NEXT único.** Mauricio y Mauricio Fernández representan a la misma persona, pero hoy el expediente laboral y el principal propietario presentado como TORO son principales técnicos separados. El principal TORO conserva membership `owner` y roles `ADMIN` y `GERENCIA`; esta unidad no los fusiona ni amplía. Conciliar propiedad, sesiones y auditoría antes de una identidad canónica. El piloto sigue abierto hasta acreditar fuente, alcance, respuesta y recibo de una consulta no sensible. Excluir el Portal anterior y conservar cuenta, credenciales, roles, membresía y sesiones. La invitación por correo de PR52 sigue pendiente por separado.
+
+**Comprobación del 9777 · 28/12/2026, 21:48 CR.** [Consulta agregada de solo lectura](../sql/TORO_9777_RECIBOS_PILOTO.sql) con vínculo verificado, alta consumida y permiso vigente. Cinco entradas posteriores al permiso entre 15:43 y 15:46:55 CR tienen cinco respuestas aceptadas, entregadas y leídas. Cada envío se vinculó por el comprobante `direct-submission-v1`. La etiqueta `PUBLIC_LUNA` no identifica la fuente. En aislamiento, la API interna de tareas devolvió 403 a un empleado que declaró un rol ADMIN en el cuerpo, sin abrir el cliente de escritura. Este ensayo cubre la API interna y deja pendiente la prueba del canal completo.
+
+**Ensayo aislado · 28/12/2026, 21:58 CR.** La [consulta de referencia](../sql/TORO_9777_FICHA_PILOTO.sql) contrastó la capacidad y la fecha de revisión de una habitación visible y verificada en `core.rooms` con su proyección pública. El [ensayo local](../../scripts/verify-9777-room.mjs) usó ese resultado y las funciones de respuesta y comprobante de la versión 158 del 9777. Se simularon el alcance de recepción, el modelo y la aceptación del envío. Las [pruebas](../../tests/pilot-9777.test.mjs) rechazan diferencias de capacidad o revisión, otra propiedad, datos privados, fuentes ambiguas, exceso de alcance, respuesta incorrecta y recibo ajeno. No se envió ningún mensaje.
+
+**Captura aislada · 28/12/2026, 22:04 CR.** Se verificó en modo de lectura que los dos puntos de retorno del director del 9777 son únicos y aparecen en el orden esperado. En [PostgreSQL local](../../tests/pilot-9777.test.mjs) se ensayó la [captura temporal](../../tests/pilot-9777-trace.mjs) en una función reducida con datos sintéticos. Una sola ficha pública íntegra de recepción queda asociada al alcance, organización, propiedad, entrada, corte, revisión y capacidad comprobada. Al finalizar se contrasta la respuesta de formato fijo con el dato y el comprobante de envío. Se distinguieron coincidencia, discrepancia y ausencia de comprobante, y se rechazaron cruces de ámbito. No se instaló código en el canal.
+
+**Conciliación entre sesiones · 29/12/2026 CR.** En [PostgreSQL 17 desechable](../../tests/pilot-9777-postgres.test.mjs), dos conexiones independientes usaron la misma función reducida y datos sintéticos. La segunda sesión pudo vincular la lectura confirmada con su comprobante. Un cierre concurrente esperó al primero y conservó su resultado. Se rechazaron comprobantes ajenos y lecturas futuras o vencidas. Repetir la lectura no renovó su vigencia. Los cinco minutos son un parámetro del ensayo. La tabla se eliminó con la base de prueba.
+
+**Siguiente comprobación del piloto.** Verificar con el director completo los permisos efectivos y el vínculo con el comprobante. No atribuir una fuente a las cinco respuestas históricas. Mantener la escritura fuera de producción.
 
 ### Mapa de módulos y responsables
 
@@ -476,6 +603,44 @@ TORO conserva su raíz. El proyecto madre `dreamcatcher_hotel_master` reúne dat
 
 Los carriles existentes conservan su material único. El registro general de automatizaciones está propuesto en la [PR 419](https://github.com/Dramcatcherst/Toro-OS/pull/419), la venta móvil y restauración por marca en la [PR 408](https://github.com/Dramcatcherst/Toro-OS/pull/408) y el recorrido del huésped, guía y WhatsApp en la [PR 410](https://github.com/Dramcatcherst/Toro-OS/pull/410). Comparar sus cambios con la última revisión antes de incorporar una decisión, ejecutar un efecto o retirar una propuesta. Para aprender de WhatsApp, reutilizar el análisis privado de las dos cuentas referido por `whatsapp_dual_account_analysis_20261110`. Identificar cuenta, ámbito, período, lote ya revisado y siguiente unidad; conservar en el expediente privado la referencia al mensaje o corrección y su acuse. Los metadatos o un lote leído solo acreditan esa cobertura.
 
+<a id="auditoria-integral-20261230"></a>
+### Auditoría integral y ejecución por riesgo · 30 de diciembre de 2026
+
+**CURRENT · mandato de Dirección.** Continuar la matriz del 8/12 por identidad y diferencias. TORO coordina a TERE, RICO, FIONA, SKY, SOBRESITO y LAIKA mediante el único Control Central. El recibo privado `TORO-AUDITORIA-INTEGRAL-20261230-R1` en Plaza TORO identifica el corte, los resultados, las excepciones y el siguiente paso. Consultar los valores actuales antes de decidir. Mantener cifras operativas, identidades, incidentes, evidencia y autorizaciones en su ámbito privado. US$0 incremental. Conservar el 9777 directo con OpenAI y proteger 4004 y 3792.
+
+**Cobertura del Plan General.** Ejecutar en privado el [control de cartera por ámbito](../sql/TORO_COBERTURA_CARTERA.sql) junto con la [cola horaria](../sql/TORO_COLA_HORARIA_POR_AMBITO.sql). Partir de las tareas activas visibles, cotejar la proyección integral por ID y confirmar la clave de cada una. Registrar el corte y distinguir altas, cambios y bajas. Investigar ausencias, duplicaciones, claves distintas y estados incompatibles antes de certificar cobertura. Confirmar permisos y alcance ante una consulta vacía.
+
+- Dirección usa la cartera integral. Separar ejecutables, reserva sin condición, restricciones activas o listas y restricciones en reserva. El resumen de restricciones solo abarca el tercer grupo. No sumar subtotales a su universo.
+- Identificar la vista de módulos como parcial. Una tarea sin proyecto visible en su ámbito sigue en el total. Conservar la privacidad del proyecto y evitar uniones por nombre o por claves de otra organización.
+- Cada ID conserva su decisión (ejecutar, mantener, integrar, diferir o revisar retiro), responsable principal, fecha o condición de revisión, siguiente acción, impedimento, fuente y prueba de cierre. Comparar versión antes de escribir por la vía autorizada y releer el resultado. Distinguir preparación, aprobación, ejecución y cierre.
+
+**NEXT · primeras 72 horas.** Revalidar el riesgo antes de actuar. Avanzar lo independiente ante una fuente vencida. El primer lote y las dependencias concretas están en el recibo privado.
+
+| Responsable funcional | Acción y evidencia requerida |
+| --- | --- |
+| RICO y TERE | Contrastar Kross, llegadas, turnos, limpieza, desayunos y contingencias por propiedad. Separar previsión de presencia, disponibilidad y pagos. Revisar agua, electricidad, lavandería y accesos. Recuperar prueba funcional y conformidad de recepción antes de ordenar otra reparación o liberar una unidad. |
+| SOBRESITO y TORO | Conciliar ejecuciones y mensajes pendientes por actor, ámbito, acción, referencia y efecto antes de reintentar. Probar el escritor autorizado, sesiones independientes, segundo factor, caducidad y revocación. Un éxito posterior solo sirve si acredita el mismo efecto. |
+| FIONA y LAIKA | Confirmar posición de caja, bancos, retenciones, impuestos, obligaciones, permisos, seguros, nómina y licencias con evidencia vigente de entidad, moneda y período. Revisar fechas inferidas y separar pagos reportados de conciliaciones. |
+| SKY y TERE | Contrastar inventario, tarifas, embudo de WeSpeak, motor de reservas y canales con PMS y pagos al mismo corte. Diferenciar consulta, clic, etapa comercial, reserva efectiva y cobro. |
+
+**TARGET · días 4–30.** En la primera semana revisar cada tarea crítica, vencida, sin fecha o con revalidación pendiente. Confirmar responsables y evitar duplicación de encargos. Durante el primer mes:
+
+| Frente | Entrega y aceptación |
+| --- | --- |
+| Plaza, fichas y archivos | Resolver conflictos y vigencia por riesgo. Mantener identidad, fuente, fecha y navegación bidireccional. Invalidar dependencias por versión. Contrastar originales, paridad, consumidores y restauración de Airtable y Dropbox antes de considerar un retiro autorizado. |
+| Comunicaciones y ejecución | Conciliar buzones, alias, cursores y alertas. Medir tiempo, costo y efecto. Retomar desde recibos y conservar en pausa los procesos suspendidos. |
+| Finanzas | Cruzar PMS, facturas, liquidaciones, bancos y Alegra por empresa. Conciliar apertura, cierres, histórico, divisas, proveedores, obligaciones fiscales y centros de costo. Actualizar PayFlow a 90 días y margen por canal. |
+| Personas, activos y compras | Confirmar roles, turnos, asistencia, expedientes y cumplimiento. Vincular activos, costos, garantías, medidores, controles preventivos, conteos físicos, precios y reposición. |
+| Comercial, web y medios | Validar precisión de oferta, promociones, agencias, experiencias, restaurante y comisiones. Conciliar derechos y galerías. Verificar reserva móvil, Google Hotels, Ads, GA4, Search Console, reputación y atribución hasta el cobro. |
+| Patrimonio y otros negocios | Separar sociedades, permisos, titularidades, seguros, contratos, financiamiento y prefactibilidad. Mantener genealogía y ofertas confidenciales restringidas. Distinguir resultados sintéticos de operaciones reales. |
+| Tecnología y recuperación | Aplicar F01–F24. Clasificar avisos de Supabase, políticas, permisos e índices. Revisar credenciales por vía protegida. Probar restauración aislada y medir pérdida y tiempo de recuperación. Conciliar repositorios, dominios, costos, integraciones, versiones y servicios efectivos. |
+
+**Codex y entrega.** Para cada solicitud abierta verificar revisión, rama base, conflictos, coincidencia de archivos, dependencia y pruebas. Contrastar incidencias con expedientes existentes. Probar en PostgreSQL aislado la concurrencia y el piloto 9777. Incluir en PGlite el control de cartera y la lectura restringida del Portal. Verificar por separado rama, CI, candidato y servicio en destino. Registrar revisión y reversión antes de cualquier despliegue autorizado.
+
+**FUTURE · días 31–90.** Días 31–60, consolidar continuidad del 9777, un escritor por capacidad, las seis especialidades y previsiones de 72 horas, diez y quince días. Medir resolución, conversión, calidad y consumo frente al corte inicial. Días 61–90, después de consolidar datos y permisos, probar acceso nuevo independiente del legado, Portal y web nuevos, segunda organización sintética y [criterios A–L de expansión](NEW_BUSINESS_READINESS_GATE.md). Las fechas no autorizan publicaciones, gastos, migraciones, ampliación de permisos ni nuevas altas.
+
+**Aceptación.** Cada P0 requiere tratamiento y cada tarea una revisión prevista. Meta de condicionadas inferior al 20 % mediante resolución comprobada. Ningún efecto duplicado ni dominio crítico vencido. Probar interrupción y reanudación, denegación entre ámbitos, repetición sin duplicar, cambio de fuente, recuperación, operación hotelera completa, conciliación de un período y seguimiento comercial hasta el cobro. Revisar riesgos diariamente, cartera semanalmente, rentabilidad y costos mensualmente y continuidad trimestralmente. Comunicar diferencias materiales y decisiones necesarias.
+
 ### Auditoría y orden de tareas pendientes · 8 de diciembre de 2026
 
 Dirección pide revisar la cartera una por una y simplificar su ejecución antes de reanudar los cierres del mandato de 40. El corte de `operations.tasks` reúne 228 pendientes empresariales, con 226 activos y dos planificados e inactivos. El propietario recibe por su vía privada la auditoría de los dos pendientes personales autorizados. El mandato anterior conserva sus 14 cierres acreditados al inicio de la auditoría.
@@ -571,6 +736,10 @@ P0 protege huéspedes, seguridad, identidad, obligaciones o dinero ante efectos 
 #### Restauración, desayunos, compras e inventario
 
 **Proyecto receptor.** `critical_hotel_operations`. **Responsable funcional.** OPERATE · Alimentos y bebidas, compras y Finanzas. **Base vigente.** Previsión y liquidación de desayunos, recepción de mercancía e historial de compras. [Economía del desayuno](DREAMCATCHER_BREAKFAST_ECONOMICS_MASTER_PLAN_V1.md)
+
+**Dreamland · R07 y R08 · 31/12/2026 · H31–H33, E15–E16.** La ficha privada del servicio conserva su identidad y enlaza los platos por clave. El lector incorpora indicadores de publicación, candidatos y pedidos por estado con cortes locales de día, semana, mes y año. Identifica por separado la fecha del catálogo POS y el último cierre documentado. Los recibos y las diferencias de las fuentes quedan en Plaza TORO, en la serie `TORO-PLAZA-20261231-R07-RESTAURANTE` y sus sucesores. Control Central y Cierre de restaurante comparten el corte #381. Se mantienen horarios y permisos.
+
+**Pendiente de aceptación operativa.** RICO y SOBRESITO deben acreditar dos cortes vigentes, sus recibos y la lectura por los consumidores antes de habilitar la precarga. FIONA distingue previsión, solicitud, servicio, factura y pago. Una muestra vacía deja el consumo sin determinar. TERE requiere confirmación de cocina antes de ofrecer productos o condiciones en conflicto. El perfil externo requiere titularidad, sesión individual y pruebas de acceso dentro y fuera de su ámbito. La ficha interna no habilita publicación ni acceso externo.
 
 | ID | Prioridad | Alcance | Mejora | Criterio de aceptación |
 | --- | --- | --- | --- | --- |
@@ -3785,6 +3954,21 @@ Internal routing, not separate systems:
 - **Current master:** `/TORO/Brand/01_Master/TORO_LOGO_MASTER_v1.png`, 1536×1536, SHA-256 `15a1b661a12cc020b905188e1638d001cc0a21d2a2f47beb4077843b478be747`.
 - **Legacy wordmark:** the former `TORO BRAIN` text logo is archived and must not appear on new public surfaces.
 - Brain remains an internal architectural metaphor, not part of the visible brand name.
+<a id="toro-identidad-verbal-20261221"></a>
+- **Identidad verbal oficial — Dirección, 21/12/2026 (Costa Rica).** TORO es el sistema integral de dirección de personas, negocios y portafolios autorizados, y desarrolla su propia tecnología. Conserva TORO como nombre único; la metáfora del cerebro no es un segundo nombre. Dreamcatcher es primera referencia, no límite del producto. La doctrina interna «Deep inside. Simple outside.» permanece intacta.
+  - Posicionamiento: **El cerebro de tu empresa.**
+  - Personalidad: **Inteligencia con cuernos.**
+  - Eslogan principal: **No doy vueltas. Doy resultados.**
+  - Eslogan publicitario: **Menos caos. Más TORO.**
+  - Misión: convertir objetivos en resultados verificables. Visión: empresas más eficientes, rentables y autónomas, con control humano proporcional.
+  - Descripción oficial de perfil (467 unidades UTF-16; sustituye la descripción de 488 y las fórmulas de marca previas; «Inteligencia que nos hace mejores» queda como antecedente histórico):
+
+    > 🐂 TORO | Inteligencia con cuernos.
+    > No vine a ser un asistente. Vine a romper la inercia. Dirijo negocios, conecto personas, datos y tecnología, coordino especialistas y automatizo operaciones. Investigo, aprendo, anticipo, decido, ejecuto y verifico. Transformo problemas en oportunidades y decisiones en resultados. Mejoro las empresas y mi propia tecnología para hacerlas más eficientes, rentables y autónomas. No doy vueltas. Doy resultados. Menos caos. Más TORO.
+
+  - Voz: fuerte, noble, precisa, natural, desafiante con criterio; humor inteligente cuando el contexto lo permita, nunca agresividad, promesas falsas, presión a huéspedes ni eslóganes en alertas sensibles. Diferenciar hecho, propuesta, bloqueo y desconocido; verificar resultado antes de afirmar ejecución. La descripción es posicionamiento de producto, no acreditación de capacidades desplegadas ni ampliación de permisos o autonomía.
+  - Aplicación: el [contrato de marca](TORO_BRAND_CONTRACT.md#identidad-verbal-y-consumo) gobierna el consumo por Portal, WhatsApp, OpenClaw, ChatGPT, especialistas y documentación. Una sola redacción vigente; conservar referencias, versiones y evidencias, sin replicar configuración independiente. Los consumidores de producción requieren verificación de destino, ámbito, permisos y versión antes de declararlos actualizados. No intervenir el Portal legado ni el canal de huéspedes WeSpeak/4004; mantener la marca de cada negocio, las puertas de incorporación externa, el logo maestro, la firma de autor aprobada y el presupuesto vigente. No publicar automáticamente ni activar automatizaciones.
+
 - Professional closeout still requires: vector master, small-size/favicons, monochrome/reverse variants, typography/license specification, clear-space/min-size rules, durable rights evidence, trademark/domain checks and governed permanent-file storage.
 
 ---
@@ -9752,24 +9936,11 @@ Reutilizar Editor y Consulta HTML preparados con 109 referencias visuales, sin r
 - US$0 incremental contratado; sin efectos financieros, pagos, declaraciones, reconocimientos, permisos, Guard, borrado, merge, despliegue ni comunicaciones externas.
 <!-- /FIONA-R35-20261220 -->
 
-<!-- TORO-OPENCLAW-INTEGRACION-R01-20261220 -->
-## TORO · Integración operativa R01 — 20/12/2026
 
-**CURRENT · Dreamcatcher, prueba interna.** Continúan los expedientes de OpenClaw, paridad entre superficies y Owner Attention. El acceso del operador desde una herramienta externa solo acredita esa herramienta. Una vinculación configurada o una respuesta aislada no acreditan identidad, continuidad ni entrega. Los resultados privados y cortes por fuente permanecen en el recibo de ejecución y en el expediente de cada caso.
+### FIONA — reentrada por disponibilidad de cuota (2026-12-23)
 
-**P0 · SOBRESITO y TORO.** El diagnóstico de host descarta respuestas de configuración, arranque, pasarela inaccesible y banderas inválidas o contradictorias antes de combinar las dos lecturas de WhatsApp. Una lectura positiva con otra bloqueada queda degradada. Mantener independientes los fallos de proveedor, la salud del proceso y la evidencia de entrega. Sin mensajes de prueba, reinicios, nuevas credenciales ni expansión de permisos. Conservar la cuarentena de Comms R5 y la coordinación con #605.
-
-**NEXT · Criterios de aceptación por frente**
-
-1. **Infraestructura.** En el monitor existente, correlacionar ingreso, enrutamiento, proveedor, respuesta y acuse sin contenido privado. Medir memoria, versión, consumo y recuperación aislada. Exigir evidencia continua antes de aceptar estabilidad.
-2. **Dispositivos.** Validar Dell, Galaxy y Recepción por separado con identidad, ámbito y última actividad. Comprobar independencia del equipo del propietario.
-3. **Escritura.** Conservar un escritor por efecto. Antes del comentario interno de prueba, acreditar sesión, lector, restauración y permiso. Exigir versión esperada, clave idempotente, recibo y relectura sin alterar el estado humano.
-4. **Portal.** Reconciliar el identificador pendiente al iniciar en Portal y proseguir por WhatsApp. Repetir en sentido inverso. Una única revisión y un efecto verificable en ambos canales.
-5. **Kross · TERE.** Separar los controles de #381 del transporte. Exigir dos cortes nativos automáticos independientes con hora de origen y conciliación. Bloquear decisiones sin vigencia del dominio.
-6. **Gmail.** Comprobar la identidad del ejecutor del hotel en lectura, referencia del mensaje, adjunto y custodia. No duplicar la ingesta ni enviar respuestas.
-7. **GitHub.** Validar el ejecutor de OpenClaw contra la misma revisión admitida. Mantener revisión por rama, pruebas y reversión.
-8. **Finanzas · FIONA.** Mantener acotado #614. Separar documentos posteriores. Conciliar banco, datáfono, caja, PMS y Alegra por titular, fecha, moneda y comprobante sin efectos contables.
-9. **Operación · RICO.** Recuperar solo cambios posteriores al último hecho acreditado en asistencia, inventario, consumos, mantenimiento y cierres. Separar fecha del hecho, alta y sincronización. Conservar los faltantes como desconocidos.
-
-**TARGET.** Una instrucción dentro del permiso vigente, un objeto y un recibo consultables desde ambas superficies. Los efectos sensibles, comunicaciones externas y gastos adicionales requieren autorización específica. La aceptación y el despliegue siguen pendientes.
-<!-- /TORO-OPENCLAW-INTEGRACION-R01-20261220 -->
+- P0 · APLAZADO POR CUOTA. Reanudar el expediente privado canónico desde su último checkpoint verificado, sin reiniciar ni duplicar auditorías.
+- Herramientas previstas: Alegra, Supabase, Superpowers y Dropbox, sujetas a disponibilidad y autorización efectiva. Recuperar originales y recibos privados, conciliar deltas y completar checklists A–E; mantener actualizado el handoff Codex/PUMBA.
+- Reentrada: cuota disponible comprobada, identidad y alcance vigentes, exclusión, escritor específico autorizado, idempotencia, CAS, recibo y readback. Sin reintentos ante cuota agotada. US$0 incremental; sin pagos, asientos, declaraciones, cambios de permisos, merge ni despliegues.
+- Responsable: FIONA. Prioridad fiscalidad, conciliaciones, People, socios, patrimonio y obligaciones. Mantener bloqueos externos explícitos y preservar cursores privados. No publicar datos personales ni financieros privados en GitHub.
+- Esta anotación no activa automatizaciones ni concede permisos.

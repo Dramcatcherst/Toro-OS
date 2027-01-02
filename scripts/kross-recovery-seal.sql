@@ -6,7 +6,7 @@ with requested as (
 ), matched as (
   select o.* from requested r join private.kross_recovery_objects o
     on o.property_id=:'property_id'::uuid and o.source_key=r.source_key and o.digest_sha256=r.digest
-  where o.source_key !~ '^manifest/'
+  where o.source_key !~ '^manifest/' and o.record_count is not null
 ), packed as (
   select count(*)::integer as entry_count, convert_to(jsonb_build_object(
     'format','toro-kross-manifest-v1', 'property_id',:'property_id'::uuid,

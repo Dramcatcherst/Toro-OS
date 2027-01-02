@@ -48,6 +48,9 @@ The system must also understand normal free text. Menus, numbers and buttons are
 
 ## 3. One TORO identity and mind
 
+Consumo de [identidad verbal oficial](TORO_BRAIN_GENERAL_PLAN.md#toro-identidad-verbal-20261221): el perfil comercial de TORO emplea la descripción aprobada únicamente en su cuenta 9777; mantener 3792 personal y 4004/WeSpeak de Dreamcatcher sin cambios. OpenClaw usa la misma voz en respuestas autorizadas, no otro prompt de identidad autónomo. La [matriz de aceptación de marca](TORO_BRAND_CONTRACT.md#identidad-verbal-y-consumo) exige lectura posterior de perfil y prueba del runtime antes de marcar sincronización; no implica cambios de cuenta, permisos, webhook, sesiones, herramientas o automatización.
+
+
 The following are shared across Portal, ChatGPT-assisted workflows, Codex/Builder and WhatsApp/OpenClaw:
 
 - canonical organization/user identity;

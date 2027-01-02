@@ -95,3 +95,17 @@ test("rejects invalid or incomplete per-scope counts before summing", () => {
     { ...a, tareas_visibles: Number.MAX_SAFE_INTEGER }, b,
   ] }));
 });
+
+test("reconciles reasons per scope, preserves historical reports and rejects mixed coverage", () => {
+  const old = scopes.map(scope => total(scope));
+  const verify = rows => verifyHourlyQueueTotals({ scopes, rows }).totals;
+  assert.ok(!Object.hasOwn(verify(old), "sin_marca_con_motivo_de_bloqueo"));
+  const current = scopes.map((scope, index) => total(scope, {
+    sin_marca_con_motivo_de_bloqueo: String(index), sin_marca_sin_motivo_de_bloqueo: 1-index,
+  }));
+  assert.equal(verify(current).sin_marca_con_motivo_de_bloqueo,1);
+  assert.equal(verify(current).sin_marca_sin_motivo_de_bloqueo,1);
+  assert.throws(() => verify([old[0], current[1]]));
+  assert.throws(() => verify([{...current[0],sin_marca_con_motivo_de_bloqueo: 1},current[1]]), /motivos/);
+  assert.throws(() => verify([{...current[0],sin_marca_sin_motivo_de_bloqueo: undefined},current[1]]));
+});
