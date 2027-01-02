@@ -186,7 +186,7 @@ describe("tool catalogue markup", () => {
     const items: ToolCatalogueItem[] = [
       { ...directoryBase, id: "LINK-901", label: "Web", name: "Web", url: "https://example.com/" },
       { ...directoryBase, id: "LINK-902", label: "Correo", name: "Correo", url: "mailto:hotel@example.test" },
-      { ...directoryBase, id: "LINK-903", label: "Teléfono", name: "Teléfono", url: "tel:+50626401234" },
+      { ...directoryBase, id: "LINK-903", label: "Teléfono", name: "Teléfono", url: "tel:+12025550147" },
       { ...directoryBase, id: "LINK-904", label: "Pendiente", name: "Pendiente", url: null },
     ];
     const html = renderToStaticMarkup(<><PortalToolCatalogue items={items} idPrefix="primary" />
@@ -199,7 +199,7 @@ describe("tool catalogue markup", () => {
       expect(anchor).toContain('target="_blank"');
       expect(anchor).toContain('rel="noopener noreferrer"');
     }
-    for (const destination of ["mailto:hotel@example.test", "tel:+50626401234"]) {
+    for (const destination of ["mailto:hotel@example.test", "tel:+12025550147"]) {
       const anchors = [...html.matchAll(new RegExp(`<a\\b[^>]*href="${destination.replace("+", "\\+")}"[^>]*>`, "g"))];
       expect(anchors).toHaveLength(2);
       expect(anchors.every(match => !match[0].includes("target="))).toBe(true);
