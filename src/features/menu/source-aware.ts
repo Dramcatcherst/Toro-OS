@@ -13,10 +13,7 @@ export type ToroMenuSourceSnapshot = {
   tasks: ToroSourceProbe;
   maintenanceEvents: ToroSourceProbe;
   inspectionFieldCapture: ToroSourceProbe;
-  reservations: ToroSourceProbe;
-  currentReservationsSafe: ToroSourceProbe;
-  krossCurrentHealth: ToroSourceProbe;
-  stays: ToroSourceProbe;
+  arrivals: ToroSourceProbe;
   rooms: ToroSourceProbe;
   villas: ToroSourceProbe;
   experiences: ToroSourceProbe;
@@ -100,8 +97,7 @@ export function evaluateSourceAwareCapabilityStates(
   enableRead(
     "guest.arrivals_departures",
     "Llegadas y salidas live",
-    usable(snapshot.currentReservationsSafe) &&
-      usable(snapshot.krossCurrentHealth),
+    current(snapshot.arrivals),
   );
 
   // A snapshot is not live PMS authority, so quote remains blocked here.

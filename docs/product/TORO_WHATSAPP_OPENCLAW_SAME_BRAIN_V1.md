@@ -545,3 +545,7 @@ No ampliar esa vista para simular paridad.
 Para revertir, deshabilitar la capacidad afectada y revertir el cambio de aplicación.
 Si se instalara el borrador, su archivo de reversión retira solo la función.
 Conservar expedientes y recibos. No se aplican migraciones ni ajustes de acceso.
+
+### Configuración privada previa
+
+El escritor queda deshabilitado si la referencia privada del proyecto (`TORO_INTERNAL_TASK_PROJECT_REF`) falta o no coincide con la URL admitida. La plantilla SQL solo acepta una organización y una propiedad verificadas por administración. Los dos marcadores deben sustituirse en el entorno privado antes de preparar una migración. Las pruebas de CI usan identificadores sintéticos y una base aislada. No habilitar ni migrar desde el borrador.

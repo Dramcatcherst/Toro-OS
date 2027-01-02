@@ -7,7 +7,7 @@ import { exerciseConfirmation } from "./9777-confirmation.mjs";
 export async function exerciseChannelClaim({ setup, invoke, concurrent, verify, owner, writer, reader, id, org }) {
   const bridge = readFileSync(new URL("./9777-claim-bridge.sql", import.meta.url), "utf8");
   const denied = { code: "42501" };
-  const property = "7ac9e46e-3b56-44d6-96f9-9d0b63bc943b";
+  const property = "10000000-0000-4000-8000-000000000902";
   const sql = `
     create schema integrations;
     -- Simulate credential state separately from the active employment record.

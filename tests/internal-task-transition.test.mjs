@@ -14,7 +14,7 @@ const admin = new Client({ ...config, database: "postgres" });
 const db = new Client(config);
 const fixtureRoles = [];
 const draft = suffix => readFileSync(new URL("../supabase/drafts/20261227_internal_task_transition_v1" + suffix + ".sql", import.meta.url), "utf8");
-const org = "595801ce-2895-4d91-81ae-e8d1d5cc8593";
+const org = "10000000-0000-4000-8000-000000000901";
 const id = n => "00000000-0000-4000-8000-" + String(n).padStart(12,"0");
 const base = "2026-01-01T00:00:00.000001Z";
 const single = async (sql,args=[]) => (await db.query(sql,args)).rows[0];
@@ -62,7 +62,8 @@ async function setupTasks(db) {
       begin if new.status='completed' then new.active:=false; end if; return new; end $$;
     create trigger routing before update on operations.tasks for each row execute function operations.routing();
   `);
-  await db.query(draft(""));
+  await db.query(draft("").replaceAll("__REVIEWED_ORG_UUID__", org)
+    .replaceAll("__REVIEWED_PROPERTY_UUID__", "10000000-0000-4000-8000-000000000902"));
 }
 
 async function seedTasks(db) {
@@ -70,10 +71,10 @@ async function seedTasks(db) {
     set test.actor='${id(1)}'; set test.role='GERENCIA';
     truncate public.employee_action_receipts,operations.tasks,operations.projects,public.employees,identity.organization_memberships,public.organizations;
     insert into public.organizations values('${org}','active',null);
-    insert into public.employees values ('${id(2)}','${id(1)}','${org}','active','active',null,null,'QA','7ac9e46e-3b56-44d6-96f9-9d0b63bc943b'),
+    insert into public.employees values ('${id(2)}','${id(1)}','${org}','active','active',null,null,'QA','10000000-0000-4000-8000-000000000902'),
       ('${id(6)}','${id(5)}','${org}','active','active',null,null,'QA',null);
     insert into identity.organization_memberships select org_id,user_id,status,id,null,now() from public.employees;
-    insert into operations.projects values('${id(3)}','${org}',true,null,'toro_executive_control','7ac9e46e-3b56-44d6-96f9-9d0b63bc943b');
+    insert into operations.projects values('${id(3)}','${org}',true,null,'toro_executive_control','10000000-0000-4000-8000-000000000902');
     insert into operations.tasks values('${id(4)}','${org}','toro_intake:portal:${id(7)}','${id(3)}',
       'toro_executive_control','TORO','brain.internal-work','portal:${id(7)}',null,false,null,'${base}',null,'planned',null,true,'Revisar expediente');
   `);

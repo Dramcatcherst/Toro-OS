@@ -33,7 +33,8 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv("TORO_INTERNAL_WORK_WRITE_ENABLED","true");
   vi.stubEnv("TORO_INTERNAL_WORK_TRANSITIONS_ENABLED","true");
-  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL","https://abtyrbqlqbsastmridzp.supabase.co");
+  vi.stubEnv("TORO_INTERNAL_TASK_PROJECT_REF","x".repeat(20));
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL",`https://${"x".repeat(20)}.supabase.co`);
   vi.stubEnv("TORO_INTERNAL_TASK_WRITER_PASSWORD","fixture-only-secret");
   mock.identity.mockResolvedValue({ data: { user: { id: actor } } });
   mock.close.mockResolvedValue(undefined);
@@ -49,7 +50,7 @@ afterEach(() => vi.unstubAllEnvs());
 it("opens a dedicated TLS session and sends only the verified subject and fixed parameters", async () => {
   expect(await run()).toEqual({ data: result });
   expect(mock.config).toHaveBeenCalledWith(expect.objectContaining({
-    host: "db.abtyrbqlqbsastmridzp.supabase.co", user: principal, database: "postgres",
+    host: `db.${"x".repeat(20)}.supabase.co`, user: principal, database: "postgres",
     ssl: expect.objectContaining({ rejectUnauthorized: true, minVersion: "TLSv1.2" }),
   }));
   expect(mock.query).toHaveBeenCalledWith(expect.stringContaining("set_config('request.jwt.claim.sub',$1,true)"),[actor]);
@@ -67,6 +68,7 @@ it.each([null,{ id: args.p_employee },{ id: actor, app_metadata: { force_passwor
   });
 
 it.each([["TORO_DEPLOYMENT_MODE","portal"],["TORO_INTERNAL_TASK_WRITER_PASSWORD",undefined],
+  ["TORO_INTERNAL_TASK_PROJECT_REF",undefined], ["TORO_INTERNAL_TASK_PROJECT_REF","z".repeat(20)],
   ["NEXT_PUBLIC_SUPABASE_URL","https://example.invalid"],["TORO_INTERNAL_WORK_WRITE_ENABLED","false"]])(
   "denies an invalid deployment binding %s", async (name,value) => {
     vi.stubEnv(name,value);

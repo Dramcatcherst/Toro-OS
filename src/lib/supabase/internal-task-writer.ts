@@ -6,14 +6,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { internalCapabilityEnabled } from "@/lib/server/public-demo";
 import { runTaskTransition, TaskCommitUnknown, type TaskTransition } from "./internal-task-transaction";
 
-const project = "abtyrbqlqbsastmridzp";
-const host = `db.${project}.supabase.co`;
 const principal = "toro_internal_task_writer_v1";
 const database = "postgres";
 
 // No service key, public RPC fallback or connection pool. The deployment provides the
 // dedicated credential separately, and can revoke EXECUTE independently of the app.
 export async function writeInternalTask(session: SupabaseClient, actor: string, args: TaskTransition) {
+  const project = process.env.TORO_INTERNAL_TASK_PROJECT_REF;
+  if (!project || !/^[a-z0-9]{20}$/.test(project)) return { error: { code: "UNAVAILABLE" } };
+  const host = `db.${project}.supabase.co`;
   const password = process.env.TORO_INTERNAL_TASK_WRITER_PASSWORD;
   if (process.env.TORO_DEPLOYMENT_MODE !== "internal" ||
       process.env.NEXT_PUBLIC_SUPABASE_URL !== `https://${project}.supabase.co` ||

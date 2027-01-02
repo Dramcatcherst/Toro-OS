@@ -1,3 +1,5 @@
+-- Template only. Bind both UUIDs from reviewed private scope before use.
+-- Never replace a missing scope with a wildcard or a caller-supplied scope.
 -- Review candidate only. No client EXECUTE or changes to existing table privileges.
 -- The existing executive intake produces organization tasks, never hotel work.
 begin;
@@ -7,7 +9,7 @@ create function public.toro_internal_task_transition_v1(
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   actor constant uuid := auth.uid();
-  reference_property constant uuid := '7ac9e46e-3b56-44d6-96f9-9d0b63bc943b';
+  reference_property constant uuid := '__REVIEWED_PROPERTY_UUID__';
   reviewing constant boolean := p_action='task.revalidate';
   review jsonb;
   employee_name text;
@@ -26,7 +28,7 @@ declare
   next_version timestamptz;
   conflict constant jsonb := '{"state":"conflict"}';
 begin
-  if actor is null or p_org is distinct from '595801ce-2895-4d91-81ae-e8d1d5cc8593'::uuid
+  if actor is null or p_org is distinct from '__REVIEWED_ORG_UUID__'::uuid
      or private.has_org_role(p_org, array['ADMIN','GERENCIA']::text[]) is not true then
     raise insufficient_privilege;
   end if;
