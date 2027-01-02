@@ -1,4 +1,5 @@
 -- Read only the approved hotel edition. No general access to private knowledge.
+-- Fresh installation only. Never replace a shared reader or switch editions implicitly.
 create function public.toro_portal_hotel_accounts_v1(p_org_id uuid, p_actor_id uuid)
 returns jsonb language plpgsql stable security invoker set search_path = ''
 as $fn$
@@ -26,7 +27,7 @@ begin
     where org_id=p_org_id and property_id is null and active and visibility='private'
       and audience @> array['management']::text[] and knowledge_key='toro_master_execution_contract_v1';
   foreach slug in array allowed loop
-    doc := batch->('TORO-FIONA-HOTEL-20261230-'||slug||'-R01');
+    doc := batch->('TORO-FIONA-HOTEL-20261231-'||slug||'-R17');
     card := doc#>'{metrics,ficha}';
     if (doc#>>'{metrics,hotel}') is distinct from 'Dreamcatcher'
        or (doc#>>'{metrics,proyecto_relacionado}') is distinct from 'finance_controls'
@@ -44,7 +45,7 @@ begin
       'key',slug,'title',card->>'title','scope',card->>'scope','lead',card->>'lead',
       'rows',card->'rows','control',card->>'control','action',card->>'action','src',card->>'src'));
   end loop;
-  return jsonb_build_object('orgId',p_org_id,'actorId',auth.uid(),'edition','2026-12-30','cards',cards);
+  return jsonb_build_object('orgId',p_org_id,'actorId',auth.uid(),'edition','2026-12-31','cards',cards);
 end
 $fn$;
 revoke all on function public.toro_portal_hotel_accounts_v1(uuid,uuid) from public,anon,service_role;

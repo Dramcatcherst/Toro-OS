@@ -35,7 +35,9 @@ Operaciones elige propiedad, período y dominio en el expediente privado. El ope
    \i scripts/kross-recovery-seal.sql
    ```
 
-   Confirmar que `manifest_entries` coincide con las claves seleccionadas y que `manifest_sha256` está presente. Un manifiesto ya almacenado puede devolver `newly_inserted=false`. Para volver a comprobar un corte anterior se introduce la huella consignada en su comprobante.
+   Confirmar que `manifest_entries` coincide con las claves seleccionadas y que `manifest_sha256` está presente. Un manifiesto ya almacenado puede devolver `newly_inserted=false`. Si una fuente carece de recuento, el sellado queda sin huella. Revisar el comprobante original sin sustituir un dato desconocido por cero. Para volver a comprobar un corte anterior se introduce la huella consignada en su comprobante.
+
+   La verificación SQL exige que el número de entradas coincida con el recuento almacenado del manifiesto. Rechaza claves duplicadas, manifiestos anidados y recuentos ausentes o expresados como texto. El caso de prueba con archivos sintéticos se ejecuta en la base desechable del flujo TORO Core Portability SQL.
 
 3. **Inspeccionar y restaurar en aislamiento.** Cargar la huella exacta del manifiesto. Esta consulta muestra solo su índice técnico. El script de verificación reconstruye en una tabla temporal, coteja el contenido y elimina la muestra al concluir la transacción.
 
@@ -257,6 +259,17 @@ At least one relevant live-required source in:
 must evaluate:
 - freshness_status = fresh;
 - safe_for_current_state = true.
+
+### Portal arrivals consumer
+
+The organization menu has no property selector. It requires one unambiguous
+fresh, live-required, active arrivals/departures health record. Count only
+verified live rows from the safe view for that same organization, property
+and source cutoff within the 60-minute information window. Check both
+timestamps. A breakfast feed, a new import time or a different hotel cannot
+qualify arrivals. Empty, ambiguous, unavailable or older evidence keeps this
+read blocked. Other menu reads remain independent. Readiness never releases
+a room, accepts payment or confirms availability.
 
 ## Import-run evidence
 
@@ -618,3 +631,14 @@ State:
 - first live read unlocked: NO.
 
 No agent may treat the draft update as provider evidence or as authorization to execute a live read.
+
+### Room coverage before reconciliation
+
+Run [the scoped read](../sql/TORO_KROSS_COBERTURA_HABITACIONES.sql) with the
+authorized organization, property and hotel-local start date. It groups
+unlinked Kross mirror rows by exact numeric match, multi-segment code, named
+product or missing/ambiguous mapping. The historical exclusion is the literal
+status Cancelada. Check other status vocabularies with the PMS before using
+the result. A folio key alone does not prove any amount. One candidate still
+requires confirmation. Never assign the first segment of a group, split a
+payment by room or use an empty result as proof of complete coverage.

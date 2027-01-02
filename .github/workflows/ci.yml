@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: toro-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Supersede stale runs of the same event/ref; a manual check cannot cancel a PR or main push.
+  group: toro-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -31,11 +32,12 @@ jobs:
           --health-retries 5
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
+          package-manager-cache: false
       - name: Test Control Plane and 9777 with concurrent PostgreSQL sessions
         env:
           TORO_SQL_TEST_ISOLATED_POSTGRES: "1"
@@ -50,18 +52,26 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 2
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
           cache: npm
 
       - name: Verify canonical General Plan offline
         run: |
-          node --test tests/verify-general-plan.test.mjs
+          node --test tests/verify-general-plan.test.mjs tests/toro-cloud-preflight.test.mjs
+          python3 tests/toro-session-start.test.py -v
           npm run plan:verificar -- --check-tree
+
+      - name: Check versioned migration history against the PR base
+        env:
+          TORO_MIGRATION_BASE: ${{ github.event.pull_request.base.sha }}
+        run: node --test tests/migration-history.test.mjs
 
       - name: Install
         run: npm ci
@@ -69,8 +79,14 @@ jobs:
       - name: Tests
         run: npm test
 
-      - name: Verify recovery of private communications archives using fixtures
-        run: python3 -m unittest discover -s tests -p 'test_comms_backup_zip.py' -v
+      - name: Verify communications and Airtable recovery using fixtures
+        run: |
+          python3 -m unittest discover -s tests -p "test_comms_backup_zip.py" -v
+          python3 -m unittest discover -s tests -p "test_airtable_logical_backup.py" -v
+      - name: Check statement detail and payment coverage with synthetic data
+        run: |
+          python3 -m unittest discover -s tests -p "test_statement_detail.py" -v
+          python3 -m unittest discover -s tests -p "test_payment_coverage.py" -v
 
       - name: Test SQL contracts, portfolio coverage and Portal access
         run: |
@@ -88,10 +104,16 @@ jobs:
             tests/breakfast-prefill-property-date.test.mjs \
             tests/portal-narrow-read-sql.test.mjs \
             tests/knowledge-review.test.mjs \
+            tests/restaurant-ficha.test.mjs \
+            tests/kross-room-coverage.test.mjs \
+            tests/finance-coverage.test.mjs \
             tests/portfolio-coverage.test.mjs
 
       - name: Lint
         run: npm run lint
+
+      - name: Test scoped inference reuse
+        run: node_modules/.bin/vitest run src/features/control-plane/inference-reuse.test.ts
 
       - name: Build
         run: npm run build

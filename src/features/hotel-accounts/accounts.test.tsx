@@ -6,7 +6,10 @@ import { AccountsPanel } from "./panel";
 
 const mocks=vi.hoisted(()=>({rpc:vi.fn(),resolve:vi.fn()}));
 vi.mock("@/features/context/resolver",()=>({resolveToroContextWithSupabase:mocks.resolve}));
-vi.mock("@/lib/supabase/server",()=>({createServerSupabaseClient:async()=>({rpc:mocks.rpc})}));
+vi.mock("@/lib/supabase/server",()=>({createServerSupabaseClient:async()=>({rpc:(...args:unknown[])=>({setHeader:(name:string,value:string)=>{
+  expect([name,value]).toEqual(["x-toro-report","hotel-accounts-revision-v1"]);
+  return mocks.rpc(...args);
+}})})}));
 function admin(){
   const context=authorizedContext();
   context.membership!.roles=["ADMIN"];
@@ -37,6 +40,15 @@ describe("Private hotel reports",()=>{
     expect(html.match(/Documento de prueba/g)).toHaveLength(16);
     expect(html).toContain("Informe DEUDA");
   });
+  it("labels the preliminary edition and rejects unexpected dates",async()=>{
+    mocks.rpc.mockResolvedValueOnce({data:{...sample(),edition:"2026-12-31"},error:null});
+    const html=renderToStaticMarkup(<AccountsPanel view={await loadAccounts(admin())}/>);
+    expect(html).toContain("31 de diciembre de 2026");
+    expect(html).toContain("pendientes de conciliación y firma");
+    expect(html).not.toContain("30 de diciembre");
+    mocks.rpc.mockResolvedValueOnce({data:{...sample(),edition:"2027-01-01"},error:null});
+    expect(await loadAccounts(admin())).toEqual({state:"unavailable"});
+  });
   it("only links to the deliberate read on entry",()=>{
     const markup=renderToStaticMarkup(<AccountsPanel view={null}/>);
     expect(markup).toContain("view=money&amp;informes=hotel");
@@ -66,4 +78,45 @@ describe("Private hotel reports",()=>{
     mocks.rpc.mockResolvedValueOnce({error:{code:"42501",message:"private"}});
     expect(await loadAccounts(admin())).toEqual({state:"denied"});
   });
+});
+
+it("groups private portfolio rows once and keeps the original reports", async()=>{
+  const data=sample();
+  data.cards[0].rows.push(["Grupo · Libros","Pendientes"],["Sociedad · Uno","Revisar"]);
+  data.cards[14].rows.push(["Inmueble · Costa","Folio en revisión"]);
+  data.cards[7].rows.push(["Grupo · Otro uso","Conservar"]);
+  mocks.rpc.mockResolvedValueOnce({data,error:null});
+  const html=renderToStaticMarkup(<AccountsPanel view={await loadAccounts(admin())}/>);
+  expect(html).toContain("Avance del consolidado");
+  expect(html).toContain("Sociedades en revisión (1)");
+  expect(html).toContain("Inmuebles y concesiones (1)");
+  expect(html.match(/Folio en revisión/g)).toHaveLength(1);
+  expect(html).toContain("Grupo · Otro uso");
+  expect(html.match(/Documento de prueba/g)).toHaveLength(16);
+});
+
+it("groups year-labelled rows by cut across reports without duplicating data", async()=>{
+  const data=sample();
+  data.cards[1].rows.push(["Histórico · 2001 · Corte","Solo comprobante"],["Histórico · 2002 · Corte","Cierre anual"]);
+  data.cards[3].rows.push(["Histórico · 2002 · Saldo","Ejemplo privado"],["Histórico · sin fecha","Sin identificar"]);
+  mocks.rpc.mockResolvedValueOnce({data,error:null});
+  const html=renderToStaticMarkup(<AccountsPanel view={await loadAccounts(admin())}/>);
+  expect(html).toContain("Histórico financiero · 2001–2002");
+  expect(html.indexOf("Cierre anual")).toBeLessThan(html.indexOf("Solo comprobante"));
+  expect(html.match(/Ejemplo privado/g)).toHaveLength(1);
+  expect(html).toContain('href="#informe-patrimonio">Informe PATRIMONIO</a>');
+  expect(html).toContain('href="#informe-resultados">Informe RESULTADOS</a>');
+  expect(html).toContain("Sin identificar");
+  expect(html.match(/Documento de prueba/g)).toHaveLength(16);
+  expect(renderToStaticMarkup(<AccountsPanel view={{state:"denied"}}/>)).not.toContain("Histórico financiero");
+});
+
+it("shows only the revision declared by the reader and rejects malformed versions",async()=>{
+  const cards={...sample(),edition:"2026-12-31"};
+  mocks.rpc.mockResolvedValueOnce({data:{...cards,revision:"R16"},error:null});
+  const html=renderToStaticMarkup(<AccountsPanel view={await loadAccounts(admin())}/>);
+  expect(html).toContain("Edición R16");
+  expect(html).not.toContain("R17");
+  mocks.rpc.mockResolvedValueOnce({data:{...cards,revision:"unknown"},error:null});
+  expect(await loadAccounts(admin())).toEqual({state:"unavailable"});
 });

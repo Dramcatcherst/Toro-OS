@@ -36,7 +36,7 @@ export async function GET(request: Request) {
   return handler(request);
 }
 
-export async function OPTIONS(request: Request) {
+export async function OPTIONS() {
   const demo = publicDemoResponse();
   if (demo) return demo;
   if (!isToroMcpEnabled()) return disabledResponse();
