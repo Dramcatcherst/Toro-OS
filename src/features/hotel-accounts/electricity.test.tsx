@@ -95,6 +95,32 @@ describe("Private electricity report", () => {
     expect(html).toContain("201 lecturas");
     expect(html.match(/id="nise-/g)).toHaveLength(6);
   });
+  it("weights consumption by occupied room-nights and excludes projections", async () => {
+    const data = sample();
+    data.electricity.occupancy[0].rooms = 400;
+    data.electricity.occupancy[1].rooms = 20;
+    mocks.setHeader.mockResolvedValueOnce({ data });
+    const v = await loadElectricity(admin());
+    const html = renderToStaticMarkup(<ElectricityPanel view={v} />);
+    const result = html.split("Febrero a noviembre de 2026")[1].split("<details")[0];
+    expect(result).toContain("110 habitaciones-noche");
+    expect(result).toContain("₡27");
+    expect(result).toContain("por habitación-noche ocupada");
+    expect(result).toContain(new Intl.NumberFormat("es-CR", { maximumFractionDigits: 2 }).format(600 / 110));
+  });
+  it("holds the period ratio if a month lacks credible room-nights", async () => {
+    for (const rooms of [0, 21]) {
+      const data = sample();
+      data.electricity.occupancy[2].rooms = rooms;
+      mocks.setHeader.mockResolvedValueOnce({ data });
+      const v = await loadElectricity(admin());
+      const html = renderToStaticMarkup(<ElectricityPanel view={v} />);
+      const result = html.split("Febrero a noviembre de 2026")[1].split("<details")[0];
+      expect(result).not.toContain("por habitación-noche ocupada");
+      expect(result).toContain("por huésped y noche");
+      expect(html).not.toMatch(/Infinity|NaN/);
+    }
+  });
   it("rejects non-management, wrong scope, public demo, disabled reads", async () => {
     for (const ctx of [
       authorizedContext(),

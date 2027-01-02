@@ -167,6 +167,12 @@ function Analysis({ data, en }: { data: Electricity; en: boolean }) {
     })
     .sort((a, b) => b.d.localeCompare(a.d));
   const current = occupied.filter((o) => o.d >= "2026-02");
+  // Calendar-month comparison for the full meter portfolio, never a room charge.
+  const validRooms = (o: (typeof occupied)[number]) =>
+    Number.isSafeInteger(o.rooms) && o.rooms > 0 && o.rooms <= o.guests;
+  const rooms = current.every(validRooms)
+    ? current.reduce((v, o) => v + o.rooms, 0)
+    : 0;
   const guests = current.reduce((v, o) => v + o.guests, 0);
   const kwh = current.reduce((v, o) => v + o.k, 0);
   const total = current.reduce((v, o) => v + o.c, 0);
@@ -184,6 +190,15 @@ function Analysis({ data, en }: { data: Electricity; en: boolean }) {
             {num(kwh / guests)} kWh · {crc(Math.round(total / guests))}
           </strong>
           {en ? "per guest-night" : "por huésped y noche"}
+          {rooms > 0 && (
+            <p>
+              <strong>
+                {num(kwh / rooms)} kWh · {crc(Math.round(total / rooms))}
+              </strong>{" "}
+              {en ? "per occupied room-night" : "por habitación-noche ocupada"}
+              {" · "}{num(rooms)} {en ? "room-nights" : "habitaciones-noche"}
+            </p>
+          )}
           <p>
             {num(kwh)} kWh · {crc(total)} · {num(guests)}{" "}
             {en ? "guest-nights" : "huéspedes-noche"}.
@@ -209,6 +224,12 @@ function Analysis({ data, en }: { data: Electricity; en: boolean }) {
             <span>
               {num(o.k / o.guests)} kWh{" "}
               {en ? "per guest-night" : "por huésped-noche"}
+              {validRooms(o) && (
+                <small>
+                  {num(o.k / o.rooms)} kWh · {crc(Math.round(o.c / o.rooms))}{" "}
+                  {en ? "per occupied room-night" : "por habitación-noche ocupada"}
+                </small>
+              )}
               <small>
                 {num(o.k)} kWh · {crc(o.c)}
               </small>
@@ -218,8 +239,8 @@ function Analysis({ data, en }: { data: Electricity; en: boolean }) {
       </details>
       <p>
         {en
-          ? "Billing periods can differ from calendar months. December is excluded because Kross includes projected stays."
-          : "Se comparan meses de factura con meses calendario. Revisá el corte de cada medidor antes de atribuir ahorros. Diciembre incluye proyecciones de Kross y se excluye del cruce."}
+          ? "These averages include all six meters and shared spaces. Billing periods can differ from calendar months. December is excluded because Kross includes projected stays."
+          : "Los promedios incluyen los seis medidores y las áreas compartidas. Se comparan meses de factura con meses calendario. Revisá el corte de cada medidor antes de atribuir ahorros. Diciembre incluye proyecciones de Kross y se excluye del cruce."}
       </p>
       <a href="#electricidad">{en ? "Back to top" : "Volver al inicio"} ↑</a>
     </section>
