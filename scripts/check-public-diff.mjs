@@ -50,14 +50,7 @@ export function scan(args, cwd = process.cwd()) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    let mode = process.argv[2];
-    if (mode === "--pr") {
-      if (process.env.GITHUB_EVENT_NAME !== "pull_request") {
-        console.log("No pull request diff. Use npm run privacy:staged before committing.");
-        process.exit(0);
-      }
-      mode = "--ci";
-    }
+    const mode = process.argv[2];
     const event = mode === "--ci" ? JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")) : {};
     const counts = scan(revisions(mode, event));
     console.log("Public diff", counts);
