@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/issue-33-publication-guard-r01": false,
       "codex/toro-cloud-r06": false,
       "codex/restaurant-r07": false,
       "codex/9777-fichas-breves": false,
