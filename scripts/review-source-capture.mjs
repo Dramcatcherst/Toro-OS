@@ -320,3 +320,46 @@ export function reviewDailyAssignments(policy, parts) {
   }
   return { ...hold("consistent_assignments"), spreadMs: review.spreadMs };
 }
+
+// Validate a complete contiguous daily window against the producer's run.
+// Each role has its own immutable revision and clock across the window.
+// Return only evidence references for the existing writer, never row data.
+export function reviewMovementWindow(policy, reports) {
+  if (!day(policy?.fromDay) || !day(policy.untilDay) || policy.untilDay <= policy.fromDay ||
+      !id(policy.runId) || !Array.isArray(reports)) return hold("invalid_window");
+  const first = Date.parse(policy.fromDay);
+  const end = Date.parse(policy.untilDay);
+  if (reports.length !== (end - first) / 86400000) return hold("partial_window");
+  const roles = ["groups", "assignments", "detail"];
+  const anchors = {};
+  let identities;
+  for (let i = 0; i < reports.length; i++) {
+    const serviceDay = new Date(first + i * 86400000).toISOString().slice(0, 10);
+    const parts = reports[i];
+    const result = reviewDailyAssignments({ ...policy, serviceDay }, parts);
+    if (result.status !== "consistent_assignments") return result;
+    for (const role of roles) {
+      const part = parts[role];
+      if (!id(part.revision) || part.sourceAsOf !== part.readback.sourceAsOf ||
+          part.runStartedAt !== policy.runStartedAt ||
+          part.readback.runStartedAt !== policy.runStartedAt) return hold("unbound_cut");
+      const anchor = anchors[role];
+      if (anchor && (anchor.revision !== part.revision || anchor.sourceAsOf !== part.sourceAsOf)) {
+        return hold("mixed_revisions");
+      }
+      anchors[role] = { revision: part.revision, sourceAsOf: part.sourceAsOf };
+    }
+    const current = projectDay(parts.assignments.rows, serviceDay).identities;
+    if (identities && (identities.size !== current.size ||
+        Array.from(current).some(k => !identities.has(k)))) return hold("mixed_assignments");
+    identities = current;
+    const food = parts.detail.breakfasts;
+    const copy = parts.detail.readback.breakfasts;
+    if (!Array.isArray(food) || !Array.isArray(copy) || food.length !== 2 || copy.length !== 2 ||
+        ![0, 1].every(k => Number.isSafeInteger(food[k]) && food[k] >= 0 && food[k] === copy[k])) {
+      return hold("breakfast_mismatch");
+    }
+  }
+  return { ...hold("consistent_window"), runId: policy.runId, fromDay: policy.fromDay,
+    untilDay: policy.untilDay, days: reports.length, anchors };
+}

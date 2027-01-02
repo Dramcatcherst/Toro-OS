@@ -161,7 +161,7 @@ test("a restricted request never inspects the batch", () => {
   assert.equal(batch({ ...policy, canRead: false }, record, [trap], []).status, "restricted");
 });
 
-import { reviewDailyAssignments, reviewDailyMovements, reviewCapture, reviewAlegraReadback, reviewRefresh, summarizeRefresh } from "../scripts/review-source-capture.mjs";
+import { reviewMovementWindow, reviewDailyAssignments, reviewDailyMovements, reviewCapture, reviewAlegraReadback, reviewRefresh, summarizeRefresh } from "../scripts/review-source-capture.mjs";
 import { normalizeAlegraInvoiceEvidence } from "../scripts/finance/alegra-evidence-preflight.mjs";
 
 const shape = { schema: "rev-1", filter: "approved-window" };
@@ -487,4 +487,52 @@ test("missing or protected channel and foreign scope cannot initiate a read", as
     assert.deepEqual(params, { channelId: "allowed", page: 0 });
     return response;
   }), { count: 1, hasNextPage: true });
+});
+
+const period = { ...windowPolicy, fromDay: "2026-01-02", untilDay: "2026-01-05" };
+function threeDays() {
+  return [[1, 0, 1], [0, 1, 0], [0, 0, 1]].map((counts, i) => {
+    const p = assigned();
+    for (const part of Object.values(p)) {
+      for (const side of [part, part.readback]) {
+        side.serviceDay = "2026-01-0" + (i + 2);
+        side.runStartedAt = period.runStartedAt;
+        side.movements = [...counts];
+        if (side.role === "detail") {
+          side.people = [[2, 0, 3], [0, 2, 0], [0, 0, 2]][i];
+          side.breakfasts = [2, 0];
+        }
+      }
+    }
+    return p;
+  });
+}
+test("one producer run binds every service day without returning assignments", () => {
+  const r = reviewMovementWindow(period, threeDays());
+  assert.equal(r.status, "consistent_window");
+  assert.equal(r.days, 3);
+  assert.equal(r.runId, period.runId);
+  assert.equal(r.cursorEligible, false);
+  assert.equal(Object.keys(r.anchors).length, 3);
+  assert.equal(JSON.stringify(r).includes("room"), false);
+});
+for (const [reason, change] of [
+  ["missing date", p => p.splice(1, 1)],
+  ["repeated day", p => { p[2] = p[1]; }],
+  ["reordered dates", p => p.reverse()],
+  ["replayed run", p => { p[1].detail.readback.runId = "different"; }],
+  ["missing proof", p => { delete p[0].groups.readback.runStartedAt; }],
+  ["changed revision", p => { p[1].groups.revision = p[1].groups.readback.revision = "new"; }],
+  ["same counts, changed units", p => {
+    p[1].assignments.rows[1].room = p[1].assignments.readback.rows[0].room = "B";
+  }],
+  ["unknown extras", p => { p[2].detail.breakfasts[1] = null; }],
+  ["changed breakfast count", p => { p[1].detail.readback.breakfasts[0]++; }],
+]) test("rejects a movement window with " + reason, () => {
+  const p = threeDays();
+  change(p);
+  const r = reviewMovementWindow(period, p);
+  assert.notEqual(r.status, "consistent_window");
+  assert.equal(r.anchors, undefined);
+  assert.equal(r.cursorEligible, false);
 });
