@@ -72,3 +72,18 @@ test("mantiene separadas la organización, la propiedad y la partición vacía",
   assert.equal((await coverage(otherOrg, property)).cerradas_con_nota, 1);
   assert.equal((await coverage(otherOrg, "SOLO_ORGANIZACION")).tareas_visibles, 0);
 });
+
+test("separa el motivo escrito del estado y excluye revalidaciones, nulos y espacios", async () => {
+  const isolated = "00000000-0000-4000-8000-000000000004";
+  await db.query(`insert into operations.tasks(org_id,property_id,status,active,needs_revalidation,blocking_reason)
+    values ($1,$2,'planned',true,false,'Falta comprobante'), ($1,$2,'todo',true,false,null),
+    ($1,$2,'IN_PROGRESS',true,false,E' \\t\\n '), ($1,$2,'planned',true,true,'Confirmar'),
+    ($1,$2,'planned',true,null,'Confirmar'), ($1,$2,' BLOCKED ',true,false,'Sin acceso'),
+    ($1,$2,'blocked',true,false,E'\\n'), ($1,$2,null,true,false,'Falta estado'),
+    ($1,$2,'planned',false,false,'Histórico')`, [org,isolated]);
+  const row = await coverage(org,isolated);
+  assert.equal(row.activas_no_bloqueadas_sin_marca_de_revalidacion,3);
+  assert.equal(row.sin_marca_con_motivo_de_bloqueo,1);
+  assert.equal(row.sin_marca_sin_motivo_de_bloqueo,2);
+  assert.equal(row.bloqueadas_con_motivo,1);
+});

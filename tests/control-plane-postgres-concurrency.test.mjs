@@ -7,21 +7,8 @@ import { readFileSync } from "node:fs";
 import { before, after, test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
-if (process.env.TORO_SQL_TEST_ISOLATED_POSTGRES !== "1")
-  throw Error("Explicit disposable PostgreSQL QA opt-in required");
-if (!process.env.TORO_SQL_TEST_PG_MODULE?.startsWith("file:"))
-  throw Error("Pinned local pg QA module required");
-const pg = await import(process.env.TORO_SQL_TEST_PG_MODULE);
-const { Client } = pg.default ?? pg;
-const port = Number(process.env.TORO_SQL_TEST_PG_PORT ?? 5432);
-if (!Number.isSafeInteger(port) || port < 1024 || port > 65535)
-  throw Error("Invalid isolated PostgreSQL port");
-const connection = {
-  host: "127.0.0.1", port,
-  user: process.env.TORO_SQL_TEST_PG_USER ?? "postgres",
-  password: process.env.TORO_SQL_TEST_PG_PASSWORD,
-  connectionTimeoutMillis: 5000,
-};
+import { Client, connection } from "./isolated-postgres.mjs";
+
 const database = "toro_concurrency_qa_" + randomUUID().replaceAll("-", "");
 const admin = new Client({ ...connection, database: "postgres" });
 let db;

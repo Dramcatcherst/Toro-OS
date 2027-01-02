@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=readFileSync(process.argv[2],'utf8');
+const {detalleDireccion,v3Intent}=await import('data:text/javascript;base64,'+Buffer.from(src+'\nexport {detalleDireccion};').toString('base64'));
+assert.equal(v3Intent('Toro ficha habitación 9',true).key,'9');
+const unit={room_number:9,gate:'HUMAN_QA_REQUIRED',verified_status:'verified',max_capacity:2,bed_types:['1 Queen'],photos:9,assets:2,events:2};
+const card=x=>detalleDireccion({name_es:'Habitación Queen',detalle:{unidades:[{...unit,...x}]}},'9');
+assert.doesNotMatch(card({}),/Recepción|pendientes|lista para|requiere revisión/i);
+assert.match(card({}),/2 personas/);
+assert.match(card({gate:'BLOCKED'}),/No liberar/);
+assert.match(card({gate:'REVIEW_REQUIRED'}),/requiere revisión/);
+assert.match(card({verified_status:'pending'}),/verificación física/);
+const villa=detalleDireccion({kind:'villa',name_es:'Villa Toro',room_count:2,max_capacity:4,detalle:{unidades:[{...unit,villa_code:'TO'},{...unit,villa_code:'TO',room_number:8,gate:'REVIEW_REQUIRED'}]}},'TO');
+assert.match(villa,/#8 requiere revisión/);
+assert.doesNotMatch(villa,/Control habitual/);
+console.log('Ficha individual y villa OK');

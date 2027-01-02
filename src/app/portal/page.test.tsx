@@ -10,7 +10,7 @@ vi.mock("@/features/menu/server", () => ({ resolveCurrentToroReadOnlyMenu: mocks
 vi.mock("@/features/tools/server", () => ({ loadHotelDirectory: mocks.directory }));
 vi.mock("@/features/attention/owner-attention-server", () => ({ ownerAttentionReadEnabled: mocks.attentionEnabled, loadOwnerAttentionProjection: mocks.attention }));
 vi.mock("@/features/portal/hotel-operations-server", () => ({ loadHotelOperations: mocks.operations, checkWebsiteBookingStatus: mocks.bookingStatus }));
-vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment }));
+vi.mock("@/lib/server/public-demo", () => ({ isPublicDemo: mocks.publicDemo, isPortalDeployment: mocks.portalDeployment, internalCapabilityEnabled: () => false }));
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect, useSearchParams: mocks.searchParams }));
 vi.mock("@/features/knowledge/server", () => ({ loadKnowledge: mocks.knowledge }));
@@ -489,4 +489,16 @@ it("does not read knowledge for contributor profiles or ambiguous query paramete
   data.context.membership!.positionCode="RECEPTION";
   const page=await PortalPage({searchParams:Promise.resolve({view:"reports",knowledgeQuery:"relevo"})});
   expect(mocks.knowledge).not.toHaveBeenCalled();expect(workspaceProps(page)!.knowledgePanel).toBeUndefined();
+});
+
+it.each([
+  ["hotel", "", "/portal?view=money&informes=hotel#contabilidad"],
+  ["electricidad", "en", "/portal?view=money&informes=electricidad&idioma=en#electricidad"],
+  ["electricidad", "es", "/portal?view=money&informes=electricidad#electricidad"],
+  ["otra", "en", "/portal?view=money"],
+])("preserves an approved money destination after login for %s %s", async (informes, idioma, path) => {
+  mocks.menu.mockResolvedValue(null);
+  await expect(PortalPage({searchParams:Promise.resolve({view:"money",informes,idioma})}))
+    .rejects.toThrow(`redirect:/login?next=${encodeURIComponent(path)}`);
+  expect(mocks.operations).not.toHaveBeenCalled();
 });

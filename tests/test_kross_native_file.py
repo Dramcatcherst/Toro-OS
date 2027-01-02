@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from openpyxl import Workbook
@@ -71,6 +72,49 @@ class NativeReport(unittest.TestCase):
             p.write_text(json.dumps(dict(r, **{field:bad})))
             with self.assertRaises(ValueError):
                 native.read_receipt(p)
+
+    @unittest.skipUnless(os.environ.get("KROSS_TEST_DATABASE") == "disposable", "Opt in to the isolated fixture")
+    def test_manifest_shape_and_receipt_count(self):
+        # Store only synthetic objects in the same disposable fixture as the CSV/XLSX test.
+        def store(key, body, rows):
+            raw = json.dumps(body, sort_keys=True).encode()
+            sha = native.psql(native.DB_START + """
+                insert into private.kross_recovery_objects
+                    (property_id,source_key,source_kind,media_type,record_count,contents)
+                values (:'prop',:'key','hotel_reference','application/json',nullif(:'rows','')::int,decode(:'hex','hex'))
+                on conflict do nothing;
+                select encode(digest_sha256,'hex') from private.kross_recovery_objects
+                where property_id=:'prop' and source_key=:'key' and contents=decode(:'hex','hex');
+                commit;""", {"prop": PROP, "key": key, "rows": "" if rows is None else rows, "hex": raw.hex()})
+            self.assertEqual(sha, hashlib.sha256(raw).hexdigest())
+            return dict(key=key, sha256=sha, bytes=len(raw), rows=rows, kind="hotel_reference", source_as_of=None)
+
+        good = store("qa/empty", {"format": "toro-kross-rows-v1", "rows": []}, 0)
+        unknown = store("qa/unknown", {"format": "unknown"}, None)
+        seal = (MODULE.parent / "kross-recovery-seal.sql").read_text()
+        receipt = json.dumps([dict(source_key=entry["key"], sha256=entry["sha256"]) for entry in (good, unknown)])
+        self.assertEqual(native.psql(native.DB_START + seal + "\ncommit;",
+                                     {"property_id": PROP, "expected_sources": receipt}), "||f")
+
+        def verify(entries, count):
+            body = dict(format="toro-kross-manifest-v1", property_id=PROP, entries=entries)
+            manifest = store("manifest/verified-inputs-v1", body, count)
+            result = subprocess.run(["psql", "-X", "-w", "-qAt", "-v", "ON_ERROR_STOP=1",
+                                     "-v", "property_id=" + PROP, "-v", "manifest_sha256=" + manifest["sha256"],
+                                     "-c", "set role service_role", "-f", str(MODULE.parent / "kross-recovery-verify.sql")],
+                                    text=True, capture_output=True)
+            return result
+
+        valid = verify([good], 1)
+        self.assertEqual(valid.returncode, 0, valid.stderr)
+        self.assertEqual(valid.stdout.strip(), f"1|t|{good['bytes']}|0")
+        cases = [([good, good], 2), ([unknown], 1), ([dict(good, rows="0")], 1),
+                 ([dict(good, bytes=str(good["bytes"]))], 1), ([dict(good, extra="distinct-receipt")], 2)]
+        for entries, count in cases:
+            with self.subTest(entries=entries, count=count):
+                result = verify(entries, count)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Recovery manifest missing, incorrect, or incomplete", result.stderr)
 
     @unittest.skipUnless(os.environ.get("KROSS_TEST_DATABASE") == "disposable", "Opt in to the isolated fixture")
     def test_database_insert_concurrent_replay_and_exact_restore(self):

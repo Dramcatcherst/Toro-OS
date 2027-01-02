@@ -22,10 +22,11 @@ import type { PortalWorkProjection } from "./portal-case";
 import { PortalCaseWorkspace, notifyPortalCaseNavigation } from "./portal-case-workspace";
 import { PortalTodayWork, PortalWorkList } from "./portal-work-list";
 const preferred = ["LINK-048", "PORTAL-POS", "LINK-178", "PORTAL-WHATSAPP", "LINK-086", "PORTAL-ALEGRA", "LINK-131", "LINK-056", "PORTAL-GMAIL"];
-export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, ownScheduleView, initialView, navigation, work, planLink, knowledgePanel, hotelResourcesOpen = false, scopeLabel = "Organización activa" }: {
+export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode, hotelAllowed, attention, hotelOperations, ownScheduleView, initialView, navigation, work, accountsPanel, planLink, knowledgePanel, hotelResourcesOpen = false, scopeLabel = "Organización activa" }: {
   modules: PortalModule[]; links: ToolLink[]; catalogueItems: ToolCatalogueItem[]; catalogueMode: ToolCatalogueMode;
   hotelAllowed: boolean; attention: ReactNode; hotelOperations?: ReactNode; ownScheduleView?: OwnScheduleView; initialView?: PortalView;
   navigation?: PortalNavigationPresentation; scopeLabel?: string;
+  accountsPanel?: ReactNode;
   planLink?: {href:string; label:string};
   knowledgePanel?: ReactNode;
   work?: PortalWorkProjection; hotelResourcesOpen?: boolean;
@@ -130,6 +131,7 @@ export function PortalWorkspace({ modules, links, catalogueItems, catalogueMode,
     </>)}
     {hotelAllowed ? panel("operations", <section className={styles.panel + " " + styles.viewPanel}>{work ? <PortalWorkList work={work} /> : null}<details className={styles.subtleDisclosure} open={work ? hotelResourcesOpen : true}><summary>Reservas y recursos del hotel</summary>{hotelOperations ?? <><div className={styles.sectionHeading}><h2>Operación del hotel</h2><span>Fuentes oficiales</span></div><p className={styles.sectionNote}>Reservas, entradas, salidas, cobros y seguimiento del turno.</p></>}<PortalToolLinks links={toolsFor("Operación", "Comunicación")} wide idPrefix="operations" /><div className={styles.grid}>{modulesFor(1, 5, 9).map(module => <PortalModuleCard key={module.ordinal} module={module} />)}</div><p className={styles.panelNote}>La ocupación, habitaciones vacías y precios del día se confirman en Kross. Las tareas muestran su estado registrado y cobertura; no certifican ejecución física.</p></details></section>) : null}
     {panel("money", <PortalManagementPanel area="money" allowedViews={managementViews} heading="Dinero · conteo y consultas">
+      {accountsPanel}
       <PortalCashTools />
       <PortalCapabilityList modules={modulesFor(2)} />
       {hotelAllowed ? <PortalSourceLinks links={toolsFor("Dinero").concat(links.filter(link => link.id === "PORTAL-POS"))} label="Fuentes de dinero" /> : null}

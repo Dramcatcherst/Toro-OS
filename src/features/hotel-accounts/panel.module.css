@@ -1,0 +1,67 @@
+.reports {
+  min-width: 0;
+  width: 100%;
+  max-width: 52rem;
+  margin: 1rem auto;
+  padding: clamp(.8rem, 3vw, 1.6rem);
+  border: 1px solid #c3d9e2;
+  border-radius: 1rem;
+  color: #132e47;
+  background: #fff;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 7rem;
+}
+.reports h3 { font-size: 1.3rem; margin: 0; }
+.reports h4 { margin: 1.6rem 0 .4rem; color: #075a68; font-size: 1rem; }
+.reports h5 { font-size: 1rem; margin: 1rem 0 0; }
+.reports p { margin: .4rem 0 .9rem; }
+.reports details { border-top: 1px solid #d5e0e7; padding: .2rem 0; }
+.reports details[open] { padding-bottom: 1.1rem; }
+.reports summary { cursor: pointer; padding: .8rem .2rem; font-weight: 650; }
+.reports summary::marker { color: #006f7d; }
+.reports a { color: #005790; text-decoration: underline; text-underline-offset: .22em; }
+.reports :is(summary,a):focus-visible { outline: 3px solid #006aa1; outline-offset: .15rem; }
+.scope, .source { color: #38566d; }
+.reports dl { margin: 1rem 0; background: #f3f8fb; border-radius: .6rem; }
+.reports dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: .6rem .8rem; }
+.reports dl div + div { border-top: 1px solid #dce9ef; }
+.reports dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 650; }
+
+.overview {
+  border-left: .25rem solid #077171;
+  background: #eef8f6;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: .5rem;
+}
+.overview h4 { margin: 0; }
+.overview dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .5rem;
+  background: transparent;
+}
+.overview dl div, .inventory dl div {
+  display: block;
+  border: 0;
+  background: white;
+  border-radius: .45rem;
+}
+.inventory dl div + div, .overview dl div + div { border: 0; }
+.inventory dl div:nth-child(odd) { background: #f3f8fb; }
+.inventory dt { font-weight: 700; color: #075a68; }
+.inventory dd { font-weight: 400; }
+
+.history {
+  margin-top: 1.2rem;
+  padding: .8rem 1rem;
+  border-radius: .65rem;
+  background: #f2f7fa;
+  scroll-margin-top: 7rem;
+}
+.history h4 { margin: 0; }
+.history summary span { font-weight: 450; color: #305368; }
+.history dl { margin: .25rem 0; }
+.history dl div:nth-child(odd) { background: #fff; }
+.history dl div + div { border-top: 1px solid #e1eaef; }
