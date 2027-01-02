@@ -125,3 +125,63 @@ test("archived folios require scoped, consistent evidence and never refresh snap
     });
   }
 });
+
+test("monthly channel coverage separates subtotals, unknown units and possible aliases", async t => {
+  const db = await PGlite.create();
+  t.after(() => db.close());
+  const query = readFileSync(new URL("../docs/sql/TORO_KROSS_COBERTURA_CANALES.sql", import.meta.url), "utf8")
+    .replaceAll(":'org_id'", "$1").replaceAll(":'property_id'", "$2");
+  const org = "00000000-0000-4000-8000-000000000001";
+  const site = "00000000-0000-4000-8000-000000000002";
+  await db.exec(`
+    create schema integrations;
+    create schema finance;
+    create table integrations.source_row_archive(org_id uuid, property_id uuid, source_system text,
+      source_table_name text, source_payload jsonb);
+    create table finance.kross_room_channel_monthly(org_id uuid, property_id uuid, period_month date,
+      channel text, room_name_raw text, reservations int, nights int, total_reservation_amount_usd numeric);
+  `);
+  const read = async () => (await db.query(query, [org, site])).rows[0];
+  const add = (unit, patch = {}, owner = org, property = site) => db.query(
+    "insert into integrations.source_row_archive values ($1,$2,'Kross Excel uploaded','ota_room_channel',$3)",
+    [owner, property, JSON.stringify({ Año: 2026, Mes: "May", Portal: "direct", "Habitación/Apartamento": unit,
+      Reservas: 2, Noches: 3, "Total reservas": 4.50, ...patch })]);
+  const target = (unit, amount = 4.50, property = site) => db.query(
+    "insert into finance.kross_room_channel_monthly values ($1,$2,'2026-05-01','direct',$3,2,3,$4)",
+    [org, property, unit, amount]);
+  await add("hidden", {}, site);
+  await add("hidden", {}, org, org);
+  await target("hidden", 4.5, org);
+  assert.equal(await read(), undefined);
+  await add("first");
+  await add("second", { Mes: "Mayo" });
+  await add(null);
+  await add("annual", { Mes: null });
+  await add("subtotal", { Portal: "Total" });
+  await add("bad", { Año: "0000" });
+  await add("bad", { Mes: "unknown" });
+  await add("bad", { Noches: {} });
+  await add("bad", { "Total reservas": null });
+  await add("bad", { Portal: null });
+  await add("bad", { "Habitación/Apartamento": [] });
+  await target("first");
+  await target("renamed");
+  const result = await read();
+  assert.deepEqual(Object.fromEntries(Object.entries(result).map(([k, v]) => [k, Number(v)])), {
+    archivo: 11, sin_mes: 1, subtotales: 1, invalidas: 6, detalle: 2,
+    sin_unidad: 1, reservas_sin_unidad: 2, noches_sin_unidad: 3, destino: 2,
+    exactas: 1, cifras_distintas: 0, claves_repetidas: 0, claves_incompletas: 0,
+    solo_origen: 1, solo_destino: 1, posibles_alias: 1,
+  });
+  await add("third");
+  assert.equal(Number((await read()).posibles_alias), 0);
+  await target("first");
+  await target("third", 8);
+  await target("unknown", null);
+  const ambiguous = await read();
+  assert.equal(Number(ambiguous.claves_repetidas), 1);
+  assert.equal(Number(ambiguous.cifras_distintas), 1);
+  assert.equal(Number(ambiguous.claves_incompletas), 1);
+  assert.equal(Number(ambiguous.exactas), 0);
+  assert.equal(JSON.stringify(ambiguous).includes("renamed"), false);
+});
