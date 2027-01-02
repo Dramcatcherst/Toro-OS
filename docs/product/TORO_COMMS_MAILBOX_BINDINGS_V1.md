@@ -44,12 +44,12 @@ No channel may create:
 
 ## Owner-confirmed business addresses requiring inventory
 
-1. `info@atrapasuenos.net`
-2. `proveedores@atrapasuenos.net`
-3. `accounting@atrapasuenos.net`
-4. `admin@dreamcatcherhotel.com`
-5. `info@dreamcatcherhotel.com`
-6. `accounting@dreamcatcherhotel.com`
+1. `mailbox-004@example.invalid`
+2. `mailbox-006@example.invalid`
+3. `mailbox-005@example.invalid`
+4. `mailbox-001@example.invalid`
+5. `mailbox-002@example.invalid`
+6. `mailbox-003@example.invalid`
 
 Workspace Admin must classify each address before activation:
 - user mailbox;
@@ -64,10 +64,10 @@ Do not assume six addresses = six independent users.
 ## Current evidence
 
 As of 2026-09-28:
-- ChatGPT Gmail connector is authenticated as `admin@dreamcatcherhotel.com`;
+- ChatGPT Gmail connector is authenticated as `mailbox-001@example.invalid`;
 - Supabase contains 6,128 governed Gmail metadata rows, all indexed under `source_base_id=admin-dreamcatcherhotel`;
 - no complete multi-mailbox coverage exists;
-- Google Drive now has two explicit connected identities: `mauricio.fernandez.toro@gmail.com` and `admin@dreamcatcherhotel.com`;
+- Google Drive now has two explicit connected identities: `mailbox-010@example.invalid` and `mailbox-001@example.invalid`;
 - the hotel Drive identity has no Shared Drives visible;
 - the hotel Drive root is scope-mixed: 39 visible root items, of which 35 are Aprende AI/Maufertoro/TORO-related by title, 3 are Dreamcatcher/Google-Admin related, and 1 is other; do not mass-move/delete;
 - Google Admin Downloads contains migration report `Migration_Report_7s22reb7vl8o0_202608140404_File`;
@@ -80,25 +80,25 @@ As of 2026-09-28:
 
 This is evidence from the currently connected Gmail corpus. It does **not** replace Workspace Admin classification.
 
-- `admin@dreamcatcherhotel.com`: directly connected Gmail profile; high current send/receive activity; verified Workspace administrator username.
-- `info@dreamcatcherhotel.com`: high current send/receive activity and used as an outgoing From identity; exact type (user/alias/send-as/delegation) remains unverified.
-- `accounting@atrapasuenos.net`: current 2026 send/receive evidence exists and includes the LAFISE retention-certificate chain. Raw SMTP headers show SiteGround infrastructure in its outbound path, so do not assume the `@atrapasuenos.net` mailboxes are part of the Dreamcatcher Workspace.
-- `info@atrapasuenos.net`: limited but current 2026 evidence exists.
-- `proveedores@atrapasuenos.net`: owner-confirmed address; current connected-corpus search is insufficient to classify the real endpoint.
-- `accounting@dreamcatcherhotel.com`: no 2026 message evidence found in the currently connected corpus; classification remains unverified.
-- `atrapasuenoshotel@gmail.com`: legacy Gmail remains a critical dependency; original messages Delivered-To this address are present through at least 2026-09-25, including GitHub/Vercel/Kross/Alegra-related traffic.
+- `mailbox-001@example.invalid`: directly connected Gmail profile; high current send/receive activity; verified Workspace administrator username.
+- `mailbox-002@example.invalid`: high current send/receive activity and used as an outgoing From identity; exact type (user/alias/send-as/delegation) remains unverified.
+- `mailbox-005@example.invalid`: current 2026 send/receive evidence exists and includes the LAFISE retention-certificate chain. Raw SMTP headers show SiteGround infrastructure in its outbound path, so do not assume the `@atrapasuenos.net` mailboxes are part of the Dreamcatcher Workspace.
+- `mailbox-004@example.invalid`: limited but current 2026 evidence exists.
+- `mailbox-006@example.invalid`: owner-confirmed address; current connected-corpus search is insufficient to classify the real endpoint.
+- `mailbox-003@example.invalid`: no 2026 message evidence found in the currently connected corpus; classification remains unverified.
+- `mailbox-007@example.invalid`: legacy Gmail remains a critical dependency; original messages Delivered-To this address are present through at least 2026-09-25, including GitHub/Vercel/Kross/Alegra-related traffic.
 
 ### Verified Workspace migration timeline
 
-- **2026-08-14:** Google confirmed custom email for `dreamcatcherhotel.com`; Workspace administrator username `admin@dreamcatcherhotel.com`; Business Starter.
-- **2026-08-14:** Google Admin migration report records IMAP migration activity from `info@dreamcatcherhotel.com` folders into Gmail target `atrapasuenoshotel@gmail.com`.
-- **2026-08-18:** Google emailed `atrapasuenoshotel@gmail.com` that `admin@dreamcatcherhotel.com` requested authorization to connect that Gmail and transfer messages into `dreamcatcherhotel.com`.
+- **2026-08-14:** Google confirmed custom email for `dreamcatcherhotel.com`; Workspace administrator username `mailbox-001@example.invalid`; Business Starter.
+- **2026-08-14:** Google Admin migration report records IMAP migration activity from `mailbox-002@example.invalid` folders into Gmail target `mailbox-007@example.invalid`.
+- **2026-08-18:** Google emailed `mailbox-007@example.invalid` that `mailbox-001@example.invalid` requested authorization to connect that Gmail and transfer messages into `dreamcatcherhotel.com`.
 - **2026-08-23:** Workspace trial/setup notices were sent to both the legacy Gmail and the new admin address.
-- **2026-09-13:** Google sent Workspace welcome/setup guidance to `admin@dreamcatcherhotel.com`.
+- **2026-09-13:** Google sent Workspace welcome/setup guidance to `mailbox-001@example.invalid`.
 - **Through at least 2026-09-25:** original messages delivered to the legacy Gmail remain present in the connected corpus.
 - **Migration completion:** NOT PROVEN. No completion notice was recovered.
 
-Do not retire the legacy Gmail or `info@dreamcatcherhotel.com` until Workspace Admin inventory, forwarding/import state, provider dependencies and migration completion are verified.
+Do not retire the legacy Gmail or `mailbox-002@example.invalid` until Workspace Admin inventory, forwarding/import state, provider dependencies and migration completion are verified.
 
 ## Binding registry contract
 
@@ -188,7 +188,7 @@ Responses must:
 ## Initial proof sequence
 
 ### Proof A — Evertec / BCR
-Target mailbox: `info@atrapasuenos.net`.
+Target mailbox: `mailbox-004@example.invalid`.
 
 Success:
 - classify its Workspace endpoint type;
@@ -199,15 +199,15 @@ Success:
 - query the result from TORO and WhatsApp/OpenClaw through the same governed path.
 
 ### Proof B — Finance mailboxes
-- `accounting@atrapasuenos.net`
-- `accounting@dreamcatcherhotel.com`
-- `proveedores@atrapasuenos.net`
+- `mailbox-005@example.invalid`
+- `mailbox-003@example.invalid`
+- `mailbox-006@example.invalid`
 
 Focus: bills, banks/processors, tax, vendors, obligations and reconciliation signals.
 
 ### Proof C — Guest/admin mailboxes
-- `admin@dreamcatcherhotel.com`
-- `info@dreamcatcherhotel.com`
+- `mailbox-001@example.invalid`
+- `mailbox-002@example.invalid`
 
 Focus: reservations, guests, channels, reviews, systems and administrative notices.
 
@@ -241,7 +241,7 @@ Because V1 binding data is metadata only:
 1. Reconnect the ChatGPT Google Drive/Workspace connector to the intended hotel Workspace identity.
 2. Obtain read-only Workspace Admin inventory.
 3. Classify the six owner-confirmed addresses.
-4. Connect `info@atrapasuenos.net` first and complete Evertec proof.
+4. Connect `mailbox-004@example.invalid` first and complete Evertec proof.
 5. Validate the draft binding table in isolated/rollback SQL.
 6. Prepare a reviewed production migration only after the inventory proves the required endpoint model.
 
