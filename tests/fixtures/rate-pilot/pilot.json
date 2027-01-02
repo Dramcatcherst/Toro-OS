@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "dataMode": "synthetic",
+  "scopeKey": "fixture-scope",
+  "policy": {
+    "now": "2026-12-21T12:00:00Z",
+    "mode": "own_channels",
+    "currency": "USD",
+    "maxAgeSeconds": 3600,
+    "maxSkewSeconds": 900,
+    "fxMaxAgeSeconds": 86400,
+    "expectedSlots": [
+      "direct"
+    ]
+  },
+  "reference": {
+    "version": 1,
+    "quoteId": "fixture-reference",
+    "scopeKey": "fixture-scope",
+    "dataMode": "synthetic",
+    "propertyKey": "fixture-property",
+    "unitKey": "fixture-unit",
+    "category": "double",
+    "comparisonClass": "double",
+    "mappingEvidenceRef": "fixture:mapping",
+    "source": {
+      "slot": "direct",
+      "platform": "direct",
+      "sellerKey": "fixture-seller",
+      "listingId": "fixture-listing",
+      "offerId": "fixture-offer",
+      "evidenceRef": "fixture:source",
+      "observedAt": "2026-12-21T11:59:00Z",
+      "url": "https://example.invalid/fixture"
+    },
+    "availability": "available",
+    "currency": "USD",
+    "stay": {
+      "checkIn": "2027-01-10",
+      "checkOut": "2027-01-12",
+      "allocation": [
+        {
+          "adults": 2,
+          "childAges": [],
+          "infants": 0,
+          "cribs": 0
+        }
+      ]
+    },
+    "terms": {
+      "mealPlan": "room_only",
+      "cancellationKey": "fixture-flexible",
+      "paymentKey": "fixture-arrival",
+      "depositKey": "none",
+      "minNights": 1,
+      "eligibility": []
+    },
+    "price": {
+      "kind": "guest_total",
+      "basis": "stay",
+      "amount": "100.00",
+      "allMandatoryKnown": true,
+      "charges": []
+    }
+  },
+  "quotes": [
+    {
+      "version": 1,
+      "quoteId": "fixture-reference",
+      "scopeKey": "fixture-scope",
+      "dataMode": "synthetic",
+      "propertyKey": "fixture-property",
+      "unitKey": "fixture-unit",
+      "category": "double",
+      "comparisonClass": "double",
+      "mappingEvidenceRef": "fixture:mapping",
+      "source": {
+        "slot": "direct",
+        "platform": "direct",
+        "sellerKey": "fixture-seller",
+        "listingId": "fixture-listing",
+        "offerId": "fixture-offer",
+        "evidenceRef": "fixture:source",
+        "observedAt": "2026-12-21T11:59:00Z",
+        "url": "https://example.invalid/fixture"
+      },
+      "availability": "available",
+      "currency": "USD",
+      "stay": {
+        "checkIn": "2027-01-10",
+        "checkOut": "2027-01-12",
+        "allocation": [
+          {
+            "adults": 2,
+            "childAges": [],
+            "infants": 0,
+            "cribs": 0
+          }
+        ]
+      },
+      "terms": {
+        "mealPlan": "room_only",
+        "cancellationKey": "fixture-flexible",
+        "paymentKey": "fixture-arrival",
+        "depositKey": "none",
+        "minNights": 1,
+        "eligibility": []
+      },
+      "price": {
+        "kind": "guest_total",
+        "basis": "stay",
+        "amount": "100.00",
+        "allMandatoryKnown": true,
+        "charges": []
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "ref": "fixture:source",
+      "path": "evidence.txt",
+      "sha256": "28fdf55f3df375983a028a6cb1ff533fcc47155106d2cbce810a46f4e9c87bcd"
+    },
+    {
+      "ref": "fixture:mapping",
+      "path": "evidence.txt",
+      "sha256": "28fdf55f3df375983a028a6cb1ff533fcc47155106d2cbce810a46f4e9c87bcd"
+    }
+  ]
+}

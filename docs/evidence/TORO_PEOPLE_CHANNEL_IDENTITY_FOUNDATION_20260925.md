@@ -10,7 +10,7 @@
 
 ## Supabase productivo: readback
 
-Proyecto `abtyrbqlqbsastmridzp`. Migraciones registradas:
+Proyecto `PROJECT_REF`. Migraciones registradas:
 
 - `20260926053026`: `toro_people_channel_identity_foundation_20260925`.
 - `20260926053030`: `toro_people_atomic_enrollment_consume_20260925`.

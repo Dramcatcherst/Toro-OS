@@ -96,8 +96,12 @@ jobs:
       - name: Tests
         run: npm test
 
+      - name: Verify Kross notifications and native action boundaries
+        run: node_modules/.bin/vitest run src/features/kross/notification-signal.test.ts src/features/kross/native-operations-preflight.test.ts
+
       - name: Verify communications and Airtable recovery using fixtures
         run: |
+          python3 -m unittest discover -s tests -p "test_git_backup.py" -v
           python3 -m unittest discover -s tests -p "test_comms_backup_zip.py" -v
           python3 -m unittest discover -s tests -p "test_airtable_logical_backup.py" -v
       - name: Check statement detail and payment coverage with synthetic data
@@ -125,6 +129,9 @@ jobs:
             tests/kross-room-coverage.test.mjs \
             tests/finance-coverage.test.mjs \
             tests/portfolio-coverage.test.mjs
+
+      - name: Revenue rate comparison and local pilot (synthetic)
+        run: node --test tests/revenue-rate-comparison.test.mjs tests/rate-pilot.test.mjs
 
       - name: Lint
         run: npm run lint

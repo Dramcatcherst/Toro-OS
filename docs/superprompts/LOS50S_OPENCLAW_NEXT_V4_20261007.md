@@ -10,7 +10,7 @@ Continúa desde este estado REAL. No reinicies análisis, no dupliques identidad
 1. PR #247 → commit `4233b51`: invitaciones criptográficas individuales, HMAC SHA-256, token aleatorio de 256 bits, expiración, scope, replay/revocación y transición `issued → claimed_pending_verification → verified`. CI/Workstation/Vercel pasaron. SQL de invitaciones quedó REVIEW-ONLY y NO aplicado.
 2. PR #248 → commit `94ade867`: identidad de miembros del evento reutilizando `auth.users/public.app_users`; autorización por usuario + org + evento + rol; self-only; denegación cross-user/cross-org/cross-event; líder familiar limitado a menores bajo su tutela; participante sin admin. CI tests/lint/build + Workstation Health + Vercel pasaron. SQL de membresía REVIEW-ONLY y NO aplicado.
 3. Website producción: `dreamcatcherhotel.com/los50sdecaro`, `/invitacion`, `/inscripcion`, `/comunidad`. General/Mi grupo existen; posts/fotos/likes compartidos permanecen bloqueados.
-4. Supabase existente `abtyrbqlqbsastmridzp`; evento `los50s-caro-2026`, org Dreamcatcher. Reutilizar estructuras; no crear segunda base.
+4. Supabase existente `PROJECT_REF`; evento `los50s-caro-2026`, org Dreamcatcher. Reutilizar estructuras; no crear segunda base.
 5. TORO ya tiene patrón probado de canal para empleados: `employee_channel_enrollments` + `employee_channel_identities` con HMAC, consumo atómico, RLS, service-only. Generalizar el patrón a event members en vez de copiar identidad de empleados.
 6. OpenClaw continúa `CONFIGURED_UNVERIFIED`: documentación/CI no demuestra Gateway WhatsApp real.
 
