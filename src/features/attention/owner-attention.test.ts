@@ -69,7 +69,7 @@ describe("Owner Attention projection", () => {
         owner_agent: "FIONA + SKY",
         human_owner: "Mauricio",
         source_system: "Gmail",
-        source_path: "info@dreamcatcherhotel.com",
+        source_path: "qa-contact-1@example.invalid",
       },
       "2026-09-28",
     );

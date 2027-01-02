@@ -18,7 +18,7 @@ const baseBinding: ToroMailboxBinding = {
   channel: "email",
   provider: "gmail",
   endpointKind: "user_mailbox",
-  normalizedEndpoint: "admin@dreamcatcherhotel.com",
+  normalizedEndpoint: "qa-contact-2@example.invalid",
   displayName: "Dreamcatcher",
   businessRole: "admin",
   authStatus: "connected",
@@ -67,8 +67,8 @@ const healthPolicy = { nowMs: Date.parse("2026-09-28T22:01:00Z"), maxSyncAgeMs: 
 
 describe("normalizeMailboxEndpoint", () => {
   it("normalizes email casing and whitespace", () => {
-    expect(normalizeMailboxEndpoint(" Admin@DreamcatcherHotel.COM ")).toBe(
-      "admin@dreamcatcherhotel.com",
+    expect(normalizeMailboxEndpoint(" QA-CONTACT-2@EXAMPLE.INVALID ")).toBe(
+      "qa-contact-2@example.invalid",
     );
   });
 
@@ -119,7 +119,7 @@ describe("mailbox operational policy", () => {
     const projection = projectMailboxBindingStatus(baseBinding, healthPolicy);
     expect(projection).toEqual({
       id: "binding-1",
-      endpoint: "admin@dreamcatcherhotel.com",
+      endpoint: "qa-contact-2@example.invalid",
       provider: "gmail",
       endpointKind: "user_mailbox",
       businessRole: "admin",
