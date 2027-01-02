@@ -84,6 +84,7 @@ it("never converts historical live=false data into current occupation even when 
   expect(health.items[0].freshness).toBe("stale"); expect(health.occupancy).toBeNull();
   const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("ready"), readAt: cut,
     tasks: projectHotelTasks([taskFixture()]), kross: health }} />);
+  expect(html).toContain("Hay fuentes caducadas. Comprueba fechas en Kross.");
   expect(html).toContain("Sin dato actual verificado"); expect(html).toContain("Corte caducado");
   expect(html).toContain("Hace falta comprobar el estado actual de este asunto"); expect(html).toContain("Último cambio"); expect(html).toContain("Referencia para soporte");
   expect(html).not.toContain("0 pendientes"); expect(html).not.toContain("100 %");
@@ -100,6 +101,7 @@ it("does not confuse a successful empty read with proof that there is no pending
   const html = renderToStaticMarkup(<HotelOperationsPanel view={{ ...emptyHotelOperations("partial"), tasks: projectHotelTasks([]) }} />);
   expect(html).toContain("Puede haber pendientes que no aparecen");
   const missing = renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("unavailable")} />);
+  expect(missing).toContain("Vigencia de fuentes sin confirmar. Verifica en Kross.");
   expect(missing).toContain("no significa cero pendientes"); expect(missing).toContain("acceso privado es independiente");
   expect(renderToStaticMarkup(<HotelOperationsPanel view={emptyHotelOperations("denied")} />)).toBe("");
 });

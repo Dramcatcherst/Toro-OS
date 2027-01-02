@@ -10,6 +10,10 @@ import { HotelStaySources } from "./hotel-stay-sources";
 export function HotelOperationsPanel({ view, bookingStatus, includeTasks = true }: { view: HotelOperationsView; bookingStatus?: WebsiteBookingStatus; includeTasks?: boolean }) {
   const allowed = view.state !== "denied";
   if (!allowed) return null;
+  const sources = view.kross.state === "ready" ? view.kross.items : [];
+  const expired = sources.filter(source => source.freshness === "stale").length;
+  const staleSources = expired || (view.kross.state === "ready" && sources.length > 0 &&
+    !view.kross.limitReached && sources.every(source => source.freshness === "fresh") ? 0 : null);
   return <section className={hotel.panel} aria-labelledby="hotel-operations-heading">
     <div className={styles.sectionHeading}><h2 id="hotel-operations-heading"><ClipboardList size={18} aria-hidden="true" />Operación · Dreamcatcher</h2>
       <span>Consulta de TORO · sin escrituras</span></div>
@@ -59,7 +63,9 @@ export function HotelOperationsPanel({ view, bookingStatus, includeTasks = true 
         <li><a href="https://supabase.com/dashboard/project/abtyrbqlqbsastmridzp/editor/23607?schema=operations&amp;filter=knowledge_key%3Aeq%3AKROSS-UX-2026-10-14" className={hotel.manualLink}>Pruebas de servicios adicionales en Kross</a></li>
       </ul>
     </details>
-    <HotelStaySources />
+    <HotelStaySources stale={staleSources} matches={includeTasks && view.tasks.state === "ready"
+      ? view.tasks.items.filter(task => /\b(?:DC-ROOM-0|(?:loft|habitación|hab\.?)\s*#?0)\b/iu.test(task.title)).length
+      : undefined} />
     <details className={hotel.coverage}><summary>Continuidad manual</summary>
       <p>El panel auxiliar conserva captura manual e historial. Su acceso privado es independiente; sus registros requieren conciliación con TORO y Kross.</p>
       <a href={HOTEL_MANUAL_CONTINGENCY_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={hotel.manualLink}>Abrir captura manual<ArrowUpRight size={16} aria-hidden="true" /></a>
