@@ -5,6 +5,7 @@ import type { ToroMailboxBinding } from "./mailbox-bindings";
 import type { ToroPersonalMailboxConnection } from "./personal-mailbox-guard";
 import {
   projectToroMail,
+  resolveOrganizationMailReadLink,
   TORO_MAIL_GOVERNANCE_CONTROLS,
   validateToroMailActionReceipt,
   type ToroMailAccount,
@@ -291,5 +292,54 @@ describe("TORO Mail action receipts", () => {
     const result = validateToroMailActionReceipt({ ...receipt, action: "permanent_delete" });
     expect(result.valid).toBe(false);
     expect(result.errors).toContain("permanent_delete_requires_separate_human_flow");
+  });
+});
+
+describe("organization mail read routing", () => {
+  const context: ToroResolvedContext = {
+    ...orgContext,
+    allowedTools: [{ owner: "organization", orgId: "org-1", provider: "gmail", actions: ["read"] }],
+  };
+  const binding = { ...organizationBinding, propertyId: "site-1" };
+  const expected = { bindingId: binding.id, propertyId: "site-1", provider: "gmail", profileId: "p1" };
+  const target = { provider: "gmail", profileId: "p1", endpoint: " HOTEL@example.invalid ", linkId: "a" };
+  const other = { provider: "gmail", profileId: "p2", endpoint: "other@example.invalid", linkId: "b" };
+  const resolve = (links: typeof target[]) => resolveOrganizationMailReadLink(context, binding, expected, links);
+
+  it("routes the same profile in either order and resolves a rotated handle again", () => {
+    expect(resolve([other, target])).toBe("a");
+    expect(resolve([target, other])).toBe("a");
+    expect(resolve([other, { ...target, linkId: "new" }])).toBe("new");
+    expect(resolve([other])).toBeNull();
+    expect(resolve([])).toBeNull();
+  });
+
+  it("rejects duplicate, conflicting and incomplete readbacks in either order", () => {
+    for (const conflict of [
+      { ...target, linkId: "c" }, { ...other, endpoint: target.endpoint },
+      { ...other, profileId: target.profileId }, { ...other, linkId: target.linkId },
+    ]) {
+      expect(resolve([target, conflict])).toBeNull();
+      expect(resolve([conflict, target])).toBeNull();
+    }
+    for (const patch of [
+      { endpoint: other.endpoint }, { profileId: other.profileId }, { provider: "outlook-email" },
+      { linkId: "" }, { linkId: "*" }, { linkId: " bad" }, { endpoint: "invalid" },
+    ]) expect(resolve([{ ...target, ...patch }])).toBeNull();
+  });
+
+  it("requires the exact scope, verified binding and an organizational read grant", () => {
+    for (const patch of [
+      { propertyId: null }, { propertyId: "site-2" }, { orgId: "org-2" }, { id: "other" },
+      { verificationStatus: "partial" as const }, { authStatus: "revoked" as const },
+      { active: false }, { readEnabled: false }, { ingestionStatus: "paused" as const },
+    ]) {
+      expect(resolveOrganizationMailReadLink(context, { ...binding, ...patch }, expected, [target])).toBeNull();
+    }
+    for (const denied of [orgContext, personalContext, { ...context, requiresContextChoice: true }]) {
+      expect(resolveOrganizationMailReadLink(denied, binding, expected, [target])).toBeNull();
+    }
+    expect(resolveOrganizationMailReadLink(context, organizationBinding, { ...expected, propertyId: null }, [target])).toBe("a");
+    expect(resolveOrganizationMailReadLink(context, binding, { ...expected, profileId: "*" }, [{ ...target, profileId: "*" }])).toBeNull();
   });
 });

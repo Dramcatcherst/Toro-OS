@@ -3,6 +3,7 @@ import {
   canUseMailboxBinding,
   isMailboxBindingReadable,
   mailboxBindingHealth,
+  normalizeMailboxEndpoint,
   type ToroMailboxBinding,
   type ToroMailboxHealthPolicy,
 } from "./mailbox-bindings";
@@ -336,4 +337,58 @@ export function validateToroMailActionReceipt(
   }
 
   return { valid: errors.length === 0, errors };
+}
+
+/** Server-side identity readback for the current tool, never a display label or list position. */
+export type MailReadConnection = {
+  provider: string;
+  profileId: string;
+  endpoint: string;
+  linkId: string;
+};
+
+function exactId(value: unknown): value is string {
+  return typeof value === "string" && /^[!-~]+$/u.test(value) && !value.includes("*");
+}
+
+/**
+ * Resolve before constructing a search or fetching an attachment. Supply expected
+ * identity from trusted configuration independent of the connector inventory.
+ * The returned handle is ephemeral and must stay out of projections and receipts.
+ */
+export function resolveOrganizationMailReadLink(
+  context: ToroResolvedContext,
+  binding: ToroMailboxBinding,
+  expected: { bindingId: string; propertyId: string | null; provider: string; profileId: string },
+  connections: readonly MailReadConnection[],
+): string | null {
+  const endpoint = normalizeMailboxEndpoint(binding.normalizedEndpoint);
+  if (
+    !endpoint || endpoint.includes("*") ||
+    !exactId(expected.bindingId) || expected.bindingId !== binding.id ||
+    !exactId(expected.provider) || expected.provider !== binding.provider ||
+    !exactId(expected.profileId) ||
+    (expected.propertyId !== null && !exactId(expected.propertyId)) ||
+    expected.propertyId !== binding.propertyId ||
+    binding.verificationStatus !== "verified" ||
+    binding.active !== true || binding.readEnabled !== true ||
+    !canUseMailboxBinding(context, binding) ||
+    !hasOrganizationToolGrant(context, binding, "read")
+  ) return null;
+
+  let selected: string | null = null;
+  const handles = new Set<string>();
+  for (const connection of connections) {
+    if (!exactId(connection.linkId) || handles.has(connection.linkId)) return null;
+    handles.add(connection.linkId);
+    if (connection.provider !== expected.provider) continue;
+    const sameProfile = connection.profileId === expected.profileId;
+    const sameAddress = normalizeMailboxEndpoint(connection.endpoint) === endpoint;
+    if (sameProfile !== sameAddress) return null;
+    if (sameProfile) {
+      if (selected !== null) return null;
+      selected = connection.linkId;
+    }
+  }
+  return selected;
 }
