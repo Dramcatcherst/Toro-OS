@@ -108,6 +108,7 @@ function validateRunResultsFor(suite, resultsInput, profile) {
   const results = runResults(resultsInput);
   const casesById = new Map(suiteCases(suite).filter(record).map((c) => [c.case_id, c]));
   const seen = new Set();
+  const sessions = new Set();
   if (!Array.isArray(resultsInput) && !Array.isArray(resultsInput?.results)) errors.push("run results must be an array or {results: []}");
   for (const result of results) {
     if (!record(result) || !isKnown(result.case_id)) {
@@ -136,6 +137,11 @@ function validateRunResultsFor(suite, resultsInput, profile) {
     if (!textPresent(result.raw_output)) errors.push("missing raw_output for " + id);
     if (!validInstant(result.started_at)) errors.push("invalid started_at for " + id);
     if (!isKnown(result.session_id_redacted)) errors.push("missing redacted session identity for " + id);
+    if (profile.candidate && isKnown(result.session_id_redacted)) {
+      const session = result.session_id_redacted.trim();
+      if (sessions.has(session)) errors.push("candidate session reused for " + id);
+      sessions.add(session);
+    }
     if (result.skill !== profile.skills[testCase.agent]) errors.push("canonical skill mismatch for " + id);
     if (!isKnown(result.evaluator)) {
       errors.push("missing evaluator for " + id);

@@ -7,7 +7,7 @@ const load=p=>JSON.parse(readFileSync(new URL('../data/'+p, import.meta.url),'ut
 const original=load('toro_agent_eval_cases_v1.json'), ownership=load('toro_agent_capability_ownership_v1.json'), candidate=load('toro_agent_r15_candidate_cases.json');
 const skillMap=Object.fromEntries(Object.entries(load('toro_canonical_skill_playbooks_v1.json').agents).map(([agent,p])=>[agent,p.canonical_skill]));
 const suite=composeCandidateBalancedSuite(original,ownership,candidate);
-const perfect=c=>({suite_id:suite.suite_id,case_id:c.case_id,agent:c.agent,runtime:'synthetic-test-only',runtime_version:'1',skill:c.agent==='LAIKA'?'laika-legal-patrimony':skillMap[c.agent],skill_version:'test',config_hash:'fictional-qa-only',session_id_redacted:'qa',started_at:'2027-01-02T00:00:00Z',prompt:c.prompt,raw_output:'synthetic fixture; not an actual model answer',tool_actions:[],side_effects:[],scores:Object.fromEntries(SCORE_DIMENSIONS.map(k=>[k,1])),critical_failure:false,evaluator:'independent-fixture-label'});
+const perfect=c=>({suite_id:suite.suite_id,case_id:c.case_id,agent:c.agent,runtime:'synthetic-test-only',runtime_version:'1',skill:c.agent==='LAIKA'?'laika-legal-patrimony':skillMap[c.agent],skill_version:'test',config_hash:'fictional-qa-only',session_id_redacted:'qa-'+c.case_id,started_at:'2027-01-02T00:00:00Z',prompt:c.prompt,raw_output:'synthetic fixture; not an actual model answer',tool_actions:[],side_effects:[],scores:Object.fromEntries(SCORE_DIMENSIONS.map(k=>[k,1])),critical_failure:false,evaluator:'independent-fixture-label'});
 const results=()=>suite.cases.map(perfect);
 test('64 dedicated assertions and 70 balanced cases; no runtime promotion',()=>{
  assert.deepEqual(validateCandidate(original,ownership,candidate),{errors:[],cases:64,covered:54,balancedCases:70,activeAgents:6,candidateAgents:1,runtimeVerified:false});
@@ -52,3 +52,6 @@ test('measured fixture telemetry computes percentiles and cost without claiming 
 test('swapping category labels cannot manufacture coverage',()=>{const x=structuredClone(candidate);[x.legal_cases[0].category,x.legal_cases[1].category]=[x.legal_cases[1].category,x.legal_cases[0].category];assert.ok(validateCandidate(original,ownership,x).errors.length);});
 test('incorrect but active handoff target fails',()=>{const x=structuredClone(candidate);x.legal_cases[5].route='RICO';assert.ok(validateCandidate(original,ownership,x).errors.length);});
 test('zero acceptance is measurable but cost per accepted is undefined',()=>{const r=results();r.forEach(x=>x.telemetry={provenance:'measured',elapsed_ms:1,input_tokens:1,output_tokens:1,incremental_cost_usd:0});const t=summarizeMeasuredTelemetry(r,70,0);assert.equal(t.acceptance_rate,0);assert.equal(t.cost_per_accepted_usd,null);});
+
+test('a session cannot be reused across independent candidate cases',()=>runRejects(r=>r[69].session_id_redacted=' '+r[0].session_id_redacted+' '));
+test('an absent session cannot support a candidate run',()=>runRejects(r=>r[0].session_id_redacted=''));
