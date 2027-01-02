@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, chmodSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, matchesGlob } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -63,7 +63,7 @@ function fixture(t) {
     return git(source, 'rev-parse', 'HEAD');
   };
   const preflight = (mode = '--check', env = {}) => spawnSync('bash', [script, mode], {cwd: work, encoding:'utf8', env: {...process.env, ...env}});
-  return {work, before, advance, preflight};
+  return {work, before, advance, preflight, source};
 }
 test('clean current checkout verifies without moving HEAD', t => {
   const f = fixture(t);
@@ -172,4 +172,83 @@ test('read-only check preserves dirty work and Git metadata', t => {
   assert.doesNotMatch(p.stdout, /TORO_PREFLIGHT_OK_V2/);
   assert.deepEqual(snapshotGit(f.work), metadata);
   assert.equal(readFileSync(join(f.work, 'file.txt'), 'utf8'), 'unsaved work\n');
+});
+
+const setup = fileURLToPath(new URL('../scripts/toro-cloud-setup.sh', import.meta.url));
+// Real npm + local file dependency, no package registry or application install.
+function provisionFixture(t) {
+  const f = fixture(t);
+  const at = name => join(f.source, name);
+  const local = join(f.work, '..');
+  const env = {...process.env, npm_config_offline:'true', npm_config_cache:join(local,'npm-cache'),
+    npm_config_audit:'false', npm_config_fund:'false', npm_config_update_notifier:'false'};
+  mkdirSync(at('fixture-tool'));
+  writeFileSync(at('fixture-tool/package.json'), JSON.stringify({
+    name:'fixture-tool', version:'1.0.0', bin:{next:'cli.js', vitest:'cli.js', eslint:'cli.js'}
+  }));
+  writeFileSync(at('fixture-tool/cli.js'), '#!/usr/bin/env node\n');
+  chmodSync(at('fixture-tool/cli.js'), 0o755);
+  const pkg = JSON.parse(readFileSync(at('package.json'), 'utf8'));
+  pkg.name = 'fixture-app';
+  pkg.version = '1.0.0';
+  pkg.devDependencies = {'fixture-tool':'file:fixture-tool'};
+  writeFileSync(at('package.json'), JSON.stringify(pkg));
+  writeFileSync(at('.gitignore'), '/node_modules/\n');
+  writeFileSync(at('scripts/toro-cloud-preflight.sh'), readFileSync(script));
+  const lock = spawnSync('npm', ['install','--package-lock-only','--ignore-scripts','--offline'], {cwd:f.source, env, encoding:'utf8'});
+  assert.equal(lock.status, 0, lock.stderr);
+  const publish = () => {
+    git(f.source, 'add', '.'); git(f.source, 'commit', '-m', 'fixture deps');
+    git(f.source, 'push', 'origin', 'main');
+    git(f.work, 'fetch', 'origin', 'main'); git(f.work, 'merge', '--ff-only', 'FETCH_HEAD');
+  };
+  publish();
+  const ensure = (args = ['--ensure-deps']) => spawnSync('bash', [setup, ...args], {cwd:f.work, env, encoding:'utf8'});
+  return {...f, ensure, publish};
+}
+test('explicit setup installs once, reuses after restore, invalidates on lock change or missing tool', t => {
+  const f = provisionFixture(t);
+  function expect(result) {
+    const p = f.ensure();
+    assert.equal(p.status, 0, p.stdout + p.stderr);
+    assert.match(p.stdout, new RegExp('^TORO_DEPS_' + result + '$', 'm'));
+  }
+  expect('INSTALLED');
+  writeFileSync(join(f.work,'node_modules','keep.txt'), 'cache');
+  git(f.work, 'switch', '-c', 'work');
+  expect('REUSED');
+  assert.equal(readFileSync(join(f.work,'node_modules','keep.txt'),'utf8'), 'cache');
+  rmSync(join(f.work,'node_modules','.bin','next'));
+  expect('INSTALLED');
+  const lock = join(f.source,'package-lock.json');
+  writeFileSync(lock, readFileSync(lock,'utf8') + '\n');
+  f.publish();
+  expect('INSTALLED');
+  expect('REUSED');
+});
+test('setup requires opt-in, a default clean branch and the current remote revision', t => {
+  const f = provisionFixture(t);
+  assert.equal(f.ensure([]).status, 2);
+  git(f.work, 'switch', '-c', 'feature/keep');
+  assert.equal(f.ensure().status, 2);
+  git(f.work, 'switch', 'main');
+  writeFileSync(join(f.work,'file.txt'), 'local edits');
+  assert.equal(f.ensure().status, 2);
+  assert.equal(readFileSync(join(f.work,'file.txt'),'utf8'), 'local edits');
+  git(f.work, 'switch', '-c', 'work');
+  git(f.work, 'add', 'file.txt'); git(f.work, 'commit', '-m', 'ahead');
+  assert.equal(f.ensure().status, 2);
+  assert.ok(!readdirSync(f.work).includes('node_modules'));
+});
+
+test('technical branch rule keeps existing opt-outs and excludes unrelated branches', () => {
+  const rules = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).git.deploymentEnabled;
+  assert.equal(rules.main, false);
+  const pattern = 'codex/toro-cloud-r[0-9]*';
+  assert.equal(rules[pattern], false);
+  for (const suffix of ['05', '06', '11-sessionstart', '14-continuity-skill', '16-resume']) {
+    assert.ok(matchesGlob('codex/toro-cloud-r' + suffix, pattern));
+  }
+  assert.ok(!matchesGlob('codex/toro-cloud-release', pattern));
+  assert.ok(!matchesGlob('codex/app-preview', pattern));
 });

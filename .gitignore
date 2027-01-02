@@ -44,3 +44,17 @@ reports/
 next-env.d.ts
 
 .vercel
+
+# Private working copies, database dumps and browser exports
+private-exports/
+.sessions/
+*.dump
+*.sqlite
+*.sqlite3
+*.p12
+*.pfx
+*.har
+*.mbox
+*.eml
+storageState.json
+credentials.json

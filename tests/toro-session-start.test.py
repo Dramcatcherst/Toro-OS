@@ -70,6 +70,15 @@ class HookTest(unittest.TestCase):
 
     def test_startup(self): self.run_hook()
     def test_resume_work(self): self.git("switch", "-qc", "work"); self.run_hook("resume")
+    def test_resume_after_startup_rechecks_state_without_install(self):
+        first = self.run_hook("startup")
+        self.assertIn("source=startup", first)
+        self.assertIn("source=resume", self.run_hook("resume"))
+        self.assertFalse((self.repo / "node_modules").exists())
+        (self.repo / PLAN).write_text("# Pending work\n")
+        self.run_hook("resume", expected="blocked", detail="Trabajo local")
+        self.assertFalse((self.repo / "node_modules").exists())
+
     def test_nested_working_dir(self): self.run_hook(cwd=self.repo / "docs")
     def test_matcher_rejects_other_lifecycle_events(self):
         self.assertIsNotNone(re.fullmatch(GROUP["matcher"], "startup"))
